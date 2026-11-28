@@ -147,6 +147,7 @@ async function run(origin) {
       .first()
       .click()
       .catch(() => {});
+    await page.waitForTimeout(500);
     const download = page.waitForEvent('download', { timeout: 5000 }).then(
       d => `download ${d.suggestedFilename()}`,
       () => 'no download',
