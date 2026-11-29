@@ -4,8 +4,8 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=0fb4a3a1';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=07d91142';
+} from '/js/admin-app-form.js?v=34b047fa';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=080dcac6';
 import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
 import { scrollSettingsTop } from '/js/admin-nav.js?v=930402ac';
 import {
@@ -17,7 +17,7 @@ import {
   POLL_MIN,
   removeItem,
   snapshotItems,
-} from '/js/admin-save-logic.js?v=8793e1a7';
+} from '/js/admin-save-logic.js?v=7f89b57e';
 import {
   busyPress,
   clearFieldErrors,

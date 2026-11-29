@@ -1,5 +1,5 @@
 import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
-import { importCounts, restoresSettings } from '/js/admin-save-logic.js?v=8793e1a7';
+import { importCounts, restoresSettings } from '/js/admin-save-logic.js?v=7f89b57e';
 import { apiGet, errorAction, errorText, rowBusy, ShownError, toast } from '/js/admin-shared.js?v=7cad06db';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
@@ -14,7 +14,7 @@ import {
   NOTE,
   parseErrorsAsSkipped,
   SKIP,
-} from '/js/import-foreign.js?v=8e3013a9';
+} from '/js/import-foreign.js?v=1d4913cf';
 import { CONFIG_MAX_BYTES } from '/js/limits.js?v=bc10e843';
 import { confirmModal, openModal } from '/js/modal.js?v=93d3e755';
 import { el, isolate, setUserText, tgt } from '/js/utils.js?v=457d9918';

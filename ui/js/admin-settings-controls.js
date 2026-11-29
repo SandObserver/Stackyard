@@ -7,7 +7,7 @@ import {
   showWallpaperFile,
   wireProxmox,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=6e735da9';
+} from '/js/admin-settings.js?v=2f880d61';
 import {
   apiPost,
   apiUpload,
