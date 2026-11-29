@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add a Warnings logging level.
+
+### Changed
+
+- Log only errors at the Errors level. A saved Errors level becomes Warnings.
+
+- Log only errors with `LOG_LEVEL=error`. Use `LOG_LEVEL=warn` to keep warnings.
+
 ### Fixed
 
 - Name the credentials to enter again after restoring a backup on a new install.
