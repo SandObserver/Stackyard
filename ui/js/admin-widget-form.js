@@ -1,5 +1,5 @@
 import { carriesTypedValues, rejectionLines, sizesForView, widgetConfigMode } from '/js/admin-logic.js?v=81fd47cf';
-import { initInlineEdit, PE_SVG, REQ_MARK, swapContent, syncRequiredLegend } from '/js/admin-shared.js?v=3f6bd8c1';
+import { initInlineEdit, PE_SVG, REQ_MARK, swapContent, syncRequiredLegend } from '/js/admin-shared.js?v=7cad06db';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
@@ -7,7 +7,7 @@ import { iconSvg } from '/js/icon-set.js?v=da154c4a';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=bc10e843';
 import { createListbox } from '/js/listbox.js?v=bd1d196c';
 import { focusFirst, q, qa, qi } from '/js/utils.js?v=457d9918';
-import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=55877690';
+import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=c743a41c';
 
 const SIZES_WITH_ICONS = new Set(['small', 'medium', 'large', 'xlarge']);
 

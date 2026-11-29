@@ -748,6 +748,13 @@ test('a backup that leaves out the host list does not count as a settings change
   assert.equal(restoresSettings({ settings: { theme: 'dark', server: { allowedHosts: [] } } }, live), true);
 });
 
+test('the Unsplash key marker in a backup does not count as a settings change', () => {
+  const live = { settings: { background: { type: 'unsplash' } } };
+  const file = { settings: { background: { type: 'unsplash', apiKeySet: true } } };
+  assert.equal(restoresSettings(file, live), false);
+  assert.equal(restoreBody(file, live).settings.background.apiKeySet, true);
+});
+
 test('a backup whose uploaded wallpaper is missing keeps the live background', () => {
   const live = { settings: { background: { type: 'upload', url: '/icons/wallpaper/now.jpg' } } };
   const file = {

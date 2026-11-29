@@ -1,7 +1,7 @@
 /* Every item-level secret system in one place. A route that runs some and
    misses others leaks a stored credential. */
 
-const { scrubConfigSecrets, preserveConfigSecrets, secretSpec } = require('./widget-secrets');
+const { scrubConfigSecrets, preserveConfigSecrets, secretSpec, WITHHELD_FLAG } = require('./widget-secrets');
 const {
   scrubItemBadgeSecrets,
   preserveItemBadgeSecrets,
@@ -175,4 +175,57 @@ function preserveAllSecrets(newCfg, oldCfg, held = {}) {
   return { withheld, holds: toHold };
 }
 
-module.exports = { scrubAllSecrets, preserveAllSecrets };
+const filled = v => v != null && v !== '';
+
+const lostSecret = (sent, saved, k) => sent?.[k + 'Set'] === true && !filled(saved?.[k]);
+
+function widgetLostSecret(sent, saved, entry) {
+  const swc = sent.widgetConfig && typeof sent.widgetConfig === 'object' ? sent.widgetConfig : {};
+  const dwc = saved.widgetConfig && typeof saved.widgetConfig === 'object' ? saved.widgetConfig : {};
+  if (!entry) return sent[WITHHELD_FLAG] === true && !mayHoldSecret(dwc, undefined);
+  const { topLevel, groups, objects } = secretSpec(entry);
+  if (topLevel.some(k => lostSecret(swc, dwc, k))) return true;
+  for (const [gk, subKeys] of Object.entries(groups)) {
+    if (!Array.isArray(swc[gk])) continue;
+    const rows = Array.isArray(dwc[gk]) ? dwc[gk] : [];
+    if (swc[gk].some((row, i) => row && typeof row === 'object' && subKeys.some(sk => lostSecret(row, rows[i], sk))))
+      return true;
+  }
+  for (const [ok, subKeys] of Object.entries(objects)) {
+    const obj = swc[ok];
+    if (obj && typeof obj === 'object' && subKeys.some(sk => lostSecret(obj, dwc[ok], sk))) return true;
+  }
+  return false;
+}
+
+function blockLostSecret(sent, saved) {
+  if (!sent || typeof sent !== 'object') return false;
+  for (const k of ['headers', 'params']) {
+    const kept = toRows(saved?.[k]);
+    if (toRows(sent[k]).some((r, i) => r.secret && lostSecret(r, kept[i], 'value'))) return true;
+  }
+  return lostSecret(sent.login, loginOf(saved?.login), 'password');
+}
+
+/** Pass a copy of the items taken before preserveAllSecrets. That call
+    removes the markers this reads, and nothing is reported.
+    @param {any[]} sentItems @param {any[]} savedItems
+    @returns {Array<{ id: string, label: string }>} */
+function lostSecrets(sentItems, savedItems) {
+  const reg = getRegistry();
+  const out = [];
+  sentItems.forEach((sent, i) => {
+    const saved = savedItems[i];
+    if (!sent || !saved || sent.id !== saved.id) return;
+    const lost =
+      sent.type === 'widget'
+        ? widgetLostSecret(sent, saved, reg[sent.widgetType])
+        : sent.type === 'app' &&
+          (blockLostSecret(sent.badge, saved.badge) ||
+            blockLostSecret(sent.monitoring?.activity, saved.monitoring?.activity));
+    if (lost) out.push({ id: sent.id, label: sent.label || sent.id });
+  });
+  return out;
+}
+
+module.exports = { scrubAllSecrets, preserveAllSecrets, lostSecrets };

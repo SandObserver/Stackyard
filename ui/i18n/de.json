@@ -452,6 +452,7 @@
     "importUnknownFormat": "{file} ist keine gethomepage- oder Dashy-Konfiguration.",
     "importTooLarge": "{file} enthält zu viele Einträge für einen Import.",
     "secretsWithheld": "Zugangsdaten erneut eingeben für: {items}. Sie wurden nicht übernommen, weil sich die zugehörige Anfrage geändert hat.",
+    "secretsMissing": "Zugangsdaten erneut eingeben für: {items}. Sicherungen enthalten keine Zugangsdaten.",
     "socketUrlBad": "Socket-Proxy nicht gespeichert. {reason}",
     "socketUrlUnverified": "Gespeichert, aber der Socket-Proxy hat nicht geantwortet. {reason}",
     "socketHintSharedNetwork": "Diesen Namen löst Docker nur für Container in einem gemeinsamen Netzwerk auf. Hänge beide in dasselbe Netzwerk oder verwende eine Adresse, die der Proxy veröffentlicht.",

@@ -666,14 +666,25 @@ export const apiUpload = async (p, form, file, maxBytes, recover = true) => {
   return r.json();
 };
 
-/** @param {any} body a config write's reply
-    @returns {string} the notice naming the credentials it withheld, or '' */
-export function withheldText(body) {
-  const names = (body?.withheld || [])
+/** @param {unknown} list @returns {string[]} */
+const labelsIn = list =>
+  (Array.isArray(list) ? list : [])
     .map(w => w.label)
     .filter(Boolean)
     .map(isolate);
+
+/** @param {any} body a config write's reply
+    @returns {string} the notice naming the credentials it withheld, or '' */
+export function withheldText(body) {
+  const names = labelsIn(body?.withheld);
   return names.length ? t('toast.secretsWithheld', { items: formatList(names) }) : '';
+}
+
+/** @param {any} body a restore's reply
+    @returns {string} the notice naming the credentials the backup did not hold, or '' */
+export function missingText(body) {
+  const names = labelsIn(body?.missing);
+  return names.length ? t('toast.secretsMissing', { items: formatList(names) }) : '';
 }
 
 /* A native `disabled` control is skipped by screen readers. aria-disabled keeps

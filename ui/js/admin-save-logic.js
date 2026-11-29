@@ -155,6 +155,11 @@ function restorableSettings(settings) {
 export function restoresSettings(file, live) {
   const next = restorableSettings(file?.settings);
   if (!next) return false;
+  const background = /** @type {any} */ (next.background);
+  if (background && typeof background === 'object' && 'apiKeySet' in background) {
+    const { apiKeySet: _marker, ...rest } = background;
+    next.background = rest;
+  }
   const now = restorableSettings(live?.settings) || {};
   /* The server keeps the stored host list when a write leaves it out. */
   const server = /** @type {any} */ (next.server);

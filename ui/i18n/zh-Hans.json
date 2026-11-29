@@ -444,6 +444,7 @@
     "importUnknownFormat": "{file} 不是 gethomepage 或 Dashy 配置。",
     "importTooLarge": "{file} 的条目太多，无法导入。",
     "secretsWithheld": "请重新输入以下项的凭据：{items}。未保留凭据，因为它所属的请求已更改。",
+    "secretsMissing": "请重新输入以下项的凭据：{items}。备份不包含凭据。",
     "socketUrlBad": "无法保存套接字代理。{reason}",
     "socketUrlUnverified": "已保存，但套接字代理没有响应。{reason}",
     "socketHintSharedNetwork": "该名称由 Docker 解析，且只对处于同一网络的容器生效。请将两者放入同一网络，或改用代理已发布的地址。",

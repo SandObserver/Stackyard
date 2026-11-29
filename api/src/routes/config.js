@@ -15,7 +15,7 @@ const { fail, KIND } = require('../api-error');
    where the same relative path resolves inside the image. */
 const { firstUnsafeLink } = require('../../../ui/js/link-url.js');
 const { CONFIG_MAX_BYTES, DOCK_MAX, ITEMS_MAX, clampName } = require('../../../ui/js/limits.js');
-const { scrubAllSecrets, preserveAllSecrets } = require('../config-secrets');
+const { scrubAllSecrets, preserveAllSecrets, lostSecrets } = require('../config-secrets');
 const { rewriteChanged, duplicateRowRefusal, stableEqual } = require('../secret-scope');
 const { getRegistry } = require('../widget-registry');
 const { firstMalformedRow } = require('../badge-headers');
@@ -285,6 +285,9 @@ on('POST', '/api/config', async (req, res) => {
         code: 'invalid.stale',
       });
     const redirected = rewriteChanged(data.settings?.server, existing.settings?.server);
+    const sentBackground = data.settings?.background;
+    const unsplashMarked = sentBackground?.apiKeySet === true;
+    if (sentBackground && typeof sentBackground === 'object') delete sentBackground.apiKeySet;
     if (existing.settings?.background?.apiKey && !data.settings?.background?.apiKey && !redirected) {
       data.settings = data.settings || {};
       data.settings.background = data.settings.background || {};
@@ -320,6 +323,7 @@ on('POST', '/api/config', async (req, res) => {
         });
       server.allowedHosts = list;
     }
+    const proxmoxMarked = server.proxmox?.secretSet === true;
     const proxmoxDropped = preserveProxmox(server, existing.settings?.server, redirected);
     data.settings.server = server;
     /* Migrate first. A migration that renames a widget type after the refill
@@ -347,10 +351,16 @@ on('POST', '/api/config', async (req, res) => {
       const refusal = duplicateRowRefusal(item, stored, reg);
       if (refusal) return json(res, 400, refusal);
     }
+    const sentItems = structuredClone(data.items);
     const { withheld, holds } = preserveAllSecrets(data, existing, loadHeldConfigs());
     if (redirected && existing.settings?.background?.apiKey && !data.settings?.background?.apiKey)
       withheld.push({ id: 'background', label: 'Unsplash' });
     if (proxmoxDropped) withheld.push({ id: 'proxmox', label: 'Proxmox' });
+    const lost = lostSecrets(sentItems, data.items);
+    if (unsplashMarked && !data.settings?.background?.apiKey) lost.push({ id: 'background', label: 'Unsplash' });
+    if (proxmoxMarked && !server.proxmox?.secret) lost.push({ id: 'proxmox', label: 'Proxmox' });
+    const withheldIds = new Set(withheld.map(w => w.id));
+    const missing = lost.filter(m => !withheldIds.has(m.id));
     ensureSystemItems(data);
     saveConfig(data, { hold: holds });
     /* Only now: until the config points at it, the file being replaced is still
@@ -370,6 +380,7 @@ on('POST', '/api/config', async (req, res) => {
       rev: data._rev,
       items,
       ...(withheld.length ? { withheld } : {}),
+      ...(missing.length ? { missing } : {}),
       ...(dropped.length ? { dropped } : {}),
     });
   } catch (e) {
@@ -385,7 +396,9 @@ on('POST', '/api/config', async (req, res) => {
 });
 
 on('GET', '/api/config/export', (_, res) => {
-  const safe = ensureSystemItems(scrubSecrets(loadConfig()));
+  const cfg = loadConfig();
+  const safe = ensureSystemItems(scrubSecrets(cfg));
+  if (cfg.settings?.background?.apiKey) safe.settings.background.apiKeySet = true;
   delete safe._rev;
   const d = JSON.stringify(safe, null, 2);
   res.writeHead(200, {

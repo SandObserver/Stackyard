@@ -68,7 +68,8 @@ test('an exported backup imports back to the same config', async ({ page, reques
   expect(backup.settings).toMatchObject({ showLabels: false, typeToSearch: false });
   expect(backup.settings.auth?.enabled).toBe(true);
   for (const secret of ['secret', 'passwordHash', 'revoked']) expect(backup.settings.auth).not.toHaveProperty(secret);
-  const exported = comparable(backup);
+  const exported = comparable(structuredClone(backup));
+  delete exported.settings.background?.apiKeySet;
   expect(comparable(await readConfig(request))).toEqual(exported);
 
   await seedConfig(request, { items: [app('charlie', 'Charlie')], settings: { showLabels: true } });
@@ -88,7 +89,7 @@ test('an exported backup imports back to the same config', async ({ page, reques
 
   expect(comparable(await readConfig(request))).toEqual(exported);
   const res = await request.get('/api/config/export');
-  expect(comparable(await res.json())).toEqual(exported);
+  expect(comparable(await res.json())).toEqual(comparable(backup));
 
   await page.reload();
   await page.locator('.nl[data-sec="dashboard"]').click();

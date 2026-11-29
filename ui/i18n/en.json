@@ -452,6 +452,7 @@
     "importUnknownFormat": "{file} is not a gethomepage or Dashy config.",
     "importTooLarge": "{file} has too many entries to import.",
     "secretsWithheld": "Enter the credential again for: {items}. It was not kept, because the request it belongs to changed.",
+    "secretsMissing": "Enter the credential again for: {items}. Backups do not include credentials.",
     "socketUrlBad": "Could not save the socket proxy. {reason}",
     "socketUrlUnverified": "Saved, but the socket proxy did not answer. {reason}",
     "socketHintSharedNetwork": "That name is resolved by Docker, which answers only for containers on a shared network. Put both on the same network, or use an address the proxy publishes.",
