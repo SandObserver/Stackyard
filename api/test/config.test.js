@@ -35,6 +35,12 @@ test('migrate is idempotent on an already-current config', () => {
   assert.equal(JSON.stringify(cfg), before);
 });
 
+test('migrate turns a saved error log level from before version 11 into warn', () => {
+  assert.equal(migrate({ _schemaVersion: 10, items: [], settings: { logLevel: 'error' } }).settings.logLevel, 'warn');
+  assert.equal(migrate({ _schemaVersion: 10, items: [], settings: { logLevel: 'info' } }).settings.logLevel, 'info');
+  assert.equal(migrate({ _schemaVersion: 11, items: [], settings: { logLevel: 'error' } }).settings.logLevel, 'error');
+});
+
 test('migrate rewrites a tcp Docker socket URL to http', () => {
   const cfg = migrate({ items: [], settings: { server: { socketProxyUrl: 'tcp://socket-proxy:2375' } } });
   assert.equal(cfg.settings.server.socketProxyUrl, 'http://socket-proxy:2375');

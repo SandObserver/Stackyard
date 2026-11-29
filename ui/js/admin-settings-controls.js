@@ -309,6 +309,7 @@ function initLogLevel() {
   const opts = () => [
     { value: 'debug', label: t('general.logDebug') },
     { value: 'info', label: t('general.logInfo') },
+    { value: 'warn', label: t('general.logWarn') },
     { value: 'error', label: t('general.logError') },
   ];
   const box = createListbox({

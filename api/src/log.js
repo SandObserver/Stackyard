@@ -1,12 +1,11 @@
 /* logfmt logger: "<time> <LVL> msg=<msg> key=value ...". */
 
 const RANK = { debug: 10, info: 20, warn: 30, error: 40 };
-const THRESHOLD = { debug: 10, info: 20, warn: 30, error: 30 };
 const ABBR = { debug: 'DBG', info: 'INF', warn: 'WRN', error: 'ERR', audit: 'AUD' };
 
-let _threshold = THRESHOLD.info;
+let _threshold = RANK.info;
 function _apply(name) {
-  const r = THRESHOLD[String(name || '').toLowerCase()];
+  const r = RANK[String(name || '').toLowerCase()];
   if (r != null) {
     _threshold = r;
     return true;

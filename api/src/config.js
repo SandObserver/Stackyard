@@ -34,7 +34,7 @@ let _cfgCache = null,
 const CONFIG_TTL_MS = 5000;
 
 /* Bump when a release changes the shape. Add a matching step in migrate(). */
-const SCHEMA_VERSION = 10;
+const SCHEMA_VERSION = 11;
 
 function migrateSocketProxyScheme(settings) {
   const url = settings?.server?.socketProxyUrl;
@@ -134,6 +134,10 @@ function migrateThermalZoneSlots(cfg) {
   }
 }
 
+function migrateErrorLogLevel(settings, version) {
+  return version < 11 && settings?.logLevel === 'error' ? 'warn' : settings?.logLevel;
+}
+
 /* Must stay idempotent. It runs on every read and every write. A config with no
    _schemaVersion is version 1. */
 function migrate(cfg) {
@@ -177,6 +181,10 @@ function migrate(cfg) {
   if (v < 10) {
     migrateThermalZoneSlots(cfg);
     v = 10;
+  }
+  if (v < 11) {
+    if (cfg.settings?.logLevel === 'error') cfg.settings.logLevel = migrateErrorLogLevel(cfg.settings, v);
+    v = 11;
   }
   freeSettingsId(cfg);
   dropBadChildren(cfg);
@@ -230,7 +238,8 @@ let _demoCfg = null;
 function storedLogLevel() {
   const file = IS_DEMO ? path.join(__dirname, '..', 'demo', 'demo-config.json') : CONFIG_PATH;
   try {
-    const level = JSON.parse(fs.readFileSync(file, 'utf8'))?.settings?.logLevel;
+    const cfg = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const level = migrateErrorLogLevel(cfg?.settings, Number(cfg?._schemaVersion) || 1);
     return typeof level === 'string' ? level : undefined;
   } catch {
     return undefined;

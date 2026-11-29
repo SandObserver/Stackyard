@@ -54,6 +54,7 @@ test('each normalising rule keeps the stored form', () => {
     [{ typeToSearch: false }, { typeToSearch: false }],
     [{ logLevel: 'loud' }, {}],
     [{ logLevel: 'debug' }, { logLevel: 'debug' }],
+    [{ logLevel: 'warn' }, { logLevel: 'warn' }],
     [{ language: 'not a tag' }, {}],
     [{ language: 'zh-Hans' }, { language: 'zh-Hans' }],
   ];
