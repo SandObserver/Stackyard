@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Name the credentials to enter again after restoring a backup on a new install.
+
 ## [1.25.0] - 2026-11-28
 
 ### Added
