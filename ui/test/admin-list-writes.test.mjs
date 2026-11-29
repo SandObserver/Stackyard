@@ -11,7 +11,7 @@ register('./js-root-hooks.mjs', import.meta.url);
 
 /* A server that keeps the config and answers each request a turn late, so
    writes started together overlap. */
-const server = { config: { _rev: 1, items: [], settings: {} }, log: [], failNextPost: 0 };
+const server = { config: { _rev: 1, items: [], settings: {} }, log: [], failNextPost: 0, reply: {} };
 const catalog = catalogRoutes();
 async function fetch(url, opts = {}) {
   await settle(2);
@@ -30,7 +30,7 @@ async function fetch(url, opts = {}) {
     return reply(server.status ?? 500, { error: 'refused', kind: 'internal' });
   }
   server.config = { ...body, _rev: server.config._rev + 1 };
-  return reply(200, { ok: true, items: body.items });
+  return reply(200, { ok: true, items: body.items, ...server.reply });
 }
 
 const dom = installDom({ markup: pageBody('admin/index.html'), fetch });
@@ -51,6 +51,7 @@ function loadedPage(items) {
   server.config = { _rev: 1, items: structuredClone(items), settings: { language: 'en' } };
   server.log = [];
   server.failNextPost = 0;
+  server.reply = {};
   delete server.status;
   state.items = structuredClone(items);
   const writes = createListWrites({ render: () => renders++, saveButton });
@@ -229,4 +230,30 @@ test('a backup restore refuses to overwrite a list changed somewhere else', asyn
   assert.equal(await writes.restoreBackup({ items: [app('x')], settings: {} }), false);
   assert.deepEqual(server.log, ['read']);
   assert.equal(toastText(), t('toast.dashboardChangedElsewhere'));
+});
+
+test('a backup restore that kept every credential says only that it imported', async () => {
+  const writes = loadedPage([app('a')]);
+  assert.equal(await writes.restoreBackup({ items: [app('nas')], settings: { language: 'en' } }), true);
+  assert.equal(toastText(), t('toast.imported'));
+});
+
+test('a plain save does not name credentials the server holds no value for', async () => {
+  const writes = loadedPage([app('a')]);
+  server.reply = { missing: [{ id: 'a', label: 'a' }] };
+  state.items.push(app('b'));
+  assert.equal(await writes.save('Saved'), true);
+  assert.equal(toastText(), 'Saved');
+});
+
+test('a backup restore names the items the backup held a credential for but the server does not', async () => {
+  const writes = loadedPage([app('a')]);
+  server.reply = {
+    missing: [
+      { id: 'nas', label: 'NAS' },
+      { id: 'proxmox', label: 'Proxmox' },
+    ],
+  };
+  assert.equal(await writes.restoreBackup({ items: [app('nas')], settings: { language: 'en' } }), true);
+  assert.equal(toastText(), t('toast.secretsMissing', { items: '\u2068NAS\u2069 and \u2068Proxmox\u2069' }));
 });

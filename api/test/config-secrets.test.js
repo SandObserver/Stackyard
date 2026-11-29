@@ -8,7 +8,7 @@ process.env.CONFIG_PATH = tmpPath('apps.json');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { scrubConfigSecrets, preserveConfigSecrets } = require('../src/widget-secrets');
-const { scrubAllSecrets, preserveAllSecrets } = require('../src/config-secrets');
+const { scrubAllSecrets, preserveAllSecrets, lostSecrets } = require('../src/config-secrets');
 
 function sampleConfig() {
   return {
@@ -546,4 +546,43 @@ test('changing a widget type that held no secret names nothing', () => {
     }),
     [],
   );
+});
+
+function lostOnRestore(stored, onto) {
+  const file = scrubAllSecrets(structuredClone(stored));
+  const sent = structuredClone(file.items);
+  preserveAllSecrets(file, onto);
+  return lostSecrets(sent, file.items).map(m => m.id);
+}
+
+test('a restore with nothing stored names each item whose secret was marked set', () => {
+  const stored = sampleConfig();
+  stored.items.push(
+    { id: 'a1', type: 'app', label: 'A', badge: { url: 'https://a', login: { username: 'u', password: 'PW' } } },
+    {
+      id: 'a2',
+      type: 'app',
+      label: 'B',
+      badge: { url: 'https://b', headers: [{ key: 'X', value: '', secret: true }] },
+    },
+  );
+  assert.deepEqual(lostOnRestore(stored, { items: [] }), ['b1', 's1', 'c1', 'y1', 'a1']);
+});
+
+test('a restore onto the config it came from names nothing', () => {
+  assert.deepEqual(lostOnRestore(sampleConfig(), sampleConfig()), []);
+});
+
+test('a row whose secret was never set is not named', () => {
+  const stored = {
+    items: [
+      {
+        id: 'b2',
+        type: 'widget',
+        widgetType: 'backup',
+        widgetConfig: { slots: [{ provider: 'kopia', kopiaUrl: 'http://k' }] },
+      },
+    ],
+  };
+  assert.deepEqual(lostOnRestore(stored, { items: [] }), []);
 });

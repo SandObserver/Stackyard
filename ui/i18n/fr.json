@@ -460,6 +460,7 @@
     "importUnknownFormat": "{file} n’est pas une configuration gethomepage ou Dashy.",
     "importTooLarge": "{file} contient trop d’entrées pour être importé.",
     "secretsWithheld": "Saisissez à nouveau les identifiants pour : {items}. Ils n’ont pas été conservés, car la requête associée a changé.",
+    "secretsMissing": "Saisissez à nouveau les identifiants pour : {items}. Les sauvegardes ne contiennent pas les identifiants.",
     "socketUrlBad": "Impossible d’enregistrer le proxy de socket. {reason}",
     "socketUrlUnverified": "Enregistré, mais le proxy de socket n’a pas répondu. {reason}",
     "socketHintSharedNetwork": "Ce nom est résolu par Docker, qui ne répond que pour des conteneurs partageant un réseau. Placez les deux sur le même réseau, ou utilisez une adresse publiée par le proxy.",

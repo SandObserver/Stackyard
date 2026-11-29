@@ -1,4 +1,4 @@
-import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=3f6bd8c1';
+import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=7cad06db';
 import { initI18n, t } from '/js/i18n.js?v=82ba9da2';
 import { loginErrorAdvice } from '/js/admin-error.js?v=98a82d49';
 import { passwordMeter, contextWords, meterColor } from '/js/password-policy.js?v=e16ebd1a';
