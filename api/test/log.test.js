@@ -31,7 +31,7 @@ test('level filtering drops entries below the threshold', t => {
   const joined = lines.join('');
   assert.doesNotMatch(joined, /msg=d/);
   assert.doesNotMatch(joined, /msg=i/);
-  assert.match(joined, /msg=w/);
+  assert.doesNotMatch(joined, /msg=w/);
   assert.match(joined, /msg=e/);
 });
 
@@ -71,11 +71,16 @@ test('the accepted level names are the four the rest of the app knows', () => {
   assert.equal(log.setLevel('errors'), false, 'the undocumented alias is gone');
 });
 
-test('warnings still emit at the error level', t => {
+test('the warn level emits warnings and errors, not info', t => {
   const lines = capture(t);
-  log.setLevel('error');
-  log.warn('still here');
-  assert.match(lines.join(''), /msg="still here"/);
+  log.setLevel('warn');
+  log.info('i');
+  log.warn('w');
+  log.error('e');
+  const joined = lines.join('');
+  assert.doesNotMatch(joined, /msg=i/);
+  assert.match(joined, /msg=w/);
+  assert.match(joined, /msg=e/);
 });
 
 /* ── P1-4: values were printed bare ───────────────────────────────────────────
