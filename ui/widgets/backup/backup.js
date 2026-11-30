@@ -457,14 +457,13 @@ function apply(jobs) {
 function fitName(el, text) {
   el.textContent = text;
   el.classList.remove('cut');
-  el.removeAttribute('dir');
+  el.dir = 'auto';
   const base = _isMobile ? 15 : 11;
   for (let px = base; px >= 11; px--) {
     el.style.fontSize = px + 'px';
     if (el.scrollWidth <= el.clientWidth) return;
   }
   el.classList.add('cut');
-  el.dir = 'auto';
 }
 
 function applyCard(idx, job) {

@@ -68,14 +68,16 @@ test('names never break inside a word', () => {
     assert.doesNotMatch(rule, /word-break|overflow-wrap/);
 });
 
-test('a cut name takes its direction from its own text', () => {
+/* A two-line Latin name in a right-to-left page is clamped at its start otherwise. */
+test('every name takes its direction from its own text, cut or not', () => {
   const el = nameEl(9);
   const fit = fitNameFor(false);
   fit(el, 'Nextcloud_production_database');
   assert.equal(el.dir, 'auto');
   Object.defineProperty(el, 'scrollWidth', { value: 80 });
-  fit(el, 'Photos');
-  assert.equal(el.dir, '');
+  fit(el, 'Nextcloud user data');
+  assert.equal(el.cut, false);
+  assert.equal(el.dir, 'auto');
 });
 
 test('an error line is fitted like a name', () => {
