@@ -236,20 +236,36 @@ const SAME_NAME = {
     {
       MediaContainer: {
         Metadata: [
-          { type: 'movie', title: 'Arrival', sessionKey: '7', Session: { id: 'abc' }, Player: { title: 'Chrome' } },
-          { type: 'movie', title: 'Dune', sessionKey: '8', Session: { id: 'def' }, Player: { title: 'Chrome' } },
+          {
+            type: 'movie',
+            title: 'Arrival',
+            sessionKey: '7',
+            Session: { id: 'u4kq9z2mx7rc0pwd8yte' },
+            Player: { title: 'Chrome' },
+          },
+          {
+            type: 'movie',
+            title: 'Dune',
+            sessionKey: '8',
+            Session: { id: 'b6nj3h5vs1lf8gxa0qoc' },
+            Player: { title: 'Chrome' },
+          },
         ],
       },
     },
-    'abc',
+    'u4kq9z2mx7rc0pwd8yte',
   ],
   jellyfin: [
     { provider: 'jellyfin', jellyfinUrl: 'https://jf.example.com', jellyfinKey: 'k' },
     [
-      { Id: 's1', DeviceName: 'iPhone', NowPlayingItem: { Type: 'Movie', Name: 'Arrival' } },
-      { Id: 's2', DeviceName: 'iPhone', NowPlayingItem: { Type: 'Movie', Name: 'Dune' } },
+      {
+        Id: '3f9c2e1ab7d04c58a6e19b2d7f4c0e83',
+        DeviceName: 'iPhone',
+        NowPlayingItem: { Type: 'Movie', Name: 'Arrival' },
+      },
+      { Id: 'a81d6f0c4e2b4f97b3c5d9e1027f6a4b', DeviceName: 'iPhone', NowPlayingItem: { Type: 'Movie', Name: 'Dune' } },
     ],
-    's1',
+    '3f9c2e1ab7d04c58a6e19b2d7f4c0e83',
   ],
   navidrome: [
     { provider: 'navidrome', navidromeUrl: 'https://nd.example.com', navidromeUser: 'u', navidromePassword: 'p' },
