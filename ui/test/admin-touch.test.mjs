@@ -303,3 +303,15 @@ test('a notice leaves faster than it arrives', () => {
   assert.match(css, /#toast\{[^}]*transition:opacity calc\(var\(--t-reveal\) \* \.7\)/);
   assert.match(css, /#toast\.show\{[^}]*transition-duration:var\(--t-reveal\)/);
 });
+
+test('every colour swatch has a ring, so one the colour of its card still shows', () => {
+  assert.match(css, /\.cc-swatch\{[^}]*box-shadow:inset 0 0 0 1px var\(--icon-ring\)/);
+});
+
+test('a narrow edit view puts its title below Back and the actions', () => {
+  assert.match(css, /#dash-edit-view\{container-type:inline-size\}/);
+  assert.match(
+    css,
+    /@container \(max-width:560px\)\{#dash-edit-view > \.sec-hdr\{flex-wrap:wrap;[^}]*\}#dash-edit-view > \.sec-hdr > \.sec-title\{order:1;flex-basis:100%\}/,
+  );
+});
