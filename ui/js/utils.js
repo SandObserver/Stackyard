@@ -105,6 +105,20 @@ export const setUserText = (node, text) => {
   return node;
 };
 
+/** @param {boolean} address @returns {'ltr'|'auto'} */
+export const userDir = address => (address ? 'ltr' : 'auto');
+
+/* For a one-line box that truncates. A <bdi> inside it leaves the box's own
+   direction to the page, and a Latin name in a Persian page then loses its
+   head. The box's CSS must align it to the page edge.
+
+   @param {HTMLElement} node @param {string} text @param {boolean} [address] */
+export const setUserLine = (node, text, address = false) => {
+  node.dir = userDir(address);
+  node.textContent = text;
+  return node;
+};
+
 /** @type {WeakMap<Element, ReturnType<typeof setTimeout>>} */
 const liveTimers = new WeakMap();
 

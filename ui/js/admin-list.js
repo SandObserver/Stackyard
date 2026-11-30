@@ -11,7 +11,7 @@
    The filter and the collapsed folders are in admin-state.js, because the page
    reads and writes them too. */
 
-import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=caab3a7c';
+import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=a568f73f';
 import { listGroup } from '/js/admin-drag-logic.js?v=7033af1f';
 import {
   filterActive,
@@ -23,9 +23,9 @@ import {
   topLevelRows,
 } from '/js/admin-logic.js?v=81fd47cf';
 import { snapshotItems } from '/js/admin-save-logic.js?v=7f89b57e';
-import { announce, paintIcon, toast } from '/js/admin-shared.js?v=7cad06db';
+import { announce, paintIcon, toast } from '/js/admin-shared.js?v=4928bf11';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=f5eeaedf';
+import { sizeLabel } from '/js/admin-widget-form.js?v=0aae8a50';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
@@ -34,7 +34,7 @@ import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=bc10e843';
 import { EASE_IOS } from '/js/motion-curve.js?v=7fea8800';
 import { pageTheme } from '/js/palette.js?v=3fb8ae43';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
-import { clr, el, focusFirst, initial, isolate, qa, setUserText } from '/js/utils.js?v=457d9918';
+import { clr, el, focusFirst, initial, isolate, qa, setUserLine } from '/js/utils.js?v=a7d368f1';
 import { widgetGlyph } from '/js/widget-glyphs.js?v=9e3f946a';
 
 /** @type {{ openModal: (id: string|null) => void,
@@ -258,7 +258,9 @@ function mkRow(item, { indent = false, childIdx = null, folderId = null, top = {
         : 'rotate(-90deg)'
       : 'rotate(0deg)';
     chevron.id = 'chev-' + item.id;
-    nm.append(chevron, setUserText(document.createElement('span'), item.label));
+    const txt = document.createElement('span');
+    txt.className = 'rnm-txt';
+    nm.append(chevron, setUserLine(txt, item.label));
     nm.onclick = e => {
       e.stopPropagation();
       if (collapsedFolders.has(item.id)) {
@@ -276,7 +278,7 @@ function mkRow(item, { indent = false, childIdx = null, folderId = null, top = {
       if (animate) turnFrom(document.getElementById('chev-' + item.id), chevron.style.transform);
     };
   } else {
-    setUserText(nm, item.label || item.id);
+    setUserLine(nm, item.label || item.id);
   }
   const mt = document.createElement('div');
   mt.className = 'rmt';

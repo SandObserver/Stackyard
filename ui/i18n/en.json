@@ -483,7 +483,10 @@
     "clearPassword": "The stored password is deleted. Turning protection back on needs a new one.",
     "clearPasswordTitle": "Turn Off Password Protection?",
     "turnOff": "Turn Off",
-    "changePasswordTitle": "Change Password?"
+    "changePasswordTitle": "Change Password?",
+    "discardTitle": "Discard Changes?",
+    "discard": "Discard",
+    "keepEditing": "Keep Editing"
   },
   "list": {
     "matchCount_one": "{count} match",

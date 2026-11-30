@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=34b047fa';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=080dcac6';
+} from '/js/admin-app-form.js?v=893f04d1';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=3cdfe42f';
 import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=930402ac';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=5c84c074';
 import {
   applyEdit,
   buildAppItem,
@@ -29,9 +29,9 @@ import {
   showFieldError,
   swapContent,
   toast,
-} from '/js/admin-shared.js?v=7cad06db';
+} from '/js/admin-shared.js?v=4928bf11';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=f5eeaedf';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=0aae8a50';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=7a1f7e8e';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
@@ -40,7 +40,7 @@ import { animateIcon } from '/js/icon-motion.js?v=1b661278';
 import { iconSvg } from '/js/icon-set.js?v=da154c4a';
 import { clampName } from '/js/limits.js?v=bc10e843';
 import { confirmText, openModal as openDialog } from '/js/modal.js?v=93d3e755';
-import { clr, el, focusFirst, initial, inp, isolate, q, qa, setUserText } from '/js/utils.js?v=457d9918';
+import { clr, el, focusFirst, initial, inp, isolate, q, qa, setUserText } from '/js/utils.js?v=a7d368f1';
 
 /** @typedef {{ saveOrRevert: (before: any[], done?: string|false) => Promise<boolean> }} EditorPage */
 
@@ -48,6 +48,55 @@ import { clr, el, focusFirst, initial, inp, isolate, q, qa, setUserText } from '
 let _page = { saveOrRevert: async () => false };
 
 let _keyboardPress = false;
+
+/** @type {string|null} */
+let _baseline = null;
+
+/** Everything the open form would save. Reads only; never marks a field. */
+function formSnapshot() {
+  const body = el('ev-body');
+  const auto = state.ctype === 'widget' ? state._autoForm : null;
+  const controls = qa('input,select,textarea', body)
+    .filter(n => !auto?.root.contains(n))
+    .map(n => {
+      const c = /** @type {HTMLInputElement} */ (n);
+      return c.type === 'checkbox' || c.type === 'radio' ? c.checked : c.value;
+    });
+  return JSON.stringify([
+    controls,
+    state.ctype,
+    state.siurl,
+    state.scol,
+    state.spaths,
+    state.slabels,
+    state._wtype,
+    state._wsize,
+    state._wlabel,
+    state._iframeOpts,
+    state._customUrl,
+    auto ? auto.getValues() : null,
+    state.ctype === 'folder' ? (state._folderApps?.getValue() ?? null) : null,
+    state.ctype === 'app' ? (state._pveGuest?.getValue() ?? null) : null,
+  ]);
+}
+
+export function editorDirty() {
+  return _baseline != null && !el('dash-edit-view').classList.contains('d-none') && formSnapshot() !== _baseline;
+}
+
+async function leaveEditor() {
+  if (editorDirty()) {
+    const discard = await confirmText({
+      title: t('confirm.discardTitle'),
+      confirmLabel: t('confirm.discard'),
+      cancelLabel: t('confirm.keepEditing'),
+      destructive: true,
+      irreversible: true,
+    });
+    if (!discard) return;
+  }
+  closeEditor();
+}
 
 /** Track whether the last click came from a keyboard. The listener runs in
     the capture phase, before the click handler that opens the editor.
@@ -152,6 +201,7 @@ function renderEditBody(focusKind) {
     const tile = focusKind ? q(`.tile-opt[data-ctype="${focusKind}"] input`, body) : null;
     focusFirst(tile, ...qa('input,select,textarea,button', body));
   }, 50);
+  _baseline = formSnapshot();
 }
 
 /** Open the editor for an item, or for a new one when `id` is null.
@@ -226,7 +276,7 @@ export function openEditor(id) {
     saveBtn.onclick = busyPress(saveBtn, () => saveItem(item));
   }
   const backBtn = el('ev-back');
-  if (backBtn) backBtn.onclick = () => closeEditor();
+  if (backBtn) backBtn.onclick = () => leaveEditor();
 
   state._evItem = item;
   state._evIsEdit = isEdit;
@@ -260,6 +310,7 @@ async function deleteItem(item) {
 
 /** @param {string|null} [focusId] the item whose row takes focus */
 function closeEditor(focusId = state.eid) {
+  _baseline = null;
   showListView(focusId);
   state.eid = null;
   state._wtype = 'custom';

@@ -68,6 +68,15 @@ export function saveBootHint(hint) {
   } catch {}
 }
 
+/** The language the last good load used, or English. @returns {string} */
+export function bootHintLang() {
+  try {
+    const lang = JSON.parse(localStorage.getItem(BOOT_HINT_STORE) || '{}').lang;
+    if (typeof lang === 'string' && lang) return lang;
+  } catch {}
+  return 'en';
+}
+
 const WALLPAPER_MAX_PX = 2880;
 
 /** @param {string} url

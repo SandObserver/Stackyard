@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  bootHintLang,
   loadWallpaper,
   readWallpaperCache,
   saveBootHint,
@@ -166,4 +167,22 @@ test('a hint keeps the fields it does not name, under the key the early script r
   const early = fs.readFileSync(new URL('../js/boot-hints.js', import.meta.url), 'utf8');
   assert.ok(early.includes("localStorage.getItem('sy-boot')"));
   assert.doesNotMatch(early, /--bg-image|innerHTML|appendChild/, 'a hint may not paint a stored photo or layout');
+});
+
+test('a failed load reads the language the last good load saved', t => {
+  const store = new Map();
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+  });
+  t.after(() => {
+    if (was) Object.defineProperty(globalThis, 'localStorage', was);
+    else delete globalThis.localStorage;
+  });
+  assert.equal(bootHintLang(), 'en');
+  saveBootHint({ lang: 'fa' });
+  assert.equal(bootHintLang(), 'fa');
+  store.set('sy-boot', '{');
+  assert.equal(bootHintLang(), 'en', 'a damaged hint falls back to English');
 });

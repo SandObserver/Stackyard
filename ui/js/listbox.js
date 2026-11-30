@@ -10,7 +10,7 @@ import { nextActiveIndex, singleChoice } from '/js/admin-logic.js?v=81fd47cf';
 import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=eb6cc81c';
 import { formatList } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
-import { qa } from '/js/utils.js?v=457d9918';
+import { qa } from '/js/utils.js?v=a7d368f1';
 import { iconSvg } from '/js/icon-set.js?v=da154c4a';
 
 const CHEV = iconSvg('chevrons', 22, 'solid', 'dd-chev');
@@ -75,6 +75,27 @@ export function dropNextClick(area) {
   };
   document.addEventListener('click', block, true);
   setTimeout(stop, CLICK_WINDOW_MS);
+}
+
+/** How long the rest of a double-click can follow a pick. */
+const MULTI_CLICK_MS = 1000;
+
+const MULTI_CLICK_EVENTS = ['mousedown', 'mouseup', 'click', 'dblclick'];
+
+/** Drops the second press of a double-click on an option. The list has closed
+    by then, so that press would act on whatever lies under it. */
+export function dropMultiClick() {
+  const stop = () => {
+    clearTimeout(timer);
+    for (const type of MULTI_CLICK_EVENTS) window.removeEventListener(type, block, true);
+  };
+  const block = (/** @type {MouseEvent} */ e) => {
+    if (e.detail < 2) return stop();
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  for (const type of MULTI_CLICK_EVENTS) window.addEventListener(type, block, true);
+  const timer = setTimeout(stop, MULTI_CLICK_MS);
 }
 
 /** Builds a picker and returns it with its own small API.
@@ -325,9 +346,11 @@ export function createListbox(
       paint();
       setActive(keep);
     } else {
+      const same = chosen.size === 1 && chosen.has(val);
       chosen = new Set([val]);
       paint();
       close({ focusBtn: true, instant });
+      if (same) return;
     }
     onChange?.(getValue());
     if (!btn.isConnected && btn.id) document.getElementById(btn.id)?.focus();
@@ -400,7 +423,9 @@ export function createListbox(
   });
   list.addEventListener('click', e => {
     const li = /** @type {HTMLElement} */ (e.target).closest('li[role="option"]');
-    if (li) commit(/** @type {HTMLElement} */ (li));
+    if (!li) return;
+    if (!multiple && e.detail > 0) dropMultiClick();
+    commit(/** @type {HTMLElement} */ (li));
   });
   list.addEventListener('keydown', e => {
     const o = items();
