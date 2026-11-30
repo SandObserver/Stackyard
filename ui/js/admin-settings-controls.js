@@ -1,4 +1,4 @@
-import { wirePasswordStrength } from '/js/admin-auth.js?v=1df918bd';
+import { wirePasswordStrength } from '/js/admin-auth.js?v=a7e92c8e';
 import {
   applyHealthChecks,
   saveLabelsMode,
@@ -7,7 +7,7 @@ import {
   showWallpaperFile,
   wireProxmox,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=aec91e91';
+} from '/js/admin-settings.js?v=9f95d4c0';
 import {
   apiPost,
   apiUpload,
@@ -17,10 +17,10 @@ import {
   reveal,
   showFieldError,
   toast,
-} from '/js/admin-shared.js?v=67ca38c1';
+} from '/js/admin-shared.js?v=51b31e11';
 import { LANGUAGES, t } from '/js/i18n.js?v=82ba9da2';
-import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=bc10e843';
-import { createListbox } from '/js/listbox.js?v=8704c369';
+import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=ec76ba0c';
+import { createListbox } from '/js/listbox.js?v=afa47329';
 import { passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
 import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=58744625';
 import {

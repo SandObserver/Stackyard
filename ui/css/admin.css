@@ -165,7 +165,7 @@ html:has(dialog:modal){overflow:hidden}
 button,a,[role="button"]{touch-action:manipulation}
 
 /* ── Outer: wallpaper shows here, panel centered ── */
-.nl,.mtab,.btn,.chip,.row-btn,.row-dd-btn,.tile-opt,.rord,.segr-opt,.tog,.fp-row,.rmove-btn,.ract-edit,.ev-back,.m-back,.row-link,.row.drow,.row-dd-list [role="option"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nl,.mtab,.btn,.chip,.row-btn,.row-dd-btn,.tile-opt,.rord,.segr-opt,.tog,.fp-row,.rmove-btn,.ract-edit,.ev-back,.m-back,.row-link,.row.drow,.row-dd-list [role="option"],.fp-add,.albl-add,.kv-add,.kv-del,.grp-hdr-rm,.albl-move,.toast-act,.ipr,.st-act,.login-btn,.wcf-add-row,button.rnm{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .adm-outer{min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;padding:var(--sp-44) 0}
 
 /* ── Panel card ── */
@@ -732,10 +732,10 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible{outline:2px s
 .pw-hint{font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote);color:var(--dm);margin-top:var(--sp-4);min-height:16px;padding-inline:var(--sp-16)}
 
 /* ── Toast ── */
-#toast{position:fixed;bottom:24px;inset-inline-end:max(24px,var(--safe-left),var(--safe-right));background:var(--glass-bg);backdrop-filter:blur(32px) saturate(180%);border:0.5px solid var(--glass-rim);border-radius:var(--sy-radius-group);display:flex;align-items:flex-start;gap:var(--sp-10);padding-block:14px;padding-inline:18px var(--sp-12);font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline);color:var(--tx);box-shadow:var(--shadow-pop);opacity:0;transform:translateY(8px);transition:opacity var(--t-reveal) var(--ease-reveal),transform var(--t-reveal) var(--ease-reveal);pointer-events:none;z-index:9999;max-width:min(320px,calc(100vw - 48px))}
+#toast{position:fixed;bottom:24px;inset-inline-end:max(24px,var(--safe-left),var(--safe-right));background:var(--glass-bg);backdrop-filter:blur(32px) saturate(180%);border:0.5px solid var(--glass-rim);border-radius:var(--sy-radius-group);display:flex;align-items:flex-start;gap:var(--sp-10);padding-block:14px;padding-inline:18px var(--sp-12);font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline);color:var(--tx);box-shadow:var(--shadow-pop);opacity:0;transform:translateY(8px);transition:opacity calc(var(--t-reveal) * .7) var(--ease-reveal),transform calc(var(--t-reveal) * .7) var(--ease-reveal);pointer-events:none;z-index:9999;max-width:min(320px,calc(100vw - 48px))}
 /* Only the shown toast takes pointer events. A hidden one would swallow a
    click. */
-#toast.show{opacity:1;transform:translateY(0);pointer-events:auto;cursor:pointer;-webkit-user-select:text;user-select:text}
+#toast.show{opacity:1;transform:translateY(0);transition-duration:var(--t-reveal);pointer-events:auto;cursor:pointer;-webkit-user-select:text;user-select:text}
 #toast.show:active{opacity:var(--press-dim)}
 .toast-ico{flex-shrink:0;display:grid;color:var(--gn)}
 #toast.err .toast-ico{color:var(--rd)}

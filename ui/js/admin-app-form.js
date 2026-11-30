@@ -1,4 +1,4 @@
-import { renderColorControl } from '/js/admin-color-control.js?v=0af44c97';
+import { renderColorControl } from '/js/admin-color-control.js?v=31495463';
 import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=98a82d49';
 import {
   clearsStoredSecret,
@@ -31,7 +31,7 @@ import {
   syncRequiredLegend,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=67ca38c1';
+} from '/js/admin-shared.js?v=51b31e11';
 import { activityAuth, activityHasAuth, POLL_MAX, POLL_MIN } from '/js/admin-save-logic.js?v=7f89b57e';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BADGE_DEFAULT, MAX_LABELS } from '/js/badge-logic.js?v=7a1f7e8e';
@@ -48,9 +48,9 @@ import {
   splitIconRef,
   throughServer,
 } from '/js/icons.js?v=76c29d43';
-import { DOCK_MAX, ICON_MAX_BYTES } from '/js/limits.js?v=bc10e843';
-import { createListbox } from '/js/listbox.js?v=8704c369';
-import { slideBlock } from '/js/modal.js?v=be21e50c';
+import { DOCK_MAX, ICON_MAX_BYTES, URL_MAX } from '/js/limits.js?v=ec76ba0c';
+import { createListbox } from '/js/listbox.js?v=afa47329';
+import { slideBlock } from '/js/modal.js?v=201d683f';
 import { clr, el, focusFirst, initial, inp as inpById, isolate, qa, qi, q as qSel, tgt } from '/js/utils.js?v=a7d368f1';
 
 export function buildFolderForm(body, item) {
@@ -226,7 +226,7 @@ export function buildAppForm(body, item) {
           <div id="auth-sub" class="reveal${hasAuth ? ' open' : ''}"><div class="reveal-in">
             <div class="row kv-hdr"><span class="rl">${t('app.signIn')}</span></div>
             ${ier('ie-buser', t('app.username'), 'f-buser', login?.username, t('common.notSet'))}
-            <div class="row ie-row" id="ie-bpass"><span class="rl">${t('app.password')}</span><span class="rv is-ph">${login?.passwordSet ? t('common.configured') : t('common.notSet')}</span><input id="f-bpass" type="password" autocomplete="new-password" class="d-none"><button class="pe" type="button">${raw(PE_SVG)}</button></div>
+            <div class="row ie-row" id="ie-bpass"><span class="rl">${t('app.password')}</span><span class="rv is-ph">${login?.passwordSet ? t('common.configured') : t('common.notSet')}</span><input id="f-bpass" type="password" autocomplete="new-password" data-1p-ignore data-lpignore="true" class="d-none"><button class="pe" type="button">${raw(PE_SVG)}</button></div>
             <div class="row kv-hdr"><span class="rl">${t('app.addToUrl')} <span class="rl-sub">${t('app.queryParams')}</span></span></div>
             <div id="bpar-rows" class="kv-rows"></div>
             <div class="row kv-hdr"><span class="rl">${t('app.addToHeader')}</span></div>
@@ -276,6 +276,12 @@ export function buildAppForm(body, item) {
   initInlineEdit('ie-static-label', 'f-static-label', { placeholder: t('app.labelPh') });
   initInlineEdit('ie-burl', 'f-burl', { placeholder: t('app.apiUrlPh'), onCommit: warnUrlLogin, plain: true });
   initInlineEdit('ie-buser', 'f-buser', { placeholder: t('common.notSet'), plain: true });
+  for (const id of ['f-href', 'hc-ping', 'f-burl']) {
+    const field = inpById(id);
+    if (!field) continue;
+    field.setAttribute('inputmode', 'url');
+    field.maxLength = URL_MAX;
+  }
   const passSet = !!login?.passwordSet;
   const passRow = el('ie-bpass');
   const passInp = inpById('f-bpass');

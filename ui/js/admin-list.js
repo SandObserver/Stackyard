@@ -11,7 +11,7 @@
    The filter and the collapsed folders are in admin-state.js, because the page
    reads and writes them too. */
 
-import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=a568f73f';
+import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=d6dd1664';
 import { listGroup } from '/js/admin-drag-logic.js?v=7033af1f';
 import {
   filterActive,
@@ -23,14 +23,14 @@ import {
   topLevelRows,
 } from '/js/admin-logic.js?v=81fd47cf';
 import { snapshotItems } from '/js/admin-save-logic.js?v=7f89b57e';
-import { announce, paintIcon, toast } from '/js/admin-shared.js?v=67ca38c1';
+import { announce, paintIcon, toast } from '/js/admin-shared.js?v=51b31e11';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=b94bbd81';
+import { sizeLabel } from '/js/admin-widget-form.js?v=ac3c3e77';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { iconSvg } from '/js/icon-set.js?v=da154c4a';
-import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=bc10e843';
+import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=ec76ba0c';
 import { EASE_IOS } from '/js/motion-curve.js?v=7fea8800';
 import { pageTheme } from '/js/palette.js?v=3fb8ae43';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
@@ -50,6 +50,10 @@ let _page = {
     @param {typeof _page} page @returns {void} */
 export function initList(page) {
   _page = page;
+  el('al')?.addEventListener('pointerover', e => {
+    const n = /** @type {HTMLElement|null} */ (/** @type {Element} */ (e.target).closest?.('.rnm-txt,.rnm,.rmt'));
+    if (n) n.title = n.scrollWidth > n.clientWidth ? (n.textContent ?? '') : '';
+  });
   initDrag(
     page.save,
     () => toast(t('app.dockFull', { max: formatNumber(DOCK_MAX) })),

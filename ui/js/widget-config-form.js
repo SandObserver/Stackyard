@@ -13,9 +13,9 @@ import {
   REQ_MARKS_CHANGED,
   reveal,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=67ca38c1';
-import { createListbox } from '/js/listbox.js?v=8704c369';
-import { renderColorControl } from '/js/admin-color-control.js?v=0af44c97';
+} from '/js/admin-shared.js?v=51b31e11';
+import { createListbox } from '/js/listbox.js?v=afa47329';
+import { renderColorControl } from '/js/admin-color-control.js?v=31495463';
 import {
   seedCarried,
   applyOptionSet,
@@ -28,8 +28,8 @@ import { optionsErrorAdvice, TONE } from '/js/admin-error.js?v=98a82d49';
 import { qi } from '/js/utils.js?v=a7d368f1';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { SAVED_ROW } from '/js/saved-row.js?v=44039df6';
-import { visibleFieldFlags } from '/js/widget-types.js?v=66b4b73d';
-import { slideBlock } from '/js/modal.js?v=be21e50c';
+import { visibleFieldFlags } from '/js/widget-types.js?v=be787ce9';
+import { slideBlock } from '/js/modal.js?v=201d683f';
 
 /* A counter, not randomness. Six base-36 characters collide plausibly over a
    long session, and an id that changes per run cannot be asserted on. */
@@ -64,6 +64,7 @@ function _ieRow(field, value, inputType) {
     html`<span class="rl">${field.label}${_tag(field)}</span><span class="rv${has ? '' : ' is-ph'}">${has ? value : ph}</span><input class="row-inp d-none" type="${inputType}" autocomplete="off"${_ariaRequired(!field.optional)} value="${has ? value : field.default != null ? field.default : ''}"><button class="pe" type="button" aria-label="${t('common.editNamed', { name: field.label })}">${raw(PE_SVG)}</button>`,
   );
   const inp = qi('.row-inp', row);
+  if (inputType === 'number') inp.setAttribute('inputmode', 'decimal');
   wireInlineEdit(row, inp, {
     type: inputType,
     placeholder: ph,
@@ -98,7 +99,7 @@ function _secret(field, isSet, typed) {
   const carried = typeof typed === 'string' && typed.trim() !== '';
   setHtml(
     row,
-    html`<span class="rl">${field.label}${_tag(field)}</span><span class="rv is-ph">${carried ? t('widgetCfg.newValueSet') : display}</span><input class="row-inp d-none" type="password" autocomplete="new-password"${_ariaRequired(!field.optional && !isSet)}><button class="pe" type="button" aria-label="${t('common.editNamed', { name: field.label })}">${raw(PE_SVG)}</button>`,
+    html`<span class="rl">${field.label}${_tag(field)}</span><span class="rv is-ph">${carried ? t('widgetCfg.newValueSet') : display}</span><input class="row-inp d-none" type="password" data-1p-ignore data-lpignore="true" autocomplete="new-password"${_ariaRequired(!field.optional && !isSet)}><button class="pe" type="button" aria-label="${t('common.editNamed', { name: field.label })}">${raw(PE_SVG)}</button>`,
   );
   const inp = qi('.row-inp', row);
   if (carried) inp.value = typed;

@@ -205,13 +205,16 @@ export function createListbox(
     const vh = visualViewport?.height ?? window.innerHeight;
     const vw = visualViewport?.width ?? window.innerWidth;
     const gap = 4;
+    const cs = globalThis.getComputedStyle?.(document.documentElement);
+    /** @param {string} side */
+    const edge = side => Math.max(8, parseFloat(cs?.getPropertyValue(`--safe-${side}`) ?? '') || 0);
     let top = r.bottom + gap;
-    if (top + pr.height > vh - 8) {
-      top = Math.max(8, r.top - gap - pr.height);
+    if (top + pr.height > vh - edge('bottom')) {
+      top = Math.max(edge('top'), r.top - gap - pr.height);
     }
     const rtl = (document.documentElement.getAttribute('dir') || 'ltr') === 'rtl';
     let left = rtl ? r.left : r.right - pr.width;
-    left = Math.min(Math.max(8, left), vw - pr.width - 8);
+    left = Math.min(Math.max(edge('left'), left), vw - pr.width - edge('right'));
     list.style.top = `${Math.round(top)}px`;
     list.style.left = `${Math.round(left)}px`;
     fromButton(r, top, left, pr);
