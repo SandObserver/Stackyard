@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On phones, Back, Delete and Save stay pinned above the item editor while the
   form scrolls.
 
+- The setup code field offers one-time code autofill and capital letters on
+  phones.
+
+- Settings fields show the Done key, and number and address fields open the
+  matching keyboard.
+
+- The delete confirmation puts the first focus on Cancel.
+
 ### Fixed
 
 - Name the credentials to enter again after restoring a backup on a new install.
@@ -87,6 +95,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The status bar of a Home Screen install no longer changes colour when the
   sign-in screen opens.
+
+- Screen readers announce an error in a Settings prompt.
+
+- Password managers can update the saved password after it changes in Settings.
+
+- Settings menus stay clear of the notch and the home indicator in a Home Screen
+  install.
 
 ## [1.25.0] - 2026-11-28
 
