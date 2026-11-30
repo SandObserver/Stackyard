@@ -8,7 +8,7 @@ import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { iconSvg } from '/js/icon-set.js?v=da154c4a';
 import { iconChain } from '/js/icons.js?v=76c29d43';
-import { slideBlock } from '/js/modal.js?v=be21e50c';
+import { slideBlock } from '/js/modal.js?v=201d683f';
 import { EASE_IOS } from '/js/motion-curve.js?v=7fea8800';
 import { el, isolate, plainInput, q, qa, userDir } from '/js/utils.js?v=a7d368f1';
 
@@ -854,6 +854,7 @@ export function wireInlineEdit(
   inp.type = type;
   inp.placeholder = ph();
   inp.className = 'row-inp';
+  inp.setAttribute('enterkeyhint', 'done');
   inp.dir = userDir(plain);
   const syncDir = () => {
     valEl.dir = userDir(plain && !valEl.classList.contains('is-ph'));

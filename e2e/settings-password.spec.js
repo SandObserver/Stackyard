@@ -82,11 +82,24 @@ test('a first password asks for the setup code, and a wrong code keeps the dialo
   await page.route('**/api/auth/toggle', route => route.fulfill({ json: { ok: true } }));
   await setInlineRow(page, 'ie-pw', 'sec-pw', NEW);
   await setInlineRow(page, 'ie-pw2', 'sec-pw2', NEW);
+  await page.evaluate(() => {
+    const form = /** @type {HTMLFormElement} */ (document.getElementById('sec-pw-form'));
+    form.addEventListener('submit', () => {
+      /** @type {any} */ (window).submitted = /** @type {HTMLInputElement} */ (
+        form.elements.namedItem('password')
+      ).value;
+    });
+  });
   await page.locator('#srv-save').click();
 
   const prompt = page.locator('dialog.dlg-box');
   const field = prompt.getByLabel('Setup code');
   await expect(field).toBeFocused();
+  await expect(field).toHaveAttribute('autocomplete', 'one-time-code');
+  await expect(field).toHaveAttribute('autocapitalize', 'characters');
+  await expect(field).toHaveAttribute('autocorrect', 'off');
+  await expect(field).toHaveAttribute('enterkeyhint', 'done');
+  await expect(prompt.locator('.dlg-err')).toHaveAttribute('role', 'alert');
   await expect(prompt).toContainText('Enter the setup code from the container log.');
   await field.fill('WRONG-CODE');
   await prompt.getByRole('button', { name: 'Save' }).click();
@@ -100,4 +113,8 @@ test('a first password asks for the setup code, and a wrong code keeps the dialo
   await expect(prompt).toHaveCount(0);
   expect(bodies.map(b => b.code)).toEqual(['WRONG-CODE', 'ABCD-EFGH']);
   expect(bodies[1].password).toBe(NEW);
+  expect(await page.evaluate(() => /** @type {any} */ (window).submitted), 'a password manager sees no submit').toBe(
+    NEW,
+  );
+  await expect(page).toHaveURL(/\/admin\/$/);
 });

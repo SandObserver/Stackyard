@@ -276,3 +276,30 @@ test('the sign-in screen keeps the Home Screen status bar steady', () => {
   assert.match(css, /\.login-screen::before\{[^}]*backdrop-filter:blur\(8px\)/);
   assert.match(css, /html\.is-mobile \.top-edge\{[^}]*height:11px;z-index:2147483647;[^}]*background-clip:text\}/);
 });
+
+test('no text button in Settings can be selected with a long press', () => {
+  const rule = css.match(/([^{}]+)\{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none\}/);
+  assert.ok(rule, 'the no-select rule is gone');
+  const listed = rule[1].split(',').map(s => s.trim());
+  for (const sel of [
+    '.fp-add',
+    '.albl-add',
+    '.kv-add',
+    '.kv-del',
+    '.grp-hdr-rm',
+    '.albl-move',
+    '.toast-act',
+    '.ipr',
+    '.st-act',
+    '.login-btn',
+    '.wcf-add-row',
+    'button.rnm',
+  ]) {
+    assert.ok(listed.includes(sel), `${sel} can be long-press selected`);
+  }
+});
+
+test('a notice leaves faster than it arrives', () => {
+  assert.match(css, /#toast\{[^}]*transition:opacity calc\(var\(--t-reveal\) \* \.7\)/);
+  assert.match(css, /#toast\.show\{[^}]*transition-duration:var\(--t-reveal\)/);
+});

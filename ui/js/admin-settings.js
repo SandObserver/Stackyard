@@ -1,4 +1,4 @@
-import { renderColorControl } from '/js/admin-color-control.js?v=0af44c97';
+import { renderColorControl } from '/js/admin-color-control.js?v=31495463';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=98a82d49';
 import {
   BLOCK,
@@ -37,7 +37,7 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=67ca38c1';
+} from '/js/admin-shared.js?v=51b31e11';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BACKDROP } from '/js/background.js?v=1ef87ccd';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
@@ -49,7 +49,7 @@ import {
   parseHostList,
 } from '/js/host-names.js?v=98bf44d7';
 import { t } from '/js/i18n.js?v=82ba9da2';
-import { confirmText, promptModal } from '/js/modal.js?v=be21e50c';
+import { confirmText, promptModal } from '/js/modal.js?v=201d683f';
 import { contextWords, passwordMeter, passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
 import { setRevealed } from '/js/password-reveal.js?v=58744625';
 import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=a7d368f1';
@@ -509,6 +509,8 @@ export function wireUnsplashKey() {
   const keyInp = document.createElement('input');
   keyInp.id = 'bg-apikey-inp';
   keyInp.autocomplete = 'new-password';
+  keyInp.dataset['1pIgnore'] = '';
+  keyInp.dataset.lpignore = 'true';
   document.body.appendChild(keyInp);
   const row = el('ie-apikey');
   if (!row) return;
@@ -759,6 +761,7 @@ async function saveServer() {
       title: t('hostBlock.setupTitle'),
       text: t('hostBlock.setupHelp'),
       label: t('hostBlock.code'),
+      code: true,
       confirmLabel: t('common.save'),
       cancelLabel: t('common.cancel'),
       submit: async code => {
@@ -845,6 +848,8 @@ async function writeServer({ enabled, pw, currentPassword, code, allowedHosts })
     if (shouldWritePassword({ enabled, newPassword: pw })) {
       await apiPost('/api/auth/set-password', { password: pw, currentPassword, code });
       passwordWritten = true;
+      /* Keep before the fields clear. Password managers read them on submit. */
+      /** @type {HTMLFormElement|null} */ (el('sec-pw-form'))?.requestSubmit();
       clearNewPassword();
       const pwEl = inp('sec-pw');
       if (pwEl) pwEl.placeholder = `●●●●●●●●●● (${t('common.configured')})`;

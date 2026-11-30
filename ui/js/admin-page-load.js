@@ -1,9 +1,9 @@
-import { initAboutLogo, initVersion } from '/js/admin-about.js?v=be20e50f';
-import { render } from '/js/admin-list.js?v=16cd15f6';
-import { titleSettingsPage } from '/js/admin-nav.js?v=025d2885';
-import { loadSettings } from '/js/admin-settings.js?v=aec91e91';
-import { syncPickerLabels } from '/js/admin-settings-controls.js?v=35d94bdf';
-import { apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=67ca38c1';
+import { initAboutLogo, initVersion } from '/js/admin-about.js?v=0ac5ea3c';
+import { render } from '/js/admin-list.js?v=a1d621ca';
+import { titleSettingsPage } from '/js/admin-nav.js?v=f3a0a7c4';
+import { loadSettings } from '/js/admin-settings.js?v=9f95d4c0';
+import { syncPickerLabels } from '/js/admin-settings-controls.js?v=bbe2f6fe';
+import { apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=51b31e11';
 import { collapsedFolders, state } from '/js/admin-state.js?v=064b9b85';
 import { applyBackground, firstViewWait, rememberBackground, resolveBackground } from '/js/background.js?v=1ef87ccd';
 import { html, setHtml } from '/js/html.js?v=48f9dc21';

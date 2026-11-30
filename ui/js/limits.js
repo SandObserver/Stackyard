@@ -5,6 +5,8 @@ export const DOCK_MAX = 4;
 
 export const NAME_MAX = 64;
 
+export const URL_MAX = 2048;
+
 export const ITEMS_MAX = 5000;
 
 export const DEFAULT_WIDGET_SIZE = 'medium';

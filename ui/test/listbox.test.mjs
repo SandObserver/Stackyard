@@ -218,6 +218,26 @@ test('the outside-press and scroll listeners last only while the menu is open', 
   );
 });
 
+test('the list keeps clear of the notch and the home indicator in a Home Screen install', () => {
+  const was = globalThis.getComputedStyle;
+  const insets = { '--safe-top': '59px', '--safe-bottom': '34px', '--safe-left': '0px', '--safe-right': '0px' };
+  globalThis.getComputedStyle = /** @type {any} */ (() => ({ getPropertyValue: k => insets[k] ?? '' }));
+  try {
+    const low = picker();
+    placeBox(low, { button: { top: 620, left: 600, width: 120, height: 36 }, list: { width: 200, height: 120 } });
+    key(low.button, 'ArrowDown');
+    assert.equal(low.list.style.top, '496px', 'a list that would reach the home indicator flips up');
+    key(low.list, 'Escape');
+    const high = picker();
+    placeBox(high, { button: { top: 70, left: 600, width: 120, height: 36 }, list: { width: 200, height: 760 } });
+    key(high.button, 'ArrowDown');
+    assert.equal(high.list.style.top, '59px', 'a list flipped up stops at the notch');
+    key(high.list, 'Escape');
+  } finally {
+    globalThis.getComputedStyle = was;
+  }
+});
+
 test('the anchored list flips up and stays inside the viewport, aligned to the trailing edge', () => {
   const below = picker();
   placeBox(below, { button: { top: 100, left: 20, width: 120, height: 36 }, list: { width: 200, height: 120 } });
@@ -440,6 +460,6 @@ test('drop-down width limit does not use a percentage of its own wrapper', () =>
 test('an option label cannot be selected', () => {
   assert.match(
     css,
-    /,\.row-dd-list \[role="option"\]\{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none\}/,
+    /,\.row-dd-list \[role="option"\],[^{]*\{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none\}/,
   );
 });
