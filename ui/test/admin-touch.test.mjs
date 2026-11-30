@@ -242,3 +242,37 @@ test('a folder chevron turns from its old angle after the list is rebuilt', () =
     /chevron\.style\.transform = from;\s*void chevron\.offsetWidth;\s*chevron\.style\.transform = to;/,
   );
 });
+
+/* The (pointer:coarse) block, braces balanced. */
+function coarseBlock(src) {
+  const start = src.indexOf('@media (pointer:coarse) {');
+  let depth = 0;
+  for (let i = src.indexOf('{', start); i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    if (src[i] === '}' && --depth === 0) return src.slice(start, i + 1);
+  }
+  return '';
+}
+
+test('every small control in Settings gets a 44pt tap area on a touch screen', () => {
+  const block = coarseBlock(css);
+  assert.ok(block.length > 200, 'the touch block was not found');
+  assert.match(block, /\.ipr,\.fp-add,\.albl-add \{ min-height:44px; \}/);
+  assert.match(block, /\.dlg-choice \{ min-height:44px; \}/);
+  assert.match(block, /\.st-act::after \{[^}]*min-width:44px; height:44px;/);
+  assert.match(block, /\.cc-swatch::before \{[^}]*inset:-5px;/, 'a 34pt swatch needs 5pt around it');
+});
+
+test('the phone edit view keeps Back, Delete and Save pinned above the form', () => {
+  assert.match(css, /html\.is-mobile #dash-edit-view > \.sec-hdr\{position:sticky;top:0;/);
+  assert.match(css, /html\.is-mobile #dash-edit-view > \.sec-hdr\{[^}]*mask-image:linear-gradient/);
+});
+
+test('the sign-in screen keeps the Home Screen status bar steady', () => {
+  const html = read('admin/index.html');
+  assert.match(html, /<dialog id="login-screen"[^>]*>\s*<div class="top-edge" aria-hidden="true"><\/div>/);
+  const dialog = css.match(/\.login-screen\{[^}]*\}/)?.[0] ?? '';
+  assert.doesNotMatch(dialog, /backdrop-filter/, 'a filter on the dialog hides its strip from iOS');
+  assert.match(css, /\.login-screen::before\{[^}]*backdrop-filter:blur\(8px\)/);
+  assert.match(css, /html\.is-mobile \.top-edge\{[^}]*height:11px;z-index:2147483647;[^}]*background-clip:text\}/);
+});

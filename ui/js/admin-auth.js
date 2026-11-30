@@ -1,10 +1,11 @@
-import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=4928bf11';
+import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=67ca38c1';
 import { initI18n, t } from '/js/i18n.js?v=82ba9da2';
 import { loginErrorAdvice } from '/js/admin-error.js?v=98a82d49';
 import { passwordMeter, contextWords, meterColor } from '/js/password-policy.js?v=e16ebd1a';
 import { el, inp as inpById, qa, setLiveText } from '/js/utils.js?v=a7d368f1';
-import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=3c32872a';
+import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=89961a65';
 import { fillUsernames, setRevealed, wireReveal } from '/js/password-reveal.js?v=58744625';
+import { trackKeyboard } from '/js/keyboard-inset.js?v=04c6fe98';
 
 export async function checkAuth(onLogin) {
   try {
@@ -37,6 +38,8 @@ export function requireLogin() {
 /** @type {HTMLElement|null} */
 let focusBefore = null;
 let revealWired = false;
+/** @type {(() => void)|null} */
+let stopKeyboard = null;
 
 function showLoginScreen(onLogin) {
   const s = /** @type {HTMLDialogElement|null} */ (el('login-screen'));
@@ -61,6 +64,7 @@ function showLoginScreen(onLogin) {
     if (!s.open) {
       focusBefore = /** @type {HTMLElement|null} */ (document.activeElement);
       s.showModal();
+      stopKeyboard ??= trackKeyboard(s);
     }
   }
 
@@ -86,6 +90,8 @@ function showLoginScreen(onLogin) {
       signedIn = true;
       if (pw) pw.value = '';
       if (rev && pw) setRevealed([rev], [pw], false);
+      stopKeyboard?.();
+      stopKeyboard = null;
       s?.close();
       if (focusBefore?.isConnected && focusBefore !== document.body) focusBefore.focus();
       focusBefore = null;
@@ -94,6 +100,8 @@ function showLoginScreen(onLogin) {
       const screen = blockingScreenFor(e);
       if (screen) {
         signedIn = true;
+        stopKeyboard?.();
+        stopKeyboard = null;
         s?.close();
         await showBlockingScreen(screen);
         return;

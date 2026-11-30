@@ -64,3 +64,54 @@ test('closing the tab with an open edit asks first', async ({ page }) => {
   await page.close({ runBeforeUnload: true });
   expect(await asked).toBe('beforeunload');
 });
+
+test('the browser Back from the editor returns to the list', async ({ page }) => {
+  await openAlpha(page);
+  await page.goBack();
+  await expect(page.locator('#dash-edit-view')).toBeHidden();
+  await expect(rowByName(page, 'Alpha')).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe('/admin/');
+});
+
+test('the browser Back after an edit asks first, and Keep Editing stays', async ({ page }) => {
+  await openAlpha(page);
+  await setInlineRow(page, 'ie-name', 'f-lbl', 'Alpha Renamed');
+  await page.goBack();
+  const dialog = page.getByRole('dialog', { name: 'Discard Changes?' });
+  await dialog.getByRole('button', { name: 'Keep Editing' }).click();
+  await expect(page.locator('#dash-edit-view')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.goBack();
+  await page.getByRole('dialog').getByRole('button', { name: 'Discard' }).click();
+  await expect(page.locator('#dash-edit-view')).toBeHidden();
+  expect(await page.evaluate(() => history.state)).toBeNull();
+});
+
+test('saving leaves no history step behind', async ({ page }) => {
+  await openAlpha(page);
+  expect(await page.evaluate(() => history.state)).not.toBeNull();
+  await page.locator('#ev-save').click();
+  await expect(page.locator('#dash-edit-view')).toBeHidden();
+  await expect.poll(() => page.evaluate(() => history.state)).toBeNull();
+});
+
+test('on a phone, Back, Delete and Save stay on screen at the end of a long form', async ({ page, request }) => {
+  await seedConfig(request, {
+    items: [
+      app('alpha', 'Alpha'),
+      { id: 'sys', type: 'widget', widgetType: 'system-summary', label: 'System', widgetSize: 'medium' },
+    ],
+  });
+  await page.setViewportSize({ width: 393, height: 695 });
+  await page.goto('/admin/');
+  await page.locator('.mtab[data-sec="dashboard"]').click();
+  await rowByName(page, 'System').getByRole('button', { name: /^Edit/ }).click();
+  await expect(page.locator('#ev-title')).toBeVisible();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+  await expect
+    .poll(async () => Math.abs((await page.locator('#dash-edit-view > .sec-hdr').boundingBox()).y))
+    .toBeLessThanOrEqual(1);
+  await expect(page.locator('#ev-save')).toBeInViewport();
+  await expect(page.locator('#ev-title')).not.toBeInViewport();
+});

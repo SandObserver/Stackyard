@@ -865,6 +865,30 @@ export function installDom(opts = {}) {
   put(saved, 'document', doc);
   put(saved, 'window', globalThis);
   put(saved, 'location', loc);
+  /* Same-document entries only. back() answers with popstate a task later, as a browser does. */
+  const steps = [null];
+  let step = 0;
+  put(saved, 'history', {
+    get state() {
+      return steps[step];
+    },
+    get length() {
+      return steps.length;
+    },
+    pushState(state) {
+      steps.splice(step + 1);
+      steps.push(state);
+      step++;
+    },
+    replaceState(state) {
+      steps[step] = state;
+    },
+    back() {
+      if (step === 0) return;
+      step--;
+      setTimeout(() => win.dispatchEvent({ type: 'popstate', state: steps[step] }));
+    },
+  });
   put(saved, 'addEventListener', win.addEventListener.bind(win));
   put(saved, 'removeEventListener', win.removeEventListener.bind(win));
   put(saved, 'dispatchEvent', win.dispatchEvent.bind(win));
