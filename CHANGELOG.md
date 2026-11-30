@@ -103,6 +103,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings menus stay clear of the notch and the home indicator in a Home Screen
   install.
 
+- At 200% zoom the item editor title no longer breaks inside words.
+
+- Colour swatches that match their card's colour are now visible.
+
 ## [1.25.0] - 2026-11-28
 
 ### Added
