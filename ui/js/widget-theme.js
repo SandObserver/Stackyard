@@ -4,6 +4,12 @@
   /* Keep. iOS Safari enlarges frame text on a sideways phone and the widgets clip. */
   document.documentElement.style.webkitTextSizeAdjust = '100%';
   try {
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      const st = document.documentElement.style;
+      for (const prop of ['-webkit-user-select', 'user-select', '-webkit-touch-callout']) st.setProperty(prop, 'none');
+    }
+  } catch {}
+  try {
     const lang = new URLSearchParams(location.search).get('lang');
     if (lang) document.documentElement.lang = Intl.getCanonicalLocales(lang)[0];
   } catch {}

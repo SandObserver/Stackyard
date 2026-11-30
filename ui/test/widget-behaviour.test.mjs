@@ -222,3 +222,38 @@ test('hidden tabs skip the minute timers', () => {
   );
   assert.match(read('upnext/index.html'), /setInterval\(\(\) => \{\n\s+if \(document\.hidden\) return;/);
 });
+
+function liftDetailLine() {
+  const src = read('upnext/index.html');
+  const fn = src.match(/ {2}function detailLine\(i, sub\) \{[\s\S]*?\n {2}\}/);
+  assert.ok(fn, 'detailLine is defined in the widget');
+  const el = (tag, cls, text) => {
+    const node = { tag, className: cls, textContent: text ?? '', children: [], dir: '' };
+    node.append = (...kids) => node.children.push(...kids);
+    return node;
+  };
+  return new Function('el', 'withName', `${fn[0]};return detailLine;`)(el, true);
+}
+
+test('Up Next truncates an episode name at its own end, in any script', () => {
+  const detailLine = liftDetailLine();
+  const line = detailLine({ kind: 'episode', name: 'A Very Long Name' }, 'فصل ۱ · قسمت ۲ · A Very Long Name');
+  assert.equal(line.className, 'sub split');
+  const [lead, name] = line.children;
+  assert.equal(lead.textContent, 'فصل ۱ · قسمت ۲ · ');
+  assert.equal(name.textContent, 'A Very Long Name');
+  assert.equal(name.dir, 'auto');
+});
+
+test('Up Next keeps one plain line when no name is shown', () => {
+  const detailLine = liftDetailLine();
+  assert.equal(detailLine({ kind: 'episode', name: 'Pilot' }, 'S1 · E1 · Premiere').className, 'sub');
+  assert.equal(detailLine({ kind: 'film' }, 'Digital release').className, 'sub');
+});
+
+test('the pull-request filter label wraps to two lines before it truncates', () => {
+  const src = read('github/pullrequests.html');
+  const rule = src.match(/ {2}\.sub \{[^}]*\}/)?.[0] ?? '';
+  assert.match(rule, /-webkit-line-clamp: 2;/);
+  assert.doesNotMatch(rule, /white-space: nowrap|[^-]height: 18px/);
+});

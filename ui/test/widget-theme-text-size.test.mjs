@@ -19,3 +19,26 @@ test('a widget frame turns off text enlarging, even when the parent cannot be re
   });
   assert.equal(style.webkitTextSizeAdjust, '100%');
 });
+
+/** @param {boolean} coarse */
+function frameStyle(coarse) {
+  const set = {};
+  const style = { setProperty: (k, v) => (set[k] = v) };
+  vm.runInNewContext(src, {
+    window: { matchMedia: q => ({ matches: q === '(pointer: coarse)' && coarse }) },
+    document: { documentElement: { style, setAttribute() {}, removeAttribute() {} } },
+  });
+  return set;
+}
+
+test('a long press on a touch screen selects no widget text and shows no callout', () => {
+  assert.deepEqual(frameStyle(true), {
+    '-webkit-user-select': 'none',
+    'user-select': 'none',
+    '-webkit-touch-callout': 'none',
+  });
+});
+
+test('a mouse can still select widget text', () => {
+  assert.deepEqual(frameStyle(false), {});
+});

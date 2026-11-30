@@ -61,10 +61,14 @@ test('the layout never reads an inset out of the document', () => {
   assert.doesNotMatch(ui, /readSafeInsets/);
 });
 
-test('the stylesheet holds the insets, with the scaled minimum as the floor', () => {
+test('the stylesheet holds the top inset, with the scaled minimum as the floor', () => {
   const css = read('css/dashboard.css');
   assert.match(css, /--sa-top:\s*max\(var\(--safe-top\), calc\(18px \* var\(--sc,1\)\)\)/);
-  assert.match(css, /--sa-bottom:\s*max\(var\(--safe-bottom\), calc\(8px \* var\(--sc,1\)\)\)/);
+});
+
+test('the bottom reserve skips the home indicator, as the Dock does', () => {
+  const css = read('css/dashboard.css');
+  assert.match(css, /--sa-bottom:\s*calc\(8px \* var\(--sc,1\)\);/);
 });
 
 test('the page reserves the insets and the grid fills what is left', () => {
