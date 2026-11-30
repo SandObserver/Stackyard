@@ -1,6 +1,7 @@
-import { readableInk, rgbOf, poll, fetchData, linkTo, esc, raw, setHtml, loadStrings, wt, wtCount, formatNumber, errorLine, placeholder, whileOnScreen } from '/js/widget-toolbox.js?v=0e14d130';
+import { readableInk, rgbOf, poll, fetchData, linkTo, esc, raw, setHtml, loadStrings, wt, wtCount, formatNumber, errorLine, placeholder, whileOnScreen, softwareRendering } from '/js/widget-toolbox.js?v=0e14d130';
 import { cellsOf, toGrid } from './world-map.js';
 await loadStrings();
+if(softwareRendering())document.documentElement.classList.add('soft');
 document.getElementById('wrap').setAttribute('aria-label', wt('ui.vpnStatus', 'VPN status'));
 (function(){
   const TAU=6.28318530718;

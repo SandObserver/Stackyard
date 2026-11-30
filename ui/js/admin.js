@@ -3,9 +3,9 @@ import { editorDirty, initEditor, openEditor, openFolderPicker, wireListButtons 
 import { initList, render, wireFilter } from '/js/admin-list.js?v=3cdfe42f';
 import { createListWrites } from '/js/admin-list-writes.js?v=8d96088a';
 import { animateNavIcons, initNav } from '/js/admin-nav.js?v=5c84c074';
-import { createPageLoad } from '/js/admin-page-load.js?v=8fb5254e';
+import { createPageLoad } from '/js/admin-page-load.js?v=009b8314';
 import { settingsDirty } from '/js/admin-settings.js?v=af10d6d2';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=fe1ce8ba';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=f9db2566';
 import { setReauthHandler } from '/js/admin-shared.js?v=4928bf11';
 import { wireTransfer } from '/js/admin-transfer.js?v=fc53c8e4';
 import { recoveryShown } from '/js/config-recovery.js?v=3c32872a';

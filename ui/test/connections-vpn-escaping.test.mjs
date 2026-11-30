@@ -99,6 +99,7 @@ async function mountVpn() {
     errorLine: () => 'Unavailable',
     placeholder: () => '',
     whileOnScreen() {},
+    softwareRendering: () => false,
   };
   const AsyncFunction = (async () => {}).constructor;
   const run = new AsyncFunction(

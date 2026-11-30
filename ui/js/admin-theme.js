@@ -12,7 +12,8 @@
       mode === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;
     document.documentElement.setAttribute('data-theme', theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#FFFFFF' : '#0d1117');
+    if (meta)
+      meta.setAttribute('content', theme === 'light' ? meta.getAttribute('data-light') || '#FFFFFF' : '#0d1117');
   } catch {}
   /* Keep two try blocks. Blocked storage throws and would skip the system setting. */
   let reduce = false;

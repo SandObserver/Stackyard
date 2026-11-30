@@ -12,6 +12,14 @@ test('the VPN pulse is a css animation over a static map', () => {
   assert.match(page, /prefers-reduced-motion:reduce\)\{\.glow\{animation:none/);
 });
 
+test('on software rendering the VPN glow steps at about 16 updates a second', () => {
+  const page = read('widgets/connections/connections-vpn.html');
+  assert.match(page, /if\(softwareRendering\(\)\)document\.documentElement\.classList\.add\('soft'\)/);
+  assert.match(page, /\.soft \.glow\{animation-name:vpn-glow-soft;animation-timing-function:steps\(8,jump-none\)/);
+  const frames = /@keyframes vpn-glow-soft\{([\s\S]*?)\}\s*\n/.exec(page)?.[1] ?? '';
+  assert.equal(frames.match(/\d+%\{/g)?.length, 5);
+});
+
 function backupTimes(querySelector) {
   const page = read('widgets/backup/backup.html');
   const source = /function paintTimes\([\s\S]*?\n\}/.exec(page)?.[0];

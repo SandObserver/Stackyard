@@ -7,6 +7,8 @@
     if (window.matchMedia('(pointer: coarse)').matches) {
       const st = document.documentElement.style;
       for (const prop of ['-webkit-user-select', 'user-select', '-webkit-touch-callout']) st.setProperty(prop, 'none');
+      st.setProperty('touch-action', 'manipulation');
+      st.setProperty('-webkit-tap-highlight-color', 'transparent');
     }
   } catch {}
   try {

@@ -24,13 +24,14 @@ document.getElementById('c').setAttribute('aria-label', wt('ui.worldMap', 'World
   /* One frame pending at most. Each poll and resize asks for a frame; queuing
      a new one each time stacks endless animation loops. */
   let raf=0;
-  const PULSE_MS=66;
+  const PULSE_MS=66, PULSE_MIN_PITCH=5;
   let repaint=false, lastDraw=-Infinity;
+  const pulsing=()=>!reduce&&!!L&&L.p>=PULSE_MIN_PITCH;
   function kick(){repaint=true;if(!raf)raf=requestAnimationFrame(frame);}
   function frame(now){
     raf=0;
     if(repaint||now-lastDraw>=PULSE_MS){repaint=false;lastDraw=now;draw(now);}
-    if(!reduce&&points.length&&onScreen&&!raf)raf=requestAnimationFrame(frame);
+    if(pulsing()&&points.length&&onScreen&&!raf)raf=requestAnimationFrame(frame);
   }
   let onScreen=false;
   whileOnScreen(cv,v=>{onScreen=v;if(v)kick();});
@@ -369,7 +370,7 @@ document.getElementById('c').setAttribute('aria-label', wt('ui.worldMap', 'World
     }
     ctx.clearRect(0,0,W,H);
     ctx.drawImage(base,0,0);
-    const pulse=reduce?1:(0.82+0.18*Math.sin((now-t0)/1500));
+    const pulse=pulsing()?(0.82+0.18*Math.sin((now-t0)/1500)):1;
     for(const pt of points){
       if(!shown(pt))continue;
       ctx.fillStyle=rgbCss(pt.col);

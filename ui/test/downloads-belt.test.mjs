@@ -105,3 +105,14 @@ test('a time left reads in the interface language, each unit isolated', async ()
     else delete globalThis.navigator;
   }
 });
+
+test('an unfinished download never reads 100%', async () => {
+  const { formatNumber } = await import('../js/format-number.js');
+  const src = pageWithScripts(new URL('../widgets/downloads/index.html', import.meta.url));
+  const line = /const percent = (p => [^\n]+);/.exec(src)?.[1];
+  assert.ok(line, 'percent is gone');
+  const percent = new Function('formatNumber', 'iso', `return ${line}`)(formatNumber, s => s);
+  assert.equal(percent(0.999), '99%');
+  assert.equal(percent(0.5), '50%');
+  assert.equal(percent(1), '100%');
+});

@@ -19,10 +19,8 @@ export function resolveTheme(mode, systemDark) {
   return m;
 }
 
-/** The chrome colour for a theme: the surface the page draws behind its panel.
-
-    A literal, not a token read back: this runs in a classic script before the
-    first paint, when no stylesheet has been parsed. It tracks --bg-base. */
+/** The chrome colour for a theme, for a page whose theme-color meta names no
+    light colour of its own in data-light. */
 export function themeColor(theme) {
   return theme === 'light' ? '#FFFFFF' : '#0d1117';
 }
@@ -33,7 +31,7 @@ export function themeColor(theme) {
 export function applyTheme(theme, doc = document) {
   doc.documentElement.setAttribute('data-theme', theme);
   const meta = doc.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', themeColor(theme));
+  if (meta) meta.setAttribute('content', (theme === 'light' && meta.getAttribute('data-light')) || themeColor(theme));
 }
 
 /** @type {WeakMap<Document, () => void>} */
