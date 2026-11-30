@@ -35,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The installed iPhone app no longer leaves an empty band above the Search pill.
 
+- Backup shows the start of a slot name written in another script than the
+  dashboard language.
+
 ## [1.25.0] - 2026-11-28
 
 ### Added
