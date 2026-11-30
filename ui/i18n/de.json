@@ -483,7 +483,10 @@
     "clearPassword": "Das gespeicherte Passwort wird gelöscht. Zum erneuten Einschalten brauchst du ein neues.",
     "clearPasswordTitle": "Passwortschutz ausschalten?",
     "turnOff": "Ausschalten",
-    "changePasswordTitle": "Passwort ändern?"
+    "changePasswordTitle": "Passwort ändern?",
+    "discardTitle": "Änderungen verwerfen?",
+    "discard": "Verwerfen",
+    "keepEditing": "Weiter bearbeiten"
   },
   "list": {
     "matchCount_one": "{count} Treffer",

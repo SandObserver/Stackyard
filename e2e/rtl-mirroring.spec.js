@@ -103,3 +103,34 @@ for (const language of ['en', 'fa']) {
     }
   });
 }
+
+test('a long Latin name and its address keep their start in Persian Settings', async ({ page, request }) => {
+  const label = 'Plex Media Server, Living Room 4K HDR Transcoder, backup node 2';
+  const href = 'https://plex.example.invalid:32400/web/index.html#!/';
+  await seedPersian(request, [app('plex', label, href)]);
+  await page.setViewportSize({ width: 800, height: 800 });
+  await page.goto('/admin/');
+  await page.locator('.nl[data-sec="dashboard"]').click();
+  const name = page.locator('#al .rnm').first();
+  await name.waitFor({ state: 'visible' });
+  const seen = el =>
+    el.evaluate(node => ({
+      dir: getComputedStyle(node).direction,
+      cut: node.scrollWidth > node.clientWidth,
+      text: node.textContent,
+    }));
+  expect(await seen(name)).toEqual({ dir: 'ltr', cut: true, text: label });
+
+  await page
+    .locator('#al .drow')
+    .first()
+    .getByRole('button', { name: /ویرایش/ })
+    .click();
+  const url = page.locator('#ie-url .rv');
+  await url.waitFor({ state: 'visible' });
+  expect((await seen(url)).dir).toBe('ltr');
+  await url.click();
+  await expect(page.locator('#f-href')).toHaveJSProperty('dir', 'ltr');
+  await expect(page.locator('#ie-name .rv')).toHaveJSProperty('dir', 'auto');
+  expect((await seen(page.locator('#ie-name .rv'))).dir).toBe('ltr');
+});

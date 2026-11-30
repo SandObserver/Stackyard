@@ -491,7 +491,10 @@
     "clearPassword": "Le mot de passe enregistré sera supprimé. Pour réactiver la protection, il en faudra un nouveau.",
     "clearPasswordTitle": "Désactiver la protection par mot de passe ?",
     "turnOff": "Désactiver",
-    "changePasswordTitle": "Modifier le mot de passe ?"
+    "changePasswordTitle": "Modifier le mot de passe ?",
+    "discardTitle": "Ignorer les modifications ?",
+    "discard": "Ignorer",
+    "keepEditing": "Continuer à modifier"
   },
   "list": {
     "matchCount_one": "{count} correspondance",

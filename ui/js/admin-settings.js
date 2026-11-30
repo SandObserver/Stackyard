@@ -1,4 +1,4 @@
-import { renderColorControl } from '/js/admin-color-control.js?v=c80205f3';
+import { renderColorControl } from '/js/admin-color-control.js?v=353a7c82';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=98a82d49';
 import {
   BLOCK,
@@ -37,9 +37,9 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=7cad06db';
+} from '/js/admin-shared.js?v=4928bf11';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { BACKDROP } from '/js/background.js?v=51e46417';
+import { BACKDROP } from '/js/background.js?v=1ef87ccd';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import {
   ALLOWED_HOSTS_MAX,
@@ -51,8 +51,8 @@ import {
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { confirmText, promptModal } from '/js/modal.js?v=93d3e755';
 import { contextWords, passwordMeter, passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
-import { setRevealed } from '/js/password-reveal.js?v=bdd477f5';
-import { el, inp, qa, setUserText } from '/js/utils.js?v=457d9918';
+import { setRevealed } from '/js/password-reveal.js?v=58744625';
+import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=a7d368f1';
 
 /* Mirrors the server's rule: auth cannot be switched on with no password. */
 let _passwordSet = false;
@@ -229,7 +229,7 @@ function addCurrentHost() {
   hostsEl.value = [...list, here].join(', ');
   const valEl = el('ie-hosts-v');
   if (valEl) {
-    setUserText(valEl, hostsEl.value);
+    setUserLine(valEl, hostsEl.value, true);
     valEl.classList.remove('is-ph');
   }
   syncHostOffer();
@@ -303,10 +303,10 @@ export function loadSettings(c, page) {
     const node = el(id);
     if (!node) return;
     if (v) {
-      setUserText(node, v);
+      setUserLine(node, v, true);
       node.classList.remove('is-ph');
     } else {
-      setUserText(node, ph);
+      setUserLine(node, ph);
       node.classList.add('is-ph');
     }
   };
@@ -425,10 +425,10 @@ export function showWallpaperFile(url) {
   if (!node) return;
   const name = url ? wallpaperFileName(url) : '';
   if (name) {
-    setUserText(node, name);
+    setUserLine(node, name);
     node.classList.remove('is-ph');
   } else {
-    node.textContent = t('appearance.noImage');
+    setUserLine(node, t('appearance.noImage'));
     node.classList.add('is-ph');
   }
 }

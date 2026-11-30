@@ -475,7 +475,10 @@
     "clearPassword": "已保存的密码将被删除。再次开启时需要设置新密码。",
     "clearPasswordTitle": "关闭密码保护？",
     "turnOff": "关闭",
-    "changePasswordTitle": "更改密码？"
+    "changePasswordTitle": "更改密码？",
+    "discardTitle": "放弃更改？",
+    "discard": "放弃",
+    "keepEditing": "继续编辑"
   },
   "list": {
     "matchCount_other": "{count} 个匹配项",

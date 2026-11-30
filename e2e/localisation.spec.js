@@ -43,6 +43,26 @@ test('the dashboard renders in the saved language', async ({ page, request }) =>
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 });
 
+for (const [hint, message, retry] of [
+  [null, 'Failed to load dashboard config.', 'Try Again'],
+  ['de', 'Dashboard-Konfiguration konnte nicht geladen werden.', 'Erneut versuchen'],
+]) {
+  test(`a failed config load explains itself in ${hint ?? 'English'}`, async ({ page }) => {
+    if (hint) await page.addInitScript(lang => localStorage.setItem('sy-boot', JSON.stringify({ lang })), hint);
+    await page.route('**/api/config', route =>
+      route.request().method() === 'GET'
+        ? route.fulfill({ status: 500, json: { error: 'Disk full', kind: 'server' } })
+        : route.fallback(),
+    );
+    await page.goto('/admin/');
+    await page.locator('.nl[data-sec="dashboard"]').click();
+    const fail = page.locator('#al .dash-load-fail');
+    await expect(fail).toContainText(message);
+    await expect(fail.getByRole('button', { name: retry })).toBeVisible();
+    await expect(page.locator('#toast')).not.toContainText('toast.');
+  });
+}
+
 test('Persian sets the direction as well as the language', async ({ page, request }) => {
   await seed(request, { language: 'fa' });
   await page.goto('/');

@@ -2,7 +2,7 @@
 
 import { errorAdvice } from '/js/admin-error.js?v=98a82d49';
 import { recoversSession, toastHoldMs } from '/js/admin-logic.js?v=81fd47cf';
-import { blockingScreenFor, recoveryShown, showBlockingScreen } from '/js/config-recovery.js?v=6c6c458b';
+import { blockingScreenFor, recoveryShown, showBlockingScreen } from '/js/config-recovery.js?v=3c32872a';
 import { formatList, formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
@@ -10,7 +10,7 @@ import { iconSvg } from '/js/icon-set.js?v=da154c4a';
 import { iconChain } from '/js/icons.js?v=76c29d43';
 import { slideBlock } from '/js/modal.js?v=93d3e755';
 import { EASE_IOS } from '/js/motion-curve.js?v=7fea8800';
-import { el, isolate, plainInput, q, qa } from '/js/utils.js?v=457d9918';
+import { el, isolate, plainInput, q, qa, userDir } from '/js/utils.js?v=a7d368f1';
 
 const API = '';
 
@@ -854,6 +854,11 @@ export function wireInlineEdit(
   inp.type = type;
   inp.placeholder = ph();
   inp.className = 'row-inp';
+  inp.dir = userDir(plain);
+  const syncDir = () => {
+    valEl.dir = userDir(plain && !valEl.classList.contains('is-ph'));
+  };
+  syncDir();
   inp.style.display = '';
   inp.style.cssText = '';
   if (plain) plainInput(inp);
@@ -889,6 +894,7 @@ export function wireInlineEdit(
       valEl.textContent = empty();
       valEl.classList.add('is-ph');
     }
+    syncDir();
     onCommit?.(v);
   }
 

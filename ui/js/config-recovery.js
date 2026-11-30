@@ -5,7 +5,7 @@ import { sanitizeI18nMarkup } from '/js/i18n-markup.js?v=8af955bf';
 import { offlineKey, setupErrorKey } from '/js/admin-error.js?v=98a82d49';
 import { fillNames, pickLanguage, screenFor } from '/js/config-recovery-logic.js?v=b5057623';
 import { contextWords, passwordMismatch, passwordProblem, REFUSAL_KEYS } from '/js/password-policy.js?v=e16ebd1a';
-import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=bdd477f5';
+import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=58744625';
 import { ensureSprite, iconSvg } from '/js/icon-set.js?v=da154c4a';
 
 let _shown = false;

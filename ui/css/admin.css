@@ -251,6 +251,11 @@ button,a,[role="button"]{touch-action:manipulation}
 .grp:has(> .fh-hl.on) .row-link:hover{background:transparent}}
 .row-link:active{background:var(--fill-tertiary)}
 .rl{flex:0 1 auto;min-width:0;margin-inline-end:auto;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body);color:var(--tx);font-weight:400}
+/* A name or value carries its own dir. When it differs from the page's, its own
+   start or end is the page's other edge. match-parent resolves against the
+   element's own dir in Chromium. */
+:root:dir(rtl) :is(.rv,.ie-row .row-inp):dir(ltr),:root:dir(ltr) :is(.rv,.ie-row .row-inp):dir(rtl){text-align:start}
+:root:dir(rtl) :is(.rnm,.rnm-txt,.ipr-name):dir(ltr),:root:dir(ltr) :is(.rnm,.rnm-txt,.ipr-name):dir(rtl){text-align:end}
 .rv{flex:1 1 0;min-width:0;font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body);color:var(--dm);text-align:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rv.is-ph{color:var(--dm)}
 .ie-row.editing .rv,.ie-row.editing .pe{display:none}
@@ -376,13 +381,12 @@ html[data-transparency="reduce"] .row-dd-list{background:var(--bg-outer)}
 .rico img{width:30px;height:30px;object-fit:contain}
 .rico img.rico-settings{width:36px;height:36px}
 .rinf{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
-/* dir="auto" on the name makes it align by its own direction, away from the
-   icon. match-parent resolves the alignment against the row's direction. */
-.rnm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline);text-align:match-parent}
+.rnm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline);text-align:start}
 /* On a folder the name is the collapse control, so it is a target and not a
    label. 24px is the WCAG 2.5.8 minimum; the coarse-pointer block raises it. */
 button.rnm{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:24px}
 button.rnm:active{opacity:var(--press-dim)}
+.rnm-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:start}
 .rmt{font-size:var(--fs-caption-1);line-height:var(--lh-caption-1);letter-spacing:var(--tr-caption-1);color:var(--dm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* An address reads left to right in every language. In a right-to-left page the
    ellipsis otherwise cuts the scheme and host. */
@@ -845,7 +849,7 @@ html.is-mobile body.authed #toast{inset-inline:21px;bottom:95px;max-width:none}
 .ipr.kb-active{background:none}
 .ipr:active{background:var(--fill-tertiary)}
 .ipr img{width:24px;height:24px;object-fit:contain;flex-shrink:0}
-.ipr-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:match-parent}
+.ipr-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
 .ipr-src{color:var(--dm);font-size:var(--fs-caption-2);line-height:var(--lh-caption-2);letter-spacing:var(--tr-caption-2);flex-shrink:0}
 .ipr-msg{padding:var(--sp-10) var(--sp-12);color:var(--dm);font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote)}
 .ipr-msg strong{color:var(--tx);font-weight:600}

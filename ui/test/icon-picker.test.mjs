@@ -273,7 +273,12 @@ test('a stale preview attempt cannot overwrite a newer one', async () => {
 
 test('the source label and the result rows are styled', () => {
   assert.match(css, /\.ipr-src\{/, 'the source label is unstyled');
-  assert.match(css, /\.ipr-name\{[^}]*text-align:match-parent/);
+  assert.match(css, /\.ipr-name\{[^}]*text-align:start/);
+  assert.match(
+    css,
+    /:root:dir\(rtl\) :is\([^)]*\.ipr-name[^)]*\):dir\(ltr\),:root:dir\(ltr\) :is\([^)]*\.ipr-name[^)]*\):dir\(rtl\)\{text-align:end\}/,
+    'a Latin name in a Persian page aligns to the page start',
+  );
 });
 
 /* The list draws its own hover background only where the glide highlight is

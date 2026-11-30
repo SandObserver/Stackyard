@@ -108,6 +108,21 @@ test('the keyboard opens the list on the chosen option and moves through it', ()
   assert.equal(document.activeElement, box.button);
 });
 
+test('picking the option already chosen closes the list and changes nothing', () => {
+  const box = picker({ value: 'fa' });
+  fire(box.button, 'click', { detail: 0 });
+  fire(options(box)[1], 'click', { detail: 0 });
+  assert.equal(box.button.getAttribute('aria-expanded'), 'false');
+  assert.deepEqual(box.changes, [], 'a native select fires no change here');
+  fire(box.button, 'click', { detail: 0 });
+  fire(options(box)[2], 'click', { detail: 0 });
+  assert.deepEqual(box.changes, ['de']);
+  const many = picker({ multiple: true, value: ['en'] });
+  fire(many.button, 'click', { detail: 0 });
+  fire(options(many)[0], 'click', { detail: 0 });
+  assert.deepEqual(many.changes, [[]], 'a checklist still toggles the chosen option off');
+});
+
 test('Escape closes at once and returns focus to the trigger', () => {
   const box = picker();
   key(box.button, 'Enter');

@@ -1,22 +1,23 @@
-import { initAboutLogo, initVersion } from '/js/admin-about.js?v=0405bb8f';
-import { render } from '/js/admin-list.js?v=080dcac6';
-import { titleSettingsPage } from '/js/admin-nav.js?v=930402ac';
-import { loadSettings } from '/js/admin-settings.js?v=2f880d61';
-import { syncPickerLabels } from '/js/admin-settings-controls.js?v=f851b647';
-import { apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=7cad06db';
+import { initAboutLogo, initVersion } from '/js/admin-about.js?v=f3c88844';
+import { render } from '/js/admin-list.js?v=3cdfe42f';
+import { titleSettingsPage } from '/js/admin-nav.js?v=5c84c074';
+import { loadSettings } from '/js/admin-settings.js?v=af10d6d2';
+import { syncPickerLabels } from '/js/admin-settings-controls.js?v=fe1ce8ba';
+import { apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=4928bf11';
 import { collapsedFolders, state } from '/js/admin-state.js?v=064b9b85';
-import { applyBackground, firstViewWait, rememberBackground, resolveBackground } from '/js/background.js?v=51e46417';
+import { applyBackground, firstViewWait, rememberBackground, resolveBackground } from '/js/background.js?v=1ef87ccd';
 import { html, setHtml } from '/js/html.js?v=48f9dc21';
 import { initI18n, t } from '/js/i18n.js?v=82ba9da2';
 import { loadLocalIcons } from '/js/icons.js?v=76c29d43';
-import { el, q, qa, within } from '/js/utils.js?v=457d9918';
-import { saveBootHint } from '/js/wallpaper-cache.js?v=cd968718';
+import { el, q, qa, within } from '/js/utils.js?v=a7d368f1';
+import { bootHintLang, saveBootHint } from '/js/wallpaper-cache.js?v=a5e4abc0';
 
 /** Load the config into the admin page, and show the wallpaper behind it.
     @param {{ writes: { loaded: (items: any[]) => void, drawn: () => void, syncDashSave: () => void } }} page */
 export function createPageLoad({ writes }) {
   let bgCall = 0;
   let bgShown = false;
+  let translated = false;
 
   async function applyBg() {
     const call = ++bgCall;
@@ -47,6 +48,7 @@ export function createPageLoad({ writes }) {
     state.items = c.items || [];
     state._settings = c.settings || {};
     saveBootHint({ lang: await initI18n(c.settings?.language || 'en') });
+    translated = true;
     document.documentElement.classList.remove('lang-pending');
     qa('.ie-row').forEach(nameEditPen);
     titleSettingsPage();
@@ -73,7 +75,13 @@ export function createPageLoad({ writes }) {
   const loadOrShowFailure = () => {
     document.body.classList.remove('load-stopped');
     return load()
-      .catch(e => {
+      .catch(async e => {
+        if (!translated) {
+          try {
+            await initI18n(bootHintLang());
+            translated = true;
+          } catch {}
+        }
         toast(t('toast.configLoadFailed', { err: errorText(e) }), 'err');
         const al = el('al');
         if (al) {

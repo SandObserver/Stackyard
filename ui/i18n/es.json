@@ -491,7 +491,10 @@
     "clearPassword": "Se eliminará la contraseña guardada. Para volver a activarla necesitarás una nueva.",
     "clearPasswordTitle": "¿Desactivar la protección con contraseña?",
     "turnOff": "Desactivar",
-    "changePasswordTitle": "¿Cambiar la contraseña?"
+    "changePasswordTitle": "¿Cambiar la contraseña?",
+    "discardTitle": "¿Descartar los cambios?",
+    "discard": "Descartar",
+    "keepEditing": "Seguir editando"
   },
   "list": {
     "matchCount_one": "{count} coincidencia",

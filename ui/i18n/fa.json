@@ -483,7 +483,10 @@
     "clearPassword": "رمز عبور ذخیره‌شده حذف می‌شود. برای روشن کردن دوباره به رمز جدیدی نیاز است.",
     "clearPasswordTitle": "محافظت با رمز عبور خاموش شود؟",
     "turnOff": "خاموش کردن",
-    "changePasswordTitle": "رمز عبور تغییر کند؟"
+    "changePasswordTitle": "رمز عبور تغییر کند؟",
+    "discardTitle": "تغییرات کنار گذاشته شود؟",
+    "discard": "کنار گذاشتن",
+    "keepEditing": "ادامه ویرایش"
   },
   "list": {
     "matchCount_one": "{count} نتیجه",

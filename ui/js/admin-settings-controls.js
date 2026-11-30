@@ -1,4 +1,4 @@
-import { wirePasswordStrength } from '/js/admin-auth.js?v=566c67fc';
+import { wirePasswordStrength } from '/js/admin-auth.js?v=591bafc1';
 import {
   applyHealthChecks,
   saveLabelsMode,
@@ -7,7 +7,7 @@ import {
   showWallpaperFile,
   wireProxmox,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=2f880d61';
+} from '/js/admin-settings.js?v=af10d6d2';
 import {
   apiPost,
   apiUpload,
@@ -17,12 +17,12 @@ import {
   reveal,
   showFieldError,
   toast,
-} from '/js/admin-shared.js?v=7cad06db';
+} from '/js/admin-shared.js?v=4928bf11';
 import { LANGUAGES, t } from '/js/i18n.js?v=82ba9da2';
 import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=bc10e843';
-import { createListbox } from '/js/listbox.js?v=bd1d196c';
+import { createListbox } from '/js/listbox.js?v=8704c369';
 import { passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
-import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=bdd477f5';
+import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=58744625';
 import {
   applyTheme,
   fadeTheme,
@@ -37,7 +37,7 @@ import {
   writeMode,
   writeReduceTransparency,
 } from '/js/theme.js?v=4e6279e8';
-import { el, inp, qa, setUserText } from '/js/utils.js?v=457d9918';
+import { el, inp, qa, setUserLine } from '/js/utils.js?v=a7d368f1';
 
 /* The pickers are built before the catalog loads, so each registers how to
    relabel itself. Without this their options read as raw keys. */
@@ -220,7 +220,7 @@ function setWallpaperUrl(url) {
   if (urlInp) urlInp.value = url;
   const rv = el('ie-bgurl-v');
   if (rv) {
-    setUserText(rv, url);
+    setUserLine(rv, url, true);
     rv.classList.remove('is-ph');
   }
   showWallpaperFile(url);

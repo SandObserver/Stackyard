@@ -1,5 +1,5 @@
 import { applyTheme, fadeTheme, prefersDark, readMode, resolveTheme, THEME_KEY } from '/js/theme.js?v=4e6279e8';
-import { rethemeTiles } from '/js/utils.js?v=457d9918';
+import { rethemeTiles } from '/js/utils.js?v=a7d368f1';
 
 /** @param {{ refreshBadges: () => void, applyBg: () => unknown }} deps */
 export function wireThemeChanges({ refreshBadges, applyBg }) {
