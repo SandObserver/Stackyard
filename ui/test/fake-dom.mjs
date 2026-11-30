@@ -818,7 +818,7 @@ export function fakeFetch(routes = {}) {
 /* Width, height and orientation queries against innerWidth and innerHeight,
    joined by "and". Reduced motion follows the option. Any other feature does
    not match. */
-function mediaMatches(query, reduceMotion) {
+function mediaMatches(query, reduceMotion, coarse) {
   const parts = String(query).match(/\([^)]*\)/g) || [];
   if (!parts.length || /,|\bor\b|\bnot\b/.test(query)) return false;
   return parts.every(part => {
@@ -835,12 +835,13 @@ function mediaMatches(query, reduceMotion) {
     if (name === 'max-height') return h <= px;
     if (name === 'min-height') return h >= px;
     if (name === 'orientation') return raw === (h >= w ? 'portrait' : 'landscape');
+    if (name === 'pointer') return raw === (coarse ? 'coarse' : 'fine');
     return false;
   });
 }
 
 /** Install a document and the window globals page modules read.
-    @param {{ markup?: string, fetch?: any, storage?: Record<string,string>, reduceMotion?: boolean, location?: string }} [opts] */
+    @param {{ markup?: string, fetch?: any, storage?: Record<string,string>, reduceMotion?: boolean, coarse?: boolean, location?: string }} [opts] */
 export function installDom(opts = {}) {
   const saved = {};
   const doc = createDocument(opts.markup);
@@ -872,7 +873,7 @@ export function installDom(opts = {}) {
   put(saved, 'scrollTo', () => {});
   put(saved, 'matchMedia', q => ({
     get matches() {
-      return mediaMatches(q, !!opts.reduceMotion);
+      return mediaMatches(q, !!opts.reduceMotion, !!opts.coarse);
     },
     media: q,
     addEventListener() {},

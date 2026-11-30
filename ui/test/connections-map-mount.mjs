@@ -213,7 +213,7 @@ function element(tag = 'div', doc = null) {
   return el;
 }
 
-export async function mount({ theme = 'dark', onScreen = true } = {}) {
+export async function mount({ theme = 'dark', onScreen = true, dpr = 2 } = {}) {
   const frames = new Map();
   let nextFrame = 1;
   const resizeCallbacks = [];
@@ -230,7 +230,7 @@ export async function mount({ theme = 'dark', onScreen = true } = {}) {
 
   const saved = {};
   const globals = {
-    window: { innerWidth: 360, innerHeight: 170, addEventListener() {} },
+    window: { innerWidth: 360, innerHeight: 170, devicePixelRatio: dpr, addEventListener() {} },
     document: Object.assign(doc, {
       getElementById: id => byId[id] || element('div', doc),
       createElement: tag => {

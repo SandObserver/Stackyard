@@ -36,7 +36,7 @@ import {
   watchTransparency,
   writeMode,
   writeReduceTransparency,
-} from '/js/theme.js?v=4e6279e8';
+} from '/js/theme.js?v=18748b3b';
 import { el, inp, qa, setUserLine } from '/js/utils.js?v=a7d368f1';
 
 /* The pickers are built before the catalog loads, so each registers how to

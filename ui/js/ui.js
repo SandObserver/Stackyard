@@ -1138,14 +1138,19 @@ export function buildMobile() {
 
   let _pillIdleTimer = null;
   let _pillClipTimer = 0;
-  let pillShownW = pillSearchW;
+  let pillTargetW = pillSearchW;
+  const pillDrawnW = () => {
+    const drawn =
+      parseFloat(pillNew.style.width) - 2 * parseFloat(getComputedStyle(pillNew).getPropertyValue('--pill-inset'));
+    return Number.isFinite(drawn) ? drawn : pillTargetW;
+  };
   function pillPaging(on) {
     pillNew.classList.toggle('paging', on);
     const to = on ? pillDotsW : pillSearchW;
-    const from = pillShownW;
-    pillShownW = to;
+    if (to === pillTargetW) return;
+    const from = pillDrawnW();
+    pillTargetW = to;
     clearTimeout(_pillClipTimer);
-    if (from === to) return;
     const wide = Math.max(from, to);
     const inset = w => `${(wide - w) / 2}px`;
     const settle = () => {

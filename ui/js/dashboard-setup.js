@@ -24,7 +24,7 @@ export function showSetupPrompt(dash) {
     ov.setAttribute('closedby', 'none');
     setHtml(
       ov,
-      html`<div class="top-edge" aria-hidden="true"></div><form class="setup-card" method="post" novalidate><input type="text" name="username" autocomplete="username" hidden><p id="setup-title" class="setup-title">${t('setup.title')}</p><p class="setup-sub">${t('setup.sub')}</p><div class="setup-group"><label for="setup-pw" class="setup-label">${t('setup.newPassword')}</label><div class="setup-field"><input id="setup-pw" name="password" type="password" required aria-describedby="setup-hint" autocomplete="new-password" class="setup-pw"><button id="setup-reveal" type="button" class="setup-reveal" aria-pressed="false" aria-label="${t('common.showPassword')}" title="${t('common.showPassword')}">${raw(iconSvg('eye', 18))}</button></div></div><div class="setup-group"><label for="setup-pw2" class="setup-label">${t('setup.confirmPassword')}</label><input id="setup-pw2" name="confirm" type="password" required autocomplete="new-password" class="setup-pw"></div><div class="setup-group"><label for="setup-code" class="setup-label">${t('hostBlock.code')}</label><input id="setup-code" name="code" type="text" required aria-describedby="setup-code-help" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" class="setup-pw"></div><p id="setup-code-help" class="setup-hint">${t('hostBlock.setupHelp')}</p><div id="setup-bars" class="setup-bars" aria-hidden="true"><span class="pwbar"></span><span class="pwbar"></span><span class="pwbar"></span><span class="pwbar"></span><span class="pwbar"></span></div><div id="setup-hint" class="setup-hint"></div><p id="setup-live" class="visually-hidden" aria-live="polite"></p><div id="setup-err" class="setup-err" role="alert"></div><div class="setup-btns"><button id="setup-skip" type="button" class="setup-btn setup-btn-skip">${t('setup.skip')}</button><button id="setup-set" type="submit" class="setup-btn setup-btn-set">${t('setup.set')}</button></div></form>`,
+      html`<div class="top-edge" aria-hidden="true"></div><form class="setup-card" method="post" novalidate><input type="text" name="username" autocomplete="username" hidden><p id="setup-title" class="setup-title">${t('setup.title')}</p><p class="setup-sub">${t('setup.sub')}</p><div class="setup-group"><label for="setup-pw" class="setup-label">${t('setup.newPassword')}</label><div class="setup-field"><input id="setup-pw" name="password" type="password" enterkeyhint="next" required aria-describedby="setup-hint" autocomplete="new-password" class="setup-pw"><button id="setup-reveal" type="button" class="setup-reveal" aria-pressed="false" aria-label="${t('common.showPassword')}" title="${t('common.showPassword')}">${raw(iconSvg('eye', 18))}</button></div></div><div class="setup-group"><label for="setup-pw2" class="setup-label">${t('setup.confirmPassword')}</label><input id="setup-pw2" name="confirm" type="password" enterkeyhint="next" required autocomplete="new-password" class="setup-pw"></div><div class="setup-group"><label for="setup-code" class="setup-label">${t('hostBlock.code')}</label><input id="setup-code" name="code" type="text" enterkeyhint="done" required aria-describedby="setup-code-help" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" class="setup-pw"></div><p id="setup-code-help" class="setup-hint">${t('hostBlock.setupHelp')}</p><div id="setup-bars" class="setup-bars" aria-hidden="true"><span class="pwbar"></span><span class="pwbar"></span><span class="pwbar"></span><span class="pwbar"></span><span class="pwbar"></span></div><div id="setup-hint" class="setup-hint"></div><p id="setup-live" class="visually-hidden" aria-live="polite"></p><div id="setup-err" class="setup-err" role="alert"></div><div class="setup-btns"><button id="setup-skip" type="button" class="setup-btn setup-btn-skip">${t('setup.skip')}</button><button id="setup-set" type="submit" class="setup-btn setup-btn-set">${t('setup.set')}</button></div></form>`,
     );
     const pw = qi('#setup-pw', ov);
     const pw2 = qi('#setup-pw2', ov);
@@ -113,11 +113,30 @@ export function showSetupPrompt(dash) {
       });
     }
 
+    for (const [i, f] of [pw, pw2].entries()) {
+      f.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        e.preventDefault();
+        fields[i + 1].focus();
+      });
+    }
+
     wireReveal(rev, [pw, pw2]);
     fillUsernames(ov);
 
     paintMeter();
     document.body.appendChild(ov);
+    const vv = window.visualViewport;
+    const unfit = new AbortController();
+    if (vv && matchMedia('(pointer: coarse)').matches) {
+      const fit = () => {
+        ov.style.top = `${Math.max(0, Math.round(vv.offsetTop))}px`;
+        ov.style.height = `${Math.round(vv.height)}px`;
+      };
+      vv.addEventListener('resize', fit, { signal: unfit.signal });
+      vv.addEventListener('scroll', fit, { signal: unfit.signal });
+      fit();
+    }
     const open = () => {
       ov.showModal();
       pw.focus();
@@ -133,6 +152,7 @@ export function showSetupPrompt(dash) {
         open();
         return;
       }
+      unfit.abort();
       ov.remove();
       resolve();
     });

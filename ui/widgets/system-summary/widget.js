@@ -366,7 +366,7 @@ function valueText(type, v) {
   if (v === null) return '—';
   if (type === 'temp') return formatNumber(Math.round(v)) + '°';
   if (type === 'procs') return formatNumber(Math.round(v));
-  return formatNumber(Math.round(Math.min(v, 100))) + '%';
+  return formatNumber(Math.min(v, 100) / 100, { style: 'percent', maximumFractionDigits: 0 });
 }
 
 function scaleFor(type, vals) {
@@ -451,6 +451,7 @@ function applyStats(raw) {
     h.push(v);
     h.shift();
     r.latest = valueText(slot.type, v);
+    r.val.classList.toggle('long', slot.type === 'procs' && v !== null && Math.round(v) >= 10000);
     if (r.chart) r.chart.update(h, scaleFor(slot.type, h));
     if (r.hover === null) showReading(r, v);
     else showHover(r);

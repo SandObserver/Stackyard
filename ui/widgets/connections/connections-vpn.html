@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Connections — VPN</title>
-<script src="/js/widget-theme.js?v=f9efcbb5"></script>
+<script src="/js/widget-theme.js?v=10bf1941"></script>
 <style>
   :root{
     --green:#30D158; --grey:#8E8E93; --red:#FF4245;
@@ -50,6 +50,8 @@
   .glow{position:absolute;border-radius:50%;pointer-events:none;animation:vpn-glow 2042ms ease-in-out infinite alternate;}
   .glow.off{animation-play-state:paused;}
   @keyframes vpn-glow{from{transform:scale(.78)}to{transform:scale(1)}}
+  .soft .glow{animation-name:vpn-glow-soft;animation-timing-function:steps(8,jump-none);}
+  @keyframes vpn-glow-soft{0%{transform:scale(.78)}25%{transform:scale(.8084)}50%{transform:scale(.89)}75%{transform:scale(.9716)}100%{transform:scale(1)}}
   @media (prefers-reduced-motion:reduce){.glow{animation:none;}}
 
   /* Small (170×170) */
@@ -75,6 +77,6 @@
 </head>
 <body>
 <div class="wrap" id="wrap" role="img" aria-label="VPN status"></div>
-<script type="module" src="connections-vpn.js?v=54f35404"></script>
+<script type="module" src="connections-vpn.js?v=27f92c40"></script>
 </body>
 </html>

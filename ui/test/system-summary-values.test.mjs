@@ -9,7 +9,9 @@ import { pageWithScripts } from './widget-source.mjs';
 
 register('./js-root-hooks.mjs', import.meta.url);
 Object.defineProperty(globalThis, 'navigator', { value: { language: 'en' }, configurable: true });
-const { byteScale, formatBytes, formatByteRate, formatDuration, formatNumber } = await import('../js/format-number.js');
+const { byteScale, formatBytes, formatByteRate, formatDuration, formatNumber, setNumberLanguage } = await import(
+  '../js/format-number.js'
+);
 
 const src = pageWithScripts(new URL('../widgets/system-summary/index.html', import.meta.url));
 
@@ -27,7 +29,7 @@ function liftConst(name, deps = {}) {
 const REFRESH_SECONDS = liftConst('REFRESH_SECONDS');
 const reading = liftConst('reading');
 const refreshSeconds = lift('refreshSeconds', 'wc', { REFRESH_SECONDS });
-const valueText = lift('valueText', 'type, v', { formatNumber: n => String(n) });
+const valueText = lift('valueText', 'type, v', { formatNumber });
 const scaleFor = lift('scaleFor', 'type, vals');
 let remote = false;
 const tempKey = lift('tempKey', 'slot', { isRemote: () => remote });
@@ -93,6 +95,15 @@ test('each type writes its own unit, and a missing value writes a dash', () => {
   assert.equal(valueText('temp', 51.6), '52°');
   assert.equal(valueText('procs', 318), '318');
   assert.equal(valueText('cpu', null), '—');
+});
+
+test('a share uses the percent sign of the reader language', () => {
+  setNumberLanguage('fa');
+  try {
+    assert.equal(valueText('cpu', 100), '۱۰۰٪');
+  } finally {
+    setNumberLanguage('en');
+  }
 });
 
 test('shares and temperatures draw against 0 to 100', () => {
@@ -167,4 +178,9 @@ test('uptime is written as its two largest units, in the interface language', as
   fa.setNumberLanguage('fa');
   const fmtUptimeFa = liftConst('fmtUptime', { formatDuration: fa.formatDuration });
   assert.equal(fmtUptimeFa(3 * 86400 + 4 * 3600), '۳ روز ۴ ساعت');
+});
+
+test('a five-digit process count gets the smaller small-size value', () => {
+  assert.match(src, /\.size-small \.val\.long \{ font-size: 18px; \}/);
+  assert.match(src, /classList\.toggle\('long', slot\.type === 'procs' && v !== null && Math\.round\(v\) >= 10000\)/);
 });

@@ -31,11 +31,13 @@ function frameStyle(coarse) {
   return set;
 }
 
-test('a long press on a touch screen selects no widget text and shows no callout', () => {
+test('a touch on a widget selects no text, shows no callout or tap flash, and never zooms', () => {
   assert.deepEqual(frameStyle(true), {
     '-webkit-user-select': 'none',
     'user-select': 'none',
     '-webkit-touch-callout': 'none',
+    'touch-action': 'manipulation',
+    '-webkit-tap-highlight-color': 'transparent',
   });
 });
 

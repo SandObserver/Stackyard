@@ -44,6 +44,7 @@ test('applying a theme writes the attribute and the chrome colour', () => {
     setAttribute(k, v) {
       this[k] = v;
     },
+    getAttribute: () => null,
   };
   const root = {
     setAttribute(k, v) {
@@ -67,6 +68,29 @@ test('the preload script repeats the module exactly', () => {
   assert.ok(preload.includes(`['${THEME_MODES.join("', '")}']`), 'admin-theme.js no longer lists the same modes');
   assert.ok(preload.includes("'(prefers-color-scheme: dark)'"));
   for (const theme of ['light', 'dark']) assert.ok(preload.includes(`'${themeColor(theme)}'`));
+});
+
+test('each page names its own light chrome colour, matching its light background', () => {
+  const dashboardCss = readFileSync(new URL('../css/dashboard.css', import.meta.url), 'utf8');
+  const lightBase = /html\[data-theme="light"\] \{[^}]*--bg-base:\s*(#\w+)/.exec(dashboardCss)?.[1];
+  const page = rel => readFileSync(new URL(rel, import.meta.url), 'utf8');
+  assert.match(
+    page('../index.html'),
+    new RegExp(`<meta name="theme-color" content="#0d1117" data-light="${lightBase}">`),
+  );
+  assert.match(page('../admin/index.html'), /<meta name="theme-color" content="#0d1117" data-light="#FFFFFF">/);
+  const meta = {
+    content: '',
+    setAttribute(k, v) {
+      this[k] = v;
+    },
+    getAttribute: k => (k === 'data-light' ? lightBase : null),
+  };
+  const doc = { documentElement: { setAttribute() {} }, querySelector: () => meta };
+  applyTheme('light', /** @type {any} */ (doc));
+  assert.equal(meta.content, lightBase);
+  applyTheme('dark', /** @type {any} */ (doc));
+  assert.equal(meta.content, '#0d1117');
 });
 
 test('the preload script is not a module', () => {

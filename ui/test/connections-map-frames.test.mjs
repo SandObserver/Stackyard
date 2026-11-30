@@ -106,3 +106,26 @@ test('a frame after the pulse interval paints again', async () => {
     map.restore();
   }
 });
+
+test('on a 1x screen the marker is drawn once and no pulse loop runs', async () => {
+  const map = await mount({ dpr: 1 });
+  try {
+    map.render(PULSING);
+    map.runFrames();
+    assert.ok(map.painted().length > 0, 'the refresh still paints');
+    assert.equal(map.frames.size, 0);
+  } finally {
+    map.restore();
+  }
+});
+
+test('at 1.5x the pulse runs', async () => {
+  const map = await mount({ dpr: 1.5 });
+  try {
+    map.render(PULSING);
+    map.runFrames();
+    assert.equal(map.frames.size, 1);
+  } finally {
+    map.restore();
+  }
+});

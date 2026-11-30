@@ -113,6 +113,28 @@ test('the pill stays on Search on a one-page dashboard', t => {
   assert.equal(pillEl().classList.contains('paging'), false, 'the dots stay up');
 });
 
+test('a page turn while the pill changes width starts from the width on screen', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { setScripted } = await import('../js/frame-motion.js');
+  const computed = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = el => ({ getPropertyValue: k => el.style.getPropertyValue(k) });
+  setScripted(true);
+  try {
+    const { dash } = phone(apps(60));
+    const drawn = () =>
+      parseFloat(pillEl().style.width) - 2 * parseFloat(pillEl().style.getPropertyValue('--pill-inset'));
+    dash.CB.mobPillBump(1);
+    t.mock.timers.tick(1500);
+    pillEl().style.setProperty('--pill-inset', '9px');
+    const partway = drawn();
+    dash.CB.mobPillBump(2);
+    assert.equal(drawn(), partway);
+  } finally {
+    setScripted(false);
+    globalThis.getComputedStyle = computed;
+  }
+});
+
 test('the desktop build stops the mobile pill sync', () => {
   const { dash, badges } = phone(apps(60));
   assert.equal(typeof dash.CB.mobPillSync, 'function');
@@ -370,8 +392,11 @@ test('hover effects need a real pointer', () => {
   assert.match(css, /\.sr:active, \.sr\.sel \{/, 'a press must not depend on hover');
 });
 
-test('a held tile is neither selected nor previewed', () => {
-  assert.match(css, /\.dyn-dock-icon\) \{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; \}/);
+test('a held tile, Search result or Cancel is neither selected nor previewed', () => {
+  assert.match(
+    css,
+    /\.dyn-dock-icon, \.sr, #spot-cancel\) \{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; \}/,
+  );
 });
 
 test('the setup prompt scrolls and its reveal button is full size', () => {

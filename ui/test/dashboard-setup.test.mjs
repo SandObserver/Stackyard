@@ -180,6 +180,23 @@ test('a field the reveal button shows takes no capitals, correction or spelling 
   assert.equal($('setup-pw').type, 'password');
 });
 
+test('Return moves to the next field, and the code field ends the form', () => {
+  assert.equal($('setup-pw').getAttribute('enterkeyhint'), 'next');
+  assert.equal($('setup-pw2').getAttribute('enterkeyhint'), 'next');
+  assert.equal($('setup-code').getAttribute('enterkeyhint'), 'done');
+  let stopped = 0;
+  const enter = { key: 'Enter', preventDefault: () => stopped++ };
+  $('setup-pw').focus();
+  fire($('setup-pw'), 'keydown', enter);
+  assert.equal(doc.activeElement, $('setup-pw2'));
+  fire($('setup-pw2'), 'keydown', enter);
+  assert.equal(doc.activeElement, $('setup-code'));
+  assert.equal(stopped, 2);
+  fire($('setup-code'), 'keydown', enter);
+  assert.equal(stopped, 2, 'Return in the code field submits');
+  $('setup-pw').focus();
+});
+
 test('Set is off only while the request is out', async () => {
   let answer;
   setReply = () => new Promise(r => (answer = r));
