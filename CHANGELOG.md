@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Settings asks before Back discards unsaved edits to an app, widget or folder.
 
+- On phones, Back, Delete and Save stay pinned above the item editor while the
+  form scrolls.
+
 ### Fixed
 
 - Name the credentials to enter again after restoring a backup on a new install.
@@ -74,6 +77,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A long press on a Search result or Cancel no longer opens a link preview.
 
 - The phone Search pill no longer jumps when pages are swiped quickly.
+
+- Settings dialogs and the sign-in screen stay above the iPhone keyboard.
+
+- The browser Back button and the edge swipe in the item editor return to the
+  list instead of leaving Settings.
+
+- Small controls in Settings have full-size tap areas on touch screens.
+
+- The status bar of a Home Screen install no longer changes colour when the
+  sign-in screen opens.
 
 ## [1.25.0] - 2026-11-28
 
