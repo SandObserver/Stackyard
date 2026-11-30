@@ -1,6 +1,7 @@
 // @ts-check
 /* Structure only; callers fill the body. */
 
+import { trackKeyboard } from '/js/keyboard-inset.js?v=04c6fe98';
 import { EASE_IOS } from '/js/motion-curve.js?v=7fea8800';
 
 /* A counter, not randomness. Six base-36 characters collide plausibly over a
@@ -156,6 +157,7 @@ export function openModal({ title, className, onClose }) {
   box.append(hdr, body, footer);
   document.body.appendChild(box);
   box.showModal();
+  box.addEventListener('close', trackKeyboard(box), { once: true });
 
   /* The element worth focusing is usually one the caller appends after opening,
      so showModal's own choice is corrected here. */

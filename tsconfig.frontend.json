@@ -446,6 +446,12 @@
       "/js/motion-curve.js?v=*": [
         "./ui/js/motion-curve.js"
       ],
+      "/js/keyboard-inset.js": [
+        "./ui/js/keyboard-inset.js"
+      ],
+      "/js/keyboard-inset.js?v=*": [
+        "./ui/js/keyboard-inset.js"
+      ],
       "/js/modal.js": [
         "./ui/js/modal.js"
       ],

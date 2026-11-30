@@ -1,9 +1,9 @@
 .cfg-recovery {
   position: fixed; inset: 0; z-index: 10000; overflow-y: auto;
   display: flex; justify-content: center; align-items: safe center;
-  padding: max(var(--sp-24), var(--safe-top))
+  padding: calc(var(--kb-top, 0px) + max(var(--sp-24), var(--safe-top)))
     max(var(--sp-16), var(--safe-left), var(--safe-right))
-    max(var(--sp-24), var(--safe-bottom));
+    calc(var(--kb-bottom, 0px) + max(var(--sp-24), var(--safe-bottom)));
   background: var(--bg-primary); color: var(--label-primary); font-family: var(--font-ui);
 }
 .cfg-recovery-card {

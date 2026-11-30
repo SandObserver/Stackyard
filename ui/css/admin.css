@@ -790,7 +790,7 @@ html.is-mobile body.authed #toast{inset-inline:21px;bottom:95px;max-width:none}
    universal reset in tokens.css zeroes the auto margin the browser centres a
    dialog with, and a width that is not 100%, which would leave that centring
    no free space. The 48px is the gap it keeps from the viewport edge. */
-.dlg-box{margin:auto;background:var(--glass-bg);backdrop-filter:blur(32px) saturate(180%);border:0.5px solid var(--glass-rim);border-radius:var(--sy-radius-window);width:calc(100% - 48px);max-width:380px;max-height:70dvh;display:flex;flex-direction:column;box-shadow:var(--shadow-pop);padding:0;color:var(--tx)}
+.dlg-box{margin:auto;background:var(--glass-bg);backdrop-filter:blur(32px) saturate(180%);border:0.5px solid var(--glass-rim);border-radius:var(--sy-radius-window);width:calc(100% - 48px);max-width:380px;top:var(--kb-top,0px);bottom:var(--kb-bottom,0px);max-height:min(70dvh,calc(100dvh - var(--kb-top,0px) - var(--kb-bottom,0px) - var(--sp-32)));display:flex;flex-direction:column;box-shadow:var(--shadow-pop);padding:0;color:var(--tx)}
 .dlg-box::backdrop{background:var(--scrim)}
 .dlg-box[open]{animation:pop-in var(--t-reveal) var(--ease-reveal)}
 .dlg-box[open]::backdrop{animation:swap-in var(--t-reveal) ease-out}
@@ -803,7 +803,7 @@ html.is-mobile body.authed #toast{inset-inline:21px;bottom:95px;max-width:none}
 @media (prefers-reduced-motion: reduce){.dlg-box[open]::backdrop{animation-duration:.18s!important}.dlg-box.closing::backdrop{animation-duration:.12s!important}}
 @media (prefers-reduced-motion: reduce){.swapping > :not(.add-new-card){animation-name:swap-in;animation-duration:var(--t-reveal)!important}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:ease}
-.dlg-box.wide{max-width:560px;max-height:80dvh}
+.dlg-box.wide{max-width:560px;max-height:min(80dvh,calc(100dvh - var(--kb-top,0px) - var(--kb-bottom,0px) - var(--sp-32)))}
 .dlg-hdr{overflow-wrap:anywhere;min-width:0;padding:22px 22px var(--sp-12);font-size:var(--fs-headline);line-height:var(--lh-headline);letter-spacing:var(--tr-headline);font-weight:var(--fw-headline)}
 /* flex:1 sets flex-basis:0, so the body contributes nothing to a dialog that
    is sizing to its content and WebKit collapses it to a clipped row.
@@ -863,8 +863,15 @@ html.is-mobile body.authed #toast{inset-inline:21px;bottom:95px;max-width:none}
 .bprow-hidden{display:none!important}
 
 /* ── Auth overlays ── */
-.login-screen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding-block:max(var(--sp-16),var(--safe-top)) max(var(--sp-16),var(--safe-bottom));padding-inline:max(var(--sp-16),var(--safe-left),var(--safe-right));border:0;color:var(--tx);background:var(--scrim-strong);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center}
+.login-screen{position:fixed;inset:0;width:100%;height:100%;overflow-y:auto;max-width:none;max-height:none;margin:0;padding-block:calc(var(--kb-top,0px) + max(var(--sp-16),var(--safe-top))) calc(var(--kb-bottom,0px) + max(var(--sp-16),var(--safe-bottom)));padding-inline:max(var(--sp-16),var(--safe-left),var(--safe-right));border:0;color:var(--tx);background:none;display:none;align-items:safe center;justify-content:center}
 .login-screen[open]{display:flex}
+/* Keep the scrim off the dialog. A backdrop-filter on the dialog hides its
+   .top-edge from iOS, and the Home Screen status bar then changes colour. */
+.login-screen::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--scrim-strong);backdrop-filter:blur(8px)}
+/* iOS tints the status bar from the frontmost full-width fixed box at the top
+   edge. The dialog is in the top layer, so it carries its own. */
+.top-edge{display:none}
+html.is-mobile .top-edge{display:block;position:fixed;inset:0 0 auto;height:11px;z-index:2147483647;pointer-events:none;background-color:var(--bg-color,var(--boot-bg,var(--bg-base)));background-clip:text}
 .login-screen::backdrop{background:transparent}
 .login-wrap{background:var(--glass-bg);border:0.5px solid var(--glass-rim);border-radius:var(--sy-radius-window);padding:28px 22px 22px;width:100%;max-width:360px;box-shadow:var(--shadow-login);display:flex;flex-direction:column;gap:14px}
 .login-form{display:contents}
@@ -954,7 +961,12 @@ html.is-mobile body.authed #toast{inset-inline:21px;bottom:95px;max-width:none}
      corners that taper to a point. */
   .adm-range { height:44px; padding-block:19px; background-clip:content-box; border-radius:3px / 22px; }
   .hsb-range { height:44px; padding-block:19px; background-clip:content-box; border-radius:3px / 22px; }
-  .cc-swatch { width:34px; height:34px; }
+  .cc-swatch { width:34px; height:34px; position:relative; }
+  .cc-swatch::before { content:''; position:absolute; inset:-5px; border-radius:50%; }
+  .ipr,.fp-add,.albl-add { min-height:44px; }
+  .dlg-choice { min-height:44px; }
+  .st-act { position:relative; }
+  .st-act::after { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:100%; min-width:44px; height:44px; }
   .grp-hdr-rm,.albl-move,.kv-del,.kv-add,.row-btn,.segr-opt,.rord { position:relative; }
   .grp-hdr-rm::after,.albl-move::after,.kv-add::after,.row-btn::after,.segr-opt::after { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:100%; min-width:44px; height:44px; }
   /* The offset keeps this hit area off the secret checkbox. */
@@ -987,6 +999,8 @@ html.is-mobile .cc-sw{display:grid;flex:1 1 100%;grid-template-columns:repeat(7,
 html.is-mobile .sec-hdr{padding:var(--sp-10) 0 var(--sp-10);flex-wrap:wrap;row-gap:var(--sp-6)}
 html.is-mobile .sec-title{order:1;flex-basis:100%;min-width:0;overflow-wrap:break-word}
 html.is-mobile .sec-hdr-actions{margin-inline-start:auto}
+html.is-mobile #dash-edit-view > .sec-hdr{position:sticky;top:0;z-index:20;flex-wrap:nowrap;margin-block:calc(-1 * (var(--sp-16) + var(--safe-top))) calc(var(--sp-16) * -1);margin-inline:calc(-1 * max(var(--sp-16),var(--safe-left))) calc(-1 * max(var(--sp-16),var(--safe-right)));padding-block:calc(var(--safe-top) + var(--sp-10)) calc(var(--sp-10) + var(--sp-16));padding-inline:max(var(--sp-16),var(--safe-left)) max(var(--sp-16),var(--safe-right));background:var(--pane);mask-image:linear-gradient(#000 calc(100% - var(--sp-16)),transparent)}
+html.is-mobile #dash-edit-view > #ev-title{margin-block:var(--sp-6) var(--sp-20)}
 html.is-mobile .sec-hdr-actions .btn{--pill-h:44px;min-height:var(--pill-h);padding-inline:calc(18px + var(--pill-h) * var(--pill-curve))}
 html.is-mobile .m-back{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;position:relative;background:var(--glass-control);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-control-shadow);color:var(--tx);text-decoration:none;flex-shrink:0}
 html.is-mobile .m-back:active{opacity:var(--press-dim)}

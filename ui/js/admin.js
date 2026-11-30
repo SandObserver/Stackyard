@@ -1,14 +1,21 @@
-import { checkAuth, requireLogin } from '/js/admin-auth.js?v=591bafc1';
-import { editorDirty, initEditor, openEditor, openFolderPicker, wireListButtons } from '/js/admin-editor.js?v=bef9641a';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=3cdfe42f';
-import { createListWrites } from '/js/admin-list-writes.js?v=8d96088a';
-import { animateNavIcons, initNav } from '/js/admin-nav.js?v=5c84c074';
-import { createPageLoad } from '/js/admin-page-load.js?v=009b8314';
-import { settingsDirty } from '/js/admin-settings.js?v=af10d6d2';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=f9db2566';
-import { setReauthHandler } from '/js/admin-shared.js?v=4928bf11';
-import { wireTransfer } from '/js/admin-transfer.js?v=fc53c8e4';
-import { recoveryShown } from '/js/config-recovery.js?v=3c32872a';
+import { checkAuth, requireLogin } from '/js/admin-auth.js?v=1df918bd';
+import {
+  editorDirty,
+  initEditor,
+  openEditor,
+  openFolderPicker,
+  placeEditTitle,
+  wireListButtons,
+} from '/js/admin-editor.js?v=f1a69743';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=16cd15f6';
+import { createListWrites } from '/js/admin-list-writes.js?v=877e481d';
+import { animateNavIcons, initNav } from '/js/admin-nav.js?v=025d2885';
+import { createPageLoad } from '/js/admin-page-load.js?v=0beb932c';
+import { settingsDirty } from '/js/admin-settings.js?v=aec91e91';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=35d94bdf';
+import { setReauthHandler } from '/js/admin-shared.js?v=67ca38c1';
+import { wireTransfer } from '/js/admin-transfer.js?v=b2947c4c';
+import { recoveryShown } from '/js/config-recovery.js?v=89961a65';
 import { initFluidHover } from '/js/fluid-hover.js?v=eb6cc81c';
 import { syncGlideSelect } from '/js/glide-select.js?v=0c57b286';
 import { ensureSprite } from '/js/icon-set.js?v=da154c4a';
@@ -26,6 +33,7 @@ animateNavIcons();
    dashboard, so the two screens cannot disagree about what mobile means. */
 function _syncMobile(mobile) {
   document.documentElement.classList.toggle('is-mobile', mobile);
+  placeEditTitle(mobile);
   syncGlideSelect();
 }
 initFluidHover();

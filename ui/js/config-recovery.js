@@ -7,6 +7,7 @@ import { fillNames, pickLanguage, screenFor } from '/js/config-recovery-logic.js
 import { contextWords, passwordMismatch, passwordProblem, REFUSAL_KEYS } from '/js/password-policy.js?v=e16ebd1a';
 import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=58744625';
 import { ensureSprite, iconSvg } from '/js/icon-set.js?v=da154c4a';
+import { trackKeyboard } from '/js/keyboard-inset.js?v=04c6fe98';
 
 let _shown = false;
 export const recoveryShown = () => _shown;
@@ -75,6 +76,7 @@ export async function showBlockingScreen(screenText) {
     }
   });
   document.body.replaceChildren(screen);
+  trackKeyboard(screen);
   ensureSprite();
   document.body.classList.add('ready');
   /** @type {HTMLElement | null} */ (body.querySelector('h1'))?.focus();

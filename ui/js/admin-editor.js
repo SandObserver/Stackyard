@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=893f04d1';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=3cdfe42f';
+} from '/js/admin-app-form.js?v=7e033492';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=16cd15f6';
 import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=5c84c074';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=025d2885';
 import {
   applyEdit,
   buildAppItem,
@@ -29,9 +29,9 @@ import {
   showFieldError,
   swapContent,
   toast,
-} from '/js/admin-shared.js?v=4928bf11';
+} from '/js/admin-shared.js?v=67ca38c1';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=0aae8a50';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=b94bbd81';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=7a1f7e8e';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
@@ -39,7 +39,7 @@ import { t } from '/js/i18n.js?v=82ba9da2';
 import { animateIcon } from '/js/icon-motion.js?v=1b661278';
 import { iconSvg } from '/js/icon-set.js?v=da154c4a';
 import { clampName } from '/js/limits.js?v=bc10e843';
-import { confirmText, openModal as openDialog } from '/js/modal.js?v=93d3e755';
+import { confirmText, openModal as openDialog } from '/js/modal.js?v=be21e50c';
 import { clr, el, focusFirst, initial, inp, isolate, q, qa, setUserText } from '/js/utils.js?v=a7d368f1';
 
 /** @typedef {{ saveOrRevert: (before: any[], done?: string|false) => Promise<boolean> }} EditorPage */
@@ -84,18 +84,50 @@ export function editorDirty() {
   return _baseline != null && !el('dash-edit-view').classList.contains('d-none') && formSnapshot() !== _baseline;
 }
 
-async function leaveEditor() {
-  if (editorDirty()) {
-    const discard = await confirmText({
+const EDITOR_STEP = 'sy-editor';
+const editorStep = () => history.state?.[EDITOR_STEP] === true;
+let _asking = false;
+let _droppingStep = false;
+
+/** @returns {Promise<boolean>} true once the editor may close */
+async function mayLeave() {
+  if (!editorDirty()) return true;
+  _asking = true;
+  try {
+    return await confirmText({
       title: t('confirm.discardTitle'),
       confirmLabel: t('confirm.discard'),
       cancelLabel: t('confirm.keepEditing'),
       destructive: true,
       irreversible: true,
     });
-    if (!discard) return;
+  } finally {
+    _asking = false;
   }
+}
+
+async function leaveEditor() {
+  if (_asking || !(await mayLeave())) return;
   closeEditor();
+}
+
+function onHistoryBack() {
+  if (_droppingStep) {
+    _droppingStep = false;
+    return;
+  }
+  if (el('dash-edit-view').classList.contains('d-none')) return;
+  history.pushState({ [EDITOR_STEP]: true }, '');
+  if (_asking) return;
+  mayLeave().then(leave => {
+    if (leave) closeEditor();
+  });
+}
+
+function dropEditorStep() {
+  if (!editorStep()) return;
+  _droppingStep = true;
+  history.back();
 }
 
 /** Track whether the last click came from a keyboard. The listener runs in
@@ -103,6 +135,8 @@ async function leaveEditor() {
     @param {EditorPage} page */
 export function initEditor(page) {
   _page = page;
+  if (editorStep()) history.replaceState(null, '');
+  addEventListener('popstate', onHistoryBack);
   document.addEventListener(
     'click',
     e => {
@@ -110,6 +144,16 @@ export function initEditor(page) {
     },
     true,
   );
+}
+
+/** On a phone the title sits below the edit view's header, which stays pinned
+    while the title scrolls away. @param {boolean} mobile */
+export function placeEditTitle(mobile) {
+  const hdr = q('#dash-edit-view > .sec-hdr');
+  const title = el('ev-title');
+  if (!hdr || !title) return;
+  if (mobile) hdr.after(title);
+  else hdr.querySelector('.sec-hdr-actions')?.before(title);
 }
 
 /** Wire the list header's Add and Reorder buttons. */
@@ -284,6 +328,7 @@ export function openEditor(id) {
   renderEditBody();
 
   showEditView();
+  if (!editorStep()) history.pushState({ [EDITOR_STEP]: true }, '');
 }
 
 /** @param {any} item the item the editor was opened on */
@@ -305,12 +350,16 @@ async function deleteItem(item) {
     return;
   }
   const session = state._evSession;
-  if ((await _page.saveOrRevert(before, t('toast.deleted'))) && session === state._evSession) showListView();
+  if ((await _page.saveOrRevert(before, t('toast.deleted'))) && session === state._evSession) {
+    dropEditorStep();
+    showListView();
+  }
 }
 
 /** @param {string|null} [focusId] the item whose row takes focus */
 function closeEditor(focusId = state.eid) {
   _baseline = null;
+  dropEditorStep();
   showListView(focusId);
   state.eid = null;
   state._wtype = 'custom';
