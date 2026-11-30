@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Log only errors with `LOG_LEVEL=error`. Use `LOG_LEVEL=warn` to keep warnings.
 
+- Settings asks before Back discards unsaved edits to an app, widget or folder.
+
 ### Fixed
 
 - Name the credentials to enter again after restoring a backup on a new install.
@@ -37,6 +39,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Backup shows the start of a slot name written in another script than the
   dashboard language.
+
+- Choosing the widget type that is already selected no longer resets the widget
+  size.
+
+- A double-click on a Settings menu option no longer acts on the control under
+  the menu.
+
+- Latin names and addresses in a right-to-left language no longer lose their
+  start or show their characters out of order in Settings.
+
+- A failed dashboard load in Settings shows a translated message instead of
+  string keys.
 
 ## [1.25.0] - 2026-11-28
 
