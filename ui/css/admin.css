@@ -193,6 +193,8 @@ button,a,[role="button"]{touch-action:manipulation}
 
 /* ── Section ── */
 .sec{padding:var(--sp-20) var(--sp-20) 48px}
+#dash-edit-view{container-type:inline-size}
+@container (max-width:560px){#dash-edit-view > .sec-hdr{flex-wrap:wrap;row-gap:var(--sp-6)}#dash-edit-view > .sec-hdr > .sec-title{order:1;flex-basis:100%}#dash-edit-view .sec-hdr-actions{margin-inline-start:auto}}
 .sec[hidden]{display:none}
 .sec-hdr{display:flex;align-items:center;gap:var(--sp-12);margin-bottom:18px}
 .sec-title{font-size:var(--fs-large-title);line-height:var(--lh-large-title);letter-spacing:var(--tr-large-title);font-weight:700;flex:1;min-width:0;overflow-wrap:anywhere}
@@ -451,7 +453,7 @@ html:not(.is-mobile) .p-type{display:none}
 /* ── Color control: swatch row + HSB sliders + code (PSD Icon/Label/Activity) ── */
 .cc-row{padding-top:13px;padding-bottom:13px}
 .cc-sw{display:flex;flex-wrap:wrap;gap:var(--sp-10);justify-content:flex-end;margin-inline-start:auto;flex:0 1 auto}
-.cc-swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:none;padding:0;outline:2px solid transparent;outline-offset:2px;transition:outline-color var(--t);flex-shrink:0}
+.cc-swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:none;padding:0;box-shadow:inset 0 0 0 1px var(--icon-ring);outline:2px solid transparent;outline-offset:2px;transition:outline-color var(--t);flex-shrink:0}
 .cc-swatch.on{outline-color:var(--swatch-ring)}
 .cc-swatch.on:focus-visible{outline-color:var(--ac);outline-offset:3px}
 .cc-swatch:active{opacity:var(--press-dim)}

@@ -1,7 +1,7 @@
 // @ts-check
 
 const { test, expect } = require('@playwright/test');
-const { seedConfig, dismissSetupPrompt, app, openDashboardList, animationsDone } = require('./helpers');
+const { seedConfig, dismissSetupPrompt, app, openDashboardList, animationsDone, rowByName } = require('./helpers');
 
 const MANY = Array.from({ length: 40 }, (_, i) => app(`a${i}`, `App ${i}`));
 
@@ -250,4 +250,32 @@ test('a badge that opens a popover is a 24px target', async ({ page, request }) 
   ]) {
     expect(await hits(page, cx + dx, cy + dy, '.badge'), `a click ${dx},${dy} from the centre`).toBe(true);
   }
+});
+
+test('at 200% zoom the edit title sits below Back and keeps whole words', async ({ page, request }) => {
+  await seedConfig(request, { items: [{ id: 'sys', type: 'widget', widgetType: 'system-summary', label: 'System' }] });
+  await dismissSetupPrompt(request);
+  await page.setViewportSize({ width: 640, height: 400 });
+  await openDashboardList(page);
+  await rowByName(page, 'System').getByRole('button', { name: /^Edit/ }).click();
+  const title = page.locator('#ev-title');
+  await expect(title).toHaveText(/^Edit\W*System\W*$/);
+  const back = await box(page.locator('#ev-back'));
+  const t = await box(title);
+  expect(t.y, 'the title shares a row with Back').toBeGreaterThanOrEqual(back.y + back.height - 1);
+  const lines = await title.evaluate(el =>
+    Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)),
+  );
+  expect(lines, 'the title breaks inside a word').toBe(1);
+});
+
+test('at full width the edit title stays between Back and the actions', async ({ page, request }) => {
+  await seedConfig(request, { items: [{ id: 'sys', type: 'widget', widgetType: 'system-summary', label: 'System' }] });
+  await dismissSetupPrompt(request);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openDashboardList(page);
+  await rowByName(page, 'System').getByRole('button', { name: /^Edit/ }).click();
+  const back = await box(page.locator('#ev-back'));
+  const t = await box(page.locator('#ev-title'));
+  expect(Math.abs(t.y + t.height / 2 - (back.y + back.height / 2))).toBeLessThan(20);
 });
