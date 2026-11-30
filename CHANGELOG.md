@@ -52,6 +52,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A failed dashboard load in Settings shows a translated message instead of
   string keys.
 
+- The Connections map no longer animates its marker on low-density screens,
+  where the pulse is too small to see.
+
+- The VPN glow uses less CPU on devices without graphics acceleration.
+
+- System Summary shows the Processes label next to a five-digit count.
+
+- System Summary in Persian uses the Persian percent sign.
+
+- Downloads never shows 100% for a download that is still running.
+
+- The first-run password prompt stays above the keyboard on a phone, and Return
+  moves to the next field.
+
+- The status bar on an iPhone matches the light dashboard background.
+
+- A double tap on a widget no longer zooms the page, and a tap no longer flashes
+  grey.
+
+- A long press on a Search result or Cancel no longer opens a link preview.
+
+- The phone Search pill no longer jumps when pages are swiped quickly.
+
 ## [1.25.0] - 2026-11-28
 
 ### Added
