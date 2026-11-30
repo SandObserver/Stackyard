@@ -21,6 +21,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Name the credentials to enter again after restoring a backup on a new install.
 
+- Phone folders fade their blur in and out instead of popping it.
+
+- The status bar on an installed iPhone app keeps its colour when a folder or
+  the first-run prompt opens.
+
+- A long press on a widget on a touch screen no longer selects text or opens the
+  service.
+
+- Up Next shows the start of an episode name written in another script.
+
+- The GitHub pull-request label shows every filter.
+
+- The installed iPhone app no longer leaves an empty band above the Search pill.
+
 ## [1.25.0] - 2026-11-28
 
 ### Added
