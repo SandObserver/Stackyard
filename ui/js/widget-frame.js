@@ -88,6 +88,7 @@ const SANDBOX =
   'allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads';
 
 const FRAME_LOAD_WAIT_MS = 30000;
+const TAP_MAX_MS = 500;
 
 const isCrossOrigin = src => {
   try {
@@ -262,6 +263,7 @@ export function mountScaledWidget(card, { src, title, design, iframeOpts, overla
     doc.__wgesture = true;
     let sx = 0,
       sy = 0,
+      downAt = 0,
       moved = false,
       owned = false;
     const win = /** @type {Window} */ (doc.defaultView);
@@ -282,6 +284,7 @@ export function mountScaledWidget(card, { src, title, design, iframeOpts, overla
         if (e.touches.length === 1) {
           sx = touch.clientX;
           sy = touch.clientY;
+          downAt = e.timeStamp;
           moved = false;
           owned = ownsSidewaysTouch(e.target);
         }
@@ -309,7 +312,7 @@ export function mountScaledWidget(card, { src, title, design, iframeOpts, overla
     /** @param {boolean} fling */
     const lift = fling => e => {
       for (const tp of e.changedTouches) feed()?.up('f' + tp.identifier, time(e), fling);
-      if (!fling || moved || !overlayHref) return;
+      if (!fling || moved || !overlayHref || e.timeStamp - downAt > TAP_MAX_MS) return;
       /* tap on non-interactive area → open link */
       const target = e.target;
       const interactive =

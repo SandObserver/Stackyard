@@ -40,6 +40,12 @@ test('the prompt is a modal dialog with the field focused', () => {
   assert.equal($('setup-title').textContent, t('setup.title'));
 });
 
+test('the prompt has its own status-bar strip, so the status bar keeps its tint', () => {
+  const edge = ov.firstElementChild;
+  assert.ok(edge?.classList.contains('top-edge'));
+  assert.equal(edge.getAttribute('aria-hidden'), 'true');
+});
+
 test('Escape does not dismiss it', () => {
   assert.equal(fire(ov, 'cancel', { bubbles: false, cancelable: true }), false);
   assert.equal(ov.getAttribute('closedby'), 'none');

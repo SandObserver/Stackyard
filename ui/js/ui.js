@@ -23,7 +23,7 @@ import {
   setCentredText,
   setUserText,
 } from '/js/utils.js?v=457d9918';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=e24056a3';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=5d5336b9';
 import { t, currentLang } from '/js/i18n.js?v=82ba9da2';
 import { toneForColor } from '/js/label-contrast.js?v=a160c6d1';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=bc10e843';
@@ -436,8 +436,9 @@ function playFolder(tracks, hold, done) {
 
 /** @param {HTMLDialogElement} ov @param {HTMLElement[]} parts
     @param {Element|undefined} tile @param {HTMLElement} panel the folder's glass
+    @param {boolean} [phone] the scrim fades in CSS
     @returns {() => void} */
-function folderMotion(ov, parts, tile, panel) {
+function folderMotion(ov, parts, tile, panel, phone = false) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** @param {HTMLElement} p */
   const intoTile = p => {
@@ -463,9 +464,18 @@ function folderMotion(ov, parts, tile, panel) {
           ? { duration: 120, delay: 0, easing: FADE_EASE }
           : { duration: 160, delay: 90, easing: FADE_EASE }
         : { duration: open ? 300 : 250, delay: 0, easing: EASE_IOS };
+  /* Keep the phone overlay at opacity 1. Safari draws no backdrop blur below
+     opacity 1. */
+  const faded = phone ? parts : [ov];
   /** @type {FolderTrack[]} */
   const opening = [
-    { el: ov, prop: 'opacity', from: [0], to: [1], ...timing('opacity', true) },
+    ...faded.map(node => ({
+      el: node,
+      prop: /** @type {const} */ ('opacity'),
+      from: [0],
+      to: [1],
+      ...timing('opacity', true),
+    })),
     ...parts.map((part, i) => ({
       el: part,
       prop: /** @type {const} */ ('transform'),
@@ -487,7 +497,7 @@ function folderMotion(ov, parts, tile, panel) {
         {
           el: part,
           prop: /** @type {const} */ ('transform'),
-          from: now[i + 1],
+          from: now[faded.length + i],
           to: shut[i],
           ...timing('transform', false),
         },
@@ -818,8 +828,7 @@ export function openFolderMobile(folder, tile) {
   }
   for (const type of ['touchstart', 'touchmove', 'touchend'])
     box.addEventListener(type, e => e.stopPropagation(), { passive: true });
-  ov.appendChild(titleEl);
-  ov.appendChild(box);
+  ov.append(mk('div', { className: 'top-edge', ariaHidden: 'true' }), titleEl, box);
   ov.onclick = e => {
     if (e.target === ov) closeMob();
   };
@@ -841,7 +850,7 @@ export function openFolderMobile(folder, tile) {
   folderOverlayMob = ov;
   ov.showModal();
   ov.focus();
-  shrink = folderMotion(ov, [titleEl, box], tile, box);
+  shrink = folderMotion(ov, [titleEl, box], tile, box, true);
 }
 
 /* Cells per widget size on the 4x6 home grid. */

@@ -965,7 +965,7 @@
        into JavaScript. */
     body.is-mob {
       --sa-top:    max(var(--safe-top), calc(18px * var(--sc,1)));
-      --sa-bottom: max(var(--safe-bottom), calc(8px * var(--sc,1)));
+      --sa-bottom: calc(8px * var(--sc,1));
     }
     /* Sized by the insets, and observed. A change to either fires the layout
        rebuild. */
@@ -1015,6 +1015,25 @@
     .folder-overlay-mobile {
       position:fixed; inset:0; z-index:800;
       background:var(--folder-scrim-mobile);
+    }
+    /* Keep the scrim off the dialog. A backdrop-filter on the dialog hides
+       its .top-edge from iOS, and the status bar follows the scrim fade. */
+    body.is-mob .folder-overlay-mobile { background:none !important; backdrop-filter:none !important }
+    /* Fade the blur, never opacity. Safari draws no backdrop blur below
+       opacity 1. */
+    body.is-mob .folder-overlay-mobile::before {
+      content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+      background-color:transparent;
+      backdrop-filter:blur(0px) brightness(1);
+      transition:background-color .25s cubic-bezier(.32,.72,0,1), backdrop-filter .25s cubic-bezier(.32,.72,0,1);
+    }
+    body.is-mob .folder-overlay-mobile[open]::before {
+      background-color:var(--folder-scrim-mobile);
+      backdrop-filter:blur(var(--folder-blur)) brightness(var(--folder-dim));
+      transition-duration:.3s;
+    }
+    @starting-style {
+      body.is-mob .folder-overlay-mobile[open]::before { background-color:transparent; backdrop-filter:blur(0px) brightness(1) }
     }
     .folder-title-mobile {
       font-weight:700; color:var(--label-primary);
@@ -1459,6 +1478,7 @@ html[data-theme="light"] .badge-pop-name { color:var(--badge-pop-name-light) }
 html[data-theme="light"] body { --folder-dim:1 }
 html[data-theme="light"] .folder-overlay { background:var(--folder-scrim-light) }
 html[data-theme="light"] .folder-overlay-mobile { background:var(--folder-scrim-light) }
+html[data-theme="light"] body.is-mob .folder-overlay-mobile[open]::before { background-color:var(--folder-scrim-light) }
 html[data-theme="light"] .folder-title-desktop { color:var(--folder-title-light); text-shadow:0 1px 8px rgba(255,255,255,.6) }
 html[data-theme="light"] .folder-title-mobile { text-shadow:none }
 html[data-theme="light"] .folder-box-desktop { box-shadow:0 32px 80px rgba(0,0,0,.2) }
@@ -1536,6 +1556,13 @@ html[data-transparency="reduce"] body.is-mob #spot { background:none }
 html[data-transparency="reduce"] body.is-mob #spot::before { backdrop-filter:none; transition:background-color .28s cubic-bezier(.23,1,.32,1) }
 html[data-transparency="reduce"] body.is-mob #spot[open]::before { background-color:var(--scrim-reduced); backdrop-filter:none }
 html[data-transparency="reduce"][data-theme="light"] body.is-mob #spot[open]::before { background-color:var(--spot-scrim-reduced-light) }
+html[data-transparency="reduce"] body.is-mob .folder-overlay-mobile[open]::before { background-color:var(--scrim-reduced); backdrop-filter:none }
+html[data-transparency="reduce"][data-theme="light"] body.is-mob .folder-overlay-mobile[open]::before { background-color:var(--folder-scrim-reduced-light) }
+@starting-style {
+  html[data-theme="light"] body.is-mob .folder-overlay-mobile[open]::before,
+  html[data-transparency="reduce"] body.is-mob .folder-overlay-mobile[open]::before,
+  html[data-transparency="reduce"][data-theme="light"] body.is-mob .folder-overlay-mobile[open]::before { background-color:transparent }
+}
 @starting-style {
   html[data-transparency="reduce"] body.is-mob #spot[open]::before { background-color:transparent }
 }

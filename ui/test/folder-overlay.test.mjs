@@ -389,3 +389,36 @@ test('an icon in a desktop folder has the same corner as on the home grid', () =
   assert.match(desktop, /mkWrap\(child, iw, Math\.round\(iw \* ICON_R\), isz, 'iwrap'\)/);
   /* The home grid's corner is checked by building it in type-scale.test.mjs. */
 });
+
+test('a phone folder has its own status-bar strip, so the status bar keeps its tint', () => {
+  assert.match(overlay, /ov\.append\(mk\('div', \{ className: 'top-edge', ariaHidden: 'true' \}\), titleEl, box\);/);
+});
+
+/* Safari draws no backdrop blur below opacity 1. A backdrop-filter on the
+   dialog hides its status-bar strip from iOS. */
+test('a phone folder fades its dim and blur on a layer under the dialog, never the overlay opacity', () => {
+  assert.match(motion, /const faded = phone \? parts : \[ov\];/);
+  assert.match(overlay, /shrink = folderMotion\(ov, \[titleEl, box\], tile, box, true\);/);
+  assert.match(motion, /\.\.\.faded\.map\(node => \(\{\s*el: node,\s*prop: \/\*\* @type \{const\} \*\/ \('opacity'\)/);
+  assert.match(motion, /from: now\[faded\.length \+ i\]/);
+  assert.match(
+    css,
+    /body\.is-mob \.folder-overlay-mobile \{ background:none !important; backdrop-filter:none !important \}/,
+  );
+  assert.match(
+    css,
+    /body\.is-mob \.folder-overlay-mobile::before \{\s*content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;\s*background-color:transparent;\s*backdrop-filter:blur\(0px\) brightness\(1\);\s*transition:background-color \.25s cubic-bezier\(\.32,\.72,0,1\), backdrop-filter \.25s cubic-bezier\(\.32,\.72,0,1\);/,
+  );
+  assert.match(
+    css,
+    /body\.is-mob \.folder-overlay-mobile\[open\]::before \{\s*background-color:var\(--folder-scrim-mobile\);\s*backdrop-filter:blur\(var\(--folder-blur\)\) brightness\(var\(--folder-dim\)\);\s*transition-duration:\.3s;/,
+  );
+  assert.match(
+    css,
+    /@starting-style \{\s*body\.is-mob \.folder-overlay-mobile\[open\]::before \{ background-color:transparent; backdrop-filter:blur\(0px\) brightness\(1\) \}/,
+  );
+  assert.match(
+    css,
+    /@starting-style \{\s*html\[data-theme="light"\] body\.is-mob \.folder-overlay-mobile\[open\]::before,/,
+  );
+});

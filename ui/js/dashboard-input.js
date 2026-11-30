@@ -1,9 +1,9 @@
 import { wheelPager } from '/js/dashboard-logic.js?v=b4828b62';
-import { overlayOpen } from '/js/dashboard-pager.js?v=f82605c1';
+import { overlayOpen } from '/js/dashboard-pager.js?v=f87f748b';
 import { isScripted } from '/js/frame-motion.js?v=911f7c03';
-import { swipePager } from '/js/ui.js?v=af49ad13';
+import { swipePager } from '/js/ui.js?v=11f2a0b7';
 import { el, pageDir } from '/js/utils.js?v=457d9918';
-import { scrollsSideways } from '/js/widget-frame.js?v=e24056a3';
+import { scrollsSideways } from '/js/widget-frame.js?v=5d5336b9';
 
 /* A touch produces a compatibility mouse event after it. */
 const COMPAT_POINTER_MS = 500;

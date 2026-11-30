@@ -262,3 +262,50 @@ test('while glass is drawn, a pager without the frame clock still settles at the
     setScripted(false);
   }
 });
+
+test('a tap on a widget opens its service, and a long hold does not', async () => {
+  const { mountScaledWidget } = await import('../js/widget-frame.js');
+  const frameDoc = new EventTarget();
+  Object.assign(frameDoc, {
+    readyState: 'complete',
+    documentElement: { setAttribute() {}, style: {} },
+    defaultView: { performance: { timeOrigin: performance.timeOrigin } },
+  });
+  const el = tag => ({
+    tagName: tag,
+    style: { cssText: '', setProperty() {} },
+    setAttribute() {},
+    getAttribute: () => null,
+    appendChild() {},
+    addEventListener() {},
+    removeEventListener() {},
+    offsetWidth: 200,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }),
+    get contentDocument() {
+      return tag === 'iframe' ? frameDoc : null;
+    },
+  });
+  const doc = globalThis.document;
+  const open = globalThis.window.open;
+  const opened = [];
+  globalThis.document = { ...doc, documentElement: { getAttribute: () => null }, createElement: el };
+  globalThis.window.open = href => opened.push(href);
+  try {
+    mountScaledWidget(el('div'), {
+      src: '/widgets/clock/index.html',
+      title: 'w',
+      design: [200, 100],
+      mobile: true,
+      overlayHref: 'https://svc.example.com',
+    });
+    send([frameDoc], 'touchstart', [pt(0, 50)], [pt(0, 50)], 0);
+    send([frameDoc], 'touchend', [pt(0, 50)], [], 120);
+    assert.deepEqual(opened, ['https://svc.example.com']);
+    send([frameDoc], 'touchstart', [pt(0, 50)], [pt(0, 50)], 1000);
+    send([frameDoc], 'touchend', [pt(0, 50)], [], 1700);
+    assert.deepEqual(opened, ['https://svc.example.com'], 'a hold opened the service');
+  } finally {
+    globalThis.document = doc;
+    globalThis.window.open = open;
+  }
+});

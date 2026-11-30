@@ -59,6 +59,15 @@
     const parts = [episodeCode(i), mark, withName && !mark ? i.name : ''].filter(Boolean);
     return parts.length ? parts.join(' · ') : wt('ui.newEpisode', 'New episode');
   }
+  function detailLine(i, sub) {
+    const name = i.kind === 'episode' && withName && i.name && sub.endsWith(' · ' + i.name) ? i.name : '';
+    if (!name) return el('div', 'sub', sub);
+    const line = el('div', 'sub split');
+    const nm = el('span', 'nm', name);
+    nm.dir = 'auto';
+    line.append(el('span', 'lead', sub.slice(0, -name.length)), nm);
+    return line;
+  }
   function gutter(i, now) {
     const d = dateOf(i);
     const off = dayOffset(d, now);
@@ -85,7 +94,7 @@
     const tx = el('div', 'tx');
     const sub = detail(i);
     const title = el('div', 'ttl', i.title);
-    const line = el('div', 'sub', sub);
+    const line = detailLine(i, sub);
     title.dir = 'auto';
     line.dir = 'auto';
     tx.append(title, line);

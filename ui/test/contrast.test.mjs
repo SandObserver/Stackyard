@@ -493,11 +493,17 @@ const DASHBOARD_TEXT = [
   ['badge list name', '.badge-pop-name', ['.badge-pop'], 'wallpaper'],
   /* Light only. The dark title also relies on its text shadow. */
   ['folder title, desktop', '.folder-title-desktop', ['.folder-overlay'], 'wallpaper', [true]],
-  ['folder title, phone', '.folder-title-mobile', ['.folder-overlay-mobile'], 'wallpaper', [true]],
+  [
+    'folder title, phone',
+    '.folder-title-mobile',
+    ['body.is-mob .folder-overlay-mobile[open]::before'],
+    'wallpaper',
+    [true],
+  ],
   [
     'folder app name, phone',
     '.dyn-fold-inner-label',
-    ['.folder-overlay-mobile', '.glass-surface'],
+    ['body.is-mob .folder-overlay-mobile[open]::before', '.glass-surface'],
     'wallpaper',
     [true],
   ],
