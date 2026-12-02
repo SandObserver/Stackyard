@@ -1,0 +1,62 @@
+// @ts-check
+import { onFrame, requestFrame, setScripted } from '/js/frame-motion.js?v=82a8ea89';
+import { createGlass } from '/js/glass-backdrop.js?v=847163f2';
+import { createGlassRenderer } from '/js/glass-gpu.js?v=a7ac956c';
+import { loadSamplingImage } from '/js/label-contrast.js?v=2c584365';
+
+/** The dashboard's glass surfaces, for the glass layer.
+    @type {import('/js/glass-backdrop.js?v=847163f2').GlassSite} */
+export const DASHBOARD_GLASS = {
+  /* Keep in step with the rim list in dashboard.css. */
+  surfaces:
+    '.glass-surface, #dock, #dots, #mob-search-pill, .widget[data-card="translucent"], .mob-widget-card[data-card="translucent"], .empty-state-btn, .api-error-btn',
+  overlays: '.folder-overlay, .folder-overlay-mobile',
+  kind(el) {
+    const cl = el.classList;
+    if (cl.contains('dyn-fold-wrap') || cl.contains('folder-icon-grid')) return 'tile';
+    if (el.id === 'mob-search-pill') return 'pill';
+    if ((cl.contains('widget') || cl.contains('mob-widget-card')) && el.dataset.card === 'translucent') return 'card';
+    return undefined;
+  },
+  inset: el => Number.parseFloat(el.style.getPropertyValue('--pill-inset')) || 0,
+  vars: {
+    bend: '--glass-bend',
+    dispersion: '--glass-dispersion',
+    brightness: '--bg-brightness',
+    folderBend: '--glass-folder-bend',
+    folderTint: '--glass-folder',
+    folderFrost: '--glass-folder-frost',
+    folderDim: '--folder-dim',
+    folderBlur: '--folder-blur',
+  },
+  canvas: { base: 'glass-canvas', folder: 'glass-folder-canvas' },
+  /* dashboard.css clears the folder panel's fill only while this is set. */
+  drawn: 'data-glass-drawn',
+  solid: doc => doc.documentElement.dataset.transparency === 'reduce',
+  solidAttribute: 'data-transparency',
+  compact: doc => doc.body.classList.contains('is-mob'),
+  cssOnly: ov => ov.classList.contains('folder-overlay-mobile'),
+};
+
+/** @type {ReturnType<typeof createGlass>|null} */
+let glass = null;
+
+export function startGlass() {
+  glass = createGlass({
+    doc: document,
+    win: window,
+    createRenderer: createGlassRenderer,
+    onFrame,
+    requestFrame,
+    setScripted,
+    corsCopy: loadSamplingImage,
+    log: (...args) => console.warn('[glass]', ...args),
+    site: DASHBOARD_GLASS,
+  });
+  glass.start();
+}
+
+/** @param {HTMLImageElement|null} img decoded @param {string} size as --bg-size */
+export const glassWallpaper = (img, size) => glass?.setWallpaper(img, size);
+/** @param {HTMLElement} ov @param {HTMLElement} el */
+export const openFolderGlass = (ov, el) => glass?.openFolder(ov, el);

@@ -1,6 +1,6 @@
 // @ts-check
 import { magnet, rubber, Spring } from '/js/frame-motion.js?v=82a8ea89';
-import { AT_REST, GlassControl, knobShadow, lensLook } from '/js/glass-control.js?v=efded7a4';
+import { AT_REST, GlassControl, knobShadow, lensLook } from '/js/glass-control-base.js?v=efded7a4';
 import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=a7ac956c';
 import { behind, clamp, dpr, isDark, over, sized, token, unit } from '/js/glass-paint.js?v=800e4865';
 import { inlineIcon } from '/js/icon-motion.js?v=7ffc8d74';

@@ -64,7 +64,9 @@ globalThis.document = /** @type {any} */ ({
 globalThis.window = /** @type {any} */ (globalThis);
 
 const { glassAllowed, tabBarAllowed } = await import('../js/glass-controls.js');
-const { ownClick, GlassControl, CLICK_WINDOW_MS, pointOver, releasePointer } = await import('../js/glass-control.js');
+const { ownClick, GlassControl, CLICK_WINDOW_MS, pointOver, releasePointer } = await import(
+  '../js/glass-control-base.js'
+);
 const { switchNext } = await import('../js/glass-switch.js');
 const { fillEnd, liquidLook } = await import('../js/glass-slider.js');
 const { ICONS, ripple, symbol } = await import('../js/icon-set.js');

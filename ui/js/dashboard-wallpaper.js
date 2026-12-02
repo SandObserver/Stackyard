@@ -6,7 +6,7 @@ import {
   rememberBackground,
   resolveBackground,
 } from '/js/background.js?v=10cb2770';
-import { glassWallpaper } from '/js/glass.js?v=c6babe42';
+import { glassWallpaper } from '/js/dashboard-glass.js?v=fded8e74';
 import {
   applyLabelTones,
   averageColor,
