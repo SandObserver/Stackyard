@@ -1,6 +1,6 @@
 // @ts-check
 import { rubber, Spring } from '/js/frame-motion.js?v=82a8ea89';
-import { AT_REST, GlassControl, lensLook } from '/js/glass-control.js?v=efded7a4';
+import { AT_REST, GlassControl, lensLook } from '/js/glass-control-base.js?v=efded7a4';
 import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=a7ac956c';
 import { behind, clamp, colour, css, dpr, isDark, over, pill, sized, unit } from '/js/glass-paint.js?v=800e4865';
 import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';

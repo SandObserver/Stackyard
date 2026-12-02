@@ -500,11 +500,11 @@
       "/js/glass-bar.js?v=*": [
         "./ui/js/glass-bar.js"
       ],
-      "/js/glass-control.js": [
-        "./ui/js/glass-control.js"
+      "/js/glass-control-base.js": [
+        "./ui/js/glass-control-base.js"
       ],
-      "/js/glass-control.js?v=*": [
-        "./ui/js/glass-control.js"
+      "/js/glass-control-base.js?v=*": [
+        "./ui/js/glass-control-base.js"
       ],
       "/js/glass-paint.js": [
         "./ui/js/glass-paint.js"
@@ -542,11 +542,17 @@
       "/js/glass-gpu.js?v=*": [
         "./ui/js/glass-gpu.js"
       ],
-      "/js/glass.js": [
-        "./ui/js/glass.js"
+      "/js/dashboard-glass.js": [
+        "./ui/js/dashboard-glass.js"
       ],
-      "/js/glass.js?v=*": [
-        "./ui/js/glass.js"
+      "/js/dashboard-glass.js?v=*": [
+        "./ui/js/dashboard-glass.js"
+      ],
+      "/js/glass-backdrop.js": [
+        "./ui/js/glass-backdrop.js"
+      ],
+      "/js/glass-backdrop.js?v=*": [
+        "./ui/js/glass-backdrop.js"
       ],
       "/js/palette.js": [
         "./ui/js/palette.js"

@@ -625,7 +625,7 @@
       background:var(--glass-tile-veil);
       backdrop-filter:var(--glass-tile-blur);
     }
-    /* Keep in step with GLASS in ui/js/glass.js. */
+    /* Keep in step with GLASS in ui/js/glass-backdrop.js. */
     .glass-surface::before, #dock::before, #dots::before, #mob-search-pill::before,
     .widget[data-card="translucent"]::before, .mob-widget-card[data-card="translucent"]::before,
     .empty-state-btn::before, .api-error-btn::before {
@@ -1025,7 +1025,7 @@
     :is(.folder-overlay, .folder-overlay-mobile):not([open]) {
       background:none !important; backdrop-filter:none !important;
     }
-    /* ui/js/glass.js and ui/js/label-contrast.js read these. Keep the names. */
+    /* ui/js/glass-backdrop.js and ui/js/label-contrast.js read these. Keep the names. */
     body { --folder-blur:8.7px; --folder-dim:.839 }
     body:not(.is-mob) { --folder-blur:24px; --folder-dim:1 }
     .folder-overlay, .folder-overlay-mobile {

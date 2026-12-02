@@ -10,7 +10,8 @@ register('./js-root-hooks.mjs', import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 
-const { wallpaperBox, bitmapSize, unitColour, createGlass } = await import('../js/glass.js');
+const { wallpaperBox, bitmapSize, unitColour, createGlass } = await import('../js/glass-backdrop.js');
+const { DASHBOARD_GLASS } = await import('../js/dashboard-glass.js');
 
 test('the wallpaper box matches a covering background', () => {
   assert.deepEqual(wallpaperBox(1600, 1600, 'cover', 400, 800), [-200, 0, 800, 800]);
@@ -53,8 +54,8 @@ test('the folder frost is read from the folder fill in either colour syntax', ()
 /* The GPU draws glass where CSS draws it. A selector in one list and not the
    other gives glass with no bend, or a bend with no glass. */
 test('the GPU glass list and the CSS rim list name the same elements', () => {
-  const js = read('js/glass.js');
-  const list = /const GLASS =\s*'([^']+)'/.exec(js)?.[1];
+  const js = read('js/dashboard-glass.js');
+  const list = /surfaces:\s*'([^']+)'/.exec(js)?.[1];
   assert.ok(list, 'the glass list moved');
   const css = read('css/dashboard.css');
   const rim = /(\.glass-surface::before,[^{]+)\{/.exec(css)?.[1] ?? '';
@@ -234,7 +235,7 @@ class FakeEl {
 }
 
 /** A page, a window and a GPU, all recorded. */
-function harness({ webgl = true, accept = () => true, tokens = {} } = {}) {
+function harness({ webgl = true, accept = () => true, tokens = {}, site = DASHBOARD_GLASS } = {}) {
   const doc = {
     documentElement: Object.assign(new FakeEl('html'), { clientWidth: 400 }),
     body: Object.assign(new FakeEl('body'), { isConnected: true }),
@@ -295,6 +296,7 @@ function harness({ webgl = true, accept = () => true, tokens = {} } = {}) {
       }),
   };
   const glass = createGlass({
+    site,
     doc,
     win,
     createRenderer: canvas => {
@@ -569,6 +571,30 @@ async function withGlass(rect) {
   h.tick();
   return { h, el, gpu: h.renderers[0] };
 }
+
+test('the glass draws any page that describes its own surfaces', async () => {
+  const site = {
+    ...DASHBOARD_GLASS,
+    surfaces: '.pane',
+    kind: () => 'pill',
+    inset: () => 4,
+    vars: { ...DASHBOARD_GLASS.vars, bend: '--pane-bend' },
+    canvas: { base: 'pane-canvas', folder: 'pane-folder-canvas' },
+    solid: () => false,
+  };
+  const h = harness({ site, tokens: { '--pane-bend': '3' } });
+  await live(h);
+  const el = Object.assign(new FakeEl(), { glass: true, isConnected: true });
+  h.doc.body.append(el);
+  h.observe([{ type: 'childList', addedNodes: [el], removedNodes: [] }]);
+  h.tick();
+  const gpu = h.renderers[0];
+  assert.equal(gpu.canvas.className, 'pane-canvas');
+  const [item] = gpu.draws.at(-1);
+  assert.equal(item.kind, 'pill');
+  assert.equal(item.rect.width, 100 - 2 * 4);
+  assert.equal(gpu.looks.at(-1).bend, 3);
+});
 
 test('the base canvas covers only the glass and sits over it', async () => {
   const { h, gpu } = await withGlass({ left: 20, top: 700, width: 300, height: 70 });
