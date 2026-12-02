@@ -17,21 +17,32 @@ export const WIDGET_ROWS = {
 
 /* The iframe URL, from the manifest entry in `reg`. The cache version is hashed
    from file content at release, never maintained by hand. */
-/* A `card` inside the selected view wins over the manifest's top-level one. */
 const CARD_PRESETS = ['dark', 'graphite', 'light', 'translucent'];
 
-export function cardPreset(item, reg) {
+/** The manifest entry and the view an item shows, or null. */
+function entryAndView(item, reg) {
   const entry = item?.widgetType ? reg?.[item.widgetType] : null;
-  if (!entry) return '';
-  let card = entry.card || '';
+  if (!entry) return null;
   const views = entry.views;
-  if (views) {
-    const keys = Object.keys(views);
-    const sel = (entry.viewField && item?.widgetConfig?.[entry.viewField]) || entry.defaultView || keys[0];
-    const view = views[sel] || views[keys[0]];
-    if (view && view.card) card = view.card;
-  }
+  if (!views) return { entry, view: null };
+  const keys = Object.keys(views);
+  const sel = (entry.viewField && item?.widgetConfig?.[entry.viewField]) || entry.defaultView || keys[0];
+  return { entry, view: views[sel] || views[keys[0]] || null };
+}
+
+/* A `card` or `clear` inside the selected view wins over the manifest's top-level one. */
+export function cardPreset(item, reg) {
+  const found = entryAndView(item, reg);
+  if (!found) return '';
+  const card = found.view?.card || found.entry.card || '';
   return CARD_PRESETS.includes(card) ? card : '';
+}
+
+/** True when the item's card turns to glass in Clear mode. */
+export function cardClears(item, reg) {
+  const found = entryAndView(item, reg);
+  if (!found) return false;
+  return (found.view?.clear ?? found.entry.clear) === true;
 }
 
 export function showIfMatches(cond, current) {

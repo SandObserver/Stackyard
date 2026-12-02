@@ -463,3 +463,30 @@ test('an option label cannot be selected', () => {
     /,\.row-dd-list \[role="option"\],[^{]*\{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none\}/,
   );
 });
+
+test('opening a list closes the one already open', () => {
+  const first = createListbox({ options: OPTIONS, value: 'en', label: 'First' });
+  const second = createListbox({ options: OPTIONS, value: 'en', label: 'Second' });
+  document.getElementById('host').replaceChildren(first.el, second.el);
+  fire(first.button, 'click', { detail: 0 });
+  assert.equal(first.button.getAttribute('aria-expanded'), 'true');
+  fire(second.button, 'click', { detail: 0 });
+  assert.equal(first.button.getAttribute('aria-expanded'), 'false', 'the first list stayed open');
+  assert.equal(second.button.getAttribute('aria-expanded'), 'true');
+  fire(second.button, 'click', { detail: 0 });
+  fire(first.button, 'click', { detail: 0 });
+  assert.equal(first.button.getAttribute('aria-expanded'), 'true', 'a closed list blocked the next one');
+  first.close();
+});
+
+test('a list opened from the keyboard closes the open list at once', () => {
+  const first = createListbox({ options: OPTIONS, value: 'en', label: 'First' });
+  const second = createListbox({ options: OPTIONS, value: 'en', label: 'Second' });
+  document.getElementById('host').replaceChildren(first.el, second.el);
+  fire(first.button, 'click', { detail: 1 });
+  first.list.classList.remove('dd-grow');
+  fire(second.button, 'keydown', { key: 'Enter' });
+  assert.equal(first.list.hidden, true, 'the first list played its exit');
+  assert.equal(first.list.classList.contains('dd-out'), false);
+  second.close();
+});

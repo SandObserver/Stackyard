@@ -5,18 +5,19 @@ import {
   parseWallpaperUrl,
   rememberBackground,
   resolveBackground,
-} from '/js/background.js?v=10cb2770';
-import { glassWallpaper } from '/js/dashboard-glass.js?v=fded8e74';
+} from '/js/background.js?v=de0ed34e';
+import { glassWallpaper } from '/js/dashboard-glass.js?v=e313aa24';
 import {
   applyLabelTones,
   averageColor,
   loadSamplingImage,
   sampleImage,
+  solidGrid,
   toneForColor,
-} from '/js/label-contrast.js?v=2c584365';
-import { pageTheme } from '/js/palette.js?v=3fb8ae43';
+} from '/js/label-contrast.js?v=08320481';
+import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { creditPlacement, showPhotoCredit } from '/js/photo-credit.js?v=e6e79571';
-import { el, titleWhenTruncated } from '/js/utils.js?v=e4565fcd';
+import { el, titleWhenTruncated } from '/js/utils.js?v=1ed8276e';
 import { saveBootHint } from '/js/wallpaper-cache.js?v=a5e4abc0';
 
 const CREDIT_EDGE = 20;
@@ -139,7 +140,7 @@ export function createWallpaper(dash) {
       sampleWallpaper(bg.url, Number(bg.brightness), bg.fit, call);
       return;
     }
-    bgTone = { grid: null, tone: toneForColor(bg.color) ?? themeTone() };
+    bgTone = { grid: solidGrid(bg.color), tone: toneForColor(bg.color) ?? themeTone() };
     retone();
   }
 

@@ -5,7 +5,8 @@ import { register } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 register('./js-root-hooks.mjs', import.meta.url);
-const { applyTheme, normaliseMode, resolveTheme, THEME_KEY, THEME_MODES, themeColor } = await import('../js/theme.js');
+const { applyTheme, followsSystem, normaliseMode, resolveTheme, STYLE_KEY, THEME_KEY, THEME_MODES, themeColor } =
+  await import('../js/theme.js');
 
 const read = rel => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 
@@ -26,9 +27,12 @@ test('an explicit mode ignores the device', () => {
   }
 });
 
-test('the system mode follows the device', () => {
+test('only the system mode follows the device', () => {
   assert.equal(resolveTheme('system', true), 'dark');
   assert.equal(resolveTheme('system', false), 'light');
+  assert.ok(followsSystem('system'));
+  assert.ok(!followsSystem('light'));
+  assert.ok(!followsSystem('dark'));
 });
 
 /* A value written by a later version, or by hand. Anything unrecognised has to
@@ -52,13 +56,18 @@ test('applying a theme writes the attribute and the chrome colour', () => {
     setAttribute(k, v) {
       this[k] = v;
     },
+    toggleAttribute(k, on) {
+      this[k] = on ? '' : undefined;
+    },
   };
   const doc = { documentElement: root, querySelector: () => meta };
-  applyTheme('light', /** @type {any} */ (doc));
+  applyTheme('light', /** @type {any} */ (doc), true);
   assert.equal(root['data-theme'], 'light');
+  assert.equal(root['data-clear'], '');
   assert.equal(meta.content, themeColor('light'));
   applyTheme('dark', /** @type {any} */ (doc));
   assert.equal(root['data-theme'], 'dark');
+  assert.equal(root['data-clear'], undefined);
   assert.equal(meta.content, themeColor('dark'));
 });
 
@@ -69,6 +78,11 @@ test('the preload script repeats the module exactly', () => {
   assert.ok(preload.includes(`'${THEME_KEY}'`), `admin-theme.js no longer uses the ${THEME_KEY} key`);
   assert.ok(preload.includes(`['${THEME_MODES.join("', '")}']`), 'admin-theme.js no longer lists the same modes');
   assert.ok(preload.includes("'(prefers-color-scheme: dark)'"));
+  assert.ok(preload.includes("setAttribute('data-clear', '')"), 'admin-theme.js no longer marks the Clear mode');
+  assert.ok(
+    preload.includes(`localStorage.getItem('${STYLE_KEY}') === 'clear'`),
+    `admin-theme.js no longer reads the ${STYLE_KEY} key`,
+  );
   for (const theme of ['light', 'dark']) assert.ok(preload.includes(`'${themeColor(theme)}'`));
 });
 
@@ -88,7 +102,7 @@ test('each page names its own light chrome colour, matching its light background
     },
     getAttribute: k => (k === 'data-light' ? lightBase : null),
   };
-  const doc = { documentElement: { setAttribute() {} }, querySelector: () => meta };
+  const doc = { documentElement: { setAttribute() {}, toggleAttribute() {} }, querySelector: () => meta };
   applyTheme('light', /** @type {any} */ (doc));
   assert.equal(meta.content, lightBase);
   applyTheme('dark', /** @type {any} */ (doc));

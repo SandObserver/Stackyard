@@ -23,13 +23,13 @@ async function openAppearance(page) {
   await expect(page.locator('#ie-bgurl-v')).toContainText('/icons/wallpaper/');
 }
 
-test('choosing Fit and saving stores it', async ({ page, request }) => {
+test('choosing Fit stores it with no Save press', async ({ page, request }) => {
   await openAppearance(page);
+  await expect(page.locator('#bg-save')).toHaveCount(0);
+  const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
   await page.locator('#bg-fit-btn').click();
   await page.locator('#bg-fit-list li[data-val="fit"]').click();
   await expect(page.locator('#bg-fit-list li[data-val="fit"]')).toHaveAttribute('aria-selected', 'true');
-  const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
-  await page.locator('#bg-save').click();
   expect((await saved).ok()).toBeTruthy();
 
   const cfg = await readConfig(request);
@@ -91,16 +91,21 @@ test('a failed wallpaper link goes back to the last saved wallpaper, not the one
     ++fetches === 1 ? route.fulfill({ json: { url: '/icons/wallpaper/saved-later.png' } }) : route.abort(),
   );
   await openAppearance(page);
+  const posted = [];
+  page.on('request', r => {
+    if (r.url().endsWith('/api/config') && r.method() === 'POST') posted.push(JSON.parse(r.postData() || '{}'));
+  });
 
+  const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
   await setInlineRow(page, 'ie-bgurl', 'bg-url-inp', 'https://example.invalid/first.jpg');
   await expect(page.locator('#ie-bgurl-v')).toContainText('saved-later.png');
-  const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
-  await page.locator('#bg-save').click();
   expect((await saved).ok()).toBeTruthy();
+  expect(posted.map(c => c.settings.background.url)).toEqual(['/icons/wallpaper/saved-later.png']);
 
   await setInlineRow(page, 'ie-bgurl', 'bg-url-inp', 'https://example.invalid/second.jpg');
   await expect(page.locator('#toast')).toHaveClass(/\berr\b/);
   await expect(page.locator('#ie-bgurl-v')).toContainText('saved-later.png');
+  expect(posted).toHaveLength(1);
 });
 
 /* Later than the re-check the file choice schedules, or the test passes without the fix. */
@@ -113,45 +118,38 @@ async function slowUpload(page, ms = 500) {
 
 const PNG = { name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('png') };
 
-test('an uploaded wallpaper enables Save with no further input', async ({ page, request }) => {
+test('an uploaded wallpaper is saved with no further input', async ({ page, request }) => {
   await slowUpload(page);
   await openAppearance(page);
-  await expect(page.locator('#bg-save')).toBeDisabled();
-
-  await page.locator('#bg-upload').setInputFiles(PNG);
-  await expect(page.locator('#ie-bgurl-v')).toContainText('uploaded.png');
-  await expect(page.locator('#bg-save')).toBeEnabled();
 
   const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
-  await page.locator('#bg-save').click();
+  await page.locator('#bg-upload').setInputFiles(PNG);
+  await expect(page.locator('#ie-bgurl-v')).toContainText('uploaded.png');
   expect((await saved).ok()).toBeTruthy();
   const cfg = await readConfig(request);
   expect(cfg.settings.background.url).toBe('/icons/wallpaper/uploaded.png');
 });
 
-test('an upload that lands while Save runs leaves Save on', async ({ page, request }) => {
+test('an upload that lands while a wallpaper save runs is saved after it', async ({ page, request }) => {
   await slowUpload(page, 1500);
   await page.route('**/api/config', async route => {
     if (route.request().method() === 'POST') await new Promise(r => setTimeout(r, 3000));
     await route.continue();
   });
   await openAppearance(page);
+  const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
   await page.locator('#bg-fit-btn').click();
   await page.locator('#bg-fit-list li[data-val="fit"]').click();
-  await expect(page.locator('#bg-save')).toBeEnabled();
 
   await page.locator('#bg-upload').setInputFiles(PNG);
-  const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
-  await page.locator('#bg-save').click();
   expect((await saved).ok()).toBeTruthy();
   await expect(page.locator('#ie-bgurl-v')).toContainText('uploaded.png');
-  await expect(page.locator('#bg-save')).toBeEnabled();
   expect((await readConfig(request)).settings.background.url).toBe('/icons/wallpaper/none.png');
 
-  const again = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
-  await page.locator('#bg-save').click();
-  expect((await again).ok()).toBeTruthy();
-  expect((await readConfig(request)).settings.background.url).toBe('/icons/wallpaper/uploaded.png');
+  await expect
+    .poll(async () => (await readConfig(request)).settings.background.url, { timeout: 15000 })
+    .toBe('/icons/wallpaper/uploaded.png');
+  expect((await readConfig(request)).settings.background.fit).toBe('fit');
 });
 
 test.describe('Unsplash key', () => {
@@ -179,7 +177,7 @@ test.describe('Unsplash key', () => {
     await expect(page.locator('#ie-apikey-v')).toHaveText('Configured');
   });
 
-  test('opening the field and saving does not send a key', async ({ page }) => {
+  test('opening the field and saving another change does not send a key', async ({ page }) => {
     const sent = [];
     page.on('request', r => {
       if (r.url().includes('/api/settings/unsplash-key') && r.method() === 'POST') sent.push(r.postData());
@@ -191,19 +189,16 @@ test.describe('Unsplash key', () => {
     await page.locator('#ie-apikey .rl').click();
     await expect(page.locator('#ie-apikey-v')).toHaveText('Configured');
 
-    await setInlineRow(page, 'ie-bgcol', 'bg-col-inp', 'AGVpqBZnzUE');
     const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
-    await page.locator('#bg-save').click();
+    await setInlineRow(page, 'ie-bgcol', 'bg-col-inp', 'AGVpqBZnzUE');
     expect((await saved).ok()).toBeTruthy();
     await expect(page.locator('#toast')).not.toHaveClass(/\berr\b/);
     expect(sent).toEqual([]);
   });
 
   test('a typed key is sent once and the field is emptied', async ({ page }) => {
-    await setInlineRow(page, 'ie-apikey', 'bg-apikey-inp', 'new-key');
-    await expect(page.locator('#ie-apikey-v')).toHaveText('New value set');
     const posted = page.waitForRequest(r => r.url().includes('/api/settings/unsplash-key') && r.method() === 'POST');
-    await page.locator('#bg-save').click();
+    await setInlineRow(page, 'ie-apikey', 'bg-apikey-inp', 'new-key');
     expect(JSON.parse((await posted).postData() || '{}')).toEqual({ apiKey: 'new-key' });
     await expect(page.locator('#ie-apikey-v')).toHaveText('Configured');
     await expect(page.locator('#bg-apikey-inp')).toHaveValue('');

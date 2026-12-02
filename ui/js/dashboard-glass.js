@@ -1,21 +1,24 @@
 // @ts-check
 import { onFrame, requestFrame, setScripted } from '/js/frame-motion.js?v=82a8ea89';
-import { createGlass } from '/js/glass-backdrop.js?v=847163f2';
+import { createGlass } from '/js/glass-backdrop.js?v=51708ab1';
 import { createGlassRenderer } from '/js/glass-gpu.js?v=a7ac956c';
-import { loadSamplingImage } from '/js/label-contrast.js?v=2c584365';
+import { loadSamplingImage } from '/js/label-contrast.js?v=08320481';
 
 /** The dashboard's glass surfaces, for the glass layer.
-    @type {import('/js/glass-backdrop.js?v=847163f2').GlassSite} */
+    @type {import('/js/glass-backdrop.js?v=51708ab1').GlassSite} */
 export const DASHBOARD_GLASS = {
   /* Keep in step with the rim list in dashboard.css. */
   surfaces:
-    '.glass-surface, #dock, #dots, #mob-search-pill, .widget[data-card="translucent"], .mob-widget-card[data-card="translucent"], .empty-state-btn, .api-error-btn',
+    '.glass-surface, #dock, #dots, #mob-search-pill, .widget[data-card="translucent"], .mob-widget-card[data-card="translucent"], html[data-clear] :is(.widget, .mob-widget-card)[data-clears], .empty-state-btn, .api-error-btn',
   overlays: '.folder-overlay, .folder-overlay-mobile',
   kind(el) {
     const cl = el.classList;
+    const clearMode = el.ownerDocument?.documentElement.hasAttribute('data-clear') === true;
     if (cl.contains('dyn-fold-wrap') || cl.contains('folder-icon-grid')) return 'tile';
+    if (clearMode && cl.contains('plate-clear')) return 'tile';
     if (el.id === 'mob-search-pill') return 'pill';
-    if ((cl.contains('widget') || cl.contains('mob-widget-card')) && el.dataset.card === 'translucent') return 'card';
+    const card = cl.contains('widget') || cl.contains('mob-widget-card');
+    if (card && (el.dataset.card === 'translucent' || (clearMode && 'clears' in el.dataset))) return 'card';
     return undefined;
   },
   inset: el => Number.parseFloat(el.style.getPropertyValue('--pill-inset')) || 0,

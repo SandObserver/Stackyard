@@ -2,7 +2,7 @@
    in <head>. A module runs after the page has painted, and the light theme
    arrives as a flash of the dark one.
 
-   The storage key, the three modes and the two chrome colours must stay
+   The storage keys, the three modes, the Clear style and the two chrome colours must stay
    identical to the ones in ui/js/theme.js. A parity test asserts it. */
 (function () {
   try {
@@ -11,6 +11,7 @@
     const theme =
       mode === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;
     document.documentElement.setAttribute('data-theme', theme);
+    if (localStorage.getItem('sy-style') === 'clear') document.documentElement.setAttribute('data-clear', '');
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta)
       meta.setAttribute('content', theme === 'light' ? meta.getAttribute('data-light') || '#FFFFFF' : '#0d1117');
@@ -28,6 +29,7 @@
     const glass = JSON.parse(localStorage.getItem('sy-glass') || 'null');
     const vars = glass && glass[document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'];
     if (vars && !reduce)
-      for (const k in vars) if (/^--(glass|folder)-/.test(k)) document.documentElement.style.setProperty(k, vars[k]);
+      for (const k in vars)
+        if (/^--(glass|folder|clear)-/.test(k)) document.documentElement.style.setProperty(k, vars[k]);
   } catch {}
 })();

@@ -13,17 +13,18 @@ import { pageWithScripts } from './widget-source.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const widgets = path.join(root, 'widgets');
 
-/** Every view whose card is translucent, by its manifest. */
+/** Every view whose card is translucent, or turns to glass in Clear mode, by its manifest. */
 function glassViews() {
   const out = [];
+  const glass = (v, m) => (v.card || m.card) === 'translucent' || (v.clear ?? m.clear) === true;
   for (const name of fs.readdirSync(widgets)) {
     const file = path.join(widgets, name, 'widget.json');
     if (!fs.existsSync(file)) continue;
     const m = JSON.parse(fs.readFileSync(file, 'utf8'));
     const views = m.views ? Object.values(m.views) : [];
     if (views.length) {
-      for (const v of views) if ((v.card || m.card) === 'translucent') out.push(path.join(name, v.src));
-    } else if (m.card === 'translucent') out.push(path.join(name, 'index.html'));
+      for (const v of views) if (glass(v, m)) out.push(path.join(name, v.src));
+    } else if (glass({}, m)) out.push(path.join(name, 'index.html'));
   }
   return [...new Set(out)];
 }
@@ -78,6 +79,10 @@ const OWN_SURFACE = [
   ['dns', '.pct', 'the widget sets it at run time with readableInk, which measures the glass card'],
   ['dns', '.flow.ph', 'the empty-state outline drawn in currentColor, not text'],
   ['backup', '.card-front-name', 'on the white front card'],
+  ['backup', '.card-wrap.inactive', 'a slot that is not set up, on its own solid card'],
+  ['connections/connections-map', '.pop', 'a popover with its own fill'],
+  ['system-summary', '.tb-bar', 'a bar track, not text'],
+  ['system-summary', '.tb-col', 'a bar track, not text'],
 ];
 
 /** The text rules at rest, with the theme they apply to and whether they are the glass step. */
@@ -110,7 +115,7 @@ function applied(rules, key, light) {
   );
 }
 
-test('every translucent widget view is checked', () => {
+test('every glass widget view is checked', () => {
   const views = glassViews();
   assert.ok(views.length >= 4, views.join(', '));
   for (const v of views) assert.match(pageWithScripts(path.join(widgets, v)), /widget-theme\.js/, v);

@@ -26,6 +26,7 @@ const KNOWN_KEYS = new Set([
   'fields',
   'card',
   'appearance',
+  'clear',
   'views',
   'viewField',
   'defaultView',

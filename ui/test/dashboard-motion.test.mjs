@@ -50,7 +50,7 @@ const { createBadges } = await import('../js/dashboard-badges.js');
 const { createWallpaper } = await import('../js/dashboard-wallpaper.js');
 const { wireThemeChanges } = await import('../js/dashboard-theme.js');
 const { THEME_KEY } = await import('../js/theme.js');
-const { mkWrap } = await import('../js/utils.js');
+const { mkWrap, rethemeTiles } = await import('../js/utils.js');
 const popover = await import('../js/badge-popover.js');
 /* fake-dom reads no :popover-open. The popover tracks its own open state. */
 popover.wireBadgePopover(doc.createElement('div'), [{ name: 'x', value: 1, unit: '', color: '' }]);
@@ -109,6 +109,8 @@ test('a widget frame is told when reduced transparency changes', async () => {
   doc.documentElement.setAttribute('data-other', 'x');
   await ticks();
   assert.equal(framed, 1);
+  doc.documentElement.removeAttribute('data-transparency');
+  await ticks();
 });
 
 /* The tile outlives a theme change now, so a colour read when it was built is stale. */
@@ -128,6 +130,29 @@ test('a letter drawn after an icon fails reads the plate colour of the current t
     assert.ok(img);
   }
   doc.documentElement.setAttribute('data-theme', 'dark');
+});
+
+test('the light default tile is white, Clear makes every tile glass, and the icon stays the saved file', () => {
+  const html = doc.documentElement;
+  html.setAttribute('data-theme', 'light');
+  const plate = mkWrap({ id: 'p', label: 'Plex', iconUrl: 'plex' }, 72, 19, 50, 'iwrap');
+  const img = plate.querySelector('img');
+  assert.equal(plate.style.backgroundColor.toUpperCase(), '#FFFFFF');
+  const saved = img.src;
+  assert.doesNotMatch(saved, /tone=/);
+  html.setAttribute('data-clear', '');
+  doc.body.appendChild(plate);
+  rethemeTiles();
+  assert.ok(plate.classList.contains('plate-clear') && plate.classList.contains('glass-surface'));
+  assert.equal(plate.style.backgroundColor, '');
+  assert.equal(img.src, saved, 'Clear swapped the icon file');
+  html.removeAttribute('data-clear');
+  html.setAttribute('data-theme', 'dark');
+  rethemeTiles();
+  assert.ok(!plate.classList.contains('glass-surface'));
+  assert.equal(plate.style.backgroundColor.toUpperCase(), '#1C1C1E');
+  assert.equal(img.src, saved);
+  plate.remove();
 });
 
 test('a widget frame can take a new theme without reloading', () => {
@@ -215,7 +240,7 @@ const settleDecode = async src => {
 test('the wallpaper paints once decoded, and fades in only when it arrives late', async () => {
   const tokens = fs.readFileSync(new URL('../css/tokens.css', import.meta.url), 'utf8');
   assert.match(tokens, /html\.wall-in::before \{ animation:wall-in \.4s ease-out \}/);
-  assert.match(css, /html\.wall-swap::after \{[^}]*background-image:var\(--bg-prev-image,none\)/);
+  assert.match(css, /html\.wall-swap::after \{[^}]*background-image:[^;]*var\(--bg-prev-image,none\)/);
   const html = doc.documentElement;
   const dash = createDashboardState();
   const wall = createWallpaper(dash);
@@ -293,10 +318,7 @@ test('search shows the real Settings icon', () => {
 });
 
 test('the analog clock redraws its face when the theme changes', () => {
-  assert.match(
-    read('widgets/clock/analog.html'),
-    /new MutationObserver\([\s\S]{0,400}attributeFilter:\['data-theme'\]/,
-  );
+  assert.match(read('widgets/clock/analog.html'), /new MutationObserver\([\s\S]{0,400}attributeFilter:\['data-theme'/);
 });
 
 test('widgets with a large live figure roll it', () => {

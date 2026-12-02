@@ -1,8 +1,8 @@
 import { iconChain } from '/js/icons.js?v=76c29d43';
-import { toneForColor } from '/js/label-contrast.js?v=2c584365';
+import { toneForColor } from '/js/label-contrast.js?v=08320481';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
 import { t } from '/js/i18n.js?v=82ba9da2';
-import { pageTheme, tileColor } from '/js/palette.js?v=3fb8ae43';
+import { clearTiles, defaultTileColor, pageTheme, tileColor } from '/js/palette.js?v=8406ec36';
 
 export const mk = (tag, a = {}) => {
   const e = document.createElement(tag);
@@ -45,7 +45,6 @@ export function storeSet(key, value) {
    arrive in an imported config. It is assigned to a background, where a CSS
    url() fetches from whatever host it names. */
 const SAFE_COLOR = /^(#[0-9a-f]{3,8}|(?:rgb|hsl)a?\([0-9a-z%.,\s/+-]*\)|[a-z]{3,20})$/i;
-const DEFAULT_TILE_COLOR = '#1C1C1E';
 
 /** Reject an invalid colour. Repairing one by deleting characters paints a
     colour nobody chose.
@@ -56,11 +55,50 @@ export const cssColor = (c, fallback) => {
 };
 
 export const clr = c => {
-  if (!c) return DEFAULT_TILE_COLOR;
-  const named = tileColor(c, pageTheme());
-  if (named) return named;
-  return cssColor(c, DEFAULT_TILE_COLOR);
+  const theme = pageTheme();
+  if (!c) return defaultTileColor(theme);
+  return tileColor(c, theme) || cssColor(c, defaultTileColor(theme));
 };
+
+/** The ink for a solid tile fill. @param {string} fill @returns {'light'|'dark'} */
+const solidInk = fill => toneForColor(fill) ?? (pageTheme() === 'light' ? 'dark' : 'light');
+
+/** Paints a solid tile and the ink of what sits on it.
+    @param {HTMLElement} node @param {string|undefined} colour as stored */
+export function paintSolidTile(node, colour) {
+  const fill = clr(colour);
+  node.style.background = fill;
+  node.style.color = solidInk(fill) === 'dark' ? 'var(--on-tint-dark)' : 'var(--on-tint)';
+}
+
+/** How a tile shows. `ink` is the tone of what sits on it. Clear mode makes
+    every tile glass.
+    @param {string} colour as stored @returns {{ fill: string, glass: boolean, ink: 'light'|'dark' }} */
+export function tileLook(colour) {
+  const fill = clr(colour);
+  if (clearTiles()) return { fill, glass: true, ink: 'light' };
+  return { fill, glass: colour === 'clear', ink: solidInk(fill) };
+}
+
+/** Loads an icon down its fallback chain.
+    @param {HTMLImageElement} img @param {string} raw as stored
+    @param {() => void} exhausted called when no file loads */
+export function loadIcon(img, raw, exhausted) {
+  const chain = iconChain(raw);
+  if (!chain.length) return exhausted();
+  let step = 0;
+  const next = () => {
+    step++;
+    if (step < chain.length) img.src = chain[step];
+    else exhausted();
+  };
+  img.onerror = next;
+  /* A 403 fires load, not onerror. A blocked image has zero dimensions. */
+  img.onload = () => {
+    if (img.naturalWidth === 0) next();
+  };
+  img.src = chain[0];
+}
 const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 /** The first visible character, upper-cased. Indexing a string splits an emoji
     into half a surrogate pair, which draws as a replacement box.
@@ -75,12 +113,13 @@ export const initial = text => {
 export const isolate = text => `\u2068${text}\u2069`;
 /* The plate is a colour the user chose, so the ink has to be measured from it.
    White on the palette's own yellow reads at 1.5:1. */
-export const letterTile = (l, sz, plate) => {
+/** @param {string} l @param {number} sz @param {string} plate @param {'light'|'dark'} [ink] wins over the plate's */
+export const letterTile = (l, sz, plate, ink) => {
   const e = mk('span');
   e.className = 'fb';
   /* A right-to-left page mirrors a lone bracket: "<" draws as ">". */
   e.dir = 'ltr';
-  const tone = toneForColor(plate) ?? (pageTheme() === 'light' ? 'dark' : 'light');
+  const tone = ink ?? toneForColor(plate) ?? (pageTheme() === 'light' ? 'dark' : 'light');
   if (tone === 'dark') e.classList.add('fb-on-light');
   e.style.fontSize = Math.round(sz * 0.32) + 'px';
   e.textContent = initial(l);
@@ -236,49 +275,47 @@ export function inertAllBut(parent, current) {
 
 export const ICON_R = 0.26;
 
+/** @param {HTMLElement} w @param {{ fill: string, glass: boolean }} look */
+function paintPlate(w, look) {
+  w.style.setProperty('--tc', look.fill);
+  w.style.backgroundColor = look.glass ? '' : look.fill;
+  w.classList.toggle('plate-clear', look.glass);
+  w.classList.toggle('glass-surface', look.glass);
+}
+
+/** @param {'light'|'dark'} ink */
+const settingsGlyph = ink => (ink === 'dark' ? SETTINGS_ICON_LIGHT : SETTINGS_ICON);
+
 /* breg is passed in to avoid a circular import. */
 export function mkWrap(item, sz, r, isz, cls, breg) {
   const w = mk('div');
   w.className = cls ? `plate ${cls}` : 'plate';
   const colour = item.system === 'settings' ? 'auto' : (item.color ?? '');
-  const wrapBg = clr(colour);
-  const clear = item.color === 'clear' && item.system !== 'settings';
+  const look = tileLook(colour);
   w.dataset.color = colour;
-  w.style.cssText = `--tc:${wrapBg};width:${sz}px;height:${sz}px;border-radius:${r}px;${clear ? '' : `background-color:${wrapBg};`}position:relative;flex-shrink:0;overflow:visible;display:flex;align-items:center;justify-content:center;`;
-  if (clear) w.classList.add('plate-clear', 'glass-surface');
+  w.style.cssText = `width:${sz}px;height:${sz}px;border-radius:${r}px;position:relative;flex-shrink:0;overflow:visible;display:flex;align-items:center;justify-content:center;`;
+  paintPlate(w, look);
+  /* Read when drawn. An icon can fail after a theme change. */
+  const letter = () => {
+    const now = tileLook(colour);
+    return letterTile(item.label, sz, now.fill, now.ink);
+  };
   const rawIcon = item.iconUrl || '';
   if (item.system === 'settings') {
     const si = Math.min(sz, Math.round(isz * 1.22));
-    const img = mk('img', {
-      src: pageTheme() === 'light' ? SETTINGS_ICON_LIGHT : SETTINGS_ICON,
-      alt: '',
-      draggable: false,
-    });
+    const img = mk('img', { src: settingsGlyph(look.ink), alt: '', draggable: false });
     img.setAttribute('aria-hidden', 'true');
     img.className = 'settings-glyph';
     img.style.cssText = `width:${si}px;height:${si}px;object-fit:contain;position:relative;z-index:3;`;
-    img.onerror = () => img.replaceWith(letterTile(item.label, sz, clr(colour)));
+    img.onerror = () => img.replaceWith(letter());
     w.appendChild(img);
   } else if (rawIcon) {
-    const chain = iconChain(rawIcon);
-    if (chain.length) {
-      const img = mk('img', { src: chain[0], alt: '', loading: 'lazy', draggable: false });
-      img.setAttribute('aria-hidden', 'true');
-      img.style.cssText = `width:${isz}px;height:${isz}px;object-fit:contain;position:relative;z-index:3;`;
-      let step = 0;
-      const tryNext = () => {
-        step++;
-        if (step < chain.length) img.src = chain[step];
-        else img.replaceWith(letterTile(item.label, sz, clr(colour)));
-      };
-      img.onerror = tryNext;
-      /* A 403 fires load, not onerror. A blocked image has zero dimensions. */
-      img.onload = () => {
-        if (img.naturalWidth === 0) tryNext();
-      };
-      w.appendChild(img);
-    } else w.appendChild(letterTile(item.label, sz, wrapBg));
-  } else w.appendChild(letterTile(item.label, sz, wrapBg));
+    const img = mk('img', { alt: '', loading: 'lazy', draggable: false });
+    img.setAttribute('aria-hidden', 'true');
+    img.style.cssText = `width:${isz}px;height:${isz}px;object-fit:contain;position:relative;z-index:3;`;
+    w.appendChild(img);
+    loadIcon(img, rawIcon, () => img.replaceWith(letter()));
+  } else w.appendChild(letter());
   if (
     breg &&
     (item.monitoring?.healthcheck?.enabled ||
@@ -295,25 +332,35 @@ export function mkWrap(item, sz, r, isz, cls, breg) {
   return w;
 }
 
-/** @param {ParentNode} [root] */
+/** @param {HTMLElement} holder @param {'light'|'dark'} ink */
+function retoneContent(holder, ink) {
+  holder.querySelector(':scope > .fb, :scope > .folder-mini-fb')?.classList.toggle('fb-on-light', ink === 'dark');
+  const img = /** @type {HTMLImageElement|null} */ (holder.querySelector(':scope > img'));
+  if (img?.classList.contains('settings-glyph')) img.src = settingsGlyph(ink);
+}
+
+/** Repaints every tile for the current theme and display mode.
+    @param {ParentNode} [root] */
 export function rethemeTiles(root = document) {
-  const light = pageTheme() === 'light';
-  const ink = plate => (toneForColor(plate) ?? (light ? 'dark' : 'light')) === 'dark';
   for (const node of root.querySelectorAll('.plate[data-color]')) {
     const w = /** @type {HTMLElement} */ (node);
-    const bg = clr(w.dataset.color);
-    w.style.setProperty('--tc', bg);
-    if (!w.classList.contains('plate-clear')) w.style.backgroundColor = bg;
-    w.querySelector(':scope > .fb')?.classList.toggle('fb-on-light', ink(bg));
-    const glyph = /** @type {HTMLImageElement|null} */ (w.querySelector(':scope > img.settings-glyph'));
-    if (glyph) glyph.src = light ? SETTINGS_ICON_LIGHT : SETTINGS_ICON;
+    const look = tileLook(w.dataset.color ?? '');
+    paintPlate(w, look);
+    retoneContent(w, look.ink);
   }
   for (const node of root.querySelectorAll('.folder-mini-bg[data-color]')) {
     const m = /** @type {HTMLElement} */ (node);
-    const bg = clr(m.dataset.color);
-    m.style.background = bg;
-    m.querySelector(':scope > .folder-mini-fb')?.classList.toggle('fb-on-light', ink(bg));
+    const look = miniLook(m.dataset.color ?? '');
+    m.style.background = look.fill;
+    retoneContent(m, look.ink);
   }
+}
+
+/** A folder's miniature tile. Clear mode gives it the tile glass.
+    @param {string} colour as stored */
+export function miniLook(colour) {
+  const look = tileLook(colour);
+  return look.glass ? { fill: 'var(--clear-glass)', ink: look.ink } : look;
 }
 
 /** @param {any[]} items */

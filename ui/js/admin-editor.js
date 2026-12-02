@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=a7bc2834';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=474cb602';
+} from '/js/admin-app-form.js?v=8dbd3ca0';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=e72d900f';
 import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=d822ea87';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=3371c5c8';
 import {
   applyEdit,
   buildAppItem,
@@ -29,9 +29,9 @@ import {
   showFieldError,
   swapContent,
   toast,
-} from '/js/admin-shared.js?v=e97dd170';
+} from '/js/admin-shared.js?v=7f5f6512';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=7ff93d2f';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=0d5b9f6a';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=7a1f7e8e';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
@@ -39,8 +39,8 @@ import { t } from '/js/i18n.js?v=82ba9da2';
 import { animateIcon } from '/js/icon-motion.js?v=7ffc8d74';
 import { iconSvg } from '/js/icon-set.js?v=6f7482eb';
 import { clampName } from '/js/limits.js?v=ec76ba0c';
-import { confirmText, openModal as openDialog } from '/js/modal.js?v=6d4a8bf7';
-import { clr, el, focusFirst, initial, inp, isolate, q, qa, setUserText } from '/js/utils.js?v=e4565fcd';
+import { confirmText, openModal as openDialog } from '/js/modal.js?v=95a6ec6a';
+import { el, focusFirst, initial, inp, isolate, paintSolidTile, q, qa, setUserText } from '/js/utils.js?v=1ed8276e';
 
 /** @typedef {{ saveOrRevert: (before: any[], done?: string|false) => Promise<boolean> }} EditorPage */
 
@@ -408,7 +408,7 @@ export function openFolderPicker(folderId) {
     });
     const ri = document.createElement('span');
     ri.className = 'fp-ic';
-    ri.style.background = clr(app.color);
+    paintSolidTile(ri, app.color);
     paintIcon(ri, app.iconUrl, initial(app.label));
     const nm = document.createElement('span');
     nm.className = 'fp-nm';

@@ -9,6 +9,7 @@
     "large"
   ],
   "card": "dark",
+  "clear": true,
   "fields": [
     {
       "key": "provider",

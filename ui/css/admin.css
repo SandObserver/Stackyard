@@ -1021,6 +1021,10 @@ html.is-mobile body.authed .mtabbar{
   border:.5px solid transparent;border-radius:50px;
   padding:var(--sp-4);box-shadow:var(--shadow-bar);
 }
+html.is-mobile body.authed .mtabbar{view-transition-name:mtabbar}
+::view-transition-group(mtabbar){border-radius:50px;backdrop-filter:var(--glass-bar-blur,var(--glass-blur));animation-duration:.3s;animation-timing-function:ease}
+::view-transition-old(mtabbar),::view-transition-new(mtabbar){animation-duration:.3s;animation-timing-function:ease}
+html[data-transparency="reduce"]::view-transition-group(mtabbar){backdrop-filter:none}
 html.is-mobile .mtab{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:none;border-radius:50px;white-space:nowrap;transition:background var(--t),color var(--t);color:var(--dm);font-size:10px;line-height:12px;letter-spacing:0;font-weight:600;cursor:pointer;padding:7px var(--sp-2) var(--sp-6);min-height:54px;justify-content:center;font-family:inherit}
 html.is-mobile .mtab .ni{width:26px;height:26px;flex-shrink:0}
 /* Keep the radius above half the height. Exactly half tears in WebKit on repaint. */

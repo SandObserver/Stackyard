@@ -6,7 +6,8 @@
   "sizes": [
     "small"
   ],
-  "card": "translucent",
+  "card": "dark",
+  "clear": true,
   "fields": [
     {
       "key": "provider",

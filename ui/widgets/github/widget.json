@@ -8,7 +8,8 @@
     "medium",
     "large"
   ],
-  "card": "translucent",
+  "card": "dark",
+  "clear": true,
   "viewField": "githubView",
   "defaultView": "prs",
   "views": {

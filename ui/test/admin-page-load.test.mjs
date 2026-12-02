@@ -86,6 +86,31 @@ test('a theme change on Settings crossfades', () => {
   delete dom.document.startViewTransition;
 });
 
+test('Display Mode offers only light and dark, and Clear is its own list', () => {
+  const modes = dom.document.querySelectorAll('#theme-list li[role="option"]').map(o => o.dataset.val);
+  assert.deepEqual(modes, ['system', 'light', 'dark']);
+  dom.document.querySelector('#style-list li[role="option"][data-val="clear"]').click();
+  assert.equal(dom.storage.get('sy-style'), 'clear');
+  assert.ok(dom.document.documentElement.hasAttribute('data-clear'));
+  dom.document.querySelector('#theme-list li[role="option"][data-val="light"]').click();
+  assert.equal(dom.document.documentElement.getAttribute('data-theme'), 'light');
+  assert.ok(dom.document.documentElement.hasAttribute('data-clear'), 'a mode change dropped Clear');
+  dom.document.querySelector('#style-list li[role="option"][data-val="default"]').click();
+  assert.equal(dom.storage.has('sy-style'), false);
+  assert.ok(!dom.document.documentElement.hasAttribute('data-clear'));
+});
+
+test('the Appearance tab groups its rows by purpose, with Reduce Transparency under Accessibility', () => {
+  const sec = dom.document.getElementById('sec-appearance');
+  const heads = sec.querySelectorAll('h2.grp-hdr').map(h => h.getAttribute('data-i18n'));
+  assert.deepEqual(heads, [
+    'appearance.display',
+    'home.homeScreen',
+    'appearance.wallpaper',
+    'appearance.accessibility',
+  ]);
+});
+
 test('a theme change from another tab while Settings is hidden updates the mode at once and paints on return', () => {
   dom.document.hidden = true;
   dom.storage.set('sy-theme', 'light');

@@ -348,6 +348,12 @@ html.type-rem {
 :root { color-scheme:dark; accent-color:var(--accent) }
 html[data-theme="light"] { color-scheme:light }
 
+:root {
+  --clear-glass:rgb(96 96 96 / .314); --clear-glass-blur:blur(.75px) saturate(1.46);
+  --clear-folder:rgb(201 201 201 / .152); --clear-folder-blur:blur(.75px) saturate(1.44);
+}
+html[data-clear][data-theme="dark"] { --clear-glass:rgb(16 16 16 / .742); --clear-glass-blur:blur(.75px) saturate(3.44) }
+
 /* The wallpaper. Promoted to its own layer, so scrolling does not repaint
    it. */
 html::before {

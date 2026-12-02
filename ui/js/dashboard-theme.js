@@ -1,5 +1,5 @@
-import { applyTheme, fadeTheme, prefersDark, readMode, resolveTheme, THEME_KEY } from '/js/theme.js?v=d20603a1';
-import { rethemeTiles } from '/js/utils.js?v=e4565fcd';
+import { applyMode, fadeTheme, followsSystem, readMode, STYLE_KEY, THEME_KEY } from '/js/theme.js?v=1ec0baee';
+import { rethemeTiles } from '/js/utils.js?v=1ed8276e';
 
 /** @param {{ refreshBadges: () => void, applyBg: () => unknown }} deps */
 export function wireThemeChanges({ refreshBadges, applyBg }) {
@@ -12,9 +12,12 @@ export function wireThemeChanges({ refreshBadges, applyBg }) {
       }
     }
   };
-  new MutationObserver(rethemeFrames).observe(document.documentElement, { attributeFilter: ['data-transparency'] });
+  new MutationObserver(() => {
+    rethemeTiles();
+    rethemeFrames();
+  }).observe(document.documentElement, { attributeFilter: ['data-transparency'] });
   const retheme = () => {
-    applyTheme(resolveTheme(readMode(), prefersDark()));
+    applyMode(readMode());
     rethemeTiles();
     rethemeFrames();
     refreshBadges();
@@ -23,10 +26,10 @@ export function wireThemeChanges({ refreshBadges, applyBg }) {
   const onTheme = () => fadeTheme(retheme);
   try {
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      if (readMode() === 'system') onTheme();
+      if (followsSystem(readMode())) onTheme();
     });
   } catch {}
   window.addEventListener('storage', e => {
-    if (e.key === THEME_KEY) onTheme();
+    if (e.key === THEME_KEY || e.key === STYLE_KEY) onTheme();
   });
 }

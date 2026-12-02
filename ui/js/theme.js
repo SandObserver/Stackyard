@@ -14,11 +14,26 @@ export function normaliseMode(value) {
   return THEME_MODES.includes(/** @type {any} */ (value)) ? String(value) : 'system';
 }
 
-/** @param {string} mode @param {boolean} systemDark */
+export const STYLE_KEY = 'sy-style';
+
+/** The icon and widget style this device is set to.
+    @param {Storage} [store] @returns {'default'|'clear'} */
+export function readStyle(store) {
+  try {
+    return (store || localStorage).getItem(STYLE_KEY) === 'clear' ? 'clear' : 'default';
+  } catch {
+    return 'default';
+  }
+}
+
+/** True for a mode that takes light or dark from the device. @param {string} mode */
+export const followsSystem = mode => normaliseMode(mode) === 'system';
+
+/** @param {string} mode @param {boolean} systemDark @returns {'light'|'dark'} */
 export function resolveTheme(mode, systemDark) {
   const m = normaliseMode(mode);
   if (m === 'system') return systemDark ? 'dark' : 'light';
-  return m;
+  return m === 'light' ? 'light' : 'dark';
 }
 
 /** The chrome colour for a theme, for a page whose theme-color meta names no
@@ -27,11 +42,13 @@ export function themeColor(theme) {
   return theme === 'light' ? '#FFFFFF' : '#0d1117';
 }
 
-/** Writes the theme onto the document.
+/** Writes the theme onto the document. `clear` marks the Clear mode.
     @param {string} theme
-    @param {Document} doc */
-export function applyTheme(theme, doc = document) {
+    @param {Document} doc
+    @param {boolean} [clear] */
+export function applyTheme(theme, doc = document, clear = false) {
   doc.documentElement.setAttribute('data-theme', theme);
+  doc.documentElement.toggleAttribute('data-clear', clear);
   const meta = doc.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', (theme === 'light' && meta.getAttribute('data-light')) || themeColor(theme));
 }
@@ -74,6 +91,25 @@ export function readMode(store) {
   }
 }
 
+/** Applies a mode, with the device's current light or dark and the stored style.
+    @param {string} mode @param {Document} [doc] @param {Storage} [store] */
+export function applyMode(mode, doc = document, store) {
+  applyTheme(resolveTheme(mode, prefersDark()), doc, readStyle(store) === 'clear');
+}
+
+/** Stores the style and applies it.
+    @param {string} style @param {Storage} [store] */
+export function writeStyle(style, store) {
+  const v = style === 'clear' ? 'clear' : 'default';
+  try {
+    const s = store || localStorage;
+    if (v === 'clear') s.setItem(STYLE_KEY, v);
+    else s.removeItem(STYLE_KEY);
+  } catch {}
+  applyMode(readMode(store), document, store);
+  return v;
+}
+
 /** Stores a mode and applies it.
     @param {string} mode
     @param {Storage} [store] */
@@ -82,7 +118,7 @@ export function writeMode(mode, store) {
   try {
     (store || localStorage).setItem(THEME_KEY, m);
   } catch {}
-  applyTheme(resolveTheme(m, prefersDark()));
+  applyMode(m, document, store);
   return m;
 }
 
@@ -94,13 +130,13 @@ export function prefersDark() {
   }
 }
 
-/** Follows the device while the mode is "system". Returns a teardown.
+/** Follows the device while the mode takes its theme from it. Returns a teardown.
     @param {() => string} currentMode */
 export function watchSystemTheme(currentMode) {
   try {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const onChange = () => {
-      if (currentMode() === 'system') fadeTheme(() => applyTheme(resolveTheme(currentMode(), mq.matches)));
+      if (followsSystem(currentMode())) fadeTheme(() => applyMode(currentMode()));
     };
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
@@ -164,7 +200,8 @@ const GLASS_SATURATE = 1.5;
     the layers laid over it at the middle mark and at Tinted. `tinted.blur` is
     the blur added at Tinted.
     @typedef {{ veil: string, blur: string, clear: GlassLayer & { blur: number }, middle: GlassLayer,
-                tinted: GlassLayer & { blur: number }, blurAsLength?: boolean, blurFromMiddle?: boolean }} GlassSurface */
+                tinted: GlassLayer & { blur: number }, blurAsLength?: boolean, blurFromMiddle?: boolean,
+                saturate?: Themed<number> }} GlassSurface */
 
 /** The Clear rows repeat tokens.css and dashboard.css; a test keeps them equal.
     @type {Record<string, GlassSurface>} */
@@ -204,7 +241,23 @@ const GLASS_SURFACES = {
     blurFromMiddle: true,
     clear: { rgb: [245, 245, 245], alpha: 0.115, blur: 0 },
     middle: { rgb: [147, 147, 151], alpha: 0 },
-    tinted: { rgb: [147, 147, 151], alpha: 0.22, blur: 2 },
+    tinted: { rgb: { light: [193, 193, 198], dark: [199, 199, 204] }, alpha: 0.9, blur: 2 },
+  },
+  clearTile: {
+    veil: '--clear-glass',
+    blur: '--clear-glass-blur',
+    saturate: { light: 1.46, dark: 3.44 },
+    clear: { rgb: { light: [96, 96, 96], dark: [16, 16, 16] }, alpha: { light: 0.314, dark: 0.742 }, blur: 0.75 },
+    middle: { rgb: [128, 128, 128], alpha: 0 },
+    tinted: { rgb: [128, 128, 128], alpha: 0, blur: 13.25 },
+  },
+  clearFolder: {
+    veil: '--clear-folder',
+    blur: '--clear-folder-blur',
+    saturate: 1.44,
+    clear: { rgb: [201, 201, 201], alpha: 0.152, blur: 0.75 },
+    middle: { rgb: [234, 239, 250], alpha: 0.1 },
+    tinted: { rgb: [234, 239, 250], alpha: 0.2, blur: 13.25 },
   },
 };
 
@@ -258,7 +311,7 @@ export function glassVars(level, theme) {
     out[s.veil] = `rgb(${rgb.map(c => Math.round(c)).join(' ')} / ${alpha.toFixed(3)})`;
     const added = toMiddle ? (s.blurFromMiddle ? 0 : MIDDLE_BLUR * t) : MIDDLE_BLUR + (s.tinted.blur - MIDDLE_BLUR) * t;
     const px = `${(s.clear.blur + added).toFixed(2)}px`;
-    out[s.blur] = s.blurAsLength ? px : `blur(${px}) saturate(${GLASS_SATURATE})`;
+    out[s.blur] = s.blurAsLength ? px : `blur(${px}) saturate(${themed(s.saturate ?? GLASS_SATURATE)})`;
   }
   return out;
 }

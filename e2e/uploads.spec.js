@@ -169,11 +169,12 @@ for (const [limit, name, bytes, status] of [
 test('an uploaded wallpaper is stored, served and shown on the dashboard', async ({ page, request }, testInfo) => {
   const png = encodePng(320, 200, [180, 90, 30]);
   await openAppearance(page);
+  const saving = page.waitForResponse(r => r.url().endsWith('/api/config') && r.request().method() === 'POST');
   const res = await upload(page, '#bg-upload-lbl', writeFile(testInfo, 'e2e-wall.png', png), '/api/wallpaper/upload');
   expect(res.status()).toBe(200);
   const { url } = await res.json();
   expect(url).toMatch(/^\/icons\/wallpaper\/wallpaper-[0-9a-z]+-[0-9a-f]{8}\.png$/);
-  await expect(page.locator('#toast')).toHaveText('Wallpaper stored on this server.');
+  await expect(page.locator('#toast')).toHaveText('Saved');
   await expect(page.locator('#ie-bgurl-v')).toHaveText(url);
 
   const served = await request.get(url);
@@ -181,11 +182,7 @@ test('an uploaded wallpaper is stored, served and shown on the dashboard', async
   expect(served.headers()['content-type']).toBe('image/png');
   expect(Buffer.compare(await served.body(), png)).toBe(0);
 
-  const [saved] = await Promise.all([
-    page.waitForResponse(r => r.url().endsWith('/api/config') && r.request().method() === 'POST'),
-    page.locator('#bg-save').click(),
-  ]);
-  expect(saved.status()).toBe(200);
+  expect((await saving).status()).toBe(200);
   expect((await readConfig(request)).settings.background.url).toBe(url);
   await page.goto('/');
   await page.locator('#pages').waitFor();

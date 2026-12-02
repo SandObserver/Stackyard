@@ -26,7 +26,9 @@ const OVERLAP = {
 const DIAL = {
   light: { bg:'#ffffff', fill:'#ffffff', date:'rgba(0,0,0,0.4)',  tick:'#ffffff', dot:'#1C1C1E' },
   dark:  { bg:'#1c1c1e', fill:'#E5E5EA', date:'rgba(0,0,0,0.5)', tick:'#E5E5EA', dot:'#1C1C1E' },
+  clear: { bg:'transparent', fill:'#E5E5EA', date:'rgba(0,0,0,0.5)', tick:'#E5E5EA', dot:'#1C1C1E' },
 };
+const _dialMode = () => (document.documentElement.getAttribute('data-glass') !== null ? 'clear' : _theme());
 
 let _mode='dark', _timezone='', _showDate=true, _zoneBad=false;
 let _groups=null, _dateTexts=[], _dateShown='', _rafId=null, _running=false, _vb=0, _faceSz=0, _drawn={}, _label='';
@@ -59,7 +61,7 @@ function buildShell(){
   const V=_vb, cx=V/2, cy=V/2;
   const dial=DIAL[_mode];
 
-  if(_mode==='dark'){
+  if(_mode!=='light'){
     face.appendChild(el('circle',{ cx, cy, r:V*0.49, fill:dial.fill }));
   } else {
     face.appendChild(el('rect',{ x:0, y:0, width:V, height:V, fill:dial.fill }));
@@ -238,16 +240,16 @@ addEventListener('resize', ()=>{
 });
 
 if(typeof MutationObserver==='function') new MutationObserver(()=>{
-  if(_zoneBad || !_dateShort || _mode===_theme()) return;
-  _mode=_theme(); const run=_running; stop(); buildShell(); render(false); if(run) start();
-}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(_zoneBad || !_dateShort || _mode===_dialMode()) return;
+  _mode=_dialMode(); const run=_running; stop(); buildShell(); render(false); if(run) start();
+}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-glass']});
 async function boot(){
   const [toolbox, dates] = await Promise.all([
-    import('/js/widget-toolbox.js?v=edb3c088'),
+    import('/js/widget-toolbox.js?v=22a1e12b'),
     import('/js/clock-date.js?v=91a77e74'),
   ]);
   _theme=toolbox.theme;
-  _mode=_theme();
+  _mode=_dialMode();
   const settings=await dates.clockSettings(toolbox.getConfig);
   _timezone=settings.timeZone;
   _showDate=settings.showDate;

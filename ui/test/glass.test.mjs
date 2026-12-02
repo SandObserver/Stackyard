@@ -624,6 +624,25 @@ test('folder tiles, clear cards and the search pill each get their own glass', a
   assert.equal(gpu.draws.at(-1)[0].kind, 'pill');
 });
 
+test('in Clear mode a glass tile is the tile material and a card that clears is a card', async () => {
+  const { h, el, gpu } = await withGlass({ left: 0, top: 0, width: 68, height: 68 });
+  const html = new FakeEl('html');
+  el.ownerDocument = { documentElement: html };
+  el.classList.add('plate-clear');
+  h.tick();
+  assert.equal(gpu.draws.at(-1)[0].kind, undefined, 'a clear tile outside Clear mode keeps its own glass');
+  html.setAttribute('data-clear', '');
+  el.getBoundingClientRect = () => ({ left: 0, top: 1, width: 68, height: 68, right: 68, bottom: 69 });
+  h.tick();
+  assert.equal(gpu.draws.at(-1)[0].kind, 'tile');
+  el.classList.delete('plate-clear');
+  el.classList.add('widget');
+  el.dataset.clears = '';
+  el.getBoundingClientRect = () => ({ left: 0, top: 2, width: 68, height: 68, right: 68, bottom: 70 });
+  h.tick();
+  assert.equal(gpu.draws.at(-1)[0].kind, 'card');
+});
+
 test('while glass moves the base canvas only grows, and it shrinks back once still', async () => {
   const { h, el, gpu } = await withGlass({ left: 0, top: 0, width: 100, height: 50 });
   el.getBoundingClientRect = () => ({ left: 0, top: 300, width: 100, height: 50, right: 100, bottom: 350 });

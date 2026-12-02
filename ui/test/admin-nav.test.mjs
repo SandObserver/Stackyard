@@ -114,10 +114,11 @@ test('the item editor heading names the item', async () => {
   assert.equal(title.getAttribute('dir'), null);
 });
 
-test('each header Save is driven by its own unsaved-change check', () => {
+test('General Save is driven by its unsaved-change check, and the wallpaper saves on change', () => {
   const src = fs.readFileSync(new URL('../js/admin-settings.js', import.meta.url), 'utf8');
   assert.match(src, /trackSave\('srv-save', readServerForm\)/);
-  assert.match(src, /trackSave\('bg-save', readWallpaperForm\)/);
+  assert.match(src, /_bgTrack = watchWallpaper\(\)/);
+  assert.doesNotMatch(fs.readFileSync(new URL('../admin/index.html', import.meta.url), 'utf8'), /id="bg-save"/);
   assert.match(
     src,
     /document\.addEventListener\(type, \(\) =>\s*setTimeout\(/,

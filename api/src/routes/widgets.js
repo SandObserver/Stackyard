@@ -15,6 +15,7 @@ function _publicEntry(name, e, lang) {
       sizes: m.sizes,
       card: m.card || null,
       appearance: m.appearance || null,
+      clear: m.clear === true,
       fields: m.fields || [],
       views: m.views || null,
       viewField: m.viewField || null,

@@ -16,7 +16,8 @@
       "sizes": [
         "medium"
       ],
-      "card": "dark"
+      "card": "dark",
+      "clear": true
     },
     "vpn": {
       "label": "view.vpn.label",
@@ -25,7 +26,8 @@
         "small",
         "medium"
       ],
-      "card": "translucent"
+      "card": "dark",
+      "clear": true
     }
   },
   "fields": [

@@ -10,7 +10,7 @@ import { nextActiveIndex, singleChoice } from '/js/admin-logic.js?v=81fd47cf';
 import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=eb6cc81c';
 import { formatList } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
-import { qa } from '/js/utils.js?v=e4565fcd';
+import { qa } from '/js/utils.js?v=1ed8276e';
 import { iconSvg } from '/js/icon-set.js?v=6f7482eb';
 
 const CHEV = iconSvg('chevrons', 22, 'solid', 'dd-chev');
@@ -97,6 +97,10 @@ export function dropMultiClick() {
   for (const type of MULTI_CLICK_EVENTS) window.addEventListener(type, block, true);
   const timer = setTimeout(stop, MULTI_CLICK_MS);
 }
+
+/** The close of the list that is open, so opening another closes it.
+    @type {((instant: boolean) => void) | null} */
+let closeOpen = null;
 
 /** Builds a picker and returns it with its own small API.
 
@@ -246,6 +250,8 @@ export function createListbox(
   /** @param {{ animate?: boolean }} [o] */
   const open = ({ animate = false } = {}) => {
     if (open_) return;
+    closeOpen?.(!animate);
+    closeOpen = instant => close({ instant });
     endGrow?.();
     const leaving = list.classList.contains('dd-out');
     list.classList.remove('dd-out', 'dd-grow', 'dd-wide');
@@ -299,6 +305,7 @@ export function createListbox(
   };
 
   const close = ({ focusBtn = false, instant = false } = {}) => {
+    if (open_) closeOpen = null;
     outside?.abort();
     outside = null;
     open_ = false;

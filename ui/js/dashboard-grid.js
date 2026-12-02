@@ -3,7 +3,7 @@ import { desktopCols, desktopPages } from '/js/dashboard-logic.js?v=1098482c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { currentLang, t } from '/js/i18n.js?v=82ba9da2';
 import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=ec76ba0c';
-import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=313b539a';
+import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=c28241d0';
 import {
   mkWrap as _mkWrap,
   el,
@@ -12,9 +12,10 @@ import {
   mk,
   renderEmptyState,
   setCentredText,
-} from '/js/utils.js?v=e4565fcd';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=281fcc93';
+} from '/js/utils.js?v=1ed8276e';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=f663fab1';
 import {
+  cardClears,
   cardPreset,
   fixedAppearance,
   uniqueTitle,
@@ -23,7 +24,7 @@ import {
   WIDGET_HEIGHTS,
   WIDGET_ROWS,
   widgetSrc,
-} from '/js/widget-types.js?v=be787ce9';
+} from '/js/widget-types.js?v=6bbfef06';
 
 /* A widget tile's corner, at design size. WIDGET_DESIGN's small is 170 square
    against the reference's 165, so this is its 28 unchanged. */
@@ -63,7 +64,7 @@ const hasDock = items => items.some(inDock);
 
 /** @param {{
       dash: import('/js/dashboard-state.js?v=51013727').DashboardState,
-      badges: import('/js/dashboard-badges.js?v=963d90c2').Badges,
+      badges: import('/js/dashboard-badges.js?v=57993834').Badges,
       goTo: (i: number) => void,
     }} deps */
 export function createDesktopGrid({ dash, badges, goTo }) {
@@ -147,6 +148,7 @@ export function createDesktopGrid({ dash, badges, goTo }) {
     if (item.widgetType) card.dataset.wtype = item.widgetType;
     const preset = cardPreset(item, widgetReg);
     if (preset) card.dataset.card = preset;
+    if (cardClears(item, widgetReg)) card.dataset.clears = '';
     if (fixedAppearance(item, widgetReg)) card.dataset.appearance = 'dark';
     const design = WIDGET_DESIGN[sz] || WIDGET_DESIGN.medium;
     if (rows >= 2) {

@@ -8,6 +8,7 @@
     "medium",
     "large"
   ],
+  "clear": true,
   "fields": [
     {
       "key": "sources",
