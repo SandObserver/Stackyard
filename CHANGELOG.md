@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add a Warnings logging level.
 
+- Add a Glass setting under Appearance that sets glass from Clear to Tinted.
+
 ### Changed
 
 - Log only errors at the Errors level. A saved Errors level becomes Warnings.
@@ -29,6 +31,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   matching keyboard.
 
 - The delete confirmation puts the first focus on Cancel.
+
+- Make toggles and sliders show a glass lens while pressed, and snap sliders to
+  their marks.
+
+- Match the open folder on phones to iOS in size, page width and text tone.
+
+- Make the folder page dots one control that turns a page on a tap at either
+  side.
 
 ### Fixed
 
