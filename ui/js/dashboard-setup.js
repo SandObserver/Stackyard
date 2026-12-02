@@ -1,8 +1,8 @@
 import { setupErrorKey } from '/js/admin-error.js?v=98a82d49';
-import { landingAfterSetup } from '/js/dashboard-logic.js?v=b4828b62';
+import { landingAfterSetup } from '/js/dashboard-logic.js?v=1098482c';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
-import { iconSvg } from '/js/icon-set.js?v=da154c4a';
+import { iconSvg } from '/js/icon-set.js?v=6f7482eb';
 import {
   contextWords,
   meterColor,
@@ -11,8 +11,8 @@ import {
   passwordProblem,
   REFUSAL_KEYS,
 } from '/js/password-policy.js?v=e16ebd1a';
-import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=58744625';
-import { q, qa, qi, setLiveText } from '/js/utils.js?v=a7d368f1';
+import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=48c3c501';
+import { q, qa, qi, setLiveText } from '/js/utils.js?v=e4565fcd';
 
 /** @param {import('/js/dashboard-state.js?v=51013727').DashboardState} dash
     @returns {Promise<void>} */

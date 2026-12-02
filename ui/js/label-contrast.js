@@ -285,17 +285,175 @@ function labelViewportRect(label, page) {
   return { left: r.left - p.left, top: r.top - p.top, right: r.right - p.left, bottom: r.bottom - p.top };
 }
 
+/** sRGB channel for a grey of relative luminance `lum`. @param {number} lum @returns {number} */
+function greyFor(lum) {
+  const s = lum <= 0.03928 / 12.92 ? lum * 12.92 : 1.055 * lum ** (1 / 2.4) - 0.055;
+  return s * 255;
+}
+
+/** The tone for a patch seen through a layer that maps each channel c to
+    c * gain + offset.
+
+    @param {ArrayLike<number>} lums background luminances
+    @param {number} gain @param {number} offset @returns {'light'|'dark'} */
+export function toneUnderLayer(lums, gain, offset) {
+  return toneForLuminances(
+    Array.from(lums, l => {
+      const c = Math.max(0, Math.min(255, greyFor(l) * gain + offset));
+      return relativeLuminance(c, c, c);
+    }),
+  );
+}
+
+/** @type {{grid: number[]|null, tone: 'light'|'dark'|null}} */
+let lastBg = { grid: null, tone: null };
+
+/** @param {string} c a computed colour @returns {[number, number, number, number]|null} */
+function rgbaOfComputed(c) {
+  const n = (c.match(/[\d.]+/g) ?? []).map(Number);
+  if (n.length < 3) return null;
+  return [n[0], n[1], n[2], n.length > 3 ? n[3] : 1];
+}
+
+/** gain and offset of a backdrop brightness under a colour layer. No colour is no layer.
+    @param {number} brightness @param {string} colour @returns {[number, number]} */
+function layerMap(brightness, colour) {
+  const [r, g, b, a] = rgbaOfComputed(colour) ?? [0, 0, 0, 0];
+  const grey = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return [brightness * (1 - a), grey * a];
+}
+
+/** @type {Map<string, number|null>} */
+const imageLums = new Map();
+/** Average luminance of a decoded same-origin picture, or null.
+    @param {HTMLImageElement} img */
+function imageLum(img) {
+  const key = img.currentSrc || img.src;
+  if (imageLums.has(key)) return /** @type {number|null} */ (imageLums.get(key));
+  let lum = null;
+  try {
+    if (img.complete && img.naturalWidth) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 8;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, 8, 8);
+        const d = ctx.getImageData(0, 0, 8, 8).data;
+        let sum = 0,
+          w = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const a = d[i + 3] / 255;
+          sum += relativeLuminance(d[i], d[i + 1], d[i + 2]) * a;
+          w += a;
+        }
+        lum = w > 0 ? sum / w : null;
+      }
+    }
+  } catch {
+    lum = null;
+  }
+  imageLums.set(key, lum);
+  return lum;
+}
+
+/** Luminance of an opaque thing on the home screen, or null when unknown.
+    @param {Element} el */
+function elementLum(el) {
+  const plate = el.matches('.plate') ? el : el.querySelector('.plate');
+  const card = el.matches('.mob-widget-card') ? el : null;
+  const fill = rgbaOfComputed(getComputedStyle(card ?? plate ?? el).backgroundColor);
+  let lum = fill && fill[3] >= 0.5 ? relativeLuminance(fill[0], fill[1], fill[2]) : null;
+  const img = /** @type {HTMLImageElement|null} */ (card ? null : el.querySelector('img'));
+  const il = img ? imageLum(img) : null;
+  if (il !== null) {
+    const share = Math.min(
+      1,
+      (img?.offsetWidth ?? 0) ** 2 / Math.max(1, (plate ?? el).getBoundingClientRect().width ** 2),
+    );
+    lum = lum === null ? il : lum * (1 - share) + il * share;
+  }
+  return lum;
+}
+
+/** Background luminances behind a rect: the wallpaper grid, with the home
+    screen's cards and icons laid over it.
+    @param {{left:number, top:number, right:number, bottom:number}} rect
+    @param {number} reach how far a blur spreads each thing, CSS px */
+function backdropLums(rect, reach) {
+  const vw = window.innerWidth,
+    vh = window.innerHeight;
+  const cells = cellsForRect(rect, vw, vh, GRID_COLS, GRID_ROWS);
+  const lums = cells.map(i => (lastBg.grid ? lastBg.grid[i] : lastBg.tone === 'dark' ? 1 : 0));
+  const cw = vw / GRID_COLS,
+    ch = vh / GRID_ROWS;
+  for (const el of document.querySelectorAll(
+    '.mob-widget-card:not([data-card="translucent"]), .dyn-mob-icon, .dyn-mob-btn',
+  )) {
+    if (el.closest(SCRIM)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh || !r.width) continue;
+    const lum = elementLum(el);
+    if (lum === null) continue;
+    cells.forEach(i => {
+      const cx = (i % GRID_COLS) * cw,
+        cy = Math.floor(i / GRID_COLS) * ch;
+      if (cx + cw > r.left - reach && cx < r.right + reach && cy + ch > r.top - reach && cy < r.bottom + reach)
+        lums.push(lum);
+    });
+  }
+  return lums;
+}
+
+/** Tones a phone folder's title and app names for its scrim and panel.
+    @param {Element} ov the open folder overlay */
+export function applyFolderTones(ov) {
+  const st = getComputedStyle(document.body);
+  const num = (/** @type {string} */ name, fallback = 1) => Number.parseFloat(st.getPropertyValue(name)) || fallback;
+  const [g1, o1] = layerMap(num('--folder-dim'), st.getPropertyValue('--folder-scrim-mobile'));
+  const [g2, o2] = layerMap(num('--folder-panel-lift'), st.getPropertyValue('--folder-panel-mobile'));
+  const reach = Number.parseFloat(st.getPropertyValue('--folder-blur')) || 0;
+  const toned = !reduceTransparency() && Boolean(lastBg.grid || lastBg.tone);
+  for (const el of ov.querySelectorAll('.folder-title-mobile, .dyn-fold-inner-label')) {
+    if (!toned) {
+      el.removeAttribute('data-tone');
+      continue;
+    }
+    const panel = el.classList.contains('dyn-fold-inner-label');
+    const gain = panel ? g2 * g1 : g1;
+    const offset = panel ? g2 * o1 + o2 : o1;
+    el.setAttribute('data-tone', toneUnderLayer(backdropLums(el.getBoundingClientRect(), reach), gain, offset));
+  }
+}
+
+const reduceTransparency = () => document.documentElement.dataset.transparency === 'reduce';
+
+/** The search pill's tone: the wallpaper seen through its veil.
+    @param {HTMLElement} pill @param {number[]} grid @param {number} vw @param {number} vh */
+function pillTone(pill, grid, vw, vh) {
+  const [gain, offset] = layerMap(1, getComputedStyle(pill).getPropertyValue('--glass-pill-veil'));
+  const cells = cellsForRect(labelViewportRect(pill, null), vw, vh, GRID_COLS, GRID_ROWS);
+  return toneUnderLayer(
+    cells.map(i => grid[i]),
+    gain,
+    offset,
+  );
+}
+
 /** Tones every label against the current background.
 
     @param {{grid: number[]|null, tone: 'light'|'dark'|null}} bg a sampled
       wallpaper, or one tone for a solid colour
     @param {Document|HTMLElement} [root] @returns {void} */
 export function applyLabelTones(bg, root = document) {
+  lastBg = bg;
+  for (const ov of root.querySelectorAll('.folder-overlay-mobile[open]')) applyFolderTones(ov);
   const vw = window.innerWidth,
     vh = window.innerHeight;
   for (const label of root.querySelectorAll(LABEL_SELECTOR)) {
     if (label.closest(SCRIM)) {
       label.removeAttribute('data-tone');
+    } else if (bg.grid && label.id === 'mob-search-pill' && !reduceTransparency()) {
+      label.setAttribute('data-tone', pillTone(/** @type {HTMLElement} */ (label), bg.grid, vw, vh));
     } else if (bg.grid) {
       const page = label.closest('.page');
       label.setAttribute(

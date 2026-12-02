@@ -1,8 +1,8 @@
-import { restoreAction } from '/js/dashboard-logic.js?v=b4828b62';
-import { overlayOpen } from '/js/dashboard-pager.js?v=2c9ad870';
+import { restoreAction } from '/js/dashboard-logic.js?v=1098482c';
+import { overlayOpen } from '/js/dashboard-pager.js?v=b680b7a2';
 import { liftVeil, showApiDown } from '/js/dashboard-screens.js?v=79b0c104';
 import { repeatJittered } from '/js/jitter.js?v=087a1fcf';
-import { el } from '/js/utils.js?v=a7d368f1';
+import { el } from '/js/utils.js?v=e4565fcd';
 
 /** @param {{
       badges: import('/js/dashboard-badges.js?v=963d90c2').Badges,
@@ -78,7 +78,7 @@ export function createPolling({ badges, differs, rev = () => null, version: boot
     window.addEventListener('pageshow', async e => {
       if (!e.persisted) return;
       const signal = AbortSignal.timeout(bootTimeoutMs);
-      /** @param {string} url @returns {Promise<import('/js/dashboard-logic.js?v=b4828b62').RestoreCheck>} */
+      /** @param {string} url @returns {Promise<import('/js/dashboard-logic.js?v=1098482c').RestoreCheck>} */
       const check = async url => {
         try {
           const r = await fetch(url, { cache: 'no-store', redirect: 'manual', signal });

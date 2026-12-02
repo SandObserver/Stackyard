@@ -184,23 +184,24 @@ async function openFolder(page, request, count, width) {
 }
 
 for (const width of [320, 390]) {
-  test(`folder page dots are 24px targets at ${width}px`, async ({ page, request }) => {
+  test(`the folder page dots are one 24px page control at ${width}px`, async ({ page, request }) => {
     await openFolder(page, request, 12, width);
     const dots = page.locator('.folder-dot');
     await expect(dots).toHaveCount(2);
+    const row = await box(page.locator('.folder-dots'));
+    expect(row.height, 'the row is at least 24px tall').toBeGreaterThanOrEqual(24);
     const [a, b] = [await box(dots.nth(0)), await box(dots.nth(1))];
-    const pitch = Math.abs(b.x + b.width / 2 - (a.x + a.width / 2));
-    expect(pitch, 'dot centres are 24px apart').toBeGreaterThanOrEqual(24 - 0.5);
-    const top = b.y - 3.5;
-    const cx = b.x + b.width / 2;
-    for (const [x, y] of [
-      [cx - 11.5, b.y + b.height / 2],
-      [cx + 11.5, b.y + b.height / 2],
-      [cx, top],
-      [cx, top + 23],
+    const rowY = row.y + row.height / 2;
+    for (const [x, on] of [
+      [b.x + b.width / 2 + 12, 1],
+      [a.x + a.width / 2 - 12, 0],
     ]) {
-      expect(await hits(page, x, y, '.folder-dot'), `a tap at ${x},${y}`).toBe(true);
+      expect(await hits(page, x, rowY, '.folder-dots'), `a tap at ${x},${rowY}`).toBe(true);
+      await page.mouse.click(x, rowY);
+      await expect(dots.nth(on)).toHaveClass(/\bon\b/);
     }
+    await expect(page.getByRole('slider', { name: 'Page' })).toHaveAttribute('aria-valuetext', 'Page 1 of 2');
+    await animationsDone(page);
     for (const icon of await page.locator('.dyn-page-grid').first().locator('.dyn-fold-anchor').all()) {
       const r = await box(icon);
       const [x, y] = [r.x + r.width / 2, r.y + r.height - 1];

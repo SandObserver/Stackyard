@@ -216,6 +216,31 @@ test('the layout runs the pass when it tones the labels', async () => {
   }
 });
 
+test('several retones in one frame run one label pass', async () => {
+  const dom = installDom({ markup: '<a id="t"><div class="ilabel">Backup and Storage</div></a>' });
+  const raf = globalThis.requestAnimationFrame;
+  let frames = 0;
+  globalThis.requestAnimationFrame = fn => {
+    frames++;
+    return raf(fn);
+  };
+  try {
+    const { createWallpaper } = await import('../js/dashboard-wallpaper.js');
+    const { createDashboardState } = await import('../js/dashboard-state.js');
+    const wp = createWallpaper(createDashboardState());
+    wp.retone();
+    wp.retone();
+    globalThis.dispatchEvent(new Event('sy:glass'));
+    assert.equal(frames, 1);
+    dom.flushFrames();
+    wp.retone();
+    assert.equal(frames, 2, 'a retone after the pass is dropped');
+  } finally {
+    globalThis.requestAnimationFrame = raf;
+    dom.restore();
+  }
+});
+
 test('clr resolves palette names and tile keywords for the page theme', () => {
   const setTheme = t => (globalThis.document = { documentElement: { getAttribute: () => t } });
   const prev = globalThis.document;

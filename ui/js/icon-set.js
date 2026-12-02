@@ -183,6 +183,9 @@ const LOGO = logoIcon();
 
 const CLOUD = 'M5 19h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.2A3.5 3.5 0 0 0 5 19z';
 const EYE = 'M3 12s4-7 9-7 9 7 9 7-4 7-9 7-9-7-9-7z';
+/** The wave in the Glass slider's Clear icon. `a` is its depth in grid units.
+    @param {number|string} [a] */
+export const ripple = (a = 2) => `M7 12c1.5-${a} 3.5-${a} 5 0s3.5 ${a} 5 0`;
 const DROP = 'M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z';
 const RAYS = 'M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1';
 const PENCIL = 'M15 4l5 5L9 20H4v-5z';
@@ -390,6 +393,8 @@ export const ICONS = {
     shapes: [ring(10, 10, 7), line('M15 15l6 6')],
     filled: free(circle(10, 10, 8), line('M15 15l6 6')),
   },
+  'glass-clear': { shapes: [frame(3, 7, 18, 10, 5), line(ripple(), 'ink', { part: 'wave' })] },
+  'glass-tinted': { shapes: [solidPart(rect(2, 6, 20, 12, 6))] },
   'arrow-down': { shapes: [line('M12 4v15M6 13l6 6 6-6')] },
   'arrow-up': { shapes: [line('M12 20V5M6 11l6-6 6 6')] },
 

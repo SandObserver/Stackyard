@@ -75,7 +75,8 @@ test('the GPU glass list and the CSS rim list name the same elements', () => {
 
 test('the folder rim lights the folder panel, not the clear icons inside it', () => {
   const css = read('css/dashboard.css');
-  assert.match(css, /:is\(\.folder-box-desktop, \.dyn-box-mob\)\.glass-surface::before \{/);
+  assert.match(css, /\.folder-box-desktop\.glass-surface::before \{/);
+  assert.match(css, /\.dyn-box-mob\.glass-surface::before \{ background:var\(--folder-rim-mobile\) \}/);
   assert.doesNotMatch(css, /:is\(\.folder-overlay, \.folder-overlay-mobile\) \.glass-surface::before/);
 });
 
@@ -109,6 +110,29 @@ test('the rim bend follows the iOS measurement and stops at the bezel', async ()
   for (let i = 2; i < p.length; i++) assert.ok(p[i] <= p[i - 1] + 1e-6, 'the pull never grows inward past the edge');
   assert.ok(slabProfile(1.8)[0] > p[0], 'a stronger bend is thicker glass');
   assert.ok(slabProfile(0).every(v => v === 0));
+});
+
+test('folder tiles, the search pill and clear cards bend like the iOS glass they were fitted to', async () => {
+  const { slabProfile, TILE, PILL, CARD } = await import('../js/glass-gpu.js');
+  const fits = [
+    { name: 'folder tile', shape: TILE, side: 229, pulls: { 5: 91.2, 10: 72.1, 20: 40.8, 40: 9.6 } },
+    { name: 'search pill', shape: PILL, side: 85, pulls: { 3: 15.6, 6: 9.0, 10: 3.6, 15: 0.7 } },
+    { name: 'clear card', shape: CARD, side: 508, pulls: { 10: 73.8, 25: 32.0, 50: 5.2, 70: 0.3 } },
+  ];
+  for (const { name, shape, side, pulls } of fits) {
+    const p = slabProfile(0.9, shape);
+    const at = (/** @type {number} */ d) => {
+      const x = (d / (shape.bezel * side)) * (p.length - 1);
+      const i = Math.floor(x);
+      return (p[i] + (p[Math.min(i + 1, p.length - 1)] - p[i]) * (x - i)) * side;
+    };
+    for (const [edge, pull] of Object.entries(pulls)) {
+      const d = Number(edge);
+      assert.ok(Math.abs(at(d) - pull) < 1.5, `${name}: pull ${at(d)} at ${d} px`);
+    }
+    assert.equal(p.at(-1), 0);
+    assert.notEqual(p, slabProfile(0.9), `${name} keeps its own profile`);
+  }
 });
 
 test('the renderer draws at most two canvas pixels per CSS px and frees memory at size 0', async () => {
@@ -161,6 +185,7 @@ class FakeEl {
     this.isConnected = false;
     this.hidden = false;
     this.className = '';
+    this.classList = Object.assign(new Set(), { contains: c => this.classList.has(c) });
     this.dataset = {};
     this.glass = false;
     this.offsetWidth = 100;
@@ -258,7 +283,7 @@ function harness({ webgl = true, accept = () => true, tokens = {} } = {}) {
       if (id !== undefined) timers[id] = null;
     },
     requestIdleCallback: fn => idle.push(fn),
-    createImageBitmap: () =>
+    createImageBitmap: (_pic, options) =>
       new Promise(resolve => {
         const bitmap = {
           closed: false,
@@ -266,7 +291,7 @@ function harness({ webgl = true, accept = () => true, tokens = {} } = {}) {
             this.closed = true;
           },
         };
-        bitmaps.push({ bitmap, resolve: () => resolve(bitmap) });
+        bitmaps.push({ bitmap, options, resolve: () => resolve(bitmap) });
       }),
   };
   const glass = createGlass({
@@ -395,6 +420,19 @@ test('reduced transparency never uploads a wallpaper', async () => {
   await h.flush();
   assert.equal(h.bitmaps.length, 0);
   assert.equal(h.glass.stats().live, false);
+});
+
+test('the wallpaper bitmap has no more pixels than the canvas draws', async () => {
+  const widths = [];
+  for (const dpr of [1, 2, 3]) {
+    const h = harness();
+    h.win.devicePixelRatio = dpr;
+    h.glass.start();
+    h.glass.setWallpaper({ ...h.img('http://host/big.jpg'), naturalWidth: 4000, naturalHeight: 2500 }, 'cover');
+    await h.flush();
+    widths.push(h.bitmaps[0].options.resizeWidth);
+  }
+  assert.deepEqual(widths, [1280, 2560, 2560]);
 });
 
 test('a resize rebuilds the wallpaper once, after it settles', async () => {
@@ -540,6 +578,26 @@ test('the base canvas covers only the glass and sits over it', async () => {
   assert.ok(h.renderers[0].draws.at(-1).length > 0);
 });
 
+test('folder tiles, clear cards and the search pill each get their own glass', async () => {
+  const { h, el, gpu } = await withGlass({ left: 0, top: 0, width: 68, height: 68 });
+  assert.equal(gpu.draws.at(-1)[0].kind, undefined);
+  el.classList.add('dyn-fold-wrap');
+  el.getBoundingClientRect = () => ({ left: 0, top: 1, width: 68, height: 68, right: 68, bottom: 69 });
+  h.tick();
+  assert.equal(gpu.draws.at(-1)[0].kind, 'tile');
+  el.classList.delete('dyn-fold-wrap');
+  el.classList.add('widget');
+  el.dataset.card = 'translucent';
+  el.getBoundingClientRect = () => ({ left: 0, top: 2, width: 68, height: 68, right: 68, bottom: 70 });
+  h.tick();
+  assert.equal(gpu.draws.at(-1)[0].kind, 'card');
+  el.id = 'mob-search-pill';
+  el.classList.delete('widget');
+  el.getBoundingClientRect = () => ({ left: 0, top: 3, width: 68, height: 29, right: 68, bottom: 32 });
+  h.tick();
+  assert.equal(gpu.draws.at(-1)[0].kind, 'pill');
+});
+
 test('while glass moves the base canvas only grows, and it shrinks back once still', async () => {
   const { h, el, gpu } = await withGlass({ left: 0, top: 0, width: 100, height: 50 });
   el.getBoundingClientRect = () => ({ left: 0, top: 300, width: 100, height: 50, right: 100, bottom: 350 });
@@ -564,6 +622,20 @@ test('the folder layer holds memory only while a folder is open', async () => {
   panel.isConnected = false;
   h.tick();
   assert.deepEqual(folderLayer.sizes.at(-1), [0, 0, 0, 0]);
+});
+
+test('a phone folder keeps its CSS glass and no folder layer is made', async () => {
+  const h = harness();
+  h.doc.body.classList.add('is-mob');
+  await live(h);
+  h.runIdle();
+  assert.equal(h.renderers.length, 1, 'only the base layer');
+  const ov = Object.assign(new FakeEl(), { isConnected: true });
+  ov.classList.add('folder-overlay-mobile');
+  const panel = new FakeEl();
+  ov.append(panel);
+  h.glass.openFolder(ov, panel);
+  assert.equal(ov.hasAttribute('data-glass-drawn'), false);
 });
 
 test('a new pixel density refits the glass', async () => {

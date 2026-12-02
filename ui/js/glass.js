@@ -1,10 +1,10 @@
 // @ts-check
-import { onFrame, requestFrame, setScripted } from '/js/frame-motion.js?v=911f7c03';
-import { createGlassRenderer } from '/js/glass-gpu.js?v=bfd7c78f';
-import { loadSamplingImage } from '/js/label-contrast.js?v=a160c6d1';
+import { onFrame, requestFrame, setScripted } from '/js/frame-motion.js?v=82a8ea89';
+import { createGlassRenderer, MAX_SCALE } from '/js/glass-gpu.js?v=a7ac956c';
+import { loadSamplingImage } from '/js/label-contrast.js?v=2c584365';
 
-/** @typedef {import('/js/glass-gpu.js?v=bfd7c78f').GlassLook} GlassLook */
-/** @typedef {import('/js/glass-gpu.js?v=bfd7c78f').GlassItem} GlassItem */
+/** @typedef {import('/js/glass-gpu.js?v=a7ac956c').GlassLook} GlassLook */
+/** @typedef {import('/js/glass-gpu.js?v=a7ac956c').GlassItem} GlassItem */
 /** @typedef {ReturnType<typeof createGlassRenderer>} Renderer */
 
 /* Keep in step with the rim list in dashboard.css. */
@@ -40,6 +40,16 @@ export function bitmapSize(w, h, coverWidth, limit) {
 export function unitColour(text) {
   const [r = 0, g = 0, b = 0, a = 1] = (text.match(/[\d.]+/g) ?? []).map(Number);
   return [r / 255, g / 255, b / 255, a];
+}
+
+/** The bend a surface gets, or undefined for the default.
+    @param {HTMLElement} el @returns {GlassItem['kind']} */
+function glassKind(el) {
+  const cl = el.classList;
+  if (cl.contains('dyn-fold-wrap') || cl.contains('folder-icon-grid')) return 'tile';
+  if (el.id === 'mob-search-pill') return 'pill';
+  if ((cl.contains('widget') || cl.contains('mob-widget-card')) && el.dataset.card === 'translucent') return 'card';
+  return undefined;
 }
 
 /** @typedef {{ canvas: HTMLCanvasElement, gl: Renderer, blur: boolean, box: number[], dpr: number, fitted: boolean,
@@ -283,7 +293,7 @@ export function createGlass(env) {
       const rect = { left: r.left + inset, top: r.top, width: r.width - 2 * inset, height: r.height };
       if (rect.width <= 0) continue;
       const radius = radiusOf(el, r);
-      items.push({ rect, radius, alpha: 1 });
+      items.push({ rect, radius, alpha: 1, kind: glassKind(/** @type {HTMLElement} */ (el)) });
       sig += `${rect.left.toFixed(1)},${rect.top.toFixed(1)},${rect.width.toFixed(1)},${rect.height.toFixed(1)},${radius}|`;
     }
     if (sig === lastSig) return false;
@@ -373,7 +383,12 @@ export function createGlass(env) {
           doc.documentElement.clientWidth,
           win.innerHeight,
         );
-        const [resizeWidth, resizeHeight] = bitmapSize(pic.naturalWidth, pic.naturalHeight, box[2], limit);
+        const [resizeWidth, resizeHeight] = bitmapSize(
+          pic.naturalWidth,
+          pic.naturalHeight,
+          box[2] * Math.min(win.devicePixelRatio || 1, MAX_SCALE),
+          limit,
+        );
         const bitmap = await win.createImageBitmap(pic, { resizeWidth, resizeHeight, resizeQuality: 'high' });
         if (call !== uploads) {
           bitmap.close();
@@ -413,7 +428,7 @@ export function createGlass(env) {
     if (folder) return;
     const idle = win.requestIdleCallback ?? /** @type {(fn: () => void) => void} */ (fn => win.setTimeout(fn, 200));
     idle(() => {
-      if (folder || !wallpaper) return;
+      if (folder || !wallpaper || doc.body.classList.contains('is-mob')) return;
       folder = makeLayer('glass-folder-canvas', true);
       if (!folder) return;
       folder.blurPx = num(doc.body, '--folder-blur') * GPU_BLUR_SCALE;
@@ -440,6 +455,8 @@ export function createGlass(env) {
   /** Call after the open animation has set its first frame.
       @param {HTMLElement} ov @param {HTMLElement} el */
   function openFolder(ov, el) {
+    if (ov.classList.contains('folder-overlay-mobile')) return;
+    if (!folder) prepareFolder();
     if (!folder?.gl || !wallpaper) return;
     const blurPx = num(ov, '--folder-blur') * GPU_BLUR_SCALE;
     if (blurPx !== folder.blurPx) {
@@ -511,6 +528,7 @@ export function createGlass(env) {
         () => {
           resized = true;
           wake();
+          if (source.img) upload();
           watchDensity();
         },
         { once: true },

@@ -324,6 +324,12 @@
       "/js/fluid-hover.js?v=*": [
         "./ui/js/fluid-hover.js"
       ],
+      "/js/range-step.js": [
+        "./ui/js/range-step.js"
+      ],
+      "/js/range-step.js?v=*": [
+        "./ui/js/range-step.js"
+      ],
       "/js/widget-frame.js": [
         "./ui/js/widget-frame.js"
       ],

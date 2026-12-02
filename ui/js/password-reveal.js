@@ -1,5 +1,5 @@
 // @ts-check
-import { plainInput } from '/js/utils.js?v=a7d368f1';
+import { plainInput } from '/js/utils.js?v=e4565fcd';
 
 /** Show or hide every field of a pair together. Any of the buttons toggles
     all of them.

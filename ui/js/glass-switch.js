@@ -1,7 +1,7 @@
 // @ts-check
-import { rubber, Spring } from '/js/frame-motion.js?v=911f7c03';
-import { AT_REST, GlassControl, lensLook } from '/js/glass-control.js?v=00019b96';
-import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=bfd7c78f';
+import { rubber, Spring } from '/js/frame-motion.js?v=82a8ea89';
+import { AT_REST, GlassControl, knobShadow, lensLook } from '/js/glass-control.js?v=efded7a4';
+import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=a7ac956c';
 import { behind, clamp, css, dpr, isDark, mix, over, pill, sized, token, unit } from '/js/glass-paint.js?v=800e4865';
 import { contrastMore } from '/js/glass-prefs.js?v=b53a71ac';
 
@@ -16,12 +16,12 @@ const P = {
   travelLead: 45,
   hysteresis: 0.55,
   rubber: 2.2,
-  depth: -10,
+  depth: 7.6,
+  bevel: 20,
   squashPerSpeed: 0.00045,
   squashMax: 0.04,
   squashFrom: 0.3,
   squashTall: 0.55,
-  restShadow: 0.06,
   wobble: /** @type {const} */ ([0.18, 1]),
   follow: /** @type {const} */ ([0.16, 0.85]),
   travel: /** @type {const} */ ([0.26, 0.9]),
@@ -228,7 +228,7 @@ export class GlassSwitch extends GlassControl {
     const CW = SW.W + 2 * pad;
     const CH = SW.H + 2 * pad;
     const marks = contrastMore();
-    const key = [dpr(), this.col.card, this.col.off, this.col.on, marks, this.flip].join('|');
+    const key = [dpr(), this.col.card, this.col.off, this.col.on, this.flip].join('|');
     const pic = (/** @type {number} */ t) =>
       lensPicture(L, this, `${key}|${t}`, () => {
         const gx = sized(this.sc, CW, CH);
@@ -237,20 +237,36 @@ export class GlassSwitch extends GlassControl {
         gx.fillStyle = css(t ? this.col.on : this.col.off);
         pill(gx, pad, pad, SW.W, SW.H);
         gx.fill();
-        if (marks) this.marks(gx, t);
+        this.marks(gx, t);
         return this.sc;
       });
     const look = lensLook(this.dark, g, f);
-    lensFrame(L, pic(0), pic(1), CW, CH, dpr(), {
+    const rail = marks
+      ? undefined
+      : {
+          card: unit(this.col.card),
+          x: pad,
+          y: pad,
+          w: SW.W,
+          h: SW.H,
+          rail: unit(mix(this.col.off, this.col.on, m)),
+          fill: unit(this.col.on),
+          fillW: 0,
+          grad: false,
+        };
+    lensFrame(L, marks ? pic(0) : null, marks ? pic(1) : null, CW, CH, dpr(), {
       ...look,
+      rail,
       mix: m,
       x: pad + cx - w / 2,
       y: pad + SW.H / 2 - h / 2,
       w,
       h,
+      bevel: P.bevel,
       depth: P.depth * g,
+      iso: 1,
       veil: unit(this.col.knob),
-      shadow: look.shadow + P.restShadow * (1 - g),
+      ...knobShadow(look.shadow, g),
     });
     this.el.classList.add('glass-on');
   }
