@@ -142,10 +142,8 @@ test('the Clear end icon gives like a lens and its wave stays with the wallpaper
 });
 
 test('the Glass end icons name the wave the slider moves', () => {
-  assert.match(
-    symbol('glass-clear', ICONS['glass-clear']).sym,
-    new RegExp(`<path d="${ripple().replace(/[.]/g, '\\.')}"[^>]*data-part="wave"`),
-  );
+  const wave = symbol('glass-clear', ICONS['glass-clear']).sym.match(/<path [^>]*data-part="wave"[^>]*>/)?.[0];
+  assert.ok(wave?.includes(`d="${ripple()}"`), 'the Clear icon draws the ripple as its wave part');
   assert.doesNotMatch(
     symbol('glass-tinted', ICONS['glass-tinted'], 'stroke').sym,
     /fill="none"/,
