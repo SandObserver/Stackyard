@@ -32,7 +32,7 @@ assert.ok(overlay.length > 0, 'openFolderMobile was renamed or moved');
 
 test('a wide window centres a phone-size folder instead of enlarging it', () => {
   assert.match(overlay, /const ptScale = Math\.min\(vw, WIDEST_PHONE\) \/ BASE_VW;/);
-  assert.match(overlay, /boxW = Math\.min\(vw, WIDEST_PHONE\) - margin \* 2/);
+  assert.match(overlay, /boxW = Math\.round\(F\.boxW \* ptScale\)/);
   assert.match(overlay, /boxLeft = Math\.round\(\(vw - boxW\) \/ 2\)/);
   assert.match(overlay, /'--left': boxLeft \+ 'px'/);
   assert.match(read('js/mobile-metrics.js'), /export const WIDEST_PHONE = 430;/);
@@ -42,43 +42,49 @@ test('a pointer click on the scrim closes the folder', () => {
   assert.match(overlay, /ov\.onclick = e => \{\s*if \(e\.target === ov\) closeMob\(\);/);
 });
 
-test('the page is inset by the badge overhang', () => {
-  assert.match(overlay, /badgeOvh = Math\.min\(Math\.ceil\(11 \* sc\)/, 'the inset must follow the badge scale');
-  assert.match(overlay, /pageW = gridInnerW \+ badgeOvh \* 2/);
-  assert.match(overlay, /pageH = gridH \+ badgeOvh \* 2/);
+/** @returns {Record<string, number>} */
+const folderPt = () => {
+  const body = /const FOLDER_PT = \{([^}]*)\}/.exec(ui)?.[1];
+  assert.ok(body, 'FOLDER_PT not found');
+  return Object.fromEntries([...body.matchAll(/(\w+):\s*([\d.]+)/g)].map(([, k, v]) => [k, Number(v)]));
+};
+
+test('a phone folder has one iOS size, one page or many', () => {
+  const F = folderPt();
+  assert.deepEqual([F.boxW, F.boxH], [298, 315]);
+  assert.match(overlay, /boxH = Math\.round\(F\.boxH \* ptScale\)/);
+  assert.doesNotMatch(overlay, /pages\.length > 1 \? Math\.round/, 'the dots must not change the panel height');
 });
 
-test('the inset comes out of the box padding, so the icons keep their place', () => {
-  assert.match(overlay, /'--pt': padVT - badgeOvh/);
-  assert.match(overlay, /'--ph': padH - badgeOvh/);
-  assert.match(overlay, /'--pb': padVB - badgeOvh/);
-});
-
-test('the inset never exceeds the padding it is taken from', () => {
-  assert.match(overlay, /Math\.min\(Math\.ceil\(11 \* sc\), padH, padVT, padVB\)/);
-});
-
-test('the icon grid itself is unchanged', () => {
-  assert.match(overlay, /folderIconW = Math\.min\(Math\.floor\(\(innerW - gap \* 2\) \/ 3\), isz\)/);
+test('the icon grid fits the panel with room for a badge on every side', () => {
+  const F = folderPt();
+  const side = (F.boxW - 3 * F.icon - 2 * F.gap) / 2;
+  assert.ok(side >= 11 && F.top >= 11, `a badge sits 11 pt outside its icon: side ${side}, top ${F.top}`);
+  assert.ok(F.top + 3 * F.icon + 2 * F.gap + F.dotsFromBottom <= F.boxH, 'the dots sit below the grid');
+  assert.match(overlay, /folderIconW = Math\.round\(F\.icon \* ptScale\)/);
   assert.match(css, /\.dyn-page-grid\s*{[^}]*grid-template-columns:repeat\(3,var\(--fiw\)\)/);
 });
 
 test('the strip is measured and moved in padded pages', () => {
   assert.match(overlay, /width: pages\.length \* pageW \+ 'px'/);
   assert.match(overlay, /translateX\(\$\{-pageDir\(\) \* curPage \* pageW\}px\)/);
-  assert.doesNotMatch(overlay, /curPage \* gridInnerW/, 'a page step shorter than the page leaves the seam visible');
+  assert.doesNotMatch(overlay, /curPage \* gridW/, 'a page step shorter than the page leaves the seam visible');
 });
 
-test('the viewport is one padded page', () => {
-  assert.match(overlay, /css\(clipW, \{ '--gw': pageW \+ 'px', '--gh': pageH \+ 'px' \}\)/);
+test('a page is as wide as the panel, so icons slide out at its edge', () => {
+  assert.match(overlay, /const pageW = boxW;/);
+  const clip = css.match(/\.dyn-clip\s*{[^}]*}/);
+  assert.ok(clip, '.dyn-clip rule not found');
+  assert.match(clip[0], /inset:0/);
+  assert.match(clip[0], /overflow:hidden/);
+  assert.match(clip[0], /border-radius:inherit/);
 });
 
 test('a page clips its own overflow', () => {
   const rule = css.match(/\.dyn-page-grid\s*{[^}]*}/);
   assert.ok(rule, '.dyn-page-grid rule not found');
   assert.match(rule[0], /overflow:hidden/, 'without this the badge crosses into the next page');
-  assert.match(rule[0], /padding:var\(--ovh,0\)/);
-  assert.match(overlay, /'--ovh': badgeOvh \+ 'px'/);
+  assert.match(rule[0], /padding:var\(--pad\)/);
 });
 
 /* showModal focuses the first thing it can find, which is the first app in the
@@ -372,13 +378,10 @@ test('a desktop folder zooms its panel exactly onto the folder glass', async () 
   }
 });
 
-test('search opens a phone folder with the same sizes as its tile', () => {
+test('search opens a phone folder the same way a tap does', () => {
   assert.match(ui, /export function openFolderMobile\(folder, tile\) \{/);
-  assert.match(
-    ui,
-    /const isz = Math\.round\(Math\.min\(cw \* 0\.9, rh \* 0\.8, maxIsz\)\);\s*phoneGrid = \{ isz, sc \};/,
-  );
-  assert.match(overlay, /const \{ isz, sc \} = phoneGrid;/);
+  assert.match(ui, /const isz = Math\.round\(Math\.min\(cw \* 0\.9, rh \* 0\.8, maxIsz\)\);\s*phoneGrid = true;/);
+  assert.match(overlay, /if \(!phoneGrid\) return;/, 'search waits for the home grid, as a tap does');
   const spotlight = read('js/spotlight.js');
   assert.match(spotlight, /if \(MOB\(\)\) openFolderMobile\(app\);/);
   assert.doesNotMatch(spotlight, /\b(393|430)\b/, 'search sizes the folder itself again');
@@ -419,6 +422,6 @@ test('a phone folder fades its dim and blur on a layer under the dialog, never t
   );
   assert.match(
     css,
-    /@starting-style \{\s*html\[data-theme="light"\] body\.is-mob \.folder-overlay-mobile\[open\]::before,/,
+    /@starting-style \{\s*html\[data-transparency="reduce"\] body\.is-mob \.folder-overlay-mobile\[open\]::before,/,
   );
 });

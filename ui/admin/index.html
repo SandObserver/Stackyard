@@ -13,11 +13,11 @@
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
   <link rel="icon" type="image/png" href="/icons/favicon.png">
   <script src="/js/mobile-class.js?v=7560429d"></script>
-  <script src="/js/admin-theme.js?v=1d6ea843"></script>
+  <script src="/js/admin-theme.js?v=b8a9fc8a"></script>
   <script src="/js/boot-hints.js?v=c37d60eb"></script>
   <script src="/js/page-zoom.js?v=01ccc9cf"></script>
-  <link rel="stylesheet" href="/css/tokens.css?v=2219bfa8">
-  <link rel="stylesheet" href="/css/admin.css?v=83656ef2">
+  <link rel="stylesheet" href="/css/tokens.css?v=74005153">
+  <link rel="stylesheet" href="/css/admin.css?v=78c3fa5a">
   <link rel="stylesheet" href="/css/widget-config-form.css?v=223c09c6">
   <link rel="stylesheet" href="/css/config-recovery.css?v=e78fa39f">
 </head>
@@ -167,6 +167,17 @@
       </div>
       <p class="grp-tip" data-i18n="appearance.displayModeTip">Sets the appearance of the Settings pages. It is stored in this browser, applies to this device only, and takes effect at once.</p>
       <div class="grp">
+        <div class="row" id="glass-row">
+          <span class="rl" id="rl-dev-glass" data-i18n="appearance.glass">Glass</span>
+          <div class="slider-wrap glass-marks">
+            <svg class="sy-icon si" data-feel="liquid" width="16" height="16" aria-hidden="true" focusable="false"><use href="#sy-solid-glass-clear"/></svg>
+            <input type="range" id="dev-glass" min="0" max="1" step="0.01" data-key-step="0.1" value="0" class="adm-range" aria-labelledby="rl-dev-glass">
+            <svg class="sy-icon si" data-feel="solid" width="16" height="16" aria-hidden="true" focusable="false"><use href="#sy-solid-glass-tinted"/></svg>
+          </div>
+        </div>
+      </div>
+      <p class="grp-tip" data-i18n="appearance.glassTip">Clear shows more of the wallpaper. Tinted is more solid and adds contrast to text and controls. It is stored in this browser and takes effect at once. It is off while Reduce Transparency is on.</p>
+      <div class="grp">
         <div class="row"><span class="rl" id="rl-dev-transparency" data-i18n="appearance.reduceTransparency">Reduce Transparency</span><label class="tog"><input type="checkbox" role="switch" id="dev-transparency" aria-labelledby="rl-dev-transparency"><div class="tr"></div></label></div>
       </div>
       <p class="grp-tip" data-i18n="appearance.reduceTransparencyTip">Replaces the glass with solid surfaces on this device. It is stored in this browser and takes effect at once.</p>
@@ -210,7 +221,7 @@
           <span class="rl" data-i18n="appearance.brightness">Brightness</span>
           <div class="slider-wrap">
             <svg class="sy-icon si" width="14" height="14" aria-hidden="true" focusable="false"><use href="#sy-solid-bright-lo"/></svg>
-            <input type="range" id="bg-br" min="0.1" max="1.0" step="0.01" class="adm-range" aria-label="Brightness" data-i18n-al="appearance.brightness">
+            <input type="range" id="bg-br" min="0.1" max="1.0" step="0.01" data-key-step="0.1" class="adm-range" aria-label="Brightness" data-i18n-al="appearance.brightness">
             <svg class="sy-icon si" width="16" height="16" aria-hidden="true" focusable="false"><use href="#sy-solid-bright-hi"/></svg>
           </div>
         </div>
@@ -346,6 +357,6 @@
     </div>
   </div>
 </noscript>
-<script type="module" src="/js/admin.js?v=44163dfa"></script>
+<script type="module" src="/js/admin.js?v=cb0acf40"></script>
 </body>
 </html>

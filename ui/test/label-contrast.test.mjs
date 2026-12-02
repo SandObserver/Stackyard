@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { test } from 'node:test';
 
 import {
@@ -12,6 +13,7 @@ import {
   relativeLuminance,
   toneForLuminances,
   toneForRect,
+  toneUnderLayer,
 } from '../js/label-contrast.js';
 
 test('relative luminance matches the WCAG anchors', () => {
@@ -172,4 +174,27 @@ test('a translucent colour reads the same after another colour as on its own', a
   assert.equal(toneForColor('rgba(121,120,128,.36)'), alone);
   toneForColor('#000000');
   assert.equal(toneForColor('#7978808c'), alone);
+});
+
+test('text under a dimming layer takes the tone that clears 4.5 at every grey', () => {
+  const css = ['tokens.css', 'dashboard.css']
+    .map(f => fs.readFileSync(new URL(`../css/${f}`, import.meta.url), 'utf8'))
+    .join('');
+  const value = name => new RegExp(`${name}:\\s*([^;}]+)`).exec(css)?.[1].trim() ?? '';
+  const layer = (brightness, colour) => {
+    const [r, g, b, a] = (colour.match(/[\d.]+/g) ?? []).map(Number);
+    assert.ok(a !== undefined, `${colour} is a colour with alpha`);
+    return [brightness * (1 - a), (0.2126 * r + 0.7152 * g + 0.0722 * b) * a];
+  };
+  const [g1, o1] = layer(Number(value('--folder-dim')), value('--folder-scrim-mobile'));
+  const [g2, o2] = layer(Number(value('--folder-panel-lift')), value('--folder-panel-mobile'));
+  for (const [gain, offset] of [[g1, o1], [g2 * g1, g2 * o1 + o2], layer(1, value('--glass-pill-veil'))]) {
+    for (let v = 0; v <= 255; v += 5) {
+      const c = Math.min(255, v * gain + offset);
+      const tone = toneUnderLayer([relativeLuminance(v, v, v)], gain, offset);
+      const ink = tone === 'light' ? 1 : 0;
+      const r = contrastRatio(ink, relativeLuminance(c, c, c));
+      assert.ok(r >= 4.5, `grey ${v} under ${gain}x+${offset}: ${tone} ink at ${r.toFixed(2)}`);
+    }
+  }
 });

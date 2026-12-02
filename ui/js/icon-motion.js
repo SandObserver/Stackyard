@@ -1,7 +1,7 @@
 // @ts-check
 
 import { parseMarkup, raw } from '/js/html.js?v=48f9dc21';
-import { ICONS, symbol } from '/js/icon-set.js?v=da154c4a';
+import { ICONS, symbol } from '/js/icon-set.js?v=6f7482eb';
 
 const IN_OUT = 'cubic-bezier(.77,0,.175,1)';
 const CUBIC = 'cubic-bezier(.65,0,.35,1)';
@@ -406,7 +406,7 @@ export const PICK = {
 let seq = 0;
 
 /** @param {SVGSVGElement} svg @param {string} id @returns {boolean} */
-function inline(svg, id) {
+export function inlineIcon(svg, id) {
   const sid = `sy-solid-${id}`;
   const uid = `${sid}-x${seq++}`;
   const { defs, sym } = symbol(id, ICONS[id], 'solid', false, 2, { motion: true });
@@ -480,7 +480,7 @@ export function pickIcon(svg, id) {
   if (!p || !ICONS[icon] || typeof svg.animate !== 'function' || env().reduce.matches) return;
   const now = performance.now();
   if (now < (pickEnds.get(svg) ?? 0)) return;
-  if (!svg.querySelector('[data-part]') && !inline(svg, icon)) return;
+  if (!svg.querySelector('[data-part]') && !inlineIcon(svg, icon)) return;
   for (const [part, [box, origin]] of Object.entries(p.origin || {})) {
     for (const el of svg.querySelectorAll(`[data-part="${part}"]`)) {
       const s = /** @type {SVGElement} */ (el).style;
@@ -501,7 +501,7 @@ export function pickIcon(svg, id) {
 /** @param {SVGSVGElement} svg @param {string} id @param {Element} [trigger] */
 export function animateIcon(svg, id, trigger = svg) {
   const m = MOTION[id];
-  if (!m || !ICONS[id] || typeof svg.animate !== 'function' || !inline(svg, id)) return;
+  if (!m || !ICONS[id] || typeof svg.animate !== 'function' || !inlineIcon(svg, id)) return;
   for (const [part, [box, origin]] of Object.entries(m.origin || {})) {
     for (const el of svg.querySelectorAll(`[data-part="${part}"]`)) {
       const s = /** @type {SVGElement} */ (el).style;

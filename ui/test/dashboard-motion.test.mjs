@@ -470,7 +470,13 @@ test('the phone search pill answers a press without touching its inline transfor
 
 test('folder pages are reachable without touch', () => {
   const ui = read('js/ui.js');
-  assert.match(ui, /const d = mk\('button'\);\s*d\.type = 'button';\s*d\.className = 'folder-dot dyn-dot';/);
+  assert.match(
+    ui,
+    /type: 'range', min: '1', max: String\(pages\.length\)/,
+    'VoiceOver turns folder pages with a native slider',
+  );
+  assert.match(ui, /pager\.setAttribute\('aria-label', t\('home\.pageControl'\)\)/);
+  assert.match(ui, /gotoPage\(dotStep\(e\.clientX, centres, curPage, /, 'a tap on the dot row turns one page');
   assert.match(ui, /e\.key !== 'ArrowRight' && e\.key !== 'ArrowLeft'/);
   assert.match(ui, /focus\(\{ preventScroll: true \}\)/, 'a focus scroll knocks the clipped strip off its page');
 });

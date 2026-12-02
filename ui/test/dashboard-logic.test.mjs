@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import {
   configChanged,
   desktopCols,
+  dotStep,
   desktopPages,
   landingAfterSetup,
   restoreAction,
@@ -345,4 +346,17 @@ test('a restored page that reaches no server says so instead of showing its old 
     restoreAction({ status: 200, body: { enabled: true, authenticated: false } }, null, () => false),
     'reload',
   );
+});
+
+test('a tap on the folder dots turns one page toward the tapped side', () => {
+  const ltr = [10, 27, 44];
+  assert.equal(dotStep(40, ltr, 1), 2, 'right of the current dot: the next page');
+  assert.equal(dotStep(2, ltr, 1), 0, 'left of it: the previous page');
+  assert.equal(dotStep(200, ltr, 1), 2, 'far away still turns only one page');
+  assert.equal(dotStep(60, ltr, 2), 2, 'past the last page it stays');
+  assert.equal(dotStep(27, ltr, 1), 1, 'on the current dot nothing changes');
+  assert.equal(dotStep(30, ltr, 1, 4), 1, 'a tap a little off its centre is still on the dot');
+  assert.equal(dotStep(32, ltr, 1, 4), 2, 'past its edge the page turns');
+  const rtl = [44, 27, 10];
+  assert.equal(dotStep(2, rtl, 1), 2, 'right to left: a tap left of the dot is the next page');
 });

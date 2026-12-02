@@ -22,10 +22,10 @@ import {
   qa,
   setCentredText,
   setUserText,
-} from '/js/utils.js?v=a7d368f1';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=898f3754';
+} from '/js/utils.js?v=e4565fcd';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=281fcc93';
 import { t, currentLang } from '/js/i18n.js?v=82ba9da2';
-import { toneForColor } from '/js/label-contrast.js?v=a160c6d1';
+import { applyFolderTones, toneForColor } from '/js/label-contrast.js?v=2c584365';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=ec76ba0c';
 import {
   BASE_VW,
@@ -35,9 +35,16 @@ import {
   dockFit,
   WIDEST_PHONE,
 } from '/js/mobile-metrics.js?v=ae661544';
-import { animate, easing, glide, isScripted, requestFrame, stopGlide } from '/js/frame-motion.js?v=911f7c03';
-import { openFolderGlass } from '/js/glass.js?v=6c1436a8';
-import { fingerSpeed, rubberBand, settleMs, swipeSettle, SWIPE_LOCK_PX } from '/js/dashboard-logic.js?v=b4828b62';
+import { animate, easing, glide, isScripted, requestFrame, stopGlide } from '/js/frame-motion.js?v=82a8ea89';
+import { openFolderGlass } from '/js/glass.js?v=c6babe42';
+import {
+  dotStep,
+  fingerSpeed,
+  rubberBand,
+  settleMs,
+  swipeSettle,
+  SWIPE_LOCK_PX,
+} from '/js/dashboard-logic.js?v=1098482c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { EASE_IOS, EASE_OUT } from '/js/motion-curve.js?v=7fea8800';
 
@@ -59,6 +66,22 @@ const bupd = (...a) => _state.bupd(...a);
 const BEL = () => _state.BEL;
 const CB = () => _state.CB;
 const widgetReg = () => _state?.widgetReg || Object.create(null);
+/** The iOS 27 open folder, in pt at the reference phone width. One size for one
+    page or many. */
+const FOLDER_PT = {
+  boxW: 298,
+  boxH: 315,
+  radius: 32,
+  icon: 75,
+  gap: 18,
+  top: 17.3,
+  dot: 7,
+  dotPitch: 17,
+  dotsFromBottom: 17.7,
+  titleSize: 28,
+  titleInset: 25.7,
+  titleLift: 62,
+};
 const mkWrap = (item, sz, r, isz, cls) => _mkWrap(item, sz, r, isz, cls, breg);
 
 const folderName = f => (f.label ? t('type.folderNamed', { name: f.label }) : t('type.folder'));
@@ -639,12 +662,10 @@ function mFolder(item, cw, rh, isz, sc) {
 }
 
 let folderOverlayMob = null;
-/** @type {{ isz: number, sc: number }|null} */
-let phoneGrid = null;
+let phoneGrid = false;
 /** @param {any} folder @param {Element} [tile] */
 export function openFolderMobile(folder, tile) {
   if (!phoneGrid) return;
-  const { isz, sc } = phoneGrid;
   if (folderOverlayMob) {
     folderOverlayMob.remove();
     folderOverlayMob = null;
@@ -676,44 +697,33 @@ export function openFolderMobile(folder, tile) {
   /* Phone size on every window. A wider window centres the folder instead of
      enlarging it. */
   const ptScale = Math.min(vw, WIDEST_PHONE) / BASE_VW;
-  const margin = Math.round(34 * ptScale),
-    boxW = Math.min(vw, WIDEST_PHONE) - margin * 2,
+  const F = FOLDER_PT;
+  const boxW = Math.round(F.boxW * ptScale),
+    boxH = Math.round(F.boxH * ptScale),
     boxLeft = Math.round((vw - boxW) / 2);
-  const padH = Math.round(20 * ptScale),
-    padVT = Math.round(24 * ptScale),
-    padVB = Math.round(22 * ptScale);
-  const innerW = boxW - padH * 2,
-    gap = Math.round(14 * ptScale);
-  const folderIconW = Math.min(Math.floor((innerW - gap * 2) / 3), isz);
+  const folderIconW = Math.round(F.icon * ptScale),
+    gap = Math.round(F.gap * ptScale);
   const folderIr = Math.round(folderIconW * ICON_R),
     folderIm = Math.round(folderIconW * 0.64);
-  const gridInnerW = folderIconW * 3 + gap * 2,
-    gridH = folderIconW * 3 + gap * 2;
-  /* A badge sits 11px outside its icon corner. Without this inset the outer
-     icons' badges cross into the next page and the viewport shows them. */
-  const badgeOvh = Math.min(Math.ceil(11 * sc), padH, padVT, padVB);
-  const pageW = gridInnerW + badgeOvh * 2,
-    pageH = gridH + badgeOvh * 2;
-  const dotSz = Math.round(7 * ptScale);
-  const dotsZoneH = pages.length > 1 ? Math.round(26 * ptScale) : 0;
-  const boxH = padVT + gridH + padVB + dotsZoneH;
-  const sbPx = Math.round(50 * ptScale),
-    clearBottom = Math.round(165 * ptScale);
-  const availH = vh - sbPx - clearBottom;
-  const boxTop = Math.max(sbPx, Math.round(sbPx + (availH - boxH) / 2 + availH * 0.08));
-  const boxR = Math.round(32 * ptScale);
-  const titleFs = Math.round(30 * ptScale),
-    titleGap = Math.round(40 * ptScale);
-  const titleRendH = Math.ceil(titleFs * 1.05) + Math.round(4 * ptScale);
-  const titleLeft = boxLeft + padH + Math.round(6 * ptScale);
+  const gridW = folderIconW * 3 + gap * 2;
+  const padH = Math.round((boxW - gridW) / 2),
+    padVT = Math.round(F.top * ptScale);
+  const pageW = boxW;
+  const dotSz = Math.round(F.dot * ptScale);
+  const sbPx = Math.round(50 * ptScale);
+  const titleFs = Math.round(F.titleSize * ptScale),
+    titleLift = Math.round(F.titleLift * ptScale);
+  const boxTop = Math.max(sbPx + titleLift, Math.round((vh - boxH) / 2));
+  const boxR = Math.round(F.radius * ptScale);
+  const titleLeft = boxLeft + Math.round(F.titleInset * ptScale);
 
   const titleEl = mk('div');
   titleEl.className = 'folder-title-mobile dyn-title-mob';
   css(titleEl, {
     '--tfs': titleFs + 'px',
     'inset-inline-start': titleLeft + 'px',
-    width: boxW - padH + 'px',
-    top: 'max(var(--sa-top), ' + (boxTop - titleRendH - titleGap + Math.round(8 * ptScale)) + 'px)',
+    width: boxW - Math.round(F.titleInset * ptScale) + 'px',
+    top: 'max(var(--sa-top), ' + (boxTop - titleLift) + 'px)',
   });
   setUserText(titleEl, folder.label || t('type.folder'));
 
@@ -725,27 +735,29 @@ export function openFolderMobile(folder, tile) {
     '--bh': boxH + 'px',
     '--top': boxTop + 'px',
     '--br': boxR + 'px',
-    '--pt': padVT - badgeOvh + 'px',
-    '--ph': padH - badgeOvh + 'px',
-    '--pb': padVB - badgeOvh + 'px',
   });
 
   const clipW = mk('div');
   clipW.className = 'dyn-clip';
-  css(clipW, { '--gw': pageW + 'px', '--gh': pageH + 'px' });
   const strip = mk('div');
   strip.className = 'dyn-strip';
-  css(strip, { '--gh': pageH + 'px', width: pages.length * pageW + 'px' });
+  css(strip, { '--gh': boxH + 'px', width: pages.length * pageW + 'px' });
 
+  /** @type {HTMLElement[]} */
   let dotEls = [];
+  /** @type {HTMLInputElement|null} */
+  let pager = null;
   function gotoPage(n) {
     curPage = Math.max(0, Math.min(pages.length - 1, n));
     strip.style.transform = strip.style.webkitTransform = `translateX(${-pageDir() * curPage * pageW}px)`;
-    dotEls.forEach((d, j) => {
-      d.classList.toggle('on', j === curPage);
-      if (j === curPage) d.setAttribute('aria-current', 'true');
-      else d.removeAttribute('aria-current');
-    });
+    dotEls.forEach((d, j) => d.classList.toggle('on', j === curPage));
+    if (pager) {
+      pager.value = String(curPage + 1);
+      pager.setAttribute(
+        'aria-valuetext',
+        t('home.pageAnnounce', { page: formatNumber(curPage + 1), total: formatNumber(pages.length) }),
+      );
+    }
     inertAllBut(strip, curPage);
   }
 
@@ -754,10 +766,10 @@ export function openFolderMobile(folder, tile) {
     p.className = 'dyn-page-grid';
     css(p, {
       '--gw': pageW + 'px',
-      '--gh': pageH + 'px',
+      '--gh': boxH + 'px',
       '--gap': gap + 'px',
       '--fiw': folderIconW + 'px',
-      '--ovh': badgeOvh + 'px',
+      '--pad': `${padVT}px ${padH}px 0`,
     });
     for (let i = 0; i < 9; i++) {
       const child = apps[i];
@@ -791,22 +803,28 @@ export function openFolderMobile(folder, tile) {
     dotsEl = mk('div');
     dotsEl.className = 'folder-dots dyn-dots-row';
     css(dotsEl, {
-      padding: `${Math.max(0, Math.round(18 * ptScale) - badgeOvh)}px 0 ${Math.round(4 * ptScale)}px`,
-      gap: Math.max(dotSz + 2, Math.min(24, Math.floor(pageW / pages.length))) - dotSz + 'px',
+      '--dots-mid': Math.round(F.dotsFromBottom * ptScale) + 'px',
+      gap: Math.max(2, Math.min(Math.round(F.dotPitch * ptScale), Math.floor(gridW / pages.length)) - dotSz) + 'px',
     });
-    dotEls = pages.map((_, i) => {
-      const d = mk('button');
-      d.type = 'button';
+    dotEls = pages.map(() => {
+      const d = mk('span');
       d.className = 'folder-dot dyn-dot';
-      d.setAttribute(
-        'aria-label',
-        t('home.goToPage', { page: formatNumber(i + 1), total: formatNumber(pages.length) }),
-      );
       css(d, { '--dsz': dotSz + 'px' });
-      d.onclick = () => gotoPage(i);
       return d;
     });
-    dotEls.forEach(d => dotsEl.appendChild(d));
+    pager = /** @type {HTMLInputElement} */ (mk('input'));
+    Object.assign(pager, { type: 'range', min: '1', max: String(pages.length), step: '1', tabIndex: -1 });
+    pager.className = 'visually-hidden';
+    pager.setAttribute('aria-label', t('home.pageControl'));
+    pager.addEventListener('input', () => gotoPage(Number(pager.value) - 1));
+    dotsEl.append(...dotEls, pager);
+    dotsEl.addEventListener('click', e => {
+      const centres = dotEls.map(d => {
+        const r = d.getBoundingClientRect();
+        return r.left + r.width / 2;
+      });
+      gotoPage(dotStep(e.clientX, centres, curPage, dotEls[curPage].getBoundingClientRect().width / 2));
+    });
   }
 
   pages.forEach(pg => strip.appendChild(buildPage(pg)));
@@ -819,7 +837,7 @@ export function openFolderMobile(folder, tile) {
     gotoPage(0);
     swipePager(box, strip, { width: () => pageW, page: () => curPage, total: () => pages.length, turn: gotoPage });
     ov.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      if (e.target === pager || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
       const inPage = strip.contains(document.activeElement);
       gotoPage(curPage + (e.key === 'ArrowRight' ? pageDir() : -pageDir()));
       /* Keep preventScroll. A focus scroll moves the clipped strip off its page. */
@@ -850,6 +868,7 @@ export function openFolderMobile(folder, tile) {
   folderOverlayMob = ov;
   ov.showModal();
   ov.focus();
+  applyFolderTones(ov);
   shrink = folderMotion(ov, [titleEl, box], tile, box, true);
 }
 
@@ -946,7 +965,7 @@ export function buildMobile() {
   css(document.body, { '--mgw': Math.round(gridW) + 'px' });
   const maxIsz = Math.round(74 * sc);
   const isz = Math.round(Math.min(cw * 0.9, rh * 0.8, maxIsz));
-  phoneGrid = { isz, sc };
+  phoneGrid = true;
   const showLabel = S().showLabels?.ios === true;
   /* The reference draws a 66 icon and a 28 widget corner, so a widget's corner
      is 0.424 of the icon it sits beside. */

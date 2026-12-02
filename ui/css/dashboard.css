@@ -40,6 +40,7 @@
       --dots-ink-rest:                 rgba(255,255,255,.75);
       --pill-dot-rest:                 rgba(255,255,255,.35);
       --folder-rim-paint:              linear-gradient(to bottom, rgb(255 255 255 / .4), rgb(255 255 255 / .1) 18%, rgb(255 255 255 / .1) 82%, rgb(255 255 255 / .65));
+      --folder-rim-mobile:             linear-gradient(to bottom, rgb(255 255 255 / .34) 0 2.5%, rgb(0 0 0 / .4) 8% 92%, rgb(255 255 255 / 1) 97.5% 100%);
       --chrome-ink:                    rgba(255,255,255,.92);
       --chrome-ink-secondary:          rgba(235,235,245,.7);
       --chrome-ink-secondary-hc:       rgba(235,235,245,.85);
@@ -75,7 +76,9 @@
       --spot-card:                     rgba(255,255,255,.08);
       --spot-card-light:               rgba(255,255,255,.7);
       --folder-scrim:                  rgba(0,0,0,.45);
-      --folder-scrim-mobile:           rgba(0,0,0,.18);
+      --folder-scrim-mobile:           rgba(90,90,90,.1);
+      --folder-panel-mobile:           rgba(245,245,245,.115);
+      --folder-panel-lift:             1.1;
       --folder-scrim-light:            rgba(255,255,255,.55);
       --folder-scrim-reduced-light:    rgba(255,255,255,.92);
       --folder-title:                  rgba(255,255,255,.95);
@@ -532,7 +535,7 @@
       display:none; /* shown by buildMobile */
       align-items:center;
       justify-content:center;
-      background:var(--glass-clear);
+      background:var(--glass-pill-veil);
       backdrop-filter:var(--glass-blur);
       border-radius:999px;
       border:0.5px solid transparent;
@@ -545,7 +548,7 @@
       transition:--pill-inset .25s var(--page-ease), scale .16s ease-out;
     }
     #mob-search-pill:active { scale:.96; transition:--pill-inset .25s var(--page-ease), scale .1s ease-out }
-    html[data-glass-live] #mob-search-pill { transition:scale .16s ease-out }
+    html[data-glass-live] #mob-search-pill { transition:scale .16s ease-out; backdrop-filter:var(--glass-pill-blur) }
     html[data-glass-live] #mob-search-pill:active { transition:scale .1s ease-out }
     /* Search content — shown when idle */
     #mob-search-pill .msp-search {
@@ -613,6 +616,15 @@
       background:var(--glass-clear);
       backdrop-filter:var(--glass-blur);
     }
+    html[data-glass-live] #dock {
+      background:var(--glass-veil-drawn);
+      backdrop-filter:var(--glass-blur-drawn);
+    }
+    html[data-glass-live] .dyn-fold-wrap,
+    html[data-glass-live] .folder-icon-grid {
+      background:var(--glass-tile-veil);
+      backdrop-filter:var(--glass-tile-blur);
+    }
     /* Keep in step with GLASS in ui/js/glass.js. */
     .glass-surface::before, #dock::before, #dots::before, #mob-search-pill::before,
     .widget[data-card="translucent"]::before, .mob-widget-card[data-card="translucent"]::before,
@@ -626,10 +638,17 @@
       background:var(--glass-folder);
       backdrop-filter:none;
     }
-    :is(.folder-overlay, .folder-overlay-mobile)[data-glass-drawn] .glass-surface { background:transparent }
-    :is(.folder-box-desktop, .dyn-box-mob).glass-surface::before {
+    .folder-overlay[data-glass-drawn] .glass-surface { background:transparent }
+    .folder-box-desktop.glass-surface::before {
       background:var(--folder-rim-paint);
     }
+    html:not([data-transparency="reduce"]) .folder-overlay-mobile .dyn-box-mob.glass-surface {
+      background:var(--folder-panel-mobile);
+      backdrop-filter:brightness(var(--folder-panel-lift)) blur(var(--folder-panel-blur,0px));
+      box-shadow:inset 0 -5px 7px -3px rgb(255 255 255 / .8), inset 0 2px 3px -1px rgb(255 255 255 / .25),
+        inset 6px 0 10px -5px rgb(0 0 0 / .15), inset -6px 0 10px -5px rgb(0 0 0 / .15);
+    }
+    .dyn-box-mob.glass-surface::before { background:var(--folder-rim-mobile) }
 
     .glass-canvas, .glass-folder-canvas {
       position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none;
@@ -1006,8 +1025,8 @@
     :is(.folder-overlay, .folder-overlay-mobile):not([open]) {
       background:none !important; backdrop-filter:none !important;
     }
-    /* ui/js/glass.js reads these from body. Keep the names. */
-    body { --folder-blur:22px; --folder-dim:.72 }
+    /* ui/js/glass.js and ui/js/label-contrast.js read these. Keep the names. */
+    body { --folder-blur:8.7px; --folder-dim:.839 }
     body:not(.is-mob) { --folder-blur:24px; --folder-dim:1 }
     .folder-overlay, .folder-overlay-mobile {
       backdrop-filter:blur(var(--folder-blur)) brightness(var(--folder-dim));
@@ -1053,8 +1072,6 @@
       transition:background .2s,box-shadow .2s,transform .2s;
     }
     .folder-dot.on { background:var(--control-knob); box-shadow:none; transform:scale(1.25) }
-    .folder-dot { position:relative }
-    .folder-dot::after { content:''; position:absolute; inset:-4px calc((var(--dsz) - 24px) / 2) calc(var(--dsz) - 20px) }
 
     /* ── Folder overlay — desktop ── */
     .folder-overlay {
@@ -1116,11 +1133,11 @@
     .dyn-fold-label { font-weight:500; color:#FFFFFF; text-align:center; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 3px rgba(0,0,0,.70); font-size:var(--lfs); width:var(--lw); }
     .dyn-fold-wrap  { position:absolute; inset:0; pointer-events:none; border-radius:var(--br); display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:var(--gap); padding:var(--pad); overflow:hidden; }
     .dyn-fold-cell  { display:flex; align-items:center; justify-content:center; z-index:1; pointer-events:none; min-width:0; min-height:0; }
-    .dyn-clip       { overflow:hidden; flex-shrink:0; width:var(--gw); height:var(--gh); }
+    .dyn-clip       { position:absolute; inset:0; overflow:hidden; border-radius:inherit; }
     .dyn-strip      { display:flex; height:var(--gh); will-change:transform; transition:transform .28s var(--page-ease); }
-    .dyn-page-grid  { flex-shrink:0; display:grid; gap:var(--gap); justify-content:center; align-content:start; width:var(--gw); height:var(--gh); padding:var(--ovh,0); overflow:hidden; grid-template-columns:repeat(3,var(--fiw)); grid-template-rows:repeat(3,var(--fiw)); }
+    .dyn-page-grid  { flex-shrink:0; display:grid; gap:var(--gap); justify-content:center; align-content:start; width:var(--gw); height:var(--gh); padding:var(--pad); overflow:hidden; grid-template-columns:repeat(3,var(--fiw)); grid-template-rows:repeat(3,var(--fiw)); }
     .dyn-dot        { border-radius:50%; cursor:pointer; flex-shrink:0; width:var(--dsz); height:var(--dsz); }
-    .dyn-dots-row   { display:flex; justify-content:center; align-items:center; flex-shrink:0; width:100%; }
+    .dyn-dots-row   { position:absolute; inset-inline:0; bottom:0; height:calc(var(--dots-mid, 18px) * 2); display:flex; justify-content:center; align-items:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
     /* WebKit paints its own focus ring on a script-focused anchor. Only
        :focus-visible is styled below. */
     .folder-overlay-mobile:focus, .dyn-fold-anchor:focus,
@@ -1128,7 +1145,7 @@
     .dyn-fold-anchor { display:flex; flex-direction:column; align-items:center; gap:var(--sp-4); text-decoration:none; -webkit-tap-highlight-color:transparent; }
     .dyn-fold-inner-label { font-weight:400; color:var(--folder-label); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 3px rgba(0,0,0,.6); font-size:var(--lfs); width:var(--fiw); }
     .dyn-title-mob  { position:absolute; pointer-events:none; font-size:var(--tfs); }
-    .dyn-box-mob    { position:absolute; touch-action:pan-y pinch-zoom; display:flex; flex-direction:column; align-items:center; inset-inline-start:var(--left); width:var(--bw); height:var(--bh); top:var(--top); border-radius:var(--br); padding:var(--pt) var(--ph) var(--pb); }
+    .dyn-box-mob    { position:absolute; touch-action:pan-y pinch-zoom; inset-inline-start:var(--left); width:var(--bw); height:var(--bh); top:var(--top); border-radius:var(--br); }
     .dyn-dock-icon  { display:flex; align-items:center; justify-content:center; flex:0 1 auto; min-width:0; height:100%; cursor:pointer; text-decoration:none; -webkit-tap-highlight-color:transparent; overflow:visible; position:relative; }
     :is(.icon, .di, .folder-icon-link, .dyn-fold-anchor, .dyn-mob-icon, .dyn-mob-btn, .dyn-dock-icon, .sr, #spot-cancel) { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
     :is(#dock, #dots, #mob-search-pill, #spot, .folder-overlay, .folder-overlay-mobile) { touch-action:manipulation; }
@@ -1374,7 +1391,7 @@ body.is-mob .spot-field:focus-within { outline:2px solid var(--accent); outline-
 .setup-btn-set:disabled { opacity: .4; cursor: default; }
 :is(.empty-state-btn, .api-error-btn, .setup-btn) { transition: transform .16s ease-out; }
 :is(.empty-state-btn, .api-error-btn, .setup-btn):not(:disabled):active { transform: scale(.97); transition-duration: .1s; }
-.folder-dot:active, .setup-reveal:active, .empty-state-hint:active { opacity: .7; }
+.setup-reveal:active, .empty-state-hint:active { opacity: .7; }
 @media (prefers-reduced-motion: reduce) {
   :is(.empty-state-btn, .api-error-btn, .setup-btn):not(:disabled):active { transform: none; opacity: .7; }
 }
@@ -1475,16 +1492,18 @@ html[data-theme="light"] .badge-pop {
   box-shadow:0 18px 44px rgba(0,0,0,.2),0 0 0 .5px rgba(0,0,0,.06);
 }
 html[data-theme="light"] .badge-pop-name { color:var(--badge-pop-name-light) }
-html[data-theme="light"] body { --folder-dim:1 }
 html[data-theme="light"] .folder-overlay { background:var(--folder-scrim-light) }
 html[data-theme="light"] .folder-overlay-mobile { background:var(--folder-scrim-light) }
-html[data-theme="light"] body.is-mob .folder-overlay-mobile[open]::before { background-color:var(--folder-scrim-light) }
 html[data-theme="light"] .folder-title-desktop { color:var(--folder-title-light); text-shadow:0 1px 8px rgba(255,255,255,.6) }
 html[data-theme="light"] .folder-title-mobile { text-shadow:none }
 html[data-theme="light"] .folder-box-desktop { box-shadow:0 32px 80px rgba(0,0,0,.2) }
 html[data-theme="light"] .folder-dot { box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.55) }
 html[data-theme="light"] .folder-dot.on { background:var(--folder-dot-light); box-shadow:none }
 html[data-theme="light"] .dyn-fold-inner-label { color:var(--folder-title-light); text-shadow:0 0 2px rgba(255,255,255,.55) }
+.folder-overlay-mobile .folder-title-mobile[data-tone="light"] { color:var(--folder-title); text-shadow:0 0 4px rgba(0,0,0,.55), 0 1px 10px rgba(0,0,0,.5) }
+.folder-overlay-mobile .folder-title-mobile[data-tone="dark"] { color:var(--folder-title-light); text-shadow:none }
+.folder-overlay-mobile .dyn-fold-inner-label[data-tone="light"] { color:var(--folder-label); text-shadow:0 1px 3px rgba(0,0,0,.6) }
+.folder-overlay-mobile .dyn-fold-inner-label[data-tone="dark"] { color:var(--folder-title-light); text-shadow:0 0 2px rgba(255,255,255,.55) }
 html[data-theme="light"] .api-error-screen { color:var(--api-error-ink-light) }
 html[data-theme="light"] .api-error-sub { color:var(--api-error-ink-secondary-light) }
 html[data-theme="light"] .folder-overlay .ilabel { color:var(--label-color-dark); text-shadow:var(--label-shadow-dark) }
@@ -1516,6 +1535,7 @@ html:not([data-theme="light"]) .mob-widget-card[data-appearance="light"] {
 html[data-transparency="reduce"] {
   --glass-clear:rgba(44,44,46,.94); --glass-folder:rgba(44,44,46,.94);
   --glass-fill-dark:rgba(44,44,46,.94); --glass-fill-light:rgba(242,242,247,.94);
+  --glass-pill-veil:var(--glass-clear);
 }
 html[data-transparency="reduce"][data-theme="light"] { --glass-clear:rgba(242,242,247,.94); --glass-folder:rgba(242,242,247,.94); }
 html[data-transparency="reduce"] :is(.folder-overlay-mobile, .folder-overlay) { background:var(--scrim-reduced); }
@@ -1559,7 +1579,6 @@ html[data-transparency="reduce"][data-theme="light"] body.is-mob #spot[open]::be
 html[data-transparency="reduce"] body.is-mob .folder-overlay-mobile[open]::before { background-color:var(--scrim-reduced); backdrop-filter:none }
 html[data-transparency="reduce"][data-theme="light"] body.is-mob .folder-overlay-mobile[open]::before { background-color:var(--folder-scrim-reduced-light) }
 @starting-style {
-  html[data-theme="light"] body.is-mob .folder-overlay-mobile[open]::before,
   html[data-transparency="reduce"] body.is-mob .folder-overlay-mobile[open]::before,
   html[data-transparency="reduce"][data-theme="light"] body.is-mob .folder-overlay-mobile[open]::before { background-color:transparent }
 }

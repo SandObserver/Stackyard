@@ -1,6 +1,6 @@
 // @ts-check
-import { everyFrame } from '/js/frame-motion.js?v=911f7c03';
-import { lensRelease } from '/js/glass-gpu.js?v=bfd7c78f';
+import { everyFrame } from '/js/frame-motion.js?v=82a8ea89';
+import { lensRelease } from '/js/glass-gpu.js?v=a7ac956c';
 
 /** How long after a gesture the browser's own click for it can still arrive. */
 export const CLICK_WINDOW_MS = 400;
@@ -10,6 +10,8 @@ export const AT_REST = 0.002;
 /** The look every lens shares. A dark page gets a fainter rim and a deeper shadow. */
 const LOOK = { bevel: 12, blur: 8, line: 1, rim: 0.9, shadow: 0.1, disp: 0.02, lift: 0.07 };
 const LOOK_DARK = { rim: 0.35, lift: 0.1, shadow: 0.4 };
+/** A knob's shadow at rest, and its drop and softness in CSS px at rest and pressed. */
+const REST_SHADOW = { strength: 0.16, drop: [1, 3], soft: [6, 9] };
 
 /** Lens parameters that follow growth `g` and frost `f`.
     @param {boolean} dark @param {number} g @param {number} f */
@@ -24,6 +26,16 @@ export function lensLook(dark, g, f) {
     shadow: k.shadow * g,
     disp: k.disp,
     lift: k.lift,
+  };
+}
+
+/** The shadow of a knob that stays drawn at rest, for growth `g`.
+    @param {number} shadow the lens look's shadow @param {number} g */
+export function knobShadow(shadow, g) {
+  const { strength, drop, soft } = REST_SHADOW;
+  return {
+    shadow: shadow + strength * (1 - g),
+    shadowShape: [drop[0] + (drop[1] - drop[0]) * g, soft[0] + (soft[1] - soft[0]) * g],
   };
 }
 

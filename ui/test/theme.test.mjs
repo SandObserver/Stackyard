@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { register } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-import { applyTheme, normaliseMode, resolveTheme, THEME_KEY, THEME_MODES, themeColor } from '../js/theme.js';
+register('./js-root-hooks.mjs', import.meta.url);
+const { applyTheme, normaliseMode, resolveTheme, THEME_KEY, THEME_MODES, themeColor } = await import('../js/theme.js');
 
 const read = rel => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 
@@ -274,4 +276,291 @@ test('Settings fades a theme change for as long as the dashboard', () => {
     /::view-transition-old\(root\),\s*::view-transition-new\(root\)\s*\{\s*animation-duration:\.3s;\s*animation-timing-function:ease\s*\}/;
   assert.match(adminCss, rule);
   assert.match(read('../css/dashboard.css'), rule);
+});
+
+const glass = await import('../js/theme.js');
+
+/** A store that keeps what it is given. */
+const memoryStore = () => {
+  const m = new Map();
+  return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) };
+};
+const alpha = s => Number(/\/ ([\d.]+)\)/.exec(s)[1]);
+const blurPx = s => Number(/blur\(([\d.]+)px\)/.exec(s)[1]);
+
+test('Clear leaves the stylesheet glass untouched', () => {
+  assert.equal(glass.glassVars(0, 'dark'), null);
+});
+
+test('the glass gets more solid and more blurred from Clear to Tinted', () => {
+  const at = l => glass.glassVars(l, 'light');
+  for (const [veil, blur] of [
+    ['--glass-veil-drawn', '--glass-blur-drawn'],
+    ['--glass-tile-veil', '--glass-tile-blur'],
+    ['--glass-pill-veil', '--glass-pill-blur'],
+  ]) {
+    let last = { a: 0, b: -1 };
+    for (const l of [0.1, 0.5, 0.75, 1]) {
+      const v = at(l);
+      assert.ok(alpha(v[veil]) > last.a && blurPx(v[blur]) > last.b, `${veil} at ${l}`);
+      last = { a: alpha(v[veil]), b: blurPx(v[blur]) };
+    }
+    assert.ok(alpha(at(1)[veil]) >= 0.9, `${veil} is near solid at Tinted`);
+  }
+});
+
+test('Tinted follows the theme: the Dock is lighter in light mode', () => {
+  const grey = s => Number(/rgb\((\d+)/.exec(s)[1]);
+  assert.ok(
+    grey(glass.glassVars(1, 'light')['--glass-veil-drawn']) > grey(glass.glassVars(1, 'dark')['--glass-veil-drawn']),
+  );
+});
+
+test('the Glass level is kept per device and read back clamped', () => {
+  const store = memoryStore();
+  assert.equal(glass.readGlass(store), 0);
+  store.setItem(glass.GLASS_KEY, JSON.stringify({ level: 3 }));
+  assert.equal(glass.readGlass(store), 1);
+  store.setItem(glass.GLASS_KEY, 'not json');
+  assert.equal(glass.readGlass(store), 0);
+});
+
+test('a Glass slider drag is caught by a mark within 5.3 per cent of the travel', () => {
+  assert.deepEqual(glass.GLASS_MARKS, [0, 0.5, 1]);
+  assert.equal(glass.glassLevel(0.46, true), 0.5);
+  assert.equal(glass.glassLevel(0.54, true), 0.5);
+  assert.equal(glass.glassLevel(0.44, true), 0.44);
+  assert.equal(glass.glassLevel(0.97, true), 1);
+  assert.equal(glass.glassLevel(0.03, true), 0);
+});
+
+test('an arrow key moves the Glass slider off a mark', () => {
+  for (const v of [0.01, 0.49, 0.51, 0.99]) assert.equal(glass.glassLevel(v, false), v);
+});
+
+test('the first paint copies the stored Glass properties for the current theme', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const firstPaint = (theme, transparency = null) => {
+    const store = memoryStore();
+    store.setItem(THEME_KEY, theme);
+    if (transparency) store.setItem('sy-transparency', transparency);
+    store.setItem(
+      glass.GLASS_KEY,
+      JSON.stringify({ level: 1, light: glass.glassVars(1, 'light'), dark: glass.glassVars(1, 'dark') }),
+    );
+    const attrs = new Map();
+    const props = new Map();
+    runInNewContext(preload, {
+      localStorage: store,
+      window: { matchMedia: () => ({ matches: false }) },
+      document: {
+        documentElement: {
+          setAttribute: (k, v) => attrs.set(k, v),
+          getAttribute: k => attrs.get(k) ?? null,
+          style: { setProperty: (k, v) => props.set(k, v) },
+        },
+        querySelector: () => null,
+      },
+    });
+    return Object.fromEntries(props);
+  };
+  assert.deepEqual(firstPaint('light'), glass.glassVars(1, 'light'));
+  assert.deepEqual(firstPaint('dark'), glass.glassVars(1, 'dark'));
+  assert.deepEqual(firstPaint('dark', 'reduce'), {});
+});
+
+test('the first paint sets only glass and folder properties from the stored copy', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const store = memoryStore();
+  store.setItem(THEME_KEY, 'dark');
+  store.setItem(glass.GLASS_KEY, JSON.stringify({ level: 1, dark: { '--bg': 'red', '--glass-tile-veil': 'blue' } }));
+  const props = new Map();
+  runInNewContext(preload, {
+    localStorage: store,
+    window: { matchMedia: () => ({ matches: false }) },
+    document: {
+      documentElement: {
+        setAttribute() {},
+        getAttribute: () => 'dark',
+        style: { setProperty: (k, v) => props.set(k, v) },
+      },
+      querySelector: () => null,
+    },
+  });
+  assert.deepEqual(Object.fromEntries(props), { '--glass-tile-veil': 'blue' });
+});
+
+test('a stored Glass copy from another version is rewritten, a current one is left alone', () => {
+  const store = memoryStore();
+  let writes = 0;
+  const set = store.setItem;
+  store.setItem = (k, v) => {
+    writes++;
+    set(k, v);
+  };
+  glass.refreshGlassCopy(store);
+  assert.equal(writes, 0, 'wrote a copy for Clear');
+  set(glass.GLASS_KEY, JSON.stringify({ level: 0.5, light: { '--glass-old': 'x' }, dark: null }));
+  glass.refreshGlassCopy(store);
+  const fresh = JSON.parse(store.getItem(glass.GLASS_KEY));
+  assert.deepEqual(fresh, { level: 0.5, light: glass.glassVars(0.5, 'light'), dark: glass.glassVars(0.5, 'dark') });
+  glass.refreshGlassCopy(store);
+  assert.equal(writes, 1, 'rewrote a current copy');
+});
+
+test('a Glass preview shows a level without storing it', () => {
+  const props = new Map();
+  const doc = {
+    documentElement: {
+      getAttribute: k => (k === 'data-theme' ? 'dark' : null),
+      style: {
+        setProperty: (k, v) => props.set(k, v),
+        removeProperty: k => props.delete(k),
+        getPropertyValue: k => props.get(k) ?? '',
+      },
+    },
+    defaultView: null,
+  };
+  const store = memoryStore();
+  glass.applyGlass(doc, store, 1);
+  assert.equal(props.get('--glass-bar-veil'), glass.glassVars(1, 'dark')['--glass-bar-veil']);
+  assert.equal(store.getItem(glass.GLASS_KEY), null);
+});
+
+test('applying the Glass level again writes nothing and announces nothing', () => {
+  const props = new Map();
+  let writes = 0;
+  let events = 0;
+  const doc = {
+    documentElement: {
+      getAttribute: k => (k === 'data-theme' ? 'dark' : null),
+      style: {
+        setProperty: (k, v) => {
+          writes++;
+          props.set(k, v);
+        },
+        removeProperty: k => {
+          writes++;
+          props.delete(k);
+        },
+        getPropertyValue: k => props.get(k) ?? '',
+      },
+    },
+    defaultView: { dispatchEvent: () => events++ },
+  };
+  const store = memoryStore();
+  glass.applyGlass(doc, store, 1);
+  assert.equal(events, 1);
+  const first = writes;
+  glass.applyGlass(doc, store, 1);
+  assert.equal(writes, first, 'rewrote unchanged values');
+  assert.equal(events, 1, 'announced an unchanged look');
+  glass.applyGlass(doc, store, 0);
+  assert.equal(props.size, 0);
+  assert.equal(events, 2);
+  glass.applyGlass(doc, store, 0);
+  assert.equal(events, 2, 'announced Clear twice');
+});
+
+test('Settings stores the Glass level when the slider is let go, not on every step', () => {
+  const src = read('../js/admin-settings-controls.js');
+  const onInput = /glass\.addEventListener\('input', \(\) => \{([\s\S]*?)\n {4}\}\);/.exec(src)?.[1] ?? '';
+  assert.ok(onInput.includes('applyGlass('), 'the drag no longer previews');
+  assert.ok(!onInput.includes('writeGlass('), 'the drag stores every step');
+  assert.match(src, /glass\.addEventListener\('change', \(\) => \{[^}]*writeGlass\(/);
+});
+
+test('the Glass snap marks take the system text colour in forced colours', () => {
+  const forced = read('../css/admin.css').match(/@media \(forced-colors: ?active\)\{[^@]*/g) ?? [];
+  assert.ok(forced.some(b => /\.glass-marks::after\{--range-mark:CanvasText\}/.test(b)));
+});
+
+test('the Glass table starts from the stylesheet glass at Clear', () => {
+  const css = read('../css/tokens.css') + read('../css/dashboard.css');
+  const token = name => new RegExp(`${name}:\\s*([^;}]+)`).exec(css)?.[1].trim() ?? '';
+  const nums = s => (s.match(/[\d.]+/g) ?? []).map(Number);
+  const blurOf = s => Number(/([\d.]+)px/.exec(s)?.[1] ?? 0);
+  for (const theme of ['light', 'dark']) {
+    const clear = glass.glassVars(1e-9, theme);
+    for (const [veil, veilToken, blur, blurToken] of [
+      ['--glass-veil-drawn', '--glass-veil-drawn', '--glass-blur-drawn', '--glass-blur-drawn'],
+      ['--glass-tile-veil', '--glass-tile-veil', '--glass-tile-blur', '--glass-tile-blur'],
+      ['--glass-pill-veil', '--glass-pill-veil', '--glass-pill-blur', '--glass-pill-blur'],
+      ['--glass-bar-veil', `--glass-fill-${theme}`, '--glass-bar-blur', '--glass-blur'],
+      ['--folder-panel-mobile', '--folder-panel-mobile', '--folder-panel-blur', null],
+    ]) {
+      const want = nums(token(veilToken));
+      assert.equal(want.length, 4, `${veilToken} is a colour with alpha`);
+      nums(clear[veil]).forEach((n, i) => assert.ok(Math.abs(n - want[i]) < 0.01, `${theme} ${veil}: ${clear[veil]}`));
+      assert.ok(Math.abs(blurOf(clear[blur]) - (blurToken ? blurOf(token(blurToken)) : 0)) < 0.01, `${theme} ${blur}`);
+    }
+  }
+});
+
+test('Settings gives the Glass slider the marks the drag snaps to', () => {
+  const src = read('../js/admin-settings-controls.js');
+  assert.match(src, /glass\.dataset\.marks = GLASS_MARKS\.join\(','\)/);
+  const marks = /\.glass-marks::after\{[^}]*\}/.exec(read('../css/admin.css'))?.[0] ?? '';
+  assert.equal((marks.match(/radial-gradient/g) ?? []).length, glass.GLASS_MARKS.length, 'one CSS dot per mark');
+});
+
+test('a disabled Glass slider dims as one layer, so the marks stay under the thumb', () => {
+  const css = read('../css/admin.css');
+  assert.match(css, /\.glass-marks:has\(> \.adm-range:disabled\)\{[^}]*opacity:\.45/);
+  assert.doesNotMatch(css, /\.glass-marks:has\(> \.adm-range:disabled\) > \*/);
+  assert.match(css, /\.glass-marks > \.adm-range:disabled\{opacity:1\}/, 'iOS fades a disabled input on its own');
+});
+
+test('Reduce Transparency keeps its solid surfaces whatever the Glass level', () => {
+  const props = new Map();
+  const attrs = new Map([
+    ['data-theme', 'dark'],
+    ['data-transparency', 'reduce'],
+  ]);
+  const doc = {
+    documentElement: {
+      getAttribute: k => attrs.get(k) ?? null,
+      style: {
+        setProperty: (k, v) => props.set(k, v),
+        removeProperty: k => props.delete(k),
+        getPropertyValue: k => props.get(k) ?? '',
+      },
+    },
+    defaultView: null,
+  };
+  const store = memoryStore();
+  store.setItem(glass.GLASS_KEY, JSON.stringify({ level: 1 }));
+  glass.applyGlass(doc, store);
+  assert.equal(props.size, 0);
+  attrs.delete('data-transparency');
+  glass.applyGlass(doc, store);
+  assert.ok(props.has('--glass-bar-veil') && props.has('--folder-panel-mobile'));
+});
+
+test('from the middle to Tinted every surface only moves toward its Tinted look', () => {
+  const parse = s => {
+    const [r, g, b, a] = s.match(/[\d.]+/g).map(Number);
+    return { rgb: [r, g, b], a };
+  };
+  for (const theme of ['light', 'dark']) {
+    const end = glass.glassVars(1, theme);
+    for (const key of Object.keys(end).filter(k => !/blur/.test(k))) {
+      for (const bg of [0, 255]) {
+        const over = s => {
+          const { rgb, a } = parse(s);
+          return rgb.map(c => c * a + bg * (1 - a));
+        };
+        const target = over(end[key]);
+        let last = Infinity;
+        for (let l = 0.5; l <= 1.0001; l += 0.05) {
+          const d = Math.hypot(...over(glass.glassVars(l, theme)[key]).map((c, i) => c - target[i]));
+          assert.ok(
+            d <= last + 0.5,
+            `${theme} ${key} over ${bg} at ${l.toFixed(2)}: ${d.toFixed(1)} after ${last.toFixed(1)}`,
+          );
+          last = d;
+        }
+      }
+    }
+  }
 });

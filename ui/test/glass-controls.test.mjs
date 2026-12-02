@@ -66,7 +66,9 @@ globalThis.window = /** @type {any} */ (globalThis);
 const { glassAllowed, tabBarAllowed } = await import('../js/glass-controls.js');
 const { ownClick, GlassControl, CLICK_WINDOW_MS, pointOver, releasePointer } = await import('../js/glass-control.js');
 const { switchNext } = await import('../js/glass-switch.js');
-const { fillEnd } = await import('../js/glass-slider.js');
+const { fillEnd, liquidLook } = await import('../js/glass-slider.js');
+const { ICONS, ripple, symbol } = await import('../js/icon-set.js');
+const { magnet } = await import('../js/frame-motion.js');
 const { indexAt, rectAt, edgePull, nearestItem, profileBend, GlassBar, tabBar, segmented } = await import(
   '../js/glass-bar.js'
 );
@@ -124,6 +126,32 @@ test('the slider fill ends under the thumb and eases to the rail ends', () => {
   const b = fillEnd(K / 2 + 15, W, K);
   assert.ok(a > 0 && b > a && b < K / 2 + 15, 'near the end it grows smoothly from zero');
   assert.equal(fillEnd(-20, W, K), 0, 'a rubber-band pull past the start stays empty');
+});
+
+test('the Clear end icon gives like a lens and its wave stays with the wallpaper', () => {
+  const still = liquidLook(0, 0, 1.5);
+  assert.deepEqual(still, { sx: 1, sy: 1, slip: 0, depth: 2 }, 'at rest it is drawn as in the icon set');
+  const held = liquidLook(2, 2, 1.5);
+  assert.ok(held.sx < 1 && held.sy > 1, 'pushed, it flattens against the rail');
+  assert.ok(held.sx >= 0.95, 'by at most 5%');
+  assert.ok(held.slip > 0, 'the wave slips back against the push');
+  assert.ok(held.slip <= 1.2, 'and stays inside the capsule');
+  assert.ok(Math.abs(held.depth - 2.8) < 1e-9, 'the wave deepens by 40% at the full push');
+  const after = liquidLook(0, -0.4, 1.5);
+  assert.ok(after.depth < 2 && after.slip !== 0, 'after release the wave swings past rest while the glass is home');
+});
+
+test('the Glass end icons name the wave the slider moves', () => {
+  const wave = symbol('glass-clear', ICONS['glass-clear']).sym.match(/<path [^>]*data-part="wave"[^>]*>/)?.[0];
+  assert.ok(wave?.includes(`d="${ripple()}"`), 'the Clear icon draws the ripple as its wave part');
+  assert.doesNotMatch(
+    symbol('glass-tinted', ICONS['glass-tinted'], 'stroke').sym,
+    /fill="none"/,
+    'Tinted stays solid in the line style',
+  );
+  const html = fs.readFileSync(path.join(root, 'admin/index.html'), 'utf8');
+  assert.match(html, /data-feel="liquid"[^>]*><use href="#sy-solid-glass-clear"/);
+  assert.match(html, /data-feel="solid"[^>]*><use href="#sy-solid-glass-tinted"/);
 });
 
 /** Three items, 60 px wide, centres at 30, 90, 150. */
@@ -637,4 +665,13 @@ test('the lens shows only while a control is held, and the CSS control stays und
   assert.match(css, /\.glass-lens\[hidden\]\{display:none!important\}/, 'a lent lens canvas stays hidden');
   assert.match(css, /\.mtab-lens\{[^}]*display:none/);
   assert.match(css, /@media \(forced-colors: active\)\{\.segr\.glass-moving > \.segr-pill\{display:none\}\}/);
+});
+
+test('a slider with marks holds on a mark while the finger crosses it, then lets go', () => {
+  const marks = [0, 0.5, 1];
+  const held = Array.from({ length: 101 }, (_, i) => i / 100).map(f => magnet(f, marks));
+  assert.equal(held[44], 0.44, 'free before the mark');
+  for (let i = 45; i <= 55; i++) assert.equal(held[i], 0.5, `held at ${i / 100}`);
+  assert.equal(held[56], 0.56, 'free after the mark');
+  assert.equal(magnet(0.3, []), 0.3, 'a slider without marks is never held');
 });

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { toneForLuminances } from '../js/label-contrast.js';
 import { readInlined } from './css-source.mjs';
 
 /* WCAG contrast for the admin greys, computed from the stylesheets. A ratio
@@ -409,11 +410,21 @@ function paint(light, selector, prop, optional = false, src = dashboard) {
   return value;
 }
 
-/** The backdrop a layer paints over, after its own `brightness()` filter. */
-function filtered(light, selector, under) {
+/** The backdrop a layer paints over, after its own `brightness()` filter. A
+    brightness given as a custom property is read from :root, then from body. */
+function filtered(light, selector, under, resolve) {
   const filter = paint(light, selector, 'backdrop-filter', true) || '';
-  const m = /brightness\(\s*([\d.]+)\s*\)/.exec(filter);
-  return m ? under.map(c => c * Number(m[1])) : under;
+  const m = /brightness\(\s*(?:([\d.]+)|var\(\s*(--[\w-]+)\s*\))\s*\)/.exec(filter);
+  if (!m) return under;
+  let amount = m[1];
+  if (!amount) {
+    try {
+      amount = resolve.raw(m[2]);
+    } catch {
+      amount = declared('body', m[2]);
+    }
+  }
+  return under.map(c => c * Number(amount));
 }
 
 /** [r, g, b, a] for a declared colour. `none` is a layer that paints nothing. */
@@ -495,17 +506,18 @@ const DASHBOARD_TEXT = [
   ['folder title, desktop', '.folder-title-desktop', ['.folder-overlay'], 'wallpaper', [true]],
   [
     'folder title, phone',
-    '.folder-title-mobile',
+    { tone: '.folder-title-mobile' },
     ['body.is-mob .folder-overlay-mobile[open]::before'],
     'wallpaper',
-    [true],
   ],
   [
     'folder app name, phone',
-    '.dyn-fold-inner-label',
-    ['body.is-mob .folder-overlay-mobile[open]::before', '.glass-surface'],
+    { tone: '.dyn-fold-inner-label' },
+    [
+      'body.is-mob .folder-overlay-mobile[open]::before',
+      'html:not([data-transparency="reduce"]) .folder-overlay-mobile .dyn-box-mob.glass-surface',
+    ],
     'wallpaper',
-    [true],
   ],
 ];
 
@@ -516,17 +528,20 @@ for (const light of [false, true]) {
     for (const [what, ink, layers, backdrop, themes = [false, true], min = 4.5] of DASHBOARD_TEXT) {
       if (!themes.includes(light)) continue;
       const bases = backdrop === 'wallpaper' ? WALLPAPERS : [rgbaOf(resolve, resolve(backdrop)).slice(0, 3)];
-      const inkSelector = Array.isArray(ink) ? ink[light ? 1 : 0] : ink;
-      const inkColour = rgbaOf(resolve, paint(light, inkSelector, 'color'));
       for (const base of bases) {
         const surface = layers.reduce(
           (under, sel) =>
             layer(
               rgbaOf(resolve, paint(light, sel, 'background', true) || paint(light, sel, 'background-color')),
-              filtered(light, sel, under),
+              filtered(light, sel, under, resolve),
             ),
           base,
         );
+        const toned = ink.tone
+          ? `.folder-overlay-mobile ${ink.tone}[data-tone="${toneForLuminances([luminance(toHex(surface))])}"]`
+          : null;
+        const inkSelector = toned ?? (Array.isArray(ink) ? ink[light ? 1 : 0] : ink);
+        const inkColour = rgbaOf(resolve, paint(light, inkSelector, 'color'));
         const r = ratio(toHex(layer(inkColour, surface)), toHex(surface));
         if (r < min) failures.push(`${what} over ${toHex(base)}: ${r.toFixed(2)}, needs ${min}`);
       }
@@ -557,12 +572,22 @@ for (const light of [false, true]) {
     const colour = value => rgbaOf(resolve, value);
     const fill = name => colour(declared(light && name === '--glass-clear' ? reduce : REDUCE, name));
     const pill = colour(declared(`${reduce} #mob-search-pill`, '--pill-ink'));
+    const pillVar = /var\((--[\w-]+)\)/.exec(
+      rules(dashboard)
+        .find(r => r.selectors.join(', ') === '#mob-search-pill' && /(?:^|[;{\s])background\s*:/.test(r.body))
+        .body.match(/(?:^|[;{\s])background\s*:\s*([^;]+)/)[1],
+    )[1];
+    const solid = name => {
+      const v = declared(REDUCE, name);
+      const link = /^var\((--[\w-]+)\)$/.exec(v);
+      return link ? fill(link[1]) : colour(v);
+    };
     /* Dark: the reduce rule unsets the tone's ring and ink, so the .dot fallback draws it. */
     const dot = light
       ? colour(declared(`${reduce} #dots`, '--dots-ring'))
       : colour(/var\(--dots-ink,(var\(--[\w-]+\))\)/.exec(declared('.dot', 'border'))[1]);
     const cases = [
-      ['search pill label', pill, fill('--glass-clear'), 4.5],
+      ['search pill label', pill, solid(pillVar), 4.5],
       ['page dot', dot, fill('--glass-clear'), 3],
       ['empty dashboard button, light tone', colour(resolve.raw('--label-color')), fill('--glass-fill-dark'), 4.5],
       ['empty dashboard button, dark tone', colour(resolve.raw('--label-color-dark')), fill('--glass-fill-light'), 4.5],
@@ -716,7 +741,12 @@ test('the literal ink check reads every way of writing a colour', () => {
 test('every literal text colour is measured or listed with its reason', () => {
   const measured = new Set(
     DASHBOARD_TEXT.flatMap(([, ink, , , themes = [false, true]]) =>
-      themes.map(light => `${unthemed(Array.isArray(ink) ? ink[light ? 1 : 0] : ink)} (${light ? 'light' : 'dark'})`),
+      themes.flatMap(light =>
+        (ink.tone
+          ? ['light', 'dark'].map(t => `.folder-overlay-mobile ${ink.tone}[data-tone="${t}"]`)
+          : [Array.isArray(ink) ? ink[light ? 1 : 0] : ink]
+        ).map(sel => `${unthemed(sel)} (${light ? 'light' : 'dark'})`),
+      ),
     ),
   );
   const listed = new Set(UNMEASURED_INK.map(([s]) => s));

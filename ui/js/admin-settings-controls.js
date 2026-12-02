@@ -1,13 +1,13 @@
-import { wirePasswordStrength } from '/js/admin-auth.js?v=a7e92c8e';
+import { wirePasswordStrength } from '/js/admin-auth.js?v=b15ce9bb';
 import {
   applyHealthChecks,
-  saveLabelsMode,
   savedWallpaperUrl,
+  saveLabelsMode,
   showBgFields,
   showWallpaperFile,
   wireProxmox,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=9f95d4c0';
+} from '/js/admin-settings.js?v=8bf9f2ef';
 import {
   apiPost,
   apiUpload,
@@ -17,27 +17,35 @@ import {
   reveal,
   showFieldError,
   toast,
-} from '/js/admin-shared.js?v=51b31e11';
+} from '/js/admin-shared.js?v=e97dd170';
+import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { LANGUAGES, t } from '/js/i18n.js?v=82ba9da2';
 import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=ec76ba0c';
-import { createListbox } from '/js/listbox.js?v=afa47329';
+import { createListbox } from '/js/listbox.js?v=45b227d1';
 import { passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
-import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=58744625';
+import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=48c3c501';
 import {
+  applyGlass,
   applyTheme,
   fadeTheme,
+  GLASS_KEY,
+  GLASS_MARKS,
+  glassLevel,
   prefersDark,
+  readGlass,
   readMode,
   readReduceTransparency,
   resolveTheme,
   THEME_KEY,
   TRANSPARENCY_KEY,
+  watchGlass,
   watchSystemTheme,
   watchTransparency,
+  writeGlass,
   writeMode,
   writeReduceTransparency,
-} from '/js/theme.js?v=18748b3b';
-import { el, inp, qa, setUserLine } from '/js/utils.js?v=a7d368f1';
+} from '/js/theme.js?v=d20603a1';
+import { el, inp, qa, setUserLine } from '/js/utils.js?v=e4565fcd';
 
 /* The pickers are built before the catalog loads, so each registers how to
    relabel itself. Without this their options read as raw keys. */
@@ -391,7 +399,56 @@ function initTheme() {
     solid.addEventListener('change', () => writeReduceTransparency(solid.checked));
   }
   watchTransparency();
+  watchGlass();
+  const glass = inp('dev-glass');
+  const describeGlass = () => {
+    if (!glass) return;
+    const v = Number(glass.value);
+    glass.style.setProperty('--range-fill', String(v));
+    const ends = { 0: 'appearance.glassClear', 1: 'appearance.glassTinted' };
+    const end = ends[/** @type {0|1} */ (v)];
+    glass.setAttribute('aria-valuetext', end ? t(end) : formatNumber(v, { style: 'percent' }));
+  };
+  const glassLocked = () => {
+    if (glass) glass.disabled = document.documentElement.getAttribute('data-transparency') === 'reduce';
+  };
+  if (glass) {
+    glass.dataset.marks = GLASS_MARKS.join(',');
+    glass.value = String(readGlass());
+    describeGlass();
+    glassLocked();
+    relabel(describeGlass);
+    new MutationObserver(glassLocked).observe(document.documentElement, { attributeFilter: ['data-transparency'] });
+    let dragging = false;
+    glass.addEventListener('pointerdown', () => {
+      dragging = true;
+    });
+    for (const type of ['pointerup', 'pointercancel'])
+      addEventListener(type, () => {
+        dragging = false;
+      });
+    let previewFrame = 0;
+    glass.addEventListener('input', () => {
+      const v = glassLevel(Number(glass.value), dragging);
+      if (String(v) !== glass.value) glass.value = String(v);
+      describeGlass();
+      if (!previewFrame)
+        previewFrame = requestAnimationFrame(() => {
+          previewFrame = 0;
+          applyGlass(document, undefined, Number(glass.value));
+        });
+    });
+    glass.addEventListener('change', () => {
+      cancelAnimationFrame(previewFrame);
+      previewFrame = 0;
+      writeGlass(Number(glass.value));
+    });
+  }
   addEventListener('storage', e => {
+    if (glass && e.key === GLASS_KEY) {
+      glass.value = String(readGlass());
+      describeGlass();
+    }
     if (solid && e.key === TRANSPARENCY_KEY) solid.checked = readReduceTransparency();
     if (e.key !== THEME_KEY) return;
     hidden.value = readMode();

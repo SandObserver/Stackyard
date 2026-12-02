@@ -24,4 +24,10 @@
     reduce = reduce || window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
   } catch {}
   if (reduce) document.documentElement.setAttribute('data-transparency', 'reduce');
+  try {
+    const glass = JSON.parse(localStorage.getItem('sy-glass') || 'null');
+    const vars = glass && glass[document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'];
+    if (vars && !reduce)
+      for (const k in vars) if (/^--(glass|folder)-/.test(k)) document.documentElement.style.setProperty(k, vars[k]);
+  } catch {}
 })();

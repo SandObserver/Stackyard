@@ -1,12 +1,12 @@
 // @ts-check
-import { rubber, Spring } from '/js/frame-motion.js?v=911f7c03';
-import { AT_REST, GlassControl, lensLook } from '/js/glass-control.js?v=00019b96';
-import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=bfd7c78f';
+import { rubber, Spring } from '/js/frame-motion.js?v=82a8ea89';
+import { AT_REST, GlassControl, lensLook } from '/js/glass-control.js?v=efded7a4';
+import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=a7ac956c';
 import { behind, clamp, colour, css, dpr, isDark, over, pill, sized, unit } from '/js/glass-paint.js?v=800e4865';
 import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
 import { drawTabInks, pillPath, tabInks } from '/js/glass-tabs.js?v=f20d2f91';
 import { syncGlideSelect } from '/js/glide-select.js?v=0c57b286';
-import { holdIcons } from '/js/icon-motion.js?v=1b661278';
+import { holdIcons } from '/js/icon-motion.js?v=7ffc8d74';
 
 /** Pointer travel in px before a press becomes a drag. */
 const DRAG_SLOP = 4;

@@ -185,6 +185,17 @@ export function fingerSpeed(windowMs = 100) {
   };
 }
 
+/** The page a tap on a row of page dots turns to: one step toward the side of
+    the current dot that was tapped. A tap within `still` of its centre keeps the page.
+    @param {number} x @param {number[]} centres dot centres in page order @param {number} cur @param {number} [still] */
+export function dotStep(x, centres, cur, still = 0) {
+  if (Math.abs(x - centres[cur]) <= still) return cur;
+  const side = Math.sign(x - centres[cur]);
+  return (
+    [cur - 1, cur + 1].find(n => n >= 0 && n < centres.length && Math.sign(centres[n] - centres[cur]) === side) ?? cur
+  );
+}
+
 /** @param {number} over @param {number} dim @returns {number} */
 export function rubberBand(over, dim) {
   return (over * 0.55 * dim) / (dim + 0.55 * over);

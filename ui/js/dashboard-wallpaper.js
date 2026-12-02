@@ -5,18 +5,18 @@ import {
   parseWallpaperUrl,
   rememberBackground,
   resolveBackground,
-} from '/js/background.js?v=1ef87ccd';
-import { glassWallpaper } from '/js/glass.js?v=6c1436a8';
+} from '/js/background.js?v=10cb2770';
+import { glassWallpaper } from '/js/glass.js?v=c6babe42';
 import {
   applyLabelTones,
   averageColor,
   loadSamplingImage,
   sampleImage,
   toneForColor,
-} from '/js/label-contrast.js?v=a160c6d1';
+} from '/js/label-contrast.js?v=2c584365';
 import { pageTheme } from '/js/palette.js?v=3fb8ae43';
 import { creditPlacement, showPhotoCredit } from '/js/photo-credit.js?v=e6e79571';
-import { el, titleWhenTruncated } from '/js/utils.js?v=a7d368f1';
+import { el, titleWhenTruncated } from '/js/utils.js?v=e4565fcd';
 import { saveBootHint } from '/js/wallpaper-cache.js?v=a5e4abc0';
 
 const CREDIT_EDGE = 20;
@@ -52,8 +52,11 @@ export function createWallpaper(dash) {
   let _shownWallpaper = '';
   let _bgCall = 0;
 
+  let toneFrame = 0;
   function retone() {
-    requestAnimationFrame(() => {
+    if (toneFrame) return;
+    toneFrame = requestAnimationFrame(() => {
+      toneFrame = 0;
       placeCredit();
       applyLabelTones(bgTone);
       /* Same frame: both need the layout the build produced, and both re-run on a
@@ -61,6 +64,7 @@ export function createWallpaper(dash) {
       titleWhenTruncated();
     });
   }
+  window.addEventListener('sy:glass', retone);
 
   async function sampleWallpaper(url, brightness, fit, call) {
     const sameOrigin = parseWallpaperUrl(url)?.origin === location.origin;

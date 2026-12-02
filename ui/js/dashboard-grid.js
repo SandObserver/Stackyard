@@ -1,9 +1,9 @@
 import { closeBadgePopover } from '/js/badge-popover.js?v=578d337c';
-import { desktopCols, desktopPages } from '/js/dashboard-logic.js?v=b4828b62';
+import { desktopCols, desktopPages } from '/js/dashboard-logic.js?v=1098482c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { currentLang, t } from '/js/i18n.js?v=82ba9da2';
 import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=ec76ba0c';
-import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=469882fc';
+import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=3fb2aad1';
 import {
   mkWrap as _mkWrap,
   el,
@@ -12,8 +12,8 @@ import {
   mk,
   renderEmptyState,
   setCentredText,
-} from '/js/utils.js?v=a7d368f1';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=898f3754';
+} from '/js/utils.js?v=e4565fcd';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=281fcc93';
 import {
   cardPreset,
   fixedAppearance,

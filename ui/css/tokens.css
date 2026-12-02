@@ -127,6 +127,13 @@
   --glass-fill-light:     rgb(255 255 255 / .62);
   --glass-fill:           var(--glass-fill-dark);
   --glass-blur:           blur(3px) saturate(1.5);
+  --glass-blur-drawn:     saturate(1.5);
+  --glass-veil-drawn:     rgb(160 160 160 / .3);
+  --glass-tile-blur:      blur(.75px) saturate(1.5);
+  --glass-tile-veil:      rgb(201 200 209 / .28);
+  --glass-pill-blur:      blur(.62px) saturate(1.5);
+  --glass-pill-veil:      rgb(138 137 140 / .23);
+  --range-mark:           rgb(235 235 245 / .3);
   --glass-shine:          rgb(255 255 255 / .15);
   --glass-rim-paint:      linear-gradient(to bottom right, var(--glass-shine) 0 36%, transparent 50%, var(--glass-shine) 64% 100%);
   --glass-rim-mask:       linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -207,6 +214,7 @@ html[data-theme="light"] {
   --bg-elevated-tertiary:  #FFFFFF;
 
   --glass-fill:           var(--glass-fill-light);
+  --range-mark:           rgb(60 60 67 / .3);
   --glass-shine:          rgb(255 255 255 / .3);
   --glass-control:        rgb(255 255 255 / .78);
   --glass-control-shadow: 0 1px 4px rgb(0 0 0 / .12);

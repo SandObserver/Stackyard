@@ -1,10 +1,11 @@
 // @ts-check
-import { GlassBar, segmented, tabBar } from '/js/glass-bar.js?v=b7c7fa8a';
-import { cancelAll, releasePointer } from '/js/glass-control.js?v=00019b96';
-import { lensSupported } from '/js/glass-gpu.js?v=bfd7c78f';
+import { GlassBar, segmented, tabBar } from '/js/glass-bar.js?v=69db9a2e';
+import { cancelAll, releasePointer } from '/js/glass-control.js?v=efded7a4';
+import { lensSupported } from '/js/glass-gpu.js?v=a7ac956c';
 import { wantsPlain, wantsSolid } from '/js/glass-prefs.js?v=b53a71ac';
-import { GlassSlider } from '/js/glass-slider.js?v=d7c39ec7';
-import { GlassSwitch } from '/js/glass-switch.js?v=fa489dfb';
+import { GlassSlider } from '/js/glass-slider.js?v=aebc9f59';
+import { GlassSwitch } from '/js/glass-switch.js?v=a21f6df5';
+import { watchRangeSteps } from '/js/range-step.js?v=fc3204d4';
 
 /** Glass needs WebGL2 and none of the settings that ask for plain controls. */
 export function glassAllowed() {
@@ -99,6 +100,7 @@ let started = false;
 export function initGlassControls() {
   if (started) return;
   started = true;
+  watchRangeSteps();
   (window.requestIdleCallback ?? (f => setTimeout(f, 300)))(() => tabBarAllowed());
   document.addEventListener('pointerup', releasePointer, true);
   document.addEventListener('pointercancel', releasePointer, true);

@@ -331,6 +331,10 @@ html[data-transparency="reduce"] .row-dd-list{background:var(--bg-outer)}
 :is(.adm-range,.hsb-range).glass-on::-webkit-slider-thumb{opacity:0}
 :is(.adm-range,.hsb-range).glass-on::-moz-range-thumb{opacity:0}
 .si{color:var(--dm);flex-shrink:0}
+.glass-marks{isolation:isolate}
+.glass-marks::after{content:"";position:absolute;z-index:-1;inset-inline:calc(16px + var(--sp-8));top:calc(50% + 8px);height:4px;pointer-events:none;background:radial-gradient(circle 2px at 19px 2px,var(--range-mark) 1.25px,transparent 1.75px),radial-gradient(circle 2px at 50% 2px,var(--range-mark) 1.25px,transparent 1.75px),radial-gradient(circle 2px at calc(100% - 19px) 2px,var(--range-mark) 1.25px,transparent 1.75px)}
+.glass-marks:has(> .adm-range:disabled){pointer-events:none;opacity:.45}
+.glass-marks > .adm-range:disabled{opacity:1}
 .adm-range,.hsb-range{--range-thumb:38px}
 .adm-range{--range-fill:.5;--range-tip:calc(var(--range-thumb) / 2 + (100% - var(--range-thumb)) * var(--range-fill));--range-tip-x:var(--range-tip);flex:1;height:6px;-webkit-appearance:none;appearance:none;background-image:radial-gradient(circle 3px at var(--range-tip-x) 50%, var(--range-cap,var(--ac)) 2.5px, transparent 3px),linear-gradient(var(--slider-dir), var(--ac) var(--range-tip), var(--bd-inner) var(--range-tip));border-radius:3px;cursor:pointer;outline:none;--lens-fill:color-mix(in srgb,var(--ac) 80%,var(--control-knob));--lens-rest:color-mix(in srgb,var(--bd-inner) 80%,var(--control-knob));--lens-lc:var(--lens-fill);--lens-rc:var(--lens-rest)}
 [dir="rtl"] .adm-range{--range-tip-x:calc(100% - var(--range-tip));--lens-lc:var(--lens-rest);--lens-rc:var(--lens-fill)}
@@ -352,6 +356,7 @@ html[data-transparency="reduce"] .row-dd-list{background:var(--bg-outer)}
   .adm-range,.hsb-range{border:1px solid CanvasText}
   .adm-range::-webkit-slider-thumb,.hsb-range::-webkit-slider-thumb{background:CanvasText}
   .adm-range::-moz-range-thumb,.hsb-range::-moz-range-thumb{background:CanvasText}
+  .glass-marks::after{--range-mark:CanvasText}
 }
 
 /* ── Dashboard list rows — no delete button ── */
@@ -1012,7 +1017,7 @@ html.is-mobile .kv-k,html.is-mobile .kv-v{font-size:var(--fs-body);line-height:v
 html.is-mobile body.authed .mtabbar{
   display:flex;position:fixed;left:21px;right:21px;bottom:21px;
   z-index:8000;justify-content:space-around;align-items:center;gap:var(--sp-2);
-  background:var(--glass-fill);backdrop-filter:var(--glass-blur);
+  background:var(--glass-bar-veil,var(--glass-fill));backdrop-filter:var(--glass-bar-blur,var(--glass-blur));
   border:.5px solid transparent;border-radius:50px;
   padding:var(--sp-4);box-shadow:var(--shadow-bar);
 }

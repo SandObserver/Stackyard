@@ -183,6 +183,13 @@ const SPRING_JUMP = 0.02;
 export const rubber = (x, lo, hi, k) =>
   x < lo ? lo - (1 - 1 / ((lo - x) * k + 1)) / k : x > hi ? hi + (1 - 1 / ((x - hi) * k + 1)) / k : x;
 
+/** How close to a mark a value is caught, as a share of the travel. */
+export const MAGNET_PULL = 0.053;
+
+/** The mark a value is caught by, or the value itself.
+    @param {number} f @param {readonly number[]} marks @param {number} [pull] */
+export const magnet = (f, marks, pull = MAGNET_PULL) => marks.find(m => Math.abs(f - m) < pull) ?? f;
+
 /** Calls `fn(dt)` every frame, dt in seconds and at most 50 ms, until it returns
     false. A throw ends it and calls `fail`.
     @param {(dt: number) => boolean} fn @param {(err: unknown) => void} [fail]
