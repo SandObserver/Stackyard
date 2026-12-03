@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add a Glass setting under Appearance that sets glass from Clear to Tinted.
 
+- Add the Clear style for icons and widgets, under Appearance > Icons & Widgets.
+
 ### Changed
 
 - Log only errors at the Errors level. A saved Errors level becomes Warnings.
@@ -39,6 +41,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Make the folder page dots one control that turns a page on a tap at either
   side.
+
+- Group the Appearance settings into Display, Home Screen, Wallpaper and
+  Accessibility.
+
+- Save wallpaper changes as they are made, without a Save button.
 
 ### Fixed
 
@@ -116,6 +123,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - At 200% zoom the item editor title no longer breaks inside words.
 
 - Colour swatches that match their card's colour are now visible.
+
+- Close an open list when another list opens.
 
 ## [1.25.0] - 2026-11-28
 
