@@ -54,6 +54,11 @@ runs:
       shell: bash
       run: node scripts/bump-cache-busting.js --check
 
+    - name: Check module preload links
+      if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      shell: bash
+      run: npm run preloads:check
+
     # Both entries per module, plain and cache-busted. See the script's header:
     # a missing one leaves that module silently unchecked by typecheck:ui.
     - name: Check frontend path map

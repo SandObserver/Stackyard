@@ -14,6 +14,7 @@
     "format:check": "biome format .",
     "lint": "biome lint --error-on-warnings .",
     "paths:check": "node scripts/check-frontend-paths.js",
+    "preloads:check": "node scripts/module-preloads.js --check",
     "test": "(cd api && npm test) && (cd ui/test && node --test) && (cd test/repo && node --test)",
     "typecheck": "node node_modules/typescript/bin/tsc -p tsconfig.json",
     "typecheck:ui": "node node_modules/typescript/bin/tsc -p tsconfig.frontend.json"

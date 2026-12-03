@@ -98,6 +98,8 @@ function fakeGl(uploadError = 0) {
       if (key === 'getProgramParameter') return (_p, what) => (what === undefined ? 0 : true);
       if (key === 'getShaderParameter') return () => true;
       if (key === 'getActiveUniform') return () => null;
+      if (key === 'isContextLost') return () => false;
+      if (key === 'getExtension') return () => null;
       return () => ({});
     },
   });
@@ -136,36 +138,117 @@ test('folder tiles, the search pill and clear cards bend like the iOS glass they
   }
 });
 
-test('the renderer draws at most two canvas pixels per CSS px and frees memory at size 0', async () => {
-  const { createGlassRenderer } = await import('../js/glass-gpu.js');
-  const canvas = /** @type {any} */ ({ width: 0, height: 0, getContext: () => fakeGl() });
-  const r = createGlassRenderer(canvas);
-  const before = globalThis.devicePixelRatio;
+/** A stand-in OffscreenCanvas for one test. @param {any} gl @param {(ctx: any) => Promise<void>|void} body */
+async function withOffscreen(gl, body) {
+  const before = globalThis.OffscreenCanvas;
+  const made = [];
+  globalThis.OffscreenCanvas = class {
+    constructor(w, h) {
+      Object.assign(this, { width: w, height: h, listeners: {} });
+      made.push(this);
+    }
+    getContext() {
+      return gl;
+    }
+    addEventListener(type, fn) {
+      this.listeners[type] = fn;
+    }
+    transferToImageBitmap() {
+      return { width: this.width, height: this.height };
+    }
+  };
   try {
-    globalThis.devicePixelRatio = 3;
-    r?.resize(400, 300, 10, 20);
-    assert.deepEqual([canvas.width, canvas.height], [800, 600]);
-    globalThis.devicePixelRatio = 1;
-    r?.resize(400, 300);
-    assert.deepEqual([canvas.width, canvas.height], [400, 300]);
-    r?.resize(0, 0);
-    assert.deepEqual([canvas.width, canvas.height], [1, 1]);
+    const { createGlassContext } = await import('../js/glass-gpu.js');
+    await body({ ctx: createGlassContext(), made });
   } finally {
-    globalThis.devicePixelRatio = before;
+    globalThis.OffscreenCanvas = before;
   }
+}
+
+/** A page canvas that records the frames it shows. */
+function pageCanvas() {
+  const shown = [];
+  const events = [];
+  return {
+    width: 0,
+    height: 0,
+    shown,
+    events,
+    getContext: () => ({ transferFromImageBitmap: b => shown.push(b) }),
+    dispatchEvent: e => events.push(e.type),
+  };
+}
+
+test('the renderer draws at most two canvas pixels per CSS px and frees memory at size 0', async () => {
+  await withOffscreen(fakeGl(), ({ ctx }) => {
+    const canvas = /** @type {any} */ (pageCanvas());
+    const r = ctx?.layer(canvas);
+    const before = globalThis.devicePixelRatio;
+    try {
+      globalThis.devicePixelRatio = 3;
+      r?.resize(400, 300, 10, 20);
+      assert.deepEqual([canvas.width, canvas.height], [800, 600]);
+      globalThis.devicePixelRatio = 1;
+      r?.resize(400, 300);
+      assert.deepEqual([canvas.width, canvas.height], [400, 300]);
+      r?.resize(0, 0);
+      assert.deepEqual([canvas.width, canvas.height], [1, 1]);
+    } finally {
+      globalThis.devicePixelRatio = before;
+    }
+  });
 });
 
 test('the renderer refuses a picture the GPU cannot take', async () => {
-  const { createGlassRenderer } = await import('../js/glass-gpu.js');
-  const canvas = gl => /** @type {any} */ ({ getContext: () => gl });
-  const ok = createGlassRenderer(canvas(fakeGl()));
-  assert.ok(ok);
-  assert.equal(ok.maxSize, 4096);
-  assert.equal(ok.setWallpaper(/** @type {any} */ ({ width: 4096, height: 683 }), [0, 0, 1, 1], 0), true);
-  assert.equal(ok.setWallpaper(/** @type {any} */ ({ width: 5064, height: 844 }), [0, 0, 1, 1], 0), false);
-  assert.equal(ok.setWallpaper(null, [0, 0, 1, 1], 0), true);
-  const refused = createGlassRenderer(canvas(fakeGl(0x501)));
-  assert.equal(refused?.setWallpaper(/** @type {any} */ ({ width: 100, height: 100 }), [0, 0, 1, 1], 0), false);
+  await withOffscreen(fakeGl(), ({ ctx }) => {
+    const ok = ctx?.layer(/** @type {any} */ (pageCanvas()));
+    assert.ok(ok);
+    assert.equal(ok.maxSize, 4096);
+    assert.equal(ok.setWallpaper(/** @type {any} */ ({ width: 4096, height: 683 }), [0, 0, 1, 1], 0), true);
+    assert.equal(ok.setWallpaper(/** @type {any} */ ({ width: 5064, height: 844 }), [0, 0, 1, 1], 0), false);
+    assert.equal(ok.setWallpaper(null, [0, 0, 1, 1], 0), true);
+  });
+  await withOffscreen(fakeGl(0x501), ({ ctx }) => {
+    const refused = ctx?.layer(/** @type {any} */ (pageCanvas()));
+    assert.equal(refused?.setWallpaper(/** @type {any} */ ({ width: 100, height: 100 }), [0, 0, 1, 1], 0), false);
+  });
+});
+
+test('every glass layer draws with one GPU context and shows each frame in its own canvas', async () => {
+  await withOffscreen(fakeGl(), ({ ctx, made }) => {
+    const a = /** @type {any} */ (pageCanvas());
+    const b = /** @type {any} */ (pageCanvas());
+    const base = ctx?.layer(a);
+    const folder = ctx?.layer(b, { blur: true });
+    assert.equal(made.length, 1, 'one context for both layers');
+    base?.resize(300, 200);
+    folder?.resize(400, 800);
+    base?.draw([], /** @type {any} */ ({}));
+    folder?.draw([], /** @type {any} */ ({}));
+    assert.deepEqual(a.shown, [null, { width: 300, height: 200 }], 'a resize clears the canvas');
+    assert.deepEqual(b.shown, [null, { width: 400, height: 800 }]);
+  });
+});
+
+test('the blur shader compiles in the background before the first blurred layer', async () => {
+  await withOffscreen(fakeGl(), ({ ctx }) => {
+    const base = ctx?.layer(/** @type {any} */ (pageCanvas()));
+    assert.equal(base?.blurReady(), false, 'the first call starts the compile');
+    assert.equal(base?.blurReady(), true);
+  });
+});
+
+test('a lost GPU context reaches every layer, and a restored one too', async () => {
+  await withOffscreen(fakeGl(), ({ ctx, made }) => {
+    const a = /** @type {any} */ (pageCanvas());
+    const b = /** @type {any} */ (pageCanvas());
+    ctx?.layer(a);
+    ctx?.layer(b, { blur: true });
+    made[0].listeners.webglcontextlost({ preventDefault() {} });
+    made[0].listeners.webglcontextrestored();
+    assert.deepEqual(a.events, ['webglcontextlost', 'webglcontextrestored']);
+    assert.deepEqual(b.events, ['webglcontextlost', 'webglcontextrestored']);
+  });
 });
 
 test('a translucent card turns solid under reduced transparency', () => {
@@ -235,7 +318,7 @@ class FakeEl {
 }
 
 /** A page, a window and a GPU, all recorded. */
-function harness({ webgl = true, accept = () => true, tokens = {}, site = DASHBOARD_GLASS } = {}) {
+function harness({ webgl = true, accept = () => true, tokens = {}, site = DASHBOARD_GLASS, blurWaits = 0 } = {}) {
   const doc = {
     documentElement: Object.assign(new FakeEl('html'), { clientWidth: 400 }),
     body: Object.assign(new FakeEl('body'), { isConnected: true }),
@@ -320,6 +403,7 @@ function harness({ webgl = true, accept = () => true, tokens = {}, site = DASHBO
         setBox(box) {
           r.boxes.push(box);
         },
+        blurReady: () => blurWaits-- <= 0,
         resize(width, height, x = 0, y = 0) {
           r.sizes.push([width, height, x, y]);
         },
@@ -446,9 +530,20 @@ test('the wallpaper bitmap has no more pixels than the canvas draws', async () =
   assert.deepEqual(widths, [1280, 2560, 2560]);
 });
 
+test('the folder layer waits for the blur shader instead of blocking on it', async () => {
+  const h = harness({ blurWaits: 2 });
+  await live(h);
+  h.runIdle();
+  h.runIdle();
+  assert.equal(h.glass.stats().folderLayer, false, 'made while the blur shader still compiles');
+  h.runIdle();
+  assert.equal(h.glass.stats().folderLayer, true);
+});
+
 test('a resize rebuilds the wallpaper once, after it settles', async () => {
   const h = harness();
   await live(h);
+  h.win.innerHeight = 700;
   h.resize();
   h.resize();
   h.resize();
@@ -457,6 +552,15 @@ test('a resize rebuilds the wallpaper once, after it settles', async () => {
   h.runTimers();
   await h.flush();
   assert.equal(h.bitmaps.length, 2);
+});
+
+test('a resize event that leaves the size as it was keeps the wallpaper', async () => {
+  const h = harness();
+  await live(h);
+  h.resize();
+  h.runTimers();
+  await h.flush();
+  assert.equal(h.bitmaps.length, 1);
 });
 
 test('a folder gets the glass only once its layer is ready, and loses it with the GPU context', async () => {
