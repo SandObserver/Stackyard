@@ -61,6 +61,7 @@ audit, and the arm64 build and start check. Use the Node.js major version in
 npm ci --ignore-scripts
 node scripts/changelog-check.js
 node scripts/bump-cache-busting.js --check
+npm run preloads:check
 npm run paths:check
 npm run lint
 npm run format:check
@@ -137,6 +138,10 @@ run. Run it locally with `zizmor .github`.
   reference carries a `?v=` stamp that matches the file's content. After
   editing `ui/js` or `ui/css`, run `node scripts/bump-cache-busting.js` and
   commit the result. Never edit a stamp by hand.
+- **`npm run preloads:check`** verifies that `ui/index.html` has one
+  `modulepreload` link for each module the dashboard imports statically. After
+  adding or removing a static import, run `node scripts/module-preloads.js`,
+  then `node scripts/bump-cache-busting.js`.
 - **`npm run typecheck:ui`** typechecks every module under `ui/js` from its
   JSDoc, with no build step and nothing emitted. It has to stay clean. A new
   module needs two entries in `tsconfig.frontend.json`, the plain path and the

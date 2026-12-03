@@ -1,9 +1,9 @@
 // @ts-check
-import { MAX_SCALE } from '/js/glass-gpu.js?v=a7ac956c';
+import { MAX_SCALE } from '/js/glass-gpu.js?v=f1f894cd';
 
-/** @typedef {import('/js/glass-gpu.js?v=a7ac956c').GlassLook} GlassLook */
-/** @typedef {import('/js/glass-gpu.js?v=a7ac956c').GlassItem} GlassItem */
-/** @typedef {ReturnType<typeof import('/js/glass-gpu.js?v=a7ac956c').createGlassRenderer>} Renderer */
+/** @typedef {import('/js/glass-gpu.js?v=f1f894cd').GlassLook} GlassLook */
+/** @typedef {import('/js/glass-gpu.js?v=f1f894cd').GlassItem} GlassItem */
+/** @typedef {import('/js/glass-gpu.js?v=f1f894cd').GlassRenderer|null} Renderer */
 
 /** Frames with nothing moving before the layer stops measuring. */
 const STILL_FRAMES = 8;
@@ -40,7 +40,7 @@ export function unitColour(text) {
 /** @typedef {{
       doc: Document,
       win: Window & typeof globalThis,
-      createRenderer: typeof import('/js/glass-gpu.js?v=a7ac956c').createGlassRenderer,
+      createRenderer: (canvas: HTMLCanvasElement, options?: { blur?: boolean }) => Renderer,
       onFrame: typeof import('/js/frame-motion.js?v=82a8ea89').onFrame,
       requestFrame: typeof import('/js/frame-motion.js?v=82a8ea89').requestFrame,
       setScripted: typeof import('/js/frame-motion.js?v=82a8ea89').setScripted,
@@ -371,9 +371,13 @@ export function createGlass(env) {
     return env.corsCopy(img.src);
   }
 
+  const viewport = () => `${doc.documentElement.clientWidth}x${win.innerHeight}@${win.devicePixelRatio || 1}`;
+  let uploadedFor = '';
+
   async function upload() {
     const call = ++uploads;
     const img = source.img;
+    uploadedFor = viewport();
     if (base) base.fitted = false;
     let next = null;
     if (img && !blocked() && base?.gl) {
@@ -433,14 +437,19 @@ export function createGlass(env) {
   function prepareFolder() {
     if (folder) return;
     const idle = win.requestIdleCallback ?? /** @type {(fn: () => void) => void} */ (fn => win.setTimeout(fn, 200));
-    idle(() => {
+    const make = () => {
       if (folder || !wallpaper || site.compact(doc)) return;
+      if (base?.gl && !base.gl.blurReady()) {
+        idle(make);
+        return;
+      }
       folder = makeLayer(site.canvas.folder, true);
       if (!folder) return;
       folder.blurPx = num(doc.body, V.folderBlur) * GPU_BLUR_SCALE;
       if (!folder.gl?.setWallpaper(wallpaper.bitmap, wallpaper.box, folder.blurPx)) folder.gl = null;
       doc.body.append(folder.canvas);
-    });
+    };
+    idle(make);
   }
 
   /** Call again after a theme or brightness change.
@@ -524,7 +533,7 @@ export function createGlass(env) {
       wake();
       win.clearTimeout(resizing);
       resizing = win.setTimeout(() => {
-        if (source.img) upload();
+        if (source.img && viewport() !== uploadedFor) upload();
       }, RESIZE_SETTLE_MS);
     });
     forcedColors.addEventListener('change', upload);

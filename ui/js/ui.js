@@ -38,7 +38,7 @@ import {
   WIDEST_PHONE,
 } from '/js/mobile-metrics.js?v=ae661544';
 import { animate, easing, glide, isScripted, requestFrame, stopGlide } from '/js/frame-motion.js?v=82a8ea89';
-import { openFolderGlass } from '/js/dashboard-glass.js?v=91a1dc85';
+import { openFolderGlass } from '/js/dashboard-glass.js?v=3b6c6e6a';
 import {
   dotStep,
   fingerSpeed,
