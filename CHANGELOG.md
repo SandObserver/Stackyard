@@ -47,6 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Save wallpaper changes as they are made, without a Save button.
 
+- Load the dashboard's scripts in parallel, so it appears sooner on slow
+  devices.
+
 ### Fixed
 
 - Name the credentials to enter again after restoring a backup on a new install.
