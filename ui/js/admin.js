@@ -1,4 +1,4 @@
-import { checkAuth, requireLogin } from '/js/admin-auth.js?v=6c40c5ca';
+import { checkAuth, requireLogin } from '/js/admin-auth.js?v=153549eb';
 import {
   editorDirty,
   initEditor,
@@ -6,21 +6,21 @@ import {
   openFolderPicker,
   placeEditTitle,
   wireListButtons,
-} from '/js/admin-editor.js?v=ee52753d';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=e72d900f';
-import { createListWrites } from '/js/admin-list-writes.js?v=bdcf1aac';
-import { animateNavIcons, initNav } from '/js/admin-nav.js?v=3371c5c8';
-import { createPageLoad } from '/js/admin-page-load.js?v=71e1500f';
-import { settingsDirty } from '/js/admin-settings.js?v=261af4f9';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=6af6d456';
-import { setReauthHandler } from '/js/admin-shared.js?v=7f5f6512';
-import { wireTransfer } from '/js/admin-transfer.js?v=95a1e6b1';
-import { recoveryShown } from '/js/config-recovery.js?v=b124c6b9';
+} from '/js/admin-editor.js?v=9cf1b3ae';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=95cdb7e8';
+import { createListWrites } from '/js/admin-list-writes.js?v=5ad5bee9';
+import { animateNavIcons, initNav } from '/js/admin-nav.js?v=973ca06c';
+import { createPageLoad } from '/js/admin-page-load.js?v=4ef376cb';
+import { settingsDirty } from '/js/admin-settings.js?v=8330f83e';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=b52df559';
+import { setReauthHandler } from '/js/admin-shared.js?v=ca657eb3';
+import { wireTransfer } from '/js/admin-transfer.js?v=00956313';
+import { recoveryShown } from '/js/config-recovery.js?v=56dad869';
 import { initFluidHover } from '/js/fluid-hover.js?v=eb6cc81c';
 import { syncGlideSelect } from '/js/glide-select.js?v=0c57b286';
 import { ensureSprite } from '/js/icon-set.js?v=6f7482eb';
 import { isMobileLayout, onLayoutChange } from '/js/layout.js?v=6680c0bf';
-import { el } from '/js/utils.js?v=1ed8276e';
+import { el } from '/js/utils.js?v=753f1a6b';
 import { initGlassControls } from '/js/glass-controls.js?v=72bf04c8';
 
 /** @type {any} */ (window).__bootStarted = true;

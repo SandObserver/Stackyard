@@ -243,6 +243,7 @@ function harness({ webgl = true, accept = () => true, tokens = {}, site = DASHBO
     querySelectorAll: sel => doc.body.querySelectorAll(sel),
   };
   const observers = [];
+  const watched = [];
   const timers = [];
   const idle = [];
   const winListeners = {};
@@ -272,8 +273,11 @@ function harness({ webgl = true, accept = () => true, tokens = {}, site = DASHBO
     MutationObserver: class {
       constructor(cb) {
         observers.push(cb);
+        this.cb = cb;
       }
-      observe() {}
+      observe(target, options) {
+        watched.push({ target, options, cb: this.cb });
+      }
     },
     addEventListener: (type, fn) => {
       winListeners[type] ??= [];
@@ -348,6 +352,11 @@ function harness({ webgl = true, accept = () => true, tokens = {}, site = DASHBO
     flush: () => new Promise(r => setImmediate(r)),
     img: src => ({ src, crossOrigin: null, naturalWidth: 1600, naturalHeight: 1000 }),
     observe: records => observers[0](records),
+    rootChange: name => {
+      for (const w of watched)
+        if (w.target === doc.documentElement && w.options.attributeFilter?.includes(name))
+          w.cb([{ type: 'attributes', attributeName: name, target: doc.documentElement }]);
+    },
     runTimers: () => {
       for (const fn of timers.splice(0)) fn?.();
     },
@@ -489,6 +498,18 @@ test('glass elements removed from the page are forgotten even without a wallpape
   el.isConnected = false;
   h.observe([{ type: 'childList', addedNodes: [], removedNodes: [el] }]);
   assert.equal(h.glass.stats().tracked, 0);
+});
+
+test('a surface that starts to match after a root attribute change gets glass', () => {
+  const h = harness();
+  h.glass.start();
+  const card = new FakeEl();
+  h.doc.body.append(card);
+  h.observe([{ type: 'childList', addedNodes: [card], removedNodes: [] }]);
+  assert.equal(h.glass.stats().tracked, 0);
+  card.glass = true;
+  h.rootChange('data-clear');
+  assert.equal(h.glass.stats().tracked, 1);
 });
 
 test('a resize fits the glass on the next frame and keeps the old picture until the rebuild', async () => {

@@ -46,6 +46,10 @@
     transition: background 0.3s ease;
     background: rgba(255,255,255,0.08); overflow: hidden;
   }
+  .card-back.rest { background: rgba(255,255,255,0.06); }
+  .card-back.err { color: #fff; }
+  html[data-theme="light"] .card-back.rest { background: rgba(0,0,0,0.06); }
+  html[data-theme="light"] .card-back.err { color: #1C1C1E; }
   .card-back canvas {
     position: absolute; top: 0; left: 0; right: 0;
     width: 100%; height: 100%;
@@ -130,6 +134,6 @@
 </head>
 <body>
 <div class="widget" id="widget" role="group" aria-label="Backup status"></div>
-<script type="module" src="backup.js?v=a77a5c92"></script>
+<script type="module" src="backup.js?v=bc859c3e"></script>
 </body>
 </html>

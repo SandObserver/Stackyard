@@ -5,19 +5,20 @@ import {
   parseWallpaperUrl,
   rememberBackground,
   resolveBackground,
-} from '/js/background.js?v=de0ed34e';
-import { glassWallpaper } from '/js/dashboard-glass.js?v=e313aa24';
+} from '/js/background.js?v=2554fcb9';
+import { glassWallpaper } from '/js/dashboard-glass.js?v=91a1dc85';
 import {
   applyLabelTones,
   averageColor,
   loadSamplingImage,
   sampleImage,
+  solidColors,
   solidGrid,
   toneForColor,
-} from '/js/label-contrast.js?v=08320481';
+} from '/js/label-contrast.js?v=55e3cd08';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { creditPlacement, showPhotoCredit } from '/js/photo-credit.js?v=e6e79571';
-import { el, titleWhenTruncated } from '/js/utils.js?v=1ed8276e';
+import { el, titleWhenTruncated } from '/js/utils.js?v=753f1a6b';
 import { saveBootHint } from '/js/wallpaper-cache.js?v=a5e4abc0';
 
 const CREDIT_EDGE = 20;
@@ -54,16 +55,24 @@ export function createWallpaper(dash) {
   let _bgCall = 0;
 
   let toneFrame = 0;
+  function toneNow() {
+    toneFrame = 0;
+    placeCredit();
+    applyLabelTones(bgTone);
+    /* Same frame: both need the layout the build produced, and both re-run on a
+       rebuild and a resize for the same reason. */
+    titleWhenTruncated();
+  }
+
   function retone() {
     if (toneFrame) return;
-    toneFrame = requestAnimationFrame(() => {
-      toneFrame = 0;
-      placeCredit();
-      applyLabelTones(bgTone);
-      /* Same frame: both need the layout the build produced, and both re-run on a
-         rebuild and a resize for the same reason. */
-      titleWhenTruncated();
-    });
+    toneFrame = requestAnimationFrame(toneNow);
+  }
+
+  function flushTone() {
+    if (!toneFrame) return;
+    cancelAnimationFrame(toneFrame);
+    toneNow();
   }
   window.addEventListener('sy:glass', retone);
 
@@ -78,17 +87,15 @@ export function createWallpaper(dash) {
 
   function resampleBg() {
     if (!_bgSample) return retone();
-    bgTone = {
-      grid: sampleImage(
-        _bgSample.img,
-        window.innerWidth,
-        window.innerHeight,
-        _bgSample.brightness,
-        _bgSample.fit,
-        BACKDROP,
-      ),
-      tone: themeTone(),
-    };
+    const sample = sampleImage(
+      _bgSample.img,
+      window.innerWidth,
+      window.innerHeight,
+      _bgSample.brightness,
+      _bgSample.fit,
+      BACKDROP,
+    );
+    bgTone = { grid: sample?.grid ?? null, colors: sample?.colors ?? null, tone: themeTone() };
     retone();
   }
 
@@ -103,6 +110,7 @@ export function createWallpaper(dash) {
       for (const k of ['image', 'size', 'brightness'])
         style.setProperty(`--bg-prev-${k}`, style.getPropertyValue(`--bg-${k}`));
     }
+    flushTone();
     applyBackground(root, bg);
     root.classList.remove('wall-in', 'wall-swap');
     if (!prev && !document.body.classList.contains('ready')) return;
@@ -115,7 +123,7 @@ export function createWallpaper(dash) {
   async function applyBg() {
     const call = ++_bgCall;
     const root = document.documentElement;
-    bgTone = { grid: null, tone: themeTone() };
+    bgTone = _shownWallpaper ? { ...bgTone, tone: themeTone() } : { grid: null, tone: themeTone() };
     retone();
     let bg = null;
     try {
@@ -131,16 +139,19 @@ export function createWallpaper(dash) {
     }
     rememberBackground(dash.S.background, bg);
     showPhotoCredit(el('photo-credit'), bg.credit ?? null);
-    if (bg.url && bg.url !== _shownWallpaper) await showWallpaper(root, bg, call);
+    const fresh = bg.url && bg.url !== _shownWallpaper;
+    if (fresh) await sampleWallpaper(bg.url, Number(bg.brightness), bg.fit, call);
+    if (call !== _bgCall) return;
+    if (fresh) await showWallpaper(root, bg, call);
     else applyBackground(root, bg);
     if (call !== _bgCall) return;
     glassWallpaper(bg.url ? await decoded(bg.url) : null, bg.size);
     if (call !== _bgCall) return;
     if (bg.url) {
-      sampleWallpaper(bg.url, Number(bg.brightness), bg.fit, call);
+      if (!fresh) await sampleWallpaper(bg.url, Number(bg.brightness), bg.fit, call);
       return;
     }
-    bgTone = { grid: solidGrid(bg.color), tone: toneForColor(bg.color) ?? themeTone() };
+    bgTone = { grid: solidGrid(bg.color), colors: solidColors(bg.color), tone: toneForColor(bg.color) ?? themeTone() };
     retone();
   }
 

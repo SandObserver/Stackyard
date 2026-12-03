@@ -36,6 +36,17 @@ test('choosing Fit stores it with no Save press', async ({ page, request }) => {
   expect(cfg.settings.background.fit).toBe('fit');
 });
 
+test('choosing Fit from the keyboard stores it with no further input', async ({ page, request }) => {
+  await openAppearance(page);
+  const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
+  await page.locator('#bg-fit-btn').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  expect((await saved).ok()).toBeTruthy();
+  expect((await readConfig(request)).settings.background.fit).toBe('fit');
+});
+
 test('the saved choice is shown again when the page is reopened', async ({ page, request }) => {
   await seedConfig(request, { items: [], settings: { background: { ...WALLPAPER, fit: 'fit' } } });
   await openAppearance(page);
@@ -203,4 +214,25 @@ test.describe('Unsplash key', () => {
     await expect(page.locator('#ie-apikey-v')).toHaveText('Configured');
     await expect(page.locator('#bg-apikey-inp')).toHaveValue('');
   });
+});
+
+test('a pasted link that lands after a newer upload does not replace it', async ({ page, request }) => {
+  await page.route('**/api/wallpaper/fetch', async route => {
+    await new Promise(r => setTimeout(r, 2500));
+    await route.fulfill({ json: { url: '/icons/wallpaper/linked.png' } });
+  });
+  await page.route('**/api/wallpaper/upload', route =>
+    route.fulfill({ json: { url: '/icons/wallpaper/uploaded.png' } }),
+  );
+  await openAppearance(page);
+  const linkDone = page.waitForResponse(r => r.url().includes('/api/wallpaper/fetch'));
+  await setInlineRow(page, 'ie-bgurl', 'bg-url-inp', 'https://example.invalid/slow.jpg');
+  const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
+  await page.locator('#bg-upload').setInputFiles(PNG);
+  expect((await saved).ok()).toBeTruthy();
+  await linkDone;
+  /* Without this wait the test passes without the fix. */
+  await page.waitForTimeout(500);
+  await expect(page.locator('#ie-bgurl-v')).toContainText('uploaded.png');
+  expect((await readConfig(request)).settings.background.url).toBe('/icons/wallpaper/uploaded.png');
 });

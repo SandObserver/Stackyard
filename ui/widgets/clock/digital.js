@@ -42,7 +42,7 @@ function tick() {
 
 async function boot() {
   const [toolbox, dates] = await Promise.all([
-    import('/js/widget-toolbox.js?v=22a1e12b'),
+    import('/js/widget-toolbox.js?v=96ea0970'),
     import('/js/clock-date.js?v=91a77e74'),
   ]);
   const settings = await dates.clockSettings(toolbox.getConfig);

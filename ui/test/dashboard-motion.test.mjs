@@ -64,11 +64,24 @@ const ticks = async (n = 8) => {
 };
 
 const themeCalls = [];
-wireThemeChanges({ refreshBadges: () => themeCalls.push('badges'), applyBg: () => themeCalls.push('wallpaper') });
+wireThemeChanges({
+  refreshBadges: () => themeCalls.push('badges'),
+  applyBg: () => themeCalls.push('wallpaper'),
+  retone: () => themeCalls.push('retone'),
+});
 const themeChange = mode => {
   dom.storage.set(THEME_KEY, mode);
   dom.window.dispatchEvent({ type: 'storage', key: THEME_KEY });
 };
+
+test('a Reduce Transparency change retones the labels and the Clear tile shades', async () => {
+  themeCalls.length = 0;
+  doc.documentElement.setAttribute('data-transparency', 'reduce');
+  await ticks();
+  doc.documentElement.removeAttribute('data-transparency');
+  await ticks();
+  assert.deepEqual(themeCalls, ['retone', 'retone']);
+});
 
 test('a theme change repaints in place and never rebuilds the widgets', () => {
   const strip = doc.getElementById('pages');

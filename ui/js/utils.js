@@ -1,5 +1,5 @@
 import { iconChain } from '/js/icons.js?v=76c29d43';
-import { toneForColor } from '/js/label-contrast.js?v=08320481';
+import { toneForColor } from '/js/label-contrast.js?v=55e3cd08';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { clearTiles, defaultTileColor, pageTheme, tileColor } from '/js/palette.js?v=8406ec36';

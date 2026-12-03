@@ -53,6 +53,9 @@ const nodes = {
   'set-type-search': mkEl({ type: 'checkbox' }),
   'bg-type': mkEl(),
   'bg-col-inp': mkEl(),
+  'bg-url-inp': mkEl(),
+  'bg-color-val': mkEl(),
+  'bg-apikey-inp': mkEl(),
 };
 const pageListeners = [];
 globalThis.document = {
@@ -209,4 +212,35 @@ test('a wallpaper save that fails is not retried until the next change', async (
   server.down = false;
   await changeWallpaper('lake');
   assert.equal(server.config.settings.background.collection, 'lake');
+});
+
+test('a colour wallpaper saves while the link field still holds a link from another site', async () => {
+  nodes['bg-url-inp'].value = 'https://images.example.com/photo.jpg';
+  for (const color of ['#112233', '#445566']) {
+    nodes['bg-type'].value = 'color';
+    nodes['bg-color-val'].value = color;
+    for (const [type, fn] of pageListeners) if (type === 'change') fn({ type });
+    for (let i = 0; i < 200 && server.config.settings.background?.color !== color; i++)
+      await new Promise(r => setTimeout(r, 5));
+    assert.equal(server.config.settings.background.color, color);
+  }
+  nodes['bg-url-inp'].value = '';
+});
+
+test('a wallpaper save sends no Unsplash key typed while it runs', async () => {
+  server.posts = [];
+  const saved = changeWallpaper('forest');
+  await new Promise(r => setTimeout(r, 2));
+  globalThis.document.activeElement = nodes['bg-apikey-inp'];
+  nodes['bg-apikey-inp'].id = 'bg-apikey-inp';
+  nodes['bg-apikey-inp'].value = 'half-typ';
+  await saved;
+  await new Promise(r => setTimeout(r, 30));
+  assert.deepEqual(
+    server.posts.filter(p => p.url !== '/api/config'),
+    [],
+  );
+  assert.equal(nodes['bg-apikey-inp'].value, 'half-typ');
+  globalThis.document.activeElement = null;
+  nodes['bg-apikey-inp'].value = '';
 });

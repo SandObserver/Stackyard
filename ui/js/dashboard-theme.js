@@ -1,8 +1,8 @@
 import { applyMode, fadeTheme, followsSystem, readMode, STYLE_KEY, THEME_KEY } from '/js/theme.js?v=1ec0baee';
-import { rethemeTiles } from '/js/utils.js?v=1ed8276e';
+import { rethemeTiles } from '/js/utils.js?v=753f1a6b';
 
-/** @param {{ refreshBadges: () => void, applyBg: () => unknown }} deps */
-export function wireThemeChanges({ refreshBadges, applyBg }) {
+/** @param {{ refreshBadges: () => void, applyBg: () => unknown, retone: () => void }} deps */
+export function wireThemeChanges({ refreshBadges, applyBg, retone }) {
   const rethemeFrames = () => {
     for (const frame of document.querySelectorAll('iframe')) {
       try {
@@ -15,6 +15,7 @@ export function wireThemeChanges({ refreshBadges, applyBg }) {
   new MutationObserver(() => {
     rethemeTiles();
     rethemeFrames();
+    retone();
   }).observe(document.documentElement, { attributeFilter: ['data-transparency'] });
   const retheme = () => {
     applyMode(readMode());

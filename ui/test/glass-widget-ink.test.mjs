@@ -91,7 +91,7 @@ function inkRules(html) {
   const flat = style.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]*\{(?:[^{}]*\{[^}]*\})*[^{}]*\}/g, '');
   const out = [];
   for (const [, prelude, body] of flat.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
-    const decls = [...body.matchAll(/(color|--fg2?|--fg3|--grey|--red)\s*:\s*([^;]+)/g)];
+    const decls = [...body.matchAll(/(color|--fg2?|--fg3|--grey|--red|--date|--hour|--minute)\s*:\s*([^;]+)/g)];
     if (!decls.length) continue;
     for (const raw of prelude.split(',')) {
       const sel = raw.trim();
@@ -133,7 +133,7 @@ test('every ink on a translucent card clears its minimum on glass', () => {
         if (own.some(s => tail.startsWith(s))) continue;
         const rule = applied(rules, key, light);
         if (!rule) continue;
-        const min = prop === '--fg3' || prop === '--grey' ? 3 : 4.5;
+        const min = ['--fg3', '--grey', '--hour', '--minute'].includes(prop) ? 3 : 4.5;
         const measured = onGlass(rule.value, light);
         if (measured < min)
           failures.push(`${view} ${tail} ${prop} ${rule.value} (${light ? 'light' : 'dark'}): ${measured.toFixed(2)}`);
