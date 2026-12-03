@@ -1,4 +1,4 @@
-import { renderColorControl } from '/js/admin-color-control.js?v=34e6aeba';
+import { renderColorControl } from '/js/admin-color-control.js?v=7c3d31dd';
 import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=98a82d49';
 import {
   clearsStoredSecret,
@@ -31,7 +31,7 @@ import {
   syncRequiredLegend,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=7f5f6512';
+} from '/js/admin-shared.js?v=ca657eb3';
 import { activityAuth, activityHasAuth, POLL_MAX, POLL_MIN } from '/js/admin-save-logic.js?v=7f89b57e';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BADGE_DEFAULT, MAX_LABELS } from '/js/badge-logic.js?v=7a1f7e8e';
@@ -49,8 +49,8 @@ import {
   throughServer,
 } from '/js/icons.js?v=76c29d43';
 import { DOCK_MAX, ICON_MAX_BYTES, URL_MAX } from '/js/limits.js?v=ec76ba0c';
-import { createListbox } from '/js/listbox.js?v=d51c2639';
-import { slideBlock } from '/js/modal.js?v=95a6ec6a';
+import { createListbox } from '/js/listbox.js?v=ec900705';
+import { slideBlock } from '/js/modal.js?v=8192a140';
 import {
   el,
   focusFirst,
@@ -62,7 +62,7 @@ import {
   qi,
   q as qSel,
   tgt,
-} from '/js/utils.js?v=1ed8276e';
+} from '/js/utils.js?v=753f1a6b';
 
 export function buildFolderForm(body, item) {
   const children = folderChildren(item);

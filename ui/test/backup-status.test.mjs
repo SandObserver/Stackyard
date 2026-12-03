@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { relativeLuminance, toneForLuminances } from '../js/label-contrast.js';
 import { pageWithScripts } from './widget-source.mjs';
 
@@ -50,7 +51,12 @@ function fakeEl() {
       setProperty: (k, v) => props.set(k, v),
       removeProperty: k => props.delete(k),
     },
-    classList: { add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c) },
+    classList: {
+      add: (...cs) => cs.forEach(c => classes.add(c)),
+      remove: c => classes.delete(c),
+      toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)),
+      contains: c => classes.has(c),
+    },
     setAttribute: (k, v) => attrs.set(k, String(v)),
     removeAttribute(k) {
       attrs.delete(k);
@@ -113,6 +119,7 @@ test('after a failure recovers, empty and unreported slots drop the error', () =
   cards.applyError('Out of reach');
   for (const idx of [0, 1, 2]) {
     assert.equal(cards.el(`front-${idx}`).attrs.get('aria-label'), 'Out of reach');
+    assert.equal(cards.el(`back-${idx}`).classList.contains('err'), true);
   }
   cards.applyCard(0, { name: 'Photos', status: 'healthy' });
   cards.applyCard(1, null);
@@ -129,6 +136,7 @@ test('after a failure recovers, empty and unreported slots drop the error', () =
   assert.equal(cards.el('back-name-1').textContent, '—');
   assert.equal(cards.el('front-name-2').textContent, '', 'an empty slot shows a dash');
   assert.equal(cards.el('back-name-2').textContent, '');
+  for (const idx of [0, 1, 2]) assert.equal(cards.el(`back-${idx}`).classList.contains('err'), false);
   assert.equal(cards.el('front-1').props.get('--status-color'), 'rgba(100,100,110,0.28)');
   assert.equal(cards.el('front-2').props.get('--status-color'), 'rgba(100,100,110,0.14)');
 });
@@ -136,4 +144,12 @@ test('after a failure recovers, empty and unreported slots drop the error', () =
 test('a backup card takes a finger through the shared two-tap reveal', () => {
   assert.match(page, /twoTap\(wrap, \{[^\n]*open: \(\) => openUrl\(cardLink\(idx\)\), timeout: 3000 \}\)/);
   assert.doesNotMatch(page, /addEventListener\('touch(start|move|end)'/);
+});
+
+test('a Backup card back takes its fill and error ink from the theme', () => {
+  const markup = readFileSync(new URL('../widgets/backup/backup.html', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../widgets/backup/backup.js', import.meta.url), 'utf8');
+  assert.match(markup, /html\[data-theme="light"\] \.card-back\.rest \{ background: rgba\(0,0,0,0\.06\); \}/);
+  assert.match(markup, /html\[data-theme="light"\] \.card-back\.err \{ color: #1C1C1E; \}/);
+  assert.doesNotMatch(script, /back\.style\.(background|color)\s*=\s*'(rgba\(255|#fff)/);
 });

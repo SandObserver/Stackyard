@@ -1,11 +1,11 @@
 // @ts-check
 import { onFrame, requestFrame, setScripted } from '/js/frame-motion.js?v=82a8ea89';
-import { createGlass } from '/js/glass-backdrop.js?v=51708ab1';
+import { createGlass } from '/js/glass-backdrop.js?v=d29f0b64';
 import { createGlassRenderer } from '/js/glass-gpu.js?v=a7ac956c';
-import { loadSamplingImage } from '/js/label-contrast.js?v=08320481';
+import { loadSamplingImage } from '/js/label-contrast.js?v=55e3cd08';
 
 /** The dashboard's glass surfaces, for the glass layer.
-    @type {import('/js/glass-backdrop.js?v=51708ab1').GlassSite} */
+    @type {import('/js/glass-backdrop.js?v=d29f0b64').GlassSite} */
 export const DASHBOARD_GLASS = {
   /* Keep in step with the rim list in dashboard.css. */
   surfaces:
@@ -37,6 +37,7 @@ export const DASHBOARD_GLASS = {
   drawn: 'data-glass-drawn',
   solid: doc => doc.documentElement.dataset.transparency === 'reduce',
   solidAttribute: 'data-transparency',
+  surfaceAttributes: ['data-clear'],
   compact: doc => doc.body.classList.contains('is-mob'),
   cssOnly: ov => ov.classList.contains('folder-overlay-mobile'),
 };

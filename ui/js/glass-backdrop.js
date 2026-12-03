@@ -53,6 +53,7 @@ export function unitColour(text) {
     `overlays` element are left to that overlay's own layer. `vars` name the custom
     properties read for the look. `drawn` is set on an overlay while its layer draws.
     `solid` turns the glass off; a change to `solidAttribute` on the root rechecks it.
+    A change to one of `surfaceAttributes` on the root rescans the surfaces.
     @typedef {{
       surfaces: string,
       overlays: string,
@@ -64,6 +65,7 @@ export function unitColour(text) {
       drawn: string,
       solid: (doc: Document) => boolean,
       solidAttribute: string,
+      surfaceAttributes: string[],
       compact: (doc: Document) => boolean,
       cssOnly: (ov: HTMLElement) => boolean,
     }} GlassSite */
@@ -540,6 +542,10 @@ export function createGlass(env) {
     };
     watchDensity();
     new win.MutationObserver(upload).observe(doc.documentElement, { attributeFilter: [site.solidAttribute] });
+    new win.MutationObserver(() => {
+      scan(doc);
+      wake();
+    }).observe(doc.documentElement, { attributeFilter: site.surfaceAttributes });
   }
 
   /** What the glass holds now. For tests and the console. */

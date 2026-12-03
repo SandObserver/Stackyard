@@ -1,13 +1,14 @@
-import { wirePasswordStrength } from '/js/admin-auth.js?v=6c40c5ca';
+import { wirePasswordStrength } from '/js/admin-auth.js?v=153549eb';
 import {
   applyHealthChecks,
+  isPastedLink,
   savedWallpaperUrl,
   saveLabelsMode,
   showBgFields,
   showWallpaperFile,
   wireProxmox,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=261af4f9';
+} from '/js/admin-settings.js?v=8330f83e';
 import {
   apiPost,
   apiUpload,
@@ -17,13 +18,13 @@ import {
   reveal,
   showFieldError,
   toast,
-} from '/js/admin-shared.js?v=7f5f6512';
+} from '/js/admin-shared.js?v=ca657eb3';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { LANGUAGES, t } from '/js/i18n.js?v=82ba9da2';
 import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=ec76ba0c';
-import { createListbox } from '/js/listbox.js?v=d51c2639';
+import { createListbox } from '/js/listbox.js?v=ec900705';
 import { passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
-import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=331e4608';
+import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=2d157783';
 import {
   applyGlass,
   applyMode,
@@ -46,7 +47,7 @@ import {
   writeReduceTransparency,
   writeStyle,
 } from '/js/theme.js?v=1ec0baee';
-import { el, inp, qa, setUserLine } from '/js/utils.js?v=1ed8276e';
+import { el, inp, qa, setUserLine } from '/js/utils.js?v=753f1a6b';
 
 /* The pickers are built before the catalog loads, so each registers how to
    relabel itself. Without this their options read as raw keys. */
@@ -187,7 +188,10 @@ function initBgType() {
     label: t('appearance.source'),
     options: opts(),
     value: hidden.value || 'unsplash',
-    onChange: v => apply(String(v)),
+    onChange: v => {
+      apply(String(v));
+      hidden.dispatchEvent(new Event('change', { bubbles: true }));
+    },
   });
   slot.appendChild(box.el);
   relabel(() => {
@@ -213,7 +217,10 @@ function initBgFit() {
     label: t('appearance.fit'),
     options: opts(),
     value: hidden.value || 'fill',
-    onChange: v => apply(String(v)),
+    onChange: v => {
+      apply(String(v));
+      hidden.dispatchEvent(new Event('change', { bubbles: true }));
+    },
   });
   slot.appendChild(box.el);
   relabel(() => {
@@ -222,6 +229,8 @@ function initBgFit() {
   });
   apply(hidden.value || 'fill');
 }
+
+let wallpaperPick = 0;
 
 /** @param {string} url an image this server holds @returns {void} */
 function setWallpaperUrl(url) {
@@ -247,12 +256,15 @@ function initWallpaperUpload() {
     const orig = btn.textContent;
     btn.textContent = t('appearance.uploading');
     btn.disabled = true;
+    const pick = ++wallpaperPick;
     try {
       const form = new FormData();
       form.append('wallpaper', file, file.name);
       const d = await apiUpload('/api/wallpaper/upload', form, file, WALLPAPER_MAX_BYTES);
-      setWallpaperUrl(d.url);
+      if (pick === wallpaperPick) setWallpaperUrl(d.url);
     } catch (e) {
+      if (pick === wallpaperPick && isPastedLink(inp('bg-url-inp')?.value?.trim() || ''))
+        setWallpaperUrl(savedWallpaperUrl());
       toast(t('toast.wallpaperFailed', { err: errorText(e) }), 'err');
     } finally {
       btn.textContent = orig;
@@ -269,10 +281,12 @@ function initWallpaperUpload() {
     @param {string} url @returns {Promise<void>} */
 async function fetchWallpaperLink(url) {
   if (!url || url.startsWith('/icons/')) return;
+  const pick = ++wallpaperPick;
   try {
     const d = await apiPost('/api/wallpaper/fetch', { url });
-    setWallpaperUrl(d.url);
+    if (pick === wallpaperPick) setWallpaperUrl(d.url);
   } catch (e) {
+    if (pick !== wallpaperPick) return;
     /* A link that failed must not replace the wallpaper already saved. */
     setWallpaperUrl(savedWallpaperUrl());
     toast(t('toast.wallpaperFailed', { err: errorText(e) }), 'err');

@@ -1,5 +1,5 @@
 import { t } from '/js/i18n.js?v=82ba9da2';
-import { mk } from '/js/utils.js?v=1ed8276e';
+import { mk } from '/js/utils.js?v=753f1a6b';
 import { errorState } from '/js/widget-error.js?v=094313d9';
 
 /* Live widget mounts, so a rebuild can switch off what it is about to discard.

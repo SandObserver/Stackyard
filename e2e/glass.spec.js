@@ -151,3 +151,33 @@ test('a Clear card on a light system keeps its glass whichever text tone it pick
     })
     .toEqual({ glass: true, same: true });
 });
+
+const WHITE_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFElEQVR4nGP4TyJgGNUwqmH4agAAr639H708R/EAAAAASUVORK5CYII=',
+  'base64',
+);
+
+test('a Clear card has its final veil in the frame the wallpaper appears', async ({ page, request }) => {
+  await seedConfig(request, { items: [dns], settings: { background: { ...WALLPAPER } } });
+  await page.route('**/demo-wallpaper.jpg', route => route.fulfill({ contentType: 'image/png', body: WHITE_PNG }));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.addInitScript(() => {
+    localStorage.setItem('sy-style', 'clear');
+    new MutationObserver((_, watch) => {
+      if (!document.documentElement?.style.getPropertyValue('--bg-image')) return;
+      const card = /** @type {HTMLElement|null} */ (document.querySelector('.widget[data-clears]'));
+      /** @type {any} */ (window).veilAtShow = card?.style.getPropertyValue('--clear-veil') ?? null;
+      watch.disconnect();
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['style'] });
+  });
+  await page.goto('/');
+  await expect(page.locator('body.ready')).toHaveCount(1);
+  const final = () =>
+    page
+      .locator('.widget[data-clears]')
+      .first()
+      .evaluate(el => el.style.getPropertyValue('--clear-veil'));
+  await expect.poll(final).not.toBe('');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => /** @type {any} */ (window).veilAtShow)).toBe(await final());
+});

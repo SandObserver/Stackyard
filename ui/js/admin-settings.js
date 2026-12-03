@@ -1,4 +1,4 @@
-import { renderColorControl } from '/js/admin-color-control.js?v=34e6aeba';
+import { renderColorControl } from '/js/admin-color-control.js?v=7c3d31dd';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=98a82d49';
 import {
   BLOCK,
@@ -37,9 +37,9 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=7f5f6512';
+} from '/js/admin-shared.js?v=ca657eb3';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { BACKDROP } from '/js/background.js?v=de0ed34e';
+import { BACKDROP } from '/js/background.js?v=2554fcb9';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import {
   ALLOWED_HOSTS_MAX,
@@ -49,10 +49,10 @@ import {
   parseHostList,
 } from '/js/host-names.js?v=98bf44d7';
 import { t } from '/js/i18n.js?v=82ba9da2';
-import { confirmText, promptModal } from '/js/modal.js?v=95a6ec6a';
+import { confirmText, promptModal } from '/js/modal.js?v=8192a140';
 import { contextWords, passwordMeter, passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
-import { setRevealed } from '/js/password-reveal.js?v=331e4608';
-import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=1ed8276e';
+import { setRevealed } from '/js/password-reveal.js?v=2d157783';
+import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=753f1a6b';
 
 /* Mirrors the server's rule: auth cannot be switched on with no password. */
 let _passwordSet = false;
@@ -597,11 +597,13 @@ function saveSwitch(e, key) {
 /* Do not save a pasted link. The content policy refuses it, and its copy on
    this server replaces it. */
 const WALLPAPER_EDITORS = ['bg-col-inp', 'bg-url-inp', 'bg-apikey-inp', 'bg-color-hex'];
+/** @param {string} url @returns {boolean} a link from another site, not yet copied to this server */
+export const isPastedLink = url => /^[a-z][a-z\d+.-]*:/i.test(url);
 const wallpaperBusy = () => {
   const url = inp('bg-url-inp')?.value?.trim() || '';
   return (
     WALLPAPER_EDITORS.includes(document.activeElement?.id ?? '') ||
-    (url !== _savedWallpaperUrl && /^[a-z][a-z\d+.-]*:/i.test(url))
+    (inp('bg-type')?.value === 'url' && url !== _savedWallpaperUrl && isPastedLink(url))
   );
 };
 
@@ -646,22 +648,22 @@ async function writeWallpaper(sent, form) {
       _bgBase = { form, server: { background: bg } };
       state._settings = c.settings;
     }
-    _savedWallpaperUrl = bg.url || '';
+    if (type === 'url') _savedWallpaperUrl = bg.url || '';
     /* After the main config. GET /api/config strips the key, so a config write
        that follows would overwrite it with nothing. */
     if (type === 'unsplash') {
       const keyEl = inp('bg-apikey-inp');
-      const keyVal = keyEl?.value?.trim() || '';
+      const keyVal = sent.at(-1)?.trim() || '';
       if (keyEl && keyVal) {
         await apiPost('/api/settings/unsplash-key', { apiKey: keyVal });
-        keyEl.value = '';
+        if (keyEl.value.trim() === keyVal) keyEl.value = '';
         showUnsplashKeyState(true);
         written = true;
       }
     }
     if (written) _page.applyBg();
     /* Not the live form. A wallpaper that lands during the save would never be written. */
-    _bgTrack?.reset(true, JSON.stringify(sent.with(-1, _val('bg-apikey-inp'))));
+    _bgTrack?.reset(true, JSON.stringify(sent.with(-1, type === 'unsplash' ? '' : _val('bg-apikey-inp'))));
     if (written) confirmSaved(null);
     return true;
   } catch (e) {

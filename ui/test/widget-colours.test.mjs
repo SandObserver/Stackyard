@@ -86,6 +86,7 @@ const BESPOKE = new Map(
     '#577C40': 'analog clock, hour and second discs overlapping',
     '#5F2123': 'analog clock, all three discs overlapping',
     '#0A84C8': 'digital clock hours on white, 4.1:1',
+    '#0A80C2': 'digital clock hours on light glass, 3:1 on its lightest backdrop',
     '#E0246F': 'digital clock minutes on white, 4.5:1',
     '#4A2470': 'digital clock hours and minutes overlapping on white',
     '#A88300': 'weather, moderate alert accent on white, 3.5:1',

@@ -1,6 +1,6 @@
 import {
   poll, getConfig, loadStrings, wt, wtCount, formatNumber, formatList, localiseDigits, formatByteRate, formatDuration, linkTo, errorState, readingTime, fitText, placeholder, readerHourCycle,
-} from '/js/widget-toolbox.js?v=22a1e12b';
+} from '/js/widget-toolbox.js?v=96ea0970';
 import { ensureSprite } from '/js/icon-set.js?v=6f7482eb';
 import { variations, finishedToday, hoursMinutes, leftover, lidOpen, finishParts } from './belt-logic.js';
 

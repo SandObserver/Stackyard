@@ -1,4 +1,4 @@
-import { poll, fetchData, getConfig, openUrl, linkTo, html, setHtml, loadStrings, wt, errorState, errorLine, formatList, relativeTime, cssZoom, whileOnScreen, twoTap, toneForColor, failureName } from '/js/widget-toolbox.js?v=22a1e12b';
+import { poll, fetchData, getConfig, openUrl, linkTo, html, setHtml, loadStrings, wt, errorState, errorLine, formatList, relativeTime, cssZoom, whileOnScreen, twoTap, toneForColor, failureName } from '/js/widget-toolbox.js?v=96ea0970';
 await loadStrings();
 document.getElementById('widget').setAttribute('aria-label', wt('ui.backupStatus', 'Backup status'));
 const size = new URLSearchParams(location.search).get('size') || 'small';
@@ -488,8 +488,10 @@ function applyCard(idx, job) {
   const color = statusColor(job.status);
   const fg    = statusInk(color);
 
-  back.style.background = color||'rgba(255,255,255,0.08)';
-  back.style.color = fg;
+  back.classList.remove('err');
+  back.classList.toggle('rest', !color);
+  back.style.background = color || '';
+  back.style.color = color ? fg : '';
   front.style.setProperty('--status-color', color||IDLE_TINT);
 
   /* Redraw back canvas with updated text color when status changes */
@@ -539,7 +541,7 @@ function applyCardIdle(idx) {
   const fname = document.getElementById(`front-name-${idx}`);
   const configured = !!slotList()[idx];
   const name  = configured ? '\u2014' : '';
-  back.style.background=document.getElementById(`wrap-${idx}`)?.classList.contains('inactive') ? '' : 'rgba(255,255,255,0.06)'; back.style.color='';
+  back.classList.remove('err'); back.classList.add('rest'); back.style.background=''; back.style.color='';
   front.removeAttribute('role'); front.removeAttribute('aria-label');
   front.style.setProperty('--status-color', configured ? IDLE_TINT : EMPTY_TINT);
   if(bname) fitName(bname, name);
@@ -558,8 +560,7 @@ function applyCardError(idx, line, label = line) {
   const bname = document.getElementById(`back-name-${idx}`);
   const bmeta = document.getElementById(`back-meta-${idx}`);
   const fname = document.getElementById(`front-name-${idx}`);
-  /* Set both. An unset colour inherits black onto a dark card. */
-  if(back){ back.style.background='rgba(255,255,255,0.06)'; back.style.color='#fff'; }
+  if(back){ back.classList.add('rest', 'err'); back.style.background=''; back.style.color=''; }
   if(front){ front.setAttribute('role','img'); front.setAttribute('aria-label', label); front.style.removeProperty('--status-color'); }
   if(bname) fitName(bname, line);
   if(bmeta) setHtml(bmeta, html`&nbsp;<br>&nbsp;`);
