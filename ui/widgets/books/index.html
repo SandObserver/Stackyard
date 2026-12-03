@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Books</title>
-<script src="/js/widget-theme.js?v=10bf1941"></script>
+<script src="/js/widget-theme.js?v=283b968c"></script>
 <style>
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
   html{-webkit-tap-highlight-color:transparent}
@@ -81,6 +81,8 @@
   html[data-theme="light"] .shelf { border-bottom:1px solid rgba(0,0,0,0.5) }
   html[data-theme="light"] .shelf::after { background:radial-gradient(50% 100% at 50% 100%,rgba(0,0,0,0.175),transparent) }
   html[data-theme="light"] .foot .t { color:#000000 }
+  html[data-glass] .head,html[data-glass] .shelf-lbl,html[data-glass] .empty,html[data-glass] .foot .a,html[data-glass] .foot .p { color:var(--glass-ink-2) }
+  html[data-glass][data-theme="light"] .foot .p.done { color:#1A5F2A }
   @media (prefers-contrast:more){
     .head,.shelf-lbl,.empty,.foot .a,.foot .p{color:#EBEBF5}
     html[data-theme="light"] .head,html[data-theme="light"] .shelf-lbl,html[data-theme="light"] .empty,html[data-theme="light"] .foot .a,html[data-theme="light"] .foot .p{color:#3C3C43}
@@ -105,6 +107,6 @@
   <div class="wt-cap" id="cap" hidden></div>
   <span class="sr" id="sr" aria-live="polite"></span>
 </div>
-<script type="module" src="widget.js?v=10dd5003"></script>
+<script type="module" src="widget.js?v=c0977345"></script>
 </body>
 </html>

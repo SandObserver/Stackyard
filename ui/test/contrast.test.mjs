@@ -515,7 +515,7 @@ const DASHBOARD_TEXT = [
     { tone: '.dyn-fold-inner-label' },
     [
       'body.is-mob .folder-overlay-mobile[open]::before',
-      'html:not([data-transparency="reduce"]) .folder-overlay-mobile .dyn-box-mob.glass-surface',
+      'html:not([data-transparency="reduce"]) .folder-overlay-mobile .dyn-box-mob.glass-surface::after',
     ],
     'wallpaper',
   ],

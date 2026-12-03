@@ -48,18 +48,18 @@ function mkEl(props = {}) {
 }
 
 const nodes = {
-  'bg-save': mkEl(),
   'srv-save': mkEl(),
   'set-awake': mkEl({ type: 'checkbox' }),
   'set-type-search': mkEl({ type: 'checkbox' }),
   'bg-type': mkEl(),
   'bg-col-inp': mkEl(),
 };
+const pageListeners = [];
 globalThis.document = {
   getElementById: id => nodes[id] ?? null,
   querySelector: () => null,
   querySelectorAll: () => [],
-  addEventListener() {},
+  addEventListener: (type, fn) => pageListeners.push([type, fn]),
   createElement: () => mkEl(),
   documentElement: mkEl(),
 };
@@ -84,6 +84,10 @@ globalThis.fetch = async (url, opts = {}) => {
     server.posts.push({ url, status: 200 });
     return reply(200, { ok: true });
   }
+  if (server.down) {
+    server.posts.push({ url, status: 500 });
+    return reply(500, { error: 'down', kind: 'internal' });
+  }
   if (body._rev != null && body._rev !== server.config._rev) {
     server.posts.push({ url, status: 409 });
     return reply(409, { error: 'changed somewhere else', kind: 'invalid' });
@@ -103,10 +107,12 @@ loadSettings(structuredClone(server.config), {
 });
 await new Promise(r => setTimeout(r, 20));
 
-const changeWallpaper = collection => {
+const changeWallpaper = async collection => {
   nodes['bg-type'].value = 'unsplash';
   nodes['bg-col-inp'].value = collection;
-  return nodes['bg-save'].fire('click');
+  for (const [type, fn] of pageListeners) if (type === 'change') fn({ type });
+  for (let i = 0; i < 200 && server.config.settings.background?.collection !== collection; i++)
+    await new Promise(r => setTimeout(r, 5));
 };
 
 test('a wallpaper save and a switch flipped before it returns both land', async () => {
@@ -190,4 +196,17 @@ test('a switch save leaves the Save mark to a save in flight or a failed save', 
 test('the page hands Settings the applyBg that shows the wallpaper', () => {
   const load = fs.readFileSync(new URL('../js/admin-page-load.js', import.meta.url), 'utf8');
   assert.match(load, /loadSettings\(c, \{ applyBg \}\);/);
+});
+
+test('a wallpaper save that fails is not retried until the next change', async () => {
+  server.posts = [];
+  server.down = true;
+  await changeWallpaper('desert');
+  await new Promise(r => setTimeout(r, 60));
+  for (const [type, fn] of pageListeners) if (type === 'click') fn({ type });
+  await new Promise(r => setTimeout(r, 60));
+  assert.equal(server.posts.length, 1, 'the failed save ran again with no change');
+  server.down = false;
+  await changeWallpaper('lake');
+  assert.equal(server.config.settings.background.collection, 'lake');
 });

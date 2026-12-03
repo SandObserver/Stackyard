@@ -1,4 +1,4 @@
-import { poll, fetchData, getConfig, openUrl, linkTo, html, setHtml, loadStrings, wt, errorState, errorLine, formatList, relativeTime, cssZoom, whileOnScreen, twoTap, toneForColor, failureName } from '/js/widget-toolbox.js?v=edb3c088';
+import { poll, fetchData, getConfig, openUrl, linkTo, html, setHtml, loadStrings, wt, errorState, errorLine, formatList, relativeTime, cssZoom, whileOnScreen, twoTap, toneForColor, failureName } from '/js/widget-toolbox.js?v=22a1e12b';
 await loadStrings();
 document.getElementById('widget').setAttribute('aria-label', wt('ui.backupStatus', 'Backup status'));
 const size = new URLSearchParams(location.search).get('size') || 'small';
@@ -539,7 +539,7 @@ function applyCardIdle(idx) {
   const fname = document.getElementById(`front-name-${idx}`);
   const configured = !!slotList()[idx];
   const name  = configured ? '\u2014' : '';
-  back.style.background='rgba(255,255,255,0.06)'; back.style.color='';
+  back.style.background=document.getElementById(`wrap-${idx}`)?.classList.contains('inactive') ? '' : 'rgba(255,255,255,0.06)'; back.style.color='';
   front.removeAttribute('role'); front.removeAttribute('aria-label');
   front.style.setProperty('--status-color', configured ? IDLE_TINT : EMPTY_TINT);
   if(bname) fitName(bname, name);

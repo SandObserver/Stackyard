@@ -11,11 +11,13 @@
   "views": {
     "digital": {
       "label": "view.digital.label",
-      "src": "digital.html"
+      "src": "digital.html",
+      "clear": true
     },
     "analog": {
       "label": "view.analog.label",
-      "src": "analog.html"
+      "src": "analog.html",
+      "clear": true
     },
     "captain": {
       "label": "view.captain.label",

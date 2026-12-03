@@ -11,7 +11,7 @@
    The filter and the collapsed folders are in admin-state.js, because the page
    reads and writes them too. */
 
-import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=edb33381';
+import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=717ae4b5';
 import { listGroup } from '/js/admin-drag-logic.js?v=7033af1f';
 import {
   filterActive,
@@ -23,18 +23,18 @@ import {
   topLevelRows,
 } from '/js/admin-logic.js?v=81fd47cf';
 import { snapshotItems } from '/js/admin-save-logic.js?v=7f89b57e';
-import { announce, paintIcon, toast } from '/js/admin-shared.js?v=e97dd170';
+import { announce, paintIcon, toast } from '/js/admin-shared.js?v=7f5f6512';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=7ff93d2f';
+import { sizeLabel } from '/js/admin-widget-form.js?v=0d5b9f6a';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { iconSvg } from '/js/icon-set.js?v=6f7482eb';
 import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=ec76ba0c';
 import { EASE_IOS } from '/js/motion-curve.js?v=7fea8800';
-import { pageTheme } from '/js/palette.js?v=3fb8ae43';
+import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
-import { clr, el, focusFirst, initial, isolate, qa, setUserLine } from '/js/utils.js?v=e4565fcd';
+import { el, focusFirst, initial, isolate, paintSolidTile, qa, setUserLine } from '/js/utils.js?v=1ed8276e';
 import { widgetGlyph } from '/js/widget-glyphs.js?v=5ffb71f4';
 
 /** @type {{ openModal: (id: string|null) => void,
@@ -224,7 +224,7 @@ function mkRow(item, { indent = false, childIdx = null, folderId = null, top = {
   });
   const ico = document.createElement('div');
   ico.className = 'rico';
-  ico.style.background = clr(item.color);
+  paintSolidTile(ico, item.color);
   if (item.type === 'folder') {
     ico.appendChild(svgNode(FOLDER_ICON));
   } else if (item.type === 'widget') {
@@ -232,7 +232,7 @@ function mkRow(item, { indent = false, childIdx = null, folderId = null, top = {
     const glyph = widgetGlyph(state._widgetReg?.[item.widgetType]?.glyph);
     ico.appendChild(svgNode(glyph || SIZE_ICONS[item.widgetSize] || SIZE_ICONS[DEFAULT_WIDGET_SIZE]));
   } else if (item.system === 'settings') {
-    ico.style.background = clr('auto');
+    paintSolidTile(ico, 'auto');
     const img = document.createElement('img');
     img.src = pageTheme() === 'light' ? SETTINGS_ICON_LIGHT : SETTINGS_ICON;
     img.alt = '';

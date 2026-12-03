@@ -201,9 +201,9 @@ const _parsed = new Map();
     @param {string} color any CSS colour the parser accepts
     @returns {'light'|'dark'|null} null when the colour cannot be parsed */
 export function toneForColor(color) {
-  const rgb = parseCssColor(color);
-  if (!rgb) return null;
-  return toneForLuminances([relativeLuminance(rgb[0], rgb[1], rgb[2])]);
+  const parsed = parseCssColor(color);
+  if (!parsed) return null;
+  return toneForLuminances([relativeLuminance(parsed[0], parsed[1], parsed[2])]);
 }
 
 /** An image as a luminance grid.
@@ -303,6 +303,76 @@ export function toneUnderLayer(lums, gain, offset) {
       return relativeLuminance(c, c, c);
     }),
   );
+}
+
+/* Widget inks are measured on a translucent card over the worst wallpaper:
+   dark text on 85% white over black, light text on 85% #1C1C1E over white
+   (ui/test/glass-widget-ink.test.mjs). A Clear card is never worse than that. */
+const CARD_LIMIT = { light: relativeLuminance(62, 62, 64), dark: relativeLuminance(217, 217, 217) };
+const CARD_EXTRA = { light: [28, 28, 30], dark: [255, 255, 255] };
+
+/* A Clear tile's icon is white: 3:1, the WCAG minimum for graphics. */
+const TILE_LIMIT = 1.05 / 3 - 0.05;
+
+/** Wallpaper luminances seen through a material, as sRGB greys.
+    @param {ArrayLike<number>} lums @param {number[]} base rgb 0-255 and alpha 0-1 */
+function greysThrough(lums, base) {
+  const [r, g, b, a] = base;
+  const grey = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return Array.from(lums, l => greyFor(l) * (1 - a) + grey * a);
+}
+
+/** The least alpha, in 0.01 steps, of `extra` laid over every grey so that
+    each result's luminance passes `ok`. 1 when none does.
+    @param {number[]} greys @param {number[]} extra rgb 0-255
+    @param {(lum: number) => boolean} ok @returns {number} */
+function leastVeil(greys, extra, ok) {
+  const e = 0.2126 * extra[0] + 0.7152 * extra[1] + 0.0722 * extra[2];
+  const fits = (/** @type {number} */ alpha) =>
+    greys.every(g => {
+      const c = g * (1 - alpha) + e * alpha;
+      return ok(relativeLuminance(c, c, c));
+    });
+  let k = 0;
+  while (k < 1 && !fits(k)) k = Math.min(1, Math.round((k + 0.01) * 100) / 100);
+  return k;
+}
+
+/** A Clear mode card's veil for text of `tone`: its own material plus the least
+    extra veil that keeps every patch of wallpaper under it inside the range the
+    widget inks are measured for.
+
+    @param {ArrayLike<number>} lums wallpaper luminances under the card
+    @param {number[]} base the material, rgb 0-255 and alpha 0-1
+    @param {'light'|'dark'} tone the text tone
+    @returns {string} */
+export function clearCardVeil(lums, base, tone) {
+  const greys = greysThrough(lums, base);
+  const alpha =
+    tone === 'dark'
+      ? leastVeil(greys, CARD_EXTRA.dark, l => l >= CARD_LIMIT.dark)
+      : leastVeil(greys, CARD_EXTRA.light, l => l <= CARD_LIMIT.light);
+  const ba = base[3];
+  const a = 1 - (1 - ba) * (1 - alpha);
+  const rgb = base.slice(0, 3).map((c, i) => Math.round((c * ba * (1 - alpha) + CARD_EXTRA[tone][i] * alpha) / a));
+  return `rgb(${rgb.join(' ')} / ${a.toFixed(3)})`;
+}
+
+/** The shade a Clear tile lays over its glass: the least dark veil that keeps
+    its white icon at 3:1 over every patch of wallpaper under it.
+
+    @param {ArrayLike<number>} lums wallpaper luminances under the tile
+    @param {number[]} base the tile's glass, rgb 0-255 and alpha 0-1
+    @returns {number} the shade's alpha, 0 when the glass alone is enough */
+export function clearTileShade(lums, base) {
+  return leastVeil(greysThrough(lums, base), CARD_EXTRA.light, l => l <= TILE_LIMIT);
+}
+
+/** One colour, as a uniform luminance grid. @param {string} color @returns {number[]|null} */
+export function solidGrid(color) {
+  const parsed = parseCssColor(color);
+  if (!parsed) return null;
+  return new Array(GRID_COLS * GRID_ROWS).fill(relativeLuminance(parsed[0], parsed[1], parsed[2]));
 }
 
 /** @type {{grid: number[]|null, tone: 'light'|'dark'|null}} */
@@ -439,6 +509,69 @@ function pillTone(pill, grid, vw, vh) {
   );
 }
 
+/** The page colour as a grid, for a background with no sampled wallpaper. */
+function solidBackdrop() {
+  const st = getComputedStyle(document.documentElement);
+  return solidGrid(st.getPropertyValue('--bg-base').trim());
+}
+
+const CLEAR_CARDS = 'html[data-clear] :is(.widget, .mob-widget-card)[data-clears]';
+
+/** Gives each Clear mode card its veil and the text tone of the page theme:
+    dark text in light, light text in dark. Tells its widget.
+    @param {number[]|null} grid @param {ParentNode} root */
+function applyCardTones(grid, root) {
+  const vw = window.innerWidth,
+    vh = window.innerHeight;
+  const fallback = solidBackdrop();
+  const tone = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  for (const node of root.querySelectorAll(CLEAR_CARDS)) {
+    const card = /** @type {HTMLElement} */ (node);
+    const lums = grid ?? fallback;
+    if (!lums) continue;
+    const cells = cellsForRect(labelViewportRect(card, card.closest('.page')), vw, vh, GRID_COLS, GRID_ROWS);
+    const base = rgbaOfComputed(getComputedStyle(card).getPropertyValue('--clear-glass')) ?? [0, 0, 0, 0];
+    const veil = clearCardVeil(
+      cells.map(i => lums[i]),
+      base,
+      tone,
+    );
+    card.style.setProperty('--clear-veil', veil);
+    if (card.dataset.tone === tone) continue;
+    card.dataset.tone = tone;
+    try {
+      /** @type {any} */ (card.querySelector('iframe')?.contentWindow)?.__applyHostTheme?.();
+    } catch {
+      /* A cross-origin page keeps its own theme. */
+    }
+  }
+}
+
+const CLEAR_TILES = 'html[data-clear]:not([data-transparency="reduce"]) .plate-clear';
+
+/** Gives each Clear mode tile the shade its icon needs.
+    @param {number[]|null} grid @param {ParentNode} root */
+function applyTileShades(grid, root) {
+  const vw = window.innerWidth,
+    vh = window.innerHeight;
+  const lums = grid ?? solidBackdrop();
+  for (const node of root.querySelectorAll(CLEAR_TILES)) {
+    const tile = /** @type {HTMLElement} */ (node);
+    if (!lums || tile.closest(SCRIM)) {
+      tile.style.removeProperty('--tile-shade');
+      continue;
+    }
+    const cells = cellsForRect(labelViewportRect(tile, tile.closest('.page')), vw, vh, GRID_COLS, GRID_ROWS);
+    const base = rgbaOfComputed(getComputedStyle(tile).backgroundColor) ?? [0, 0, 0, 0];
+    const k = clearTileShade(
+      cells.map(i => lums[i]),
+      base,
+    );
+    if (k) tile.style.setProperty('--tile-shade', `rgb(${CARD_EXTRA.light.join(' ')} / ${k})`);
+    else tile.style.removeProperty('--tile-shade');
+  }
+}
+
 /** Tones every label against the current background.
 
     @param {{grid: number[]|null, tone: 'light'|'dark'|null}} bg a sampled
@@ -466,4 +599,6 @@ export function applyLabelTones(bg, root = document) {
       label.removeAttribute('data-tone');
     }
   }
+  applyCardTones(bg.grid, root);
+  applyTileShades(bg.grid, root);
 }

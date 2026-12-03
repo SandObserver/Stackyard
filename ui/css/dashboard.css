@@ -119,7 +119,8 @@
     body.ready::after { opacity:0; }
     html.wall-swap::after {
       content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
-      background-image:var(--bg-prev-image,none); background-size:var(--bg-prev-size,cover);
+      background-image:var(--bg-prev-image,none);
+      background-size:var(--bg-prev-size,cover);
       background-position:center; background-repeat:no-repeat;
       filter:brightness(var(--bg-prev-brightness,1)); transform:translateZ(0);
       animation:wall-out .4s ease-out forwards;
@@ -270,6 +271,12 @@
     .mob-widget-card[data-card="translucent"] {
       background: var(--glass-card); border-color: transparent;
       backdrop-filter: var(--glass-blur);
+    }
+    @media not (prefers-contrast: more) {
+      html[data-clear]:not([data-transparency="reduce"]) :is(.widget, .mob-widget-card)[data-clears] {
+        background: var(--clear-veil, var(--clear-glass)); border-color: transparent;
+        backdrop-filter: var(--clear-glass-blur);
+      }
     }
     /* Shared by an app's link and a folder's button, so it carries the reset a
        button needs to look like the tile beside it. */
@@ -628,6 +635,7 @@
     /* Keep in step with GLASS in ui/js/glass-backdrop.js. */
     .glass-surface::before, #dock::before, #dots::before, #mob-search-pill::before,
     .widget[data-card="translucent"]::before, .mob-widget-card[data-card="translucent"]::before,
+    html[data-clear] :is(.widget, .mob-widget-card)[data-clears]::before,
     .empty-state-btn::before, .api-error-btn::before {
       content:""; position:absolute; inset:0; z-index:6;
       border-radius:inherit; padding:1px; pointer-events:none;
@@ -642,7 +650,11 @@
     .folder-box-desktop.glass-surface::before {
       background:var(--folder-rim-paint);
     }
-    html:not([data-transparency="reduce"]) .folder-overlay-mobile .dyn-box-mob.glass-surface {
+    html:not([data-transparency="reduce"]) .folder-overlay-mobile .dyn-box-mob.glass-surface { background:transparent }
+    /* Keep the panel glass on ::after. Safari draws no backdrop-filter inside an
+       element with its own backdrop-filter, and the folder tiles lose their glass. */
+    html:not([data-transparency="reduce"]) .folder-overlay-mobile .dyn-box-mob.glass-surface::after {
+      content:""; position:absolute; inset:0; z-index:0; border-radius:inherit; pointer-events:none;
       background:var(--folder-panel-mobile);
       backdrop-filter:brightness(var(--folder-panel-lift)) blur(var(--folder-panel-blur,0px));
       box-shadow:inset 0 -5px 7px -3px rgb(255 255 255 / .8), inset 0 2px 3px -1px rgb(255 255 255 / .25),
@@ -1133,11 +1145,11 @@
     .dyn-fold-label { font-weight:500; color:#FFFFFF; text-align:center; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 3px rgba(0,0,0,.70); font-size:var(--lfs); width:var(--lw); }
     .dyn-fold-wrap  { position:absolute; inset:0; pointer-events:none; border-radius:var(--br); display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:var(--gap); padding:var(--pad); overflow:hidden; }
     .dyn-fold-cell  { display:flex; align-items:center; justify-content:center; z-index:1; pointer-events:none; min-width:0; min-height:0; }
-    .dyn-clip       { position:absolute; inset:0; overflow:hidden; border-radius:inherit; }
+    .dyn-clip       { position:absolute; inset:0; z-index:1; overflow:hidden; border-radius:inherit; }
     .dyn-strip      { display:flex; height:var(--gh); will-change:transform; transition:transform .28s var(--page-ease); }
     .dyn-page-grid  { flex-shrink:0; display:grid; gap:var(--gap); justify-content:center; align-content:start; width:var(--gw); height:var(--gh); padding:var(--pad); overflow:hidden; grid-template-columns:repeat(3,var(--fiw)); grid-template-rows:repeat(3,var(--fiw)); }
     .dyn-dot        { border-radius:50%; cursor:pointer; flex-shrink:0; width:var(--dsz); height:var(--dsz); }
-    .dyn-dots-row   { position:absolute; inset-inline:0; bottom:0; height:calc(var(--dots-mid, 18px) * 2); display:flex; justify-content:center; align-items:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .dyn-dots-row   { position:absolute; z-index:1; inset-inline:0; bottom:0; height:calc(var(--dots-mid, 18px) * 2); display:flex; justify-content:center; align-items:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
     /* WebKit paints its own focus ring on a script-focused anchor. Only
        :focus-visible is styled below. */
     .folder-overlay-mobile:focus, .dyn-fold-anchor:focus,
@@ -1445,6 +1457,15 @@ html[data-theme="light"] .setup-bars .pwbar { background: var(--setup-meter-trac
 
 
 .plate.plate-clear { background-image:none; box-shadow:none }
+html[data-clear]:not([data-transparency="reduce"]) .plate-clear {
+  background-image:linear-gradient(var(--tile-shade, transparent), var(--tile-shade, transparent));
+}
+html[data-clear]:not([data-transparency="reduce"]) .plate-clear {
+  background-color:var(--clear-glass); backdrop-filter:var(--clear-glass-blur);
+}
+html[data-clear]:not([data-transparency="reduce"]) :is(.folder-icon-grid, .dyn-fold-wrap) {
+  background-color:var(--clear-folder); backdrop-filter:var(--clear-folder-blur);
+}
 
 html[data-theme="light"] {
   --bg-base:           #E5E5EA;
@@ -1511,6 +1532,9 @@ html[data-theme="light"] #dock:not(.mdock) { box-shadow:var(--glass-lift) }
 html[data-theme="light"] .folder-icon-grid,
 html[data-theme="light"] .dyn-fold-wrap,
 html[data-theme="light"] .plate-clear { box-shadow:0 4px 14px rgba(0,0,0,.12) }
+html[data-theme="light"]:is(:not([data-clear]), [data-transparency="reduce"]) :is(.plate, .folder-mini-bg)[data-color=""] {
+  box-shadow:inset 0 0 0 .5px var(--chrome-hairline-light);
+}
 html[data-theme="light"] #dock.mdock { box-shadow:var(--glass-lift) }
 html[data-theme="light"] .widget[data-appearance="dark"],
 html[data-theme="light"] .mob-widget-card[data-appearance="dark"] {

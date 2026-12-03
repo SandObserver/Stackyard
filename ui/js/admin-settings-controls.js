@@ -1,4 +1,4 @@
-import { wirePasswordStrength } from '/js/admin-auth.js?v=b15ce9bb';
+import { wirePasswordStrength } from '/js/admin-auth.js?v=6c40c5ca';
 import {
   applyHealthChecks,
   savedWallpaperUrl,
@@ -7,7 +7,7 @@ import {
   showWallpaperFile,
   wireProxmox,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=8bf9f2ef';
+} from '/js/admin-settings.js?v=261af4f9';
 import {
   apiPost,
   apiUpload,
@@ -17,25 +17,25 @@ import {
   reveal,
   showFieldError,
   toast,
-} from '/js/admin-shared.js?v=e97dd170';
+} from '/js/admin-shared.js?v=7f5f6512';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { LANGUAGES, t } from '/js/i18n.js?v=82ba9da2';
 import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=ec76ba0c';
-import { createListbox } from '/js/listbox.js?v=45b227d1';
+import { createListbox } from '/js/listbox.js?v=d51c2639';
 import { passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
-import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=48c3c501';
+import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=331e4608';
 import {
   applyGlass,
-  applyTheme,
+  applyMode,
   fadeTheme,
   GLASS_KEY,
   GLASS_MARKS,
   glassLevel,
-  prefersDark,
   readGlass,
   readMode,
   readReduceTransparency,
-  resolveTheme,
+  readStyle,
+  STYLE_KEY,
   THEME_KEY,
   TRANSPARENCY_KEY,
   watchGlass,
@@ -44,8 +44,9 @@ import {
   writeGlass,
   writeMode,
   writeReduceTransparency,
-} from '/js/theme.js?v=d20603a1';
-import { el, inp, qa, setUserLine } from '/js/utils.js?v=e4565fcd';
+  writeStyle,
+} from '/js/theme.js?v=1ec0baee';
+import { el, inp, qa, setUserLine } from '/js/utils.js?v=1ed8276e';
 
 /* The pickers are built before the catalog loads, so each registers how to
    relabel itself. Without this their options read as raw keys. */
@@ -232,8 +233,8 @@ function setWallpaperUrl(url) {
     rv.classList.remove('is-ph');
   }
   showWallpaperFile(url);
-  /* Keep this event. Save re-checks only on an edit, so without it an upload never enables Save. */
-  (urlInp ?? document).dispatchEvent(new Event('input', { bubbles: true }));
+  /* Keep this event. The wallpaper saves only after an event, so without it an upload is never saved. */
+  (urlInp ?? document).dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 function initWallpaperUpload() {
@@ -251,7 +252,6 @@ function initWallpaperUpload() {
       form.append('wallpaper', file, file.name);
       const d = await apiUpload('/api/wallpaper/upload', form, file, WALLPAPER_MAX_BYTES);
       setWallpaperUrl(d.url);
-      toast(t('toast.wallpaperStored'));
     } catch (e) {
       toast(t('toast.wallpaperFailed', { err: errorText(e) }), 'err');
     } finally {
@@ -272,7 +272,6 @@ async function fetchWallpaperLink(url) {
   try {
     const d = await apiPost('/api/wallpaper/fetch', { url });
     setWallpaperUrl(d.url);
-    toast(t('toast.wallpaperStored'));
   } catch (e) {
     /* A link that failed must not replace the wallpaper already saved. */
     setWallpaperUrl(savedWallpaperUrl());
@@ -386,9 +385,25 @@ function initTheme() {
     },
   });
   slot.appendChild(box.el);
+  const styleOpts = () => [
+    { value: 'default', label: t('appearance.styleDefault') },
+    { value: 'clear', label: t('appearance.displayClear') },
+  ];
+  const style = createListbox({
+    id: 'style',
+    label: t('appearance.iconStyle'),
+    options: styleOpts(),
+    value: readStyle(),
+    onChange: v => {
+      fadeTheme(() => style.setValue(writeStyle(String(v))));
+    },
+  });
+  el('style-slot')?.appendChild(style.el);
   relabel(() => {
     box.setLabel(t('appearance.displayMode'));
     box.setOptions(opts(), hidden.value);
+    style.setLabel(t('appearance.iconStyle'));
+    style.setOptions(styleOpts(), readStyle());
   });
   hidden.value = writeMode(readMode());
   box.setValue(hidden.value);
@@ -450,10 +465,11 @@ function initTheme() {
       describeGlass();
     }
     if (solid && e.key === TRANSPARENCY_KEY) solid.checked = readReduceTransparency();
-    if (e.key !== THEME_KEY) return;
+    if (e.key !== THEME_KEY && e.key !== STYLE_KEY) return;
     hidden.value = readMode();
     box.setValue(hidden.value);
-    fadeTheme(() => applyTheme(resolveTheme(hidden.value, prefersDark())));
+    style.setValue(readStyle());
+    fadeTheme(() => applyMode(hidden.value));
   });
 }
 

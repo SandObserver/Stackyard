@@ -13,11 +13,11 @@
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
   <link rel="icon" type="image/png" href="/icons/favicon.png">
   <script src="/js/mobile-class.js?v=7560429d"></script>
-  <script src="/js/admin-theme.js?v=b8a9fc8a"></script>
+  <script src="/js/admin-theme.js?v=1c2e30ba"></script>
   <script src="/js/boot-hints.js?v=c37d60eb"></script>
   <script src="/js/page-zoom.js?v=01ccc9cf"></script>
-  <link rel="stylesheet" href="/css/tokens.css?v=74005153">
-  <link rel="stylesheet" href="/css/admin.css?v=78c3fa5a">
+  <link rel="stylesheet" href="/css/tokens.css?v=8ac052ab">
+  <link rel="stylesheet" href="/css/admin.css?v=14583fb6">
   <link rel="stylesheet" href="/css/widget-config-form.css?v=223c09c6">
   <link rel="stylesheet" href="/css/config-recovery.css?v=e78fa39f">
 </head>
@@ -147,26 +147,18 @@
     <section class="sec" id="sec-appearance" hidden>
       <div class="sec-hdr">
         <a class="m-back" href="/" aria-label="Back to dashboard" data-i18n-al="nav.backToDashboard"><svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-back"/></svg></a><h1 class="sec-title" data-i18n="nav.appearance">Appearance</h1>
-        <div class="sec-hdr-actions"><button class="btn bp sm sv-btn" id="bg-save" type="button"><span class="sv-lbl" data-i18n="common.save">Save</span><svg class="sv-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="sv-c" cx="6" cy="12.5" r="1.3"/><circle class="sv-c" cx="12" cy="12.5" r="1.3"/><circle class="sv-c" cx="18" cy="12.5" r="1.3"/><path class="sv-k" pathLength="1" d="M6 12.5L10.5 17L18.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L7.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L16.5 17"/><path class="sv-x" pathLength="1" d="M12 12.5L16.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L7.5 17"/></svg></button></div>
       </div>
       <h2 class="grp-hdr" data-i18n="appearance.display">Display</h2>
       <div class="grp">
         <div class="row">
-          <span class="rl" data-i18n="appearance.showAppNames">Show App Names</span>
-          <div id="labels-slot"></div>
-          <input type="hidden" id="set-labels" value="desktop">
-        </div>
-      </div>
-      <p class="grp-tip" data-i18n="appearance.appNamesTip">The phone setting also applies to narrow browser windows.</p>
-      <div class="grp">
-        <div class="row">
-          <span class="rl" data-i18n="appearance.displayMode">Settings Display Mode</span>
+          <span class="rl" data-i18n="appearance.displayMode">Display Mode</span>
           <div id="theme-slot"></div>
           <input type="hidden" id="theme-sel" value="system">
         </div>
-      </div>
-      <p class="grp-tip" data-i18n="appearance.displayModeTip">Sets the appearance of the Settings pages. It is stored in this browser, applies to this device only, and takes effect at once.</p>
-      <div class="grp">
+        <div class="row">
+          <span class="rl" data-i18n="appearance.iconStyle">Icons &amp; Widgets</span>
+          <div id="style-slot"></div>
+        </div>
         <div class="row" id="glass-row">
           <span class="rl" id="rl-dev-glass" data-i18n="appearance.glass">Glass</span>
           <div class="slider-wrap glass-marks">
@@ -176,19 +168,18 @@
           </div>
         </div>
       </div>
-      <p class="grp-tip" data-i18n="appearance.glassTip">Clear shows more of the wallpaper. Tinted is more solid and adds contrast to text and controls. It is stored in this browser and takes effect at once. It is off while Reduce Transparency is on.</p>
+      <p class="grp-tip" data-i18n="appearance.displayTip">Display Mode picks light or dark. Clear turns icons and widgets into glass. Glass sets how much of the wallpaper shows through, and Tinted adds contrast. These settings are saved in this browser and apply to this device only.</p>
+      <h2 class="grp-hdr" data-i18n="home.homeScreen">Home Screen</h2>
       <div class="grp">
-        <div class="row"><span class="rl" id="rl-dev-transparency" data-i18n="appearance.reduceTransparency">Reduce Transparency</span><label class="tog"><input type="checkbox" role="switch" id="dev-transparency" aria-labelledby="rl-dev-transparency"><div class="tr"></div></label></div>
-      </div>
-      <p class="grp-tip" data-i18n="appearance.reduceTransparencyTip">Replaces the glass with solid surfaces on this device. It is stored in this browser and takes effect at once.</p>
-      <div class="grp">
+        <div class="row">
+          <span class="rl" data-i18n="appearance.showAppNames">Show App Names</span>
+          <div id="labels-slot"></div>
+          <input type="hidden" id="set-labels" value="desktop">
+        </div>
+        <div class="row"><span class="rl" id="rl-set-type-search" data-i18n="appearance.typeToSearch">Type to Search</span><label class="tog"><input type="checkbox" role="switch" id="set-type-search" aria-labelledby="rl-set-type-search"><div class="tr"></div></label></div>
         <div class="row"><span class="rl" id="rl-set-awake" data-i18n="appearance.keepAwake">Keep Screen Awake</span><label class="tog"><input type="checkbox" role="switch" id="set-awake" aria-labelledby="rl-set-awake"><div class="tr"></div></label></div>
       </div>
-      <p class="grp-tip" data-i18n="appearance.keepAwakeTip">Stops the screen dimming or locking while the dashboard is open. Browsers only allow this over HTTPS, so it has no effect on a plain HTTP address.</p>
-      <div class="grp">
-        <div class="row"><span class="rl" id="rl-set-type-search" data-i18n="appearance.typeToSearch">Type to Search</span><label class="tog"><input type="checkbox" role="switch" id="set-type-search" aria-labelledby="rl-set-type-search"><div class="tr"></div></label></div>
-      </div>
-      <p class="grp-tip" data-i18n="appearance.typeToSearchTip">Typing a letter anywhere on the dashboard opens search. Turn this off if search opens by accident, for example with voice control.</p>
+      <p class="grp-tip" data-i18n="appearance.homeScreenTip">These settings apply to every device. The phone setting for app names also applies to narrow browser windows. Type to Search opens search when you type a letter anywhere on the dashboard. Keep Screen Awake works only over HTTPS.</p>
       <h2 class="grp-hdr" data-i18n="appearance.wallpaper">Wallpaper</h2>
       <div class="grp">
         <div class="row">
@@ -228,6 +219,11 @@
       </div>
       <p class="grp-tip" id="bgcol-hint" data-i18n="appearance.collectionTip">Leave Collection ID blank for random.</p>
       <p class="grp-tip" id="bg-url-hint" data-i18n="appearance.imageTip">Uploaded and linked images are stored on this server and served from it.</p>
+      <h2 class="grp-hdr" data-i18n="appearance.accessibility">Accessibility</h2>
+      <div class="grp">
+        <div class="row"><span class="rl" id="rl-dev-transparency" data-i18n="appearance.reduceTransparency">Reduce Transparency</span><label class="tog"><input type="checkbox" role="switch" id="dev-transparency" aria-labelledby="rl-dev-transparency"><div class="tr"></div></label></div>
+      </div>
+      <p class="grp-tip" data-i18n="appearance.reduceTransparencyTip">Replaces the glass with solid surfaces and turns Glass off. It is saved in this browser and applies to this device only.</p>
     </section>
 
     <!-- Dashboard -->
@@ -357,6 +353,6 @@
     </div>
   </div>
 </noscript>
-<script type="module" src="/js/admin.js?v=c2c91e21"></script>
+<script type="module" src="/js/admin.js?v=977b5601"></script>
 </body>
 </html>

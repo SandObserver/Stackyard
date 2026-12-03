@@ -64,13 +64,13 @@ const dns = {
   widgetConfig: { provider: 'adguard', dnsUrl: 'http://dns.invalid' },
 };
 
+const CLEARS = '.widget[data-clears] iframe, .mob-widget-card[data-clears] iframe';
+
 /** The card fill, and the frame's own glass mark and page background. */
 async function cardState(page) {
-  const card = page.locator('.widget[data-card="translucent"], .mob-widget-card[data-card="translucent"]').first();
+  const card = page.locator('.widget[data-clears], .mob-widget-card[data-clears]').first();
   await card.locator('iframe').waitFor({ state: 'attached' });
-  const frame = page
-    .frameLocator('.widget[data-card="translucent"] iframe, .mob-widget-card[data-card="translucent"] iframe')
-    .first();
+  const frame = page.frameLocator(CLEARS).first();
   await frame.locator('body').waitFor({ state: 'attached' });
   const inner = await frame.locator('html').evaluate(html => ({
     glass: html.hasAttribute('data-glass'),
@@ -79,23 +79,28 @@ async function cardState(page) {
   return { card: await card.evaluate(el => getComputedStyle(el).backgroundColor), ...inner };
 }
 
-test('a translucent widget card shows the wallpaper, and turns solid with Reduce Transparency', async ({
+test('a widget card in Clear shows the wallpaper, and turns solid with Reduce Transparency', async ({
   page,
   request,
 }) => {
   await seedConfig(request, { items: [dns], settings: { background: { ...WALLPAPER } } });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => localStorage.setItem('sy-style', 'clear'));
   await page.goto('/');
   await expect(page.locator('body.ready')).toHaveCount(1);
-  const light = (await page.locator('html').getAttribute('data-theme')) === 'light';
-  const rgb = light ? '255, 255, 255' : '28, 28, 30';
+  await expect(page.locator('html')).toHaveAttribute('data-clear', '');
   await expect
-    .poll(() => cardState(page))
-    .toEqual({ card: `rgba(${rgb}, 0.85)`, glass: true, page: 'rgba(0, 0, 0, 0)' });
+    .poll(async () => {
+      const state = await cardState(page);
+      const alpha = Number(state.card.match(/rgba\([^)]*, ([\d.]+)\)/)?.[1] ?? 1);
+      return { seeThrough: alpha > 0 && alpha < 1, glass: state.glass, page: state.page };
+    })
+    .toEqual({ seeThrough: true, glass: true, page: 'rgba(0, 0, 0, 0)' });
 
   await page.evaluate(() => localStorage.setItem('sy-transparency', 'reduce'));
   await page.reload();
   await expect(page.locator('body.ready')).toHaveCount(1);
-  await expect.poll(() => cardState(page)).toEqual({ card: `rgb(${rgb})`, glass: false, page: `rgb(${rgb})` });
+  await expect.poll(() => cardState(page)).toEqual({ card: 'rgb(28, 28, 30)', glass: false, page: 'rgb(28, 28, 30)' });
 });
 
 test('a folder panel keeps its fill until the GPU draws its glass', async ({ page, request }) => {
@@ -123,18 +128,10 @@ test('a folder panel keeps its fill until the GPU draws its glass', async ({ pag
     .toEqual(gpu ? { drawn: true, clear: true } : { drawn: false, clear: false });
 });
 
-test('a dark widget on the light dashboard keeps its glass card', async ({ page, request }) => {
-  const backup = {
-    id: 'backup',
-    type: 'widget',
-    widgetType: 'backup',
-    label: 'Backup',
-    widgetSize: 'small',
-    widgetConfig: {},
-  };
-  await seedConfig(request, { items: [backup], settings: { background: { ...WALLPAPER } } });
+test('a Clear card on a light system keeps its glass whichever text tone it picks', async ({ page, request }) => {
+  await seedConfig(request, { items: [dns], settings: { background: { ...WALLPAPER } } });
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.addInitScript(() => localStorage.setItem('sy-theme', 'light'));
+  await page.addInitScript(() => localStorage.setItem('sy-style', 'clear'));
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   /* A frame whose scheme differs from its page gets an opaque backdrop. */
@@ -142,15 +139,15 @@ test('a dark widget on the light dashboard keeps its glass card', async ({ page,
     .poll(async () => {
       const state = await cardState(page);
       const outer = await page
-        .locator('.widget[data-card="translucent"] iframe, .mob-widget-card[data-card="translucent"] iframe')
+        .locator(CLEARS)
         .first()
         .evaluate(el => getComputedStyle(el).colorScheme);
-      const inner = await page
-        .frameLocator('.widget[data-card="translucent"] iframe, .mob-widget-card[data-card="translucent"] iframe')
+      const { inner, theme } = await page
+        .frameLocator(CLEARS)
         .first()
         .locator('html')
-        .evaluate(html => getComputedStyle(html).colorScheme);
-      return { glass: state.glass, outer, inner };
+        .evaluate(html => ({ inner: getComputedStyle(html).colorScheme, theme: html.dataset.theme }));
+      return { glass: state.glass, same: outer === inner && inner === theme };
     })
-    .toEqual({ glass: true, outer: 'dark', inner: 'dark' });
+    .toEqual({ glass: true, same: true });
 });

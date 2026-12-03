@@ -1,4 +1,4 @@
-import { renderColorControl } from '/js/admin-color-control.js?v=bba42469';
+import { renderColorControl } from '/js/admin-color-control.js?v=34e6aeba';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=98a82d49';
 import {
   BLOCK,
@@ -37,9 +37,9 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=e97dd170';
+} from '/js/admin-shared.js?v=7f5f6512';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { BACKDROP } from '/js/background.js?v=10cb2770';
+import { BACKDROP } from '/js/background.js?v=de0ed34e';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import {
   ALLOWED_HOSTS_MAX,
@@ -49,10 +49,10 @@ import {
   parseHostList,
 } from '/js/host-names.js?v=98bf44d7';
 import { t } from '/js/i18n.js?v=82ba9da2';
-import { confirmText, promptModal } from '/js/modal.js?v=6d4a8bf7';
+import { confirmText, promptModal } from '/js/modal.js?v=95a6ec6a';
 import { contextWords, passwordMeter, passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
-import { setRevealed } from '/js/password-reveal.js?v=48c3c501';
-import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=e4565fcd';
+import { setRevealed } from '/js/password-reveal.js?v=331e4608';
+import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=1ed8276e';
 
 /* Mirrors the server's rule: auth cannot be switched on with no password. */
 let _passwordSet = false;
@@ -154,9 +154,10 @@ function fieldsToWrite(base, form, server) {
   return changed;
 }
 
-/** Disables `buttonId` while its section matches what was last saved. */
+/** Disables `buttonId`, if any, while its section matches what was last saved.
+    @param {string|null} buttonId @param {() => string} read */
 function trackSave(buttonId, read) {
-  const btn = /** @type {HTMLButtonElement|null} */ (el(buttonId));
+  const btn = /** @type {HTMLButtonElement|null} */ (buttonId ? el(buttonId) : null);
   const tr = createDirtyTracker(read);
   let touched = false;
   const sync = () => {
@@ -294,10 +295,6 @@ export function loadSettings(c, page) {
     updateSliderFill(brEl);
     brEl.addEventListener('input', () => updateSliderFill(brEl));
   }
-  el('bg-save').addEventListener(
-    'click',
-    busyPress(/** @type {HTMLButtonElement} */ (el('bg-save')), saveWallpaper, () => _bgTrack?.sync()),
-  );
 
   const _sv = (id, v, ph = '') => {
     const node = el(id);
@@ -387,7 +384,7 @@ export function loadSettings(c, page) {
   inp('srv-hosts')?.addEventListener('blur', () => syncHostOffer());
 
   _srvTrack = trackSave('srv-save', readServerForm);
-  _bgTrack = trackSave('bg-save', readWallpaperForm);
+  _bgTrack = watchWallpaper();
   _srvBase = { form: readGeneralFields(), server: generalServerFields(s) };
   _bgBase = { form: readBackgroundFields(), server: { background: storedBackground(s) } };
   syncAuthFromServer().then(() => _srvTrack?.reset(false));
@@ -597,13 +594,45 @@ function saveSwitch(e, key) {
     settings[key] = value;
   });
 }
+/* Do not save a pasted link. The content policy refuses it, and its copy on
+   this server replaces it. */
+const WALLPAPER_EDITORS = ['bg-col-inp', 'bg-url-inp', 'bg-apikey-inp', 'bg-color-hex'];
+const wallpaperBusy = () => {
+  const url = inp('bg-url-inp')?.value?.trim() || '';
+  return (
+    WALLPAPER_EDITORS.includes(document.activeElement?.id ?? '') ||
+    (url !== _savedWallpaperUrl && /^[a-z][a-z\d+.-]*:/i.test(url))
+  );
+};
+
+/** Saves the wallpaper each time its form differs from what was last saved.
+    A form that failed to save waits for the next change. */
+function watchWallpaper() {
+  const tr = trackSave(null, readWallpaperForm);
+  /** @type {Promise<boolean>|null} */
+  let running = null;
+  let failed = '';
+  const run = () => {
+    if (running || !tr.dirty() || wallpaperBusy() || readWallpaperForm() === failed) return;
+    const form = readWallpaperForm();
+    running = saveWallpaper().then(ok => {
+      running = null;
+      failed = ok ? '' : form;
+      if (ok) run();
+      return ok;
+    });
+  };
+  for (const type of ['change', 'click', 'focusout']) document.addEventListener(type, () => setTimeout(run));
+  return tr;
+}
+
 function saveWallpaper() {
   const sent = wallpaperFormValues();
   const form = readBackgroundFields();
   return configWrites.run(() => writeWallpaper(sent, form));
 }
 
-/** @param {string[]} sent @param {{ background: any }} form */
+/** @param {string[]} sent @param {{ background: any }} form @returns {Promise<boolean>} */
 async function writeWallpaper(sent, form) {
   try {
     const bg = form.background;
@@ -633,10 +662,11 @@ async function writeWallpaper(sent, form) {
     if (written) _page.applyBg();
     /* Not the live form. A wallpaper that lands during the save would never be written. */
     _bgTrack?.reset(true, JSON.stringify(sent.with(-1, _val('bg-apikey-inp'))));
-    confirmSaved(el('bg-save'));
+    if (written) confirmSaved(null);
+    return true;
   } catch (e) {
-    failedSave(el('bg-save'));
     toast(staleText(e) || t('toast.saveFailed', { err: errorText(e) }), 'err', errorAction(e));
+    return false;
   }
 }
 /** @param {unknown} e @returns {string} the message for a section changed elsewhere, or '' */

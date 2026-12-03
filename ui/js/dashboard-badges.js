@@ -8,7 +8,7 @@ import {
 import { describeBadgeTile, wireBadgePopover } from '/js/badge-popover.js?v=578d337c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { t } from '/js/i18n.js?v=82ba9da2';
-import { pageTheme, paletteColor } from '/js/palette.js?v=3fb8ae43';
+import { pageTheme, paletteColor } from '/js/palette.js?v=8406ec36';
 
 /** @param {import('/js/dashboard-state.js?v=51013727').DashboardState} dash */
 export function createBadges(dash) {

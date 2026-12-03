@@ -1,11 +1,11 @@
 import { restoreAction } from '/js/dashboard-logic.js?v=1098482c';
-import { overlayOpen } from '/js/dashboard-pager.js?v=b680b7a2';
+import { overlayOpen } from '/js/dashboard-pager.js?v=2bab2244';
 import { liftVeil, showApiDown } from '/js/dashboard-screens.js?v=79b0c104';
 import { repeatJittered } from '/js/jitter.js?v=087a1fcf';
-import { el } from '/js/utils.js?v=e4565fcd';
+import { el } from '/js/utils.js?v=1ed8276e';
 
 /** @param {{
-      badges: import('/js/dashboard-badges.js?v=963d90c2').Badges,
+      badges: import('/js/dashboard-badges.js?v=57993834').Badges,
       differs: (c: any) => boolean,
       rev?: () => unknown,
       version?: string | null,

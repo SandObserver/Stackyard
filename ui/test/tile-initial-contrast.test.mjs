@@ -127,7 +127,8 @@ test('the folder preview initial is measured too', () => {
   const css = read('css/dashboard.css');
   assert.doesNotMatch(css, /\.folder-mini-fb\s*\{[^}]*rgba\(255,255,255,\.85\)/, 'the translucent white ink is back');
   assert.match(css, /\.folder-mini-fb\.fb-on-light\s*\{\s*color:var\(--on-tint-dark\)/);
-  assert.match(read('js/ui.js'), /toneForColor\(plate\)/, 'the folder preview does not read its plate');
+  assert.match(read('js/ui.js'), /miniLook\(/, 'the folder preview does not read its plate');
+  assert.match(read('js/utils.js'), /toneForColor\(fill\)/, 'the tile look does not read its plate');
 });
 
 test('the tone rule is not duplicated', () => {

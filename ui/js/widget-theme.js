@@ -45,7 +45,17 @@
       const frame = window.frameElement;
       /* Read once. A widget marks its own card later, and that mark is not fixed. */
       if (fixedDark === null) fixedDark = Boolean(frame && frame.closest('[data-appearance="dark"]'));
-      const dark = fixedDark || window.parent.document.documentElement.getAttribute('data-theme') !== 'light';
+      const card = frame && frame.closest('.widget, .mob-widget-card');
+      /* A Clear mode card is glass, and the dashboard measures its text tone. */
+      const clear =
+        Boolean(card?.matches('html[data-clear] [data-clears]')) &&
+        !reduce &&
+        !media('(prefers-contrast: more)') &&
+        !media('(forced-colors: active)');
+      const tone = clear ? /** @type {HTMLElement} */ (card).dataset.tone : '';
+      const dark = tone
+        ? tone === 'light'
+        : fixedDark || window.parent.document.documentElement.getAttribute('data-theme') !== 'light';
       root.setAttribute('data-theme', dark ? 'dark' : 'light');
       root.style.colorScheme = dark ? 'dark' : 'light';
       /* Keep equal to the page's scheme. On a mismatch the browser paints an
@@ -55,13 +65,12 @@
       if (zoom) root.style.zoom = zoom;
       /* Only a translucent card is glass. Increased contrast makes every card
          see-through, and widget text there needs the solid page. */
-      const card = frame && frame.closest('.widget, .mob-widget-card');
       const fill = card?.matches('[data-card="translucent"]')
         ? (window.parent.getComputedStyle(card).backgroundColor.match(/[\d.]+/g) ?? []).map(Number)
         : [];
-      const glass = fill.length === 4 && fill[3] > 0 && fill[3] < 1 && !media('(forced-colors: active)');
+      const glass = clear || (fill.length === 4 && fill[3] > 0 && fill[3] < 1 && !media('(forced-colors: active)'));
       root.toggleAttribute('data-glass', glass);
-      const inks = GLASS_INK[fill[0] + fill[1] + fill[2] > 382 ? 'light' : 'dark'];
+      const inks = GLASS_INK[clear ? (dark ? 'dark' : 'light') : fill[0] + fill[1] + fill[2] > 382 ? 'light' : 'dark'];
       for (const [name, value] of Object.entries(inks)) {
         if (glass) root.style.setProperty(name, value);
         else root.style.removeProperty(name);

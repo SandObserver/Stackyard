@@ -89,6 +89,7 @@ export function createGlass(env) {
   /** @type {WeakMap<Element, { radius: number, w: number, h: number }>} */
   const shapes = new WeakMap();
   /** @type {GlassLook} */
+  /** @type {GlassLook} */
   let look = { bend: 0, dispersion: 0, brightness: 1, tint: [0, 0, 0, 0], frost: [0, 0, 0, 0] };
   /** @type {{ el: HTMLElement, ov: HTMLElement, look: GlassLook, radius: number, s0: number }|null} */
   let panel = null;

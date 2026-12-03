@@ -74,6 +74,9 @@ const TILE = _tables({
   light: { dark: '#1C1C1E', light: '#F2F2F7', auto: '#F2F2F7', clear: 'rgba(255,255,255,.45)' },
 });
 
+/** The fill of a tile with no colour of its own. */
+const DEFAULT_TILE = { dark: '#1C1C1E', light: '#FFFFFF' };
+
 /** @param {unknown} theme */
 const pick = theme => (theme === 'light' ? 'light' : 'dark');
 
@@ -90,7 +93,17 @@ export function tileColor(name, theme) {
   return TILE[pick(theme)][name] || paletteColor(name, theme);
 }
 
+/** @param {unknown} theme @returns {string} */
+export const defaultTileColor = theme => DEFAULT_TILE[pick(theme)];
+
 /** @param {{ documentElement?: { getAttribute(n: string): string|null } }} [doc] */
 export function pageTheme(doc = globalThis.document) {
   return doc?.documentElement?.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+}
+
+/** True when tiles are glass: the Clear display mode without Reduce Transparency.
+    @param {{ documentElement?: { hasAttribute?(n: string): boolean, getAttribute?(n: string): string|null } }} [doc] */
+export function clearTiles(doc = globalThis.document) {
+  const root = doc?.documentElement;
+  return root?.hasAttribute?.('data-clear') === true && root.getAttribute?.('data-transparency') !== 'reduce';
 }

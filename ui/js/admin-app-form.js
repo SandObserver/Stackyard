@@ -1,4 +1,4 @@
-import { renderColorControl } from '/js/admin-color-control.js?v=bba42469';
+import { renderColorControl } from '/js/admin-color-control.js?v=34e6aeba';
 import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=98a82d49';
 import {
   clearsStoredSecret,
@@ -31,7 +31,7 @@ import {
   syncRequiredLegend,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=e97dd170';
+} from '/js/admin-shared.js?v=7f5f6512';
 import { activityAuth, activityHasAuth, POLL_MAX, POLL_MIN } from '/js/admin-save-logic.js?v=7f89b57e';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BADGE_DEFAULT, MAX_LABELS } from '/js/badge-logic.js?v=7a1f7e8e';
@@ -49,9 +49,20 @@ import {
   throughServer,
 } from '/js/icons.js?v=76c29d43';
 import { DOCK_MAX, ICON_MAX_BYTES, URL_MAX } from '/js/limits.js?v=ec76ba0c';
-import { createListbox } from '/js/listbox.js?v=45b227d1';
-import { slideBlock } from '/js/modal.js?v=6d4a8bf7';
-import { clr, el, focusFirst, initial, inp as inpById, isolate, qa, qi, q as qSel, tgt } from '/js/utils.js?v=e4565fcd';
+import { createListbox } from '/js/listbox.js?v=d51c2639';
+import { slideBlock } from '/js/modal.js?v=95a6ec6a';
+import {
+  el,
+  focusFirst,
+  initial,
+  inp as inpById,
+  isolate,
+  paintSolidTile,
+  qa,
+  qi,
+  q as qSel,
+  tgt,
+} from '/js/utils.js?v=1ed8276e';
 
 export function buildFolderForm(body, item) {
   const children = folderChildren(item);
@@ -297,7 +308,7 @@ export function buildAppForm(body, item) {
 
   /* The markup carries no style attribute, so the preview is painted here. */
   const pv0 = el('ipv');
-  if (pv0) pv0.style.background = clr(state.scol);
+  if (pv0) paintSolidTile(pv0, state.scol);
   renderColorControl(el('icon-color-slot'), {
     value: state.scol || 'auto',
     idPrefix: 'icon-col',
@@ -306,7 +317,7 @@ export function buildAppForm(body, item) {
     onChange(v) {
       state.scol = v;
       const pv = el('ipv');
-      if (pv) pv.style.background = clr(state.scol);
+      if (pv) paintSolidTile(pv, state.scol);
     },
   });
   renderColorControl(el('static-color-slot'), {
@@ -949,7 +960,7 @@ function updPrev(explicit) {
   const p = el('ipv');
   if (!p) return;
   const run = ++prevRun;
-  p.style.background = clr(state.scol);
+  paintSolidTile(p, state.scol);
   if (!state.siurl) {
     setInitialGlyph(p);
     return;

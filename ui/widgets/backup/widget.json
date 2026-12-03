@@ -2,13 +2,13 @@
   "name": "backup",
   "label": "widget.label",
   "description": "widget.description",
-  "appearance": "dark",
   "glyph": "archive",
   "sizes": [
     "small",
     "medium"
   ],
-  "card": "translucent",
+  "card": "dark",
+  "clear": true,
   "views": {
     "main": {
       "src": "backup.html"

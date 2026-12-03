@@ -1,4 +1,4 @@
-import { readableInk, rgbOf, poll, fetchData, linkTo, esc, raw, setHtml, loadStrings, wt, wtCount, formatNumber, errorLine, placeholder, whileOnScreen, softwareRendering } from '/js/widget-toolbox.js?v=edb3c088';
+import { readableInk, rgbOf, poll, fetchData, linkTo, esc, raw, setHtml, loadStrings, wt, wtCount, formatNumber, errorLine, placeholder, whileOnScreen, softwareRendering } from '/js/widget-toolbox.js?v=22a1e12b';
 import { cellsOf, toGrid } from './world-map.js';
 await loadStrings();
 if(softwareRendering())document.documentElement.classList.add('soft');

@@ -1,16 +1,18 @@
 import { iconChain } from '/js/icons.js?v=76c29d43';
 import {
   widgetSrc,
+  cardClears,
   cardPreset,
   fixedAppearance,
   overlayHref,
   uniqueTitle,
   WIDGET_DESIGN,
-} from '/js/widget-types.js?v=be787ce9';
+} from '/js/widget-types.js?v=6bbfef06';
 import {
   mk,
-  clr,
   inertAllBut,
+  loadIcon,
+  miniLook,
   initial,
   isDashboardEmpty,
   renderEmptyState,
@@ -22,10 +24,10 @@ import {
   qa,
   setCentredText,
   setUserText,
-} from '/js/utils.js?v=e4565fcd';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=281fcc93';
+} from '/js/utils.js?v=1ed8276e';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=f663fab1';
 import { t, currentLang } from '/js/i18n.js?v=82ba9da2';
-import { applyFolderTones, toneForColor } from '/js/label-contrast.js?v=2c584365';
+import { applyFolderTones } from '/js/label-contrast.js?v=08320481';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=ec76ba0c';
 import {
   BASE_VW,
@@ -36,7 +38,7 @@ import {
   WIDEST_PHONE,
 } from '/js/mobile-metrics.js?v=ae661544';
 import { animate, easing, glide, isScripted, requestFrame, stopGlide } from '/js/frame-motion.js?v=82a8ea89';
-import { openFolderGlass } from '/js/dashboard-glass.js?v=fded8e74';
+import { openFolderGlass } from '/js/dashboard-glass.js?v=e313aa24';
 import {
   dotStep,
   fingerSpeed,
@@ -116,29 +118,22 @@ function css(node, props) {
 function mkMiniIcon(child, pointerEvents) {
   const bg = mk('div');
   bg.className = 'folder-mini-bg';
-  const plate = clr(child.color);
-  bg.style.background = plate;
+  const look = miniLook(child.color ?? '');
+  bg.style.background = look.fill;
   bg.dataset.color = child.color ?? '';
   if (pointerEvents === 'none') bg.style.pointerEvents = 'none';
-  if (child.iconUrl) {
-    const srcs = iconChain(child.iconUrl);
-    if (srcs.length) {
-      const img = mk('img', { alt: '', loading: 'lazy', draggable: false });
-      img.className = 'folder-mini-img';
-      if (pointerEvents === 'none') img.style.pointerEvents = 'none';
-      let step = 0;
-      img.onerror = () => {
-        step++;
-        if (step < srcs.length) img.src = srcs[step];
-        else img.style.display = 'none';
-      };
-      img.src = srcs[0];
-      bg.appendChild(img);
-      return bg;
-    }
+  if (child.iconUrl && iconChain(child.iconUrl).length) {
+    const img = mk('img', { alt: '', loading: 'lazy', draggable: false });
+    img.className = 'folder-mini-img';
+    if (pointerEvents === 'none') img.style.pointerEvents = 'none';
+    bg.appendChild(img);
+    loadIcon(img, child.iconUrl, () => {
+      img.style.display = 'none';
+    });
+    return bg;
   }
   const s = mk('span');
-  s.className = toneForColor(plate) === 'dark' ? 'folder-mini-fb fb-on-light' : 'folder-mini-fb';
+  s.className = look.ink === 'dark' ? 'folder-mini-fb fb-on-light' : 'folder-mini-fb';
   s.dir = 'ltr';
   if (pointerEvents === 'none') s.style.pointerEvents = 'none';
   s.textContent = initial(child.label);
@@ -1058,6 +1053,7 @@ export function buildMobile() {
     if (wtype) card.dataset.wtype = wtype;
     const preset = cardPreset(item, _state.widgetReg);
     if (preset) card.dataset.card = preset;
+    if (cardClears(item, _state.widgetReg)) card.dataset.clears = '';
     if (fixedAppearance(item, _state.widgetReg)) card.dataset.appearance = 'dark';
     /* Same aspect as desktop, so the widget renders identically. */
     card.style.cssText =
