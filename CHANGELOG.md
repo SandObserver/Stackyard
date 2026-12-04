@@ -53,6 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stop the weather icon's clouds and fog from drifting, which cuts an open
   dashboard's CPU and GPU use.
 
+- Reuse the wallpaper's label colours on later visits, so the dashboard loads
+  faster on slow devices.
+
 ### Fixed
 
 - Name the credentials to enter again after restoring a backup on a new install.
