@@ -12,7 +12,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 test('the README says what the image adds to its base', () => {
   assert.match(
     read('README.md'),
-    /No runtime npm dependencies\.\*\* The image adds only nginx and supervisor, from Alpine, to the official Node base\./,
+    /No runtime npm dependencies\.\*\* The image adds only nginx, from Alpine, to the official Node base\./,
   );
 });
 
@@ -21,9 +21,9 @@ test('the API declares no npm dependencies', () => {
   assert.deepEqual(pkg.dependencies || {}, {});
 });
 
-test('the image installs nginx and supervisor and no other package', () => {
+test('the image installs nginx and no other package', () => {
   const adds = [...read('Dockerfile').matchAll(/apk add\s+((?:--\S+\s+)*)([^&\\\n]+)/g)].map(m => m[2].trim());
-  assert.deepEqual(adds, ['nginx supervisor']);
+  assert.deepEqual(adds, ['nginx']);
   assert.match(read('Dockerfile'), /^FROM node:\d+-alpine@sha256:[0-9a-f]{64} AS base$/m);
   assert.match(read('Dockerfile'), /^COPY --from=base \/ \/$/m);
 });

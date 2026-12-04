@@ -16,7 +16,7 @@ playwright-report
 test-results
 templates
 scripts/**
-!scripts/exit-on-fatal.py
+!scripts/start.js
 !scripts/bump-cache-busting.js
 !scripts/bundle-pages.js
 !scripts/bundle/package.json

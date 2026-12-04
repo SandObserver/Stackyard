@@ -71,7 +71,7 @@ services:
           action: rebuild
         - path: ./docker-entrypoint-lib.sh
           action: rebuild
-        - path: ./supervisord.conf
+        - path: ./scripts/start.js
           action: rebuild
         - path: ./nginx
           action: rebuild

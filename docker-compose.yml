@@ -88,7 +88,7 @@ services:
       # - CONFIG_PATH=/data/apps.json
       # - ICONS_PATH=/icons
       # PORT does not change anything inside the container: nginx serves on
-      # LISTEN_PORT and supervisord pins the API to 3000. Set it only for a
+      # LISTEN_PORT and the API is pinned to 3000. Set it only for a
       # hosting platform that reads PORT to decide where to route, and give it
       # the LISTEN_PORT value. To reach the dashboard on a different port, change
       # the mapping under `ports:` above.

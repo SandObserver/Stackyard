@@ -4,7 +4,7 @@ The full contributor guide is at [stackyard.sandobserver.com/docs/contributing](
 
 Contributions are welcome within the constraints that keep Stackyard small and auditable. A change that breaks one of these will not be merged:
 
-- **One container**: Nginx and the Node API run together under supervisord. No extra services, no database.
+- **One container**: Nginx and the Node API run together, started by `scripts/start.js`. No extra services, no database.
 - **No runtime dependencies**: the API ships zero npm runtime packages; the frontend is vanilla HTML/CSS/JS with no framework and no build step in development. The image build joins each page's modules into one file with `scripts/bundle-pages.js`. The repository's `ui/` stays unbundled.
 - Server-side is CommonJS, the frontend is ES modules.
 
@@ -21,7 +21,7 @@ docker compose -f docker-compose.dev.yml watch
 It serves `http://127.0.0.1:8701`. A saved file reaches the container within a
 few seconds. A change under `api/src` or `ui/widgets`, or to a module the API
 shares with the frontend, restarts the container. A change to the Dockerfile,
-nginx or supervisord config rebuilds the image. Data is kept in the
+nginx config or scripts/start.js rebuilds the image. Data is kept in the
 `stackyard-dev_data` and `stackyard-dev_icons` volumes.
 
 An export whose name starts with `_` exists for the tests and is not part of
