@@ -172,7 +172,7 @@ test('only the starter reaches the runtime image', () => {
   const runtime = read('Dockerfile')
     .split(/^FROM /m)
     .slice(1)
-    .filter(stage => !/^\S+ AS assets$/m.test(stage.split('\n')[0]))
+    .filter(stage => !/^\S+ AS (stamped|bundler|assets)$/m.test(stage.split('\n')[0]))
     .join('\n');
   const copied = [...runtime.matchAll(/^COPY (?:--\S+ )*(scripts\/\S+)/gm)].map(m => m[1]);
   assert.deepEqual(copied, ['scripts/start.js']);
