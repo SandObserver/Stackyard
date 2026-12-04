@@ -1,0 +1,8 @@
+{
+  "name": "stackyard-bundle",
+  "private": true,
+  "description": "Joins each page's modules into one file when the release image is built.",
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

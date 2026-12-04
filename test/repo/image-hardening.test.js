@@ -40,7 +40,14 @@ test('nothing in the image invokes a package manager', () => {
      being deleted, and `command -v` is the removal's own check. */
   const INVOKED = /(?:^|[\s;&|(])(npm|npx|yarn|corepack)\b/;
   for (const file of ['Dockerfile', 'docker-entrypoint.sh', 'docker-entrypoint-lib.sh', 'supervisord.conf']) {
-    const src = fs.readFileSync(path.join(root, file), 'utf8');
+    let src = fs.readFileSync(path.join(root, file), 'utf8');
+    if (file === 'Dockerfile') {
+      /* The assets stage installs the bundler. Nothing from it but ui/ reaches the image. */
+      src = src
+        .split(/^(?=FROM )/m)
+        .filter(stage => !/^FROM \S+ AS assets$/m.test(stage.split('\n')[0]))
+        .join('');
+    }
     const invocations = src
       .split('\n')
       .map(l => l.replace(/#.*$/, '').replace(/command -v \w+/g, ''))

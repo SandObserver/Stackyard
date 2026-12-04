@@ -179,7 +179,13 @@ test('the rest of scripts/ is still kept out of the build context', () => {
   const exceptions = ignore.split('\n').filter(l => l.trim().startsWith('!scripts/'));
   assert.deepEqual(
     exceptions.map(l => l.trim()),
-    ['!scripts/exit-on-fatal.py', '!scripts/bump-cache-busting.js'],
+    [
+      '!scripts/exit-on-fatal.py',
+      '!scripts/bump-cache-busting.js',
+      '!scripts/bundle-pages.js',
+      '!scripts/bundle/package.json',
+      '!scripts/bundle/package-lock.json',
+    ],
   );
 });
 
