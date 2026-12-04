@@ -8,7 +8,7 @@ import { errorState as _errorState, errorCopyFor, errorGlyphFor } from '/js/widg
 import { formatNumber, numberSymbols, setNumberLanguage } from '/js/format-number.js?v=263fa390';
 
 export { esc, html, parseMarkup, raw, setHtml };
-export { toneForColor } from '/js/label-contrast.js?v=55e3cd08';
+export { toneForColor } from '/js/label-contrast.js?v=a7bd26ee';
 
 /* Escaping cannot make a CSS value safe. `red; background-image: url(...)`
    survives esc() and still parses as a second declaration. Assign the result

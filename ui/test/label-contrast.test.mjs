@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { test } from 'node:test';
 
 import {
+  addressNamesPicture,
   applyBrightness,
   cellsForRect,
   containDestRect,
@@ -10,10 +11,14 @@ import {
   coverSourceRect,
   drawPlan,
   gridFromPixels,
+  readStoredSample,
   relativeLuminance,
+  sameSample,
+  sampleKey,
   toneForLuminances,
   toneForRect,
   toneUnderLayer,
+  writeStoredSample,
 } from '../js/label-contrast.js';
 
 test('relative luminance matches the WCAG anchors', () => {
@@ -197,4 +202,80 @@ test('text under a dimming layer takes the tone that clears 4.5 at every grey', 
       assert.ok(r >= 4.5, `grey ${v} under ${gain}x+${offset}: ${tone} ink at ${r.toFixed(2)}`);
     }
   }
+});
+
+const CELLS = 32 * 18;
+const sample = () => ({
+  grid: Array.from({ length: CELLS }, (_, i) => i / CELLS),
+  colors: Array.from({ length: CELLS }, (_, i) => [i % 256, 255 - (i % 256), 128 + (i % 7) / 3]),
+});
+
+test('a stored sample comes back unchanged for its own key', () => {
+  const key = sampleKey('/icons/wallpaper/a.jpg', 1440, 900, 0.4, 'fill', '#0d1117');
+  const s = sample();
+  assert.deepEqual(readStoredSample(writeStoredSample(key, s), key), s);
+});
+
+test('a stored sample is refused when anything it was read for changes', () => {
+  const args = ['/icons/wallpaper/a.jpg', 1440, 900, 0.4, 'fill', '#0d1117'];
+  const stored = writeStoredSample(sampleKey(...args), sample());
+  for (let i = 0; i < args.length; i++) {
+    const changed = [...args];
+    changed[i] = i === 4 ? 'fit' : typeof args[i] === 'number' ? args[i] + 1 : `${args[i]}x`;
+    assert.equal(readStoredSample(stored, sampleKey(...changed)), null, `argument ${i}`);
+  }
+});
+
+test('fill and any other non-fit value share a key, fit does not', () => {
+  assert.equal(sampleKey('u', 1, 1, 1, 'fill', 'b'), sampleKey('u', 1, 1, 1, 'cover', 'b'));
+  assert.notEqual(sampleKey('u', 1, 1, 1, 'fill', 'b'), sampleKey('u', 1, 1, 1, 'fit', 'b'));
+});
+
+test('a damaged or short stored sample is refused', () => {
+  const key = sampleKey('u', 1, 1, 1, 'fill', 'b');
+  const good = sample();
+  const bad = [
+    null,
+    '',
+    'not json',
+    'null',
+    JSON.stringify({ key, grid: good.grid.slice(1), colors: good.colors }),
+    JSON.stringify({ key, grid: good.grid, colors: good.colors.slice(1) }),
+    JSON.stringify({ key, grid: good.grid.map((v, i) => (i === 3 ? 'x' : v)), colors: good.colors }),
+    JSON.stringify({ key, grid: good.grid, colors: good.colors.map((c, i) => (i === 3 ? [1, 2] : c)) }),
+    JSON.stringify({ key, grid: good.grid, colors: good.colors.map((c, i) => (i === 3 ? [1, 2, null] : c)) }),
+  ];
+  for (const stored of bad) assert.equal(readStoredSample(stored, key), null, String(stored).slice(0, 60));
+});
+
+test('sameSample compares every cell of both grids', () => {
+  const a = sample();
+  assert.ok(sameSample(a, sample()));
+  const b = sample();
+  b.grid[CELLS - 1] += 1e-9;
+  assert.ok(!sameSample(a, b));
+  const c = sample();
+  c.colors[0][2] += 1;
+  assert.ok(!sameSample(a, c));
+  assert.ok(!sameSample({ grid: null, colors: null }, a));
+});
+
+test('only uploads and Unsplash photos count as addresses that name one picture', () => {
+  const here = 'http://10.0.0.5:8080';
+  const yes = [
+    '/icons/wallpaper/wallpaper-mf3k2a1b-0a1b2c3d.jpg',
+    'http://10.0.0.5:8080/icons/wallpaper/wallpaper-mf3k2a1b-0a1b2c3d.webp',
+    'https://images.unsplash.com/photo-1?ixid=x&w=2880&h=1800&q=75',
+  ];
+  const no = [
+    '/icons/wallpaper/wallpaper.jpg',
+    '/icons/wallpaper/wallpaper-mf3k2a1b-0a1b2c3d.jpg/x',
+    '/demo-wallpaper.jpg',
+    'http://other.lan/icons/wallpaper/wallpaper-mf3k2a1b-0a1b2c3d.jpg',
+    'https://example.com/daily.jpg',
+    'http://images.unsplash.com/photo-1',
+    'not a url ::',
+  ];
+  for (const u of yes) assert.ok(addressNamesPicture(u, here), u);
+  for (const u of no) assert.ok(!addressNamesPicture(u, here), u);
 });

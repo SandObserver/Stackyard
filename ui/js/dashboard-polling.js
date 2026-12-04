@@ -1,8 +1,8 @@
 import { restoreAction } from '/js/dashboard-logic.js?v=1098482c';
-import { overlayOpen } from '/js/dashboard-pager.js?v=2819d2e0';
+import { overlayOpen } from '/js/dashboard-pager.js?v=46c2c43d';
 import { liftVeil, showApiDown } from '/js/dashboard-screens.js?v=79b0c104';
 import { repeatJittered } from '/js/jitter.js?v=087a1fcf';
-import { el } from '/js/utils.js?v=753f1a6b';
+import { el } from '/js/utils.js?v=c0f05de0';
 
 /** @param {{
       badges: import('/js/dashboard-badges.js?v=57993834').Badges,

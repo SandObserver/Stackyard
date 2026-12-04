@@ -13,9 +13,9 @@ import {
   REQ_MARKS_CHANGED,
   reveal,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=ca657eb3';
-import { createListbox } from '/js/listbox.js?v=ec900705';
-import { renderColorControl } from '/js/admin-color-control.js?v=7c3d31dd';
+} from '/js/admin-shared.js?v=bdf24d31';
+import { createListbox } from '/js/listbox.js?v=6d9d8249';
+import { renderColorControl } from '/js/admin-color-control.js?v=63c60ba9';
 import {
   seedCarried,
   applyOptionSet,
@@ -25,11 +25,11 @@ import {
   isPlainField,
 } from '/js/admin-logic.js?v=81fd47cf';
 import { optionsErrorAdvice, TONE } from '/js/admin-error.js?v=98a82d49';
-import { qi } from '/js/utils.js?v=753f1a6b';
+import { qi } from '/js/utils.js?v=c0f05de0';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { SAVED_ROW } from '/js/saved-row.js?v=44039df6';
 import { visibleFieldFlags } from '/js/widget-types.js?v=6bbfef06';
-import { slideBlock } from '/js/modal.js?v=8192a140';
+import { slideBlock } from '/js/modal.js?v=21abd5a3';
 
 /* A counter, not randomness. Six base-36 characters collide plausibly over a
    long session, and an id that changes per run cannot be asserted on. */

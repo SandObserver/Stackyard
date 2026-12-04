@@ -172,6 +172,66 @@ export function toneForRect(grid, cols, rows, vw, vh, rect) {
   return toneForLuminances(cellsForRect(rect, vw, vh, cols, rows).map(i => grid[i]));
 }
 
+/** What a stored sample was read for. Any change to one of these needs a new reading.
+
+    @param {string} url @param {number} vw @param {number} vh @param {number} brightness
+    @param {string} fit @param {string} base @returns {string} */
+export function sampleKey(url, vw, vh, brightness, fit, base) {
+  return JSON.stringify([url, vw, vh, brightness, fit === 'fit' ? 'fit' : 'fill', base]);
+}
+
+/** @param {unknown} n @returns {boolean} */
+const finite = n => typeof n === 'number' && Number.isFinite(n);
+
+/** The stored sample for `key`, or null. Tones index the grids by cell, so a
+    short or damaged entry is refused rather than read.
+
+    @param {string|null} stored @param {string} key @param {number} [cells]
+    @returns {{ grid: number[], colors: [number, number, number][] }|null} */
+export function readStoredSample(stored, key, cells = GRID_COLS * GRID_ROWS) {
+  if (typeof stored !== 'string' || !stored) return null;
+  let entry;
+  try {
+    entry = JSON.parse(stored);
+  } catch {
+    return null;
+  }
+  if (!entry || entry.key !== key) return null;
+  const { grid, colors } = entry;
+  if (!Array.isArray(grid) || grid.length !== cells || !grid.every(finite)) return null;
+  if (!Array.isArray(colors) || colors.length !== cells) return null;
+  if (!colors.every(c => Array.isArray(c) && c.length === 3 && c.every(finite))) return null;
+  return { grid, colors };
+}
+
+/** @param {string} key @param {{ grid: number[], colors: [number, number, number][] }} sample
+    @returns {string} */
+export function writeStoredSample(key, sample) {
+  return JSON.stringify({ key, grid: sample.grid, colors: sample.colors });
+}
+
+/** True when a new picture always gets a new address: an uploaded wallpaper on
+    this server, or an Unsplash photo. Anything else can change in place.
+
+    @param {string} url @param {string} origin this page's origin @returns {boolean} */
+export function addressNamesPicture(url, origin) {
+  let u;
+  try {
+    u = new URL(url, origin);
+  } catch {
+    return false;
+  }
+  if (u.origin === origin) return /^\/icons\/wallpaper\/wallpaper-[0-9a-z]+-[0-9a-f]{8}\.[a-z]+$/.test(u.pathname);
+  return u.origin === 'https://images.unsplash.com';
+}
+
+/** @param {{ grid: number[]|null, colors?: [number, number, number][]|null }} a
+    @param {{ grid: number[], colors: [number, number, number][] }} b @returns {boolean} */
+export function sameSample(a, b) {
+  if (!a.grid || !a.colors || a.grid.length !== b.grid.length || a.colors.length !== b.colors.length) return false;
+  return a.grid.every((v, i) => v === b.grid[i]) && a.colors.every((c, i) => c.every((v, j) => v === b.colors[i][j]));
+}
+
 /* ── The DOM half ─────────────────────────────────────────────────────────── */
 
 const GRID_COLS = 32;
