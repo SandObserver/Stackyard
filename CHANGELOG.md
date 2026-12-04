@@ -144,6 +144,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Close an open list when another list opens.
 
+- Labels keep readable contrast when the wallpaper fails to load after a
+  previous visit.
+
 ## [1.25.0] - 2026-11-28
 
 ### Added
