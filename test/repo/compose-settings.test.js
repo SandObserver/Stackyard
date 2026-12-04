@@ -10,7 +10,6 @@ const compose = read('docker-compose.yml');
 
 /* Variables the code reads that an operator is not meant to set. */
 const INTERNAL = {
-  SUPERVISOR_FATAL_MARKER: 'internal handoff between the supervisord listener and the entrypoint',
   WIDGETS_PATH:
     'moves only the API widget folder; nginx keeps serving /widgets/ from the image, so it is for tests and running the API without Docker',
 };
@@ -75,7 +74,7 @@ test('the Compose hardening is in place', () => {
   assert.doesNotMatch(compose, /^\s*cap_add:/m, 'the image runs as node and needs no capability');
   assert.ok(!/^\s*user:/m.test(compose), 'the Compose file sets a user; the image default is node');
   assert.match(read('Dockerfile'), /^USER node$/m);
-  assert.match(read('docker-entrypoint-lib.sh'), /user=node/, 'started as root, the API should run as node');
+  assert.match(read('scripts/start.js'), /process\.setuid\('node'\)/, 'started as root, the API should run as node');
 });
 
 test('the Compose example has a read-only root with a tmpfs for run-time files', () => {

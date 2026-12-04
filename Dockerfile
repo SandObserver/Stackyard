@@ -52,7 +52,7 @@ LABEL org.opencontainers.image.title="Stackyard" \
 ARG APP_VERSION=dev
 RUN echo "packages upgraded for ${APP_VERSION}" && \
     apk upgrade --no-cache && \
-    apk add --no-cache nginx supervisor && \
+    apk add --no-cache nginx && \
     rm -f /etc/nginx/conf.d/default.conf /etc/nginx/http.d/default.conf && \
     sed -i 's/^worker_processes auto;$/worker_processes 1;/' /etc/nginx/nginx.conf && \
     grep -qx 'worker_processes 1;' /etc/nginx/nginx.conf && \
@@ -73,17 +73,7 @@ RUN echo "packages upgraded for ${APP_VERSION}" && \
     # Users mount volumes here. Owned by node so the API can write config and
     # icons without running as root.
     mkdir -p /data /icons && \
-    chown -R node:node /data /icons && \
-    # Delete setuptools in the layer that installs it. In a later layer the
-    # files stay in this one.
-    rm -rf /usr/lib/python3*/site-packages/setuptools \
-           /usr/lib/python3*/site-packages/setuptools-*.dist-info \
-           /usr/lib/python3*/site-packages/_distutils_hack \
-           /usr/lib/python3*/site-packages/distutils-precedence.pth && \
-    if python3 -c 'import setuptools' 2>/dev/null; then \
-      echo 'setuptools survived removal'; exit 1; \
-    fi && \
-    supervisord --version
+    chown -R node:node /data /icons
 
 # Alpine nginx reads from http.d/
 COPY nginx/dashboard.conf /etc/nginx/http.d/dashboard.conf
@@ -104,14 +94,8 @@ COPY ui/js/password-policy.js /app/ui/js/password-policy.js
 COPY ui/js/service-link.js /app/ui/js/service-link.js
 COPY ui/js/saved-row.js /app/ui/js/saved-row.js
 COPY ui/js/settings-schema.js /app/ui/js/settings-schema.js
-COPY scripts/exit-on-fatal.py /app/scripts/exit-on-fatal.py
+COPY scripts/start.js /app/scripts/start.js
 COPY LICENSE NOTICE /usr/share/licenses/stackyard/
-# Fails the build if python3 is no longer present. Without it the event listener
-# cannot start and no failure is reported.
-RUN /usr/bin/python3 -c "import ast,sys; ast.parse(open('/app/scripts/exit-on-fatal.py').read())"
-
-COPY supervisord.conf /etc/supervisor/conf.d/stackyard.conf
-
 WORKDIR /app/api
 
 # Late, so a version-only rebuild does not bust earlier layers.
@@ -140,7 +124,7 @@ RUN chmod +x /docker-entrypoint.sh && \
 USER node
 
 ENTRYPOINT ["/docker-entrypoint.sh"]
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/stackyard.conf"]
+CMD ["node", "/app/scripts/start.js"]
 
 FROM runtime AS dev
 USER root

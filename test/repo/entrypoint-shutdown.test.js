@@ -1,9 +1,9 @@
-/* `docker stop` sends SIGTERM to the entrypoint, which forwards it to
-   supervisord. The entrypoint must outlive supervisord's shutdown: once PID 1
+/* `docker stop` sends SIGTERM to the entrypoint, which forwards it to the
+   starter. The entrypoint must outlive the starter's shutdown: once PID 1
    exits, the kernel kills every process left in the container.
 
-   Runs the real entrypoint with a stand-in nginx and a stand-in supervisord
-   that takes a moment to shut down. */
+   Runs the real entrypoint with a stand-in nginx and a stand-in starter that
+   takes a moment to shut down. */
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -47,7 +47,7 @@ for (const sig of ['SIGINT', 'SIGTERM']) {
 /* @returns {Promise<{ code: number|null, stopped: boolean, stderr: string }>}
    `stopped` is whether the stand-in had finished its shutdown when the
    entrypoint exited. */
-async function run({ child, signals = ['SIGTERM'], marker = false }) {
+async function run({ child, signals = ['SIGTERM'] }) {
   const dir = tmpDir('entrypoint-stop');
   const binDir = path.join(dir, 'bin');
   fs.mkdirSync(binDir);
@@ -61,7 +61,6 @@ async function run({ child, signals = ['SIGTERM'], marker = false }) {
       PATH: `${binDir}:${process.env.PATH}`,
       SY_STARTED: started,
       SY_DONE: done,
-      SY_FATAL: marker ? '1' : '',
     },
     stdio: ['ignore', 'ignore', 'pipe'],
     detached: true,
@@ -94,18 +93,17 @@ async function run({ child, signals = ['SIGTERM'], marker = false }) {
   }
 }
 
-/* Shuts down over 300 ms after SIGTERM, then exits 0 as supervisord does. The
-   marker goes where the entrypoint told supervisord to put it. */
+/* Shuts down over 300 ms after SIGTERM, then exits 0 as the starter does. */
 const SLOW_STOP = [
-  'trap \'sleep 0.3; [ -n "$SY_FATAL" ] && echo api > "$SUPERVISOR_FATAL_MARKER"; touch "$SY_DONE"; exit 0\' TERM',
+  'trap \'sleep 0.3; touch "$SY_DONE"; exit 0\' TERM',
   'touch "$SY_STARTED"',
   'while :; do sleep 0.05; done',
 ].join('\n');
 
-test('docker stop waits for supervisord to finish shutting down', async () => {
+test('docker stop waits for the starter to finish shutting down', async () => {
   const r = await run({ child: SLOW_STOP });
-  assert.ok(r.stopped, 'the entrypoint exited while supervisord was still shutting down');
-  assert.equal(r.code, 0, 'a clean stop must exit with supervisord status');
+  assert.ok(r.stopped, 'the entrypoint exited while the starter was still shutting down');
+  assert.equal(r.code, 0, "a clean stop must exit with the starter's status");
 });
 
 test('Ctrl-C in the foreground waits the same way', async () => {
@@ -120,14 +118,12 @@ test('a second signal during shutdown still waits', async () => {
   assert.equal(r.code, 0);
 });
 
-test('a program that could not be started still fails the container after a stop', async () => {
-  const r = await run({ child: SLOW_STOP, marker: true });
-  assert.ok(r.stopped);
-  assert.equal(r.code, 1);
-  assert.match(r.stderr, /api could not be started/);
-});
-
-test('supervisord exiting on its own passes its status through', async () => {
+test('the starter exiting on its own passes its status through', async () => {
   const r = await run({ child: 'touch "$SY_STARTED"; sleep 0.1; exit 3', signals: [] });
   assert.equal(r.code, 3);
+});
+
+test('a program that could not be started fails the container', async () => {
+  const r = await run({ child: 'touch "$SY_STARTED"; sleep 0.1; exit 1', signals: [] });
+  assert.equal(r.code, 1);
 });

@@ -161,8 +161,8 @@ test('the Dockerfile puts the shared rule where the server can require it', () =
      in both. If either line changes without the other, the API cannot start. */
   assert.match(dockerfile, /^COPY api\/ \/app\/api\/$/m);
   assert.match(dockerfile, /^COPY ui\/js\/link-url\.js \/app\/ui\/js\/link-url\.js$/m);
-  const supervisord = fs.readFileSync(path.join(__dirname, '../../supervisord.conf'), 'utf8');
-  assert.match(supervisord, /command=node \/app\/api\/src\/server\.js/);
+  const starter = fs.readFileSync(path.join(__dirname, '../../scripts/start.js'), 'utf8');
+  assert.match(starter, /const API = '\/app\/api\/src\/server\.js';/);
 });
 
 test('sanitizeItemLinks blanks an unsafe link and leaves the rest alone', () => {

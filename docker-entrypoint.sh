@@ -1,6 +1,6 @@
 #!/bin/sh
-# Renders the nginx and supervisord runtime config, then hands off to supervisord.
-# nginx/dashboard.conf, nginx.conf and supervisord.conf name these paths.
+# Renders the nginx runtime config, then starts nginx and the API with scripts/start.js.
+# nginx/dashboard.conf and nginx.conf name these paths.
 set -eu
 
 . /usr/local/lib/stackyard/entrypoint.sh

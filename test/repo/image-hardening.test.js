@@ -39,7 +39,7 @@ test('nothing in the image invokes a package manager', () => {
   /* An invocation is the name used as a command. A preceding slash marks a path
      being deleted, and `command -v` is the removal's own check. */
   const INVOKED = /(?:^|[\s;&|(])(npm|npx|yarn|corepack)\b/;
-  for (const file of ['Dockerfile', 'docker-entrypoint.sh', 'docker-entrypoint-lib.sh', 'supervisord.conf']) {
+  for (const file of ['Dockerfile', 'docker-entrypoint.sh', 'docker-entrypoint-lib.sh', 'scripts/start.js']) {
     let src = fs.readFileSync(path.join(root, file), 'utf8');
     if (file === 'Dockerfile') {
       /* The assets stage installs the bundler. Nothing from it but ui/ reaches the image. */
@@ -67,21 +67,12 @@ test('the API still declares no runtime dependencies', () => {
   );
 });
 
-/* setuptools arrives as an apk dependency of supervisor. The deletion has to
-   share the RUN that installs it, or the files stay in that layer. */
-test('the Dockerfile deletes setuptools', () => {
-  for (const target of [
-    '/usr/lib/python3*/site-packages/setuptools',
-    '/usr/lib/python3*/site-packages/setuptools-*.dist-info',
-    '/usr/lib/python3*/site-packages/_distutils_hack',
-    '/usr/lib/python3*/site-packages/distutils-precedence.pth',
-  ]) {
-    assert.ok(dockerfile.includes(target), `${target} is no longer removed`);
-  }
+test('the image carries no Python', () => {
+  assert.doesNotMatch(dockerfile, /python/i);
 });
 
 /* One RUN, continuations and all. Matching a single line breaks the moment the
-   step gains one, which is how a Dockerfile edit fails a test about setuptools. */
+   step gains one. */
 function runBlockContaining(needle) {
   const lines = dockerfile.split('\n');
   for (let i = 0; i < lines.length; i++) {
@@ -99,22 +90,6 @@ function runBlockContaining(needle) {
   }
   return null;
 }
-
-test('setuptools is removed in the layer that installs supervisor', () => {
-  const run = [runBlockContaining('apk upgrade --no-cache')];
-  assert.ok(run[0], 'the apk install step has been restructured');
-  assert.match(
-    run[0],
-    /rm -rf \/usr\/lib\/python3\*\/site-packages\/setuptools/,
-    'the deletion moved out of the install layer, so the files survive in it',
-  );
-});
-
-test('the build proves the removal and that supervisord survives it', () => {
-  assert.match(dockerfile, /if python3 -c 'import setuptools' 2>\/dev\/null; then/);
-  assert.match(dockerfile, /setuptools survived removal/);
-  assert.match(dockerfile, /supervisord --version/);
-});
 
 /* The base image is pinned by digest, so nothing else pulls a security update
    into the image. */

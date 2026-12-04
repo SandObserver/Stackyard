@@ -1,11 +1,10 @@
 /* The image starts as root or as any other UID, including one with no passwd
    entry. Started as root it switches nginx workers and the API to their own
    accounts. Started as any other UID it cannot switch, so it must not try:
-   supervisord refuses to start with user= set, and nginx cannot write under
-   /var/lib/nginx.
+   nginx cannot write under /var/lib/nginx.
 
    id, chown and nginx are stood in for here. What is being tested is what the
-   entrypoint renders and refuses for each account, not nginx or supervisord. */
+   entrypoint renders and refuses for each account, not nginx or the starter. */
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -21,7 +20,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
 /* floor: null for Docker's 0, 'absent' for a kernel without the file, or the
    file's content. env and paths may be functions of the test's folders.
-   @returns {{ status: number, started: boolean, stderr: string, runtime: string, tmpdir: string, file: (name: string) => string }} */
+   @returns {{ status: number, started: boolean, stderr: string, runtime: string, file: (name: string) => string }} */
 function run({ uid = 0, env = {}, floor = null, inet6 = null, paths: extraPaths = {}, setup = () => {} } = {}) {
   const dir = tmpDir('entrypoint-any-user');
   const binDir = path.join(dir, 'bin');
@@ -43,7 +42,7 @@ function run({ uid = 0, env = {}, floor = null, inet6 = null, paths: extraPaths 
   stub('chown', 'exit 0');
   stub('su', 'while [ "$1" != -c ]; do shift; done\nshift\nsh -c "$@"');
   const started = path.join(dir, 'started');
-  const handoff = stub('handoff', 'printf %s "$TMPDIR" > "$SY_STARTED"');
+  const handoff = stub('handoff', 'touch "$SY_STARTED"');
 
   const paths = { runtime, ...(typeof extraPaths === 'function' ? extraPaths({ dir, runtime }) : extraPaths) };
   if (inet6) paths.inet6 = inet6;
@@ -66,7 +65,6 @@ function run({ uid = 0, env = {}, floor = null, inet6 = null, paths: extraPaths 
     stderr: r.stderr,
     dir,
     runtime,
-    tmpdir: fs.existsSync(started) ? fs.readFileSync(started, 'utf8') : '',
     file: name => fs.readFileSync(path.join(runtime, name), 'utf8'),
   };
 }
@@ -411,20 +409,16 @@ test('root is not held to the floor', () => {
 
 /* ── account switches ─────────────────────────────────────────────────────── */
 
-test('started as root, nginx workers and the API get their own accounts', () => {
+test('started as root, nginx workers get their own account', () => {
   const r = run({ uid: 0 });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.file('nginx-user.conf'), /^user nginx;$/m);
-  const sup = r.file('supervisord-user.conf');
-  assert.match(sup, /^\[supervisord\]\nuser=root$/m);
-  assert.match(sup, /^\[program:api\]\nuser=node$/m);
 });
 
 test('started as another UID, no account switch is written', () => {
   const r = run({ uid: 2000 });
   assert.equal(r.status, 0, r.stderr);
   assert.doesNotMatch(r.file('nginx-user.conf'), /^\s*user /m);
-  assert.doesNotMatch(r.file('supervisord-user.conf'), /user=/);
 });
 
 /* ── the runtime folder ───────────────────────────────────────────────────── */
@@ -471,16 +465,6 @@ test('started as another UID, an unwritable runtime folder stops the container w
   assert.match(r.stderr, /UID 2000 cannot write .*mount a tmpfs on .*\/run/);
 });
 
-/* /tmp is writable by every account in the container. Root must not create or
-   delete a name there that the API's account could have planted first. */
-test('supervisord gets the runtime folder as its temporary folder, for every UID', () => {
-  for (const uid of [0, 2000]) {
-    const r = run({ uid, env: { TMPDIR: '/nonexistent/tmp' } });
-    assert.equal(r.status, 0, `uid ${uid}: ${r.stderr}`);
-    assert.equal(r.tmpdir, r.runtime, `uid ${uid}`);
-  }
-});
-
 test('the entrypoint never touches /tmp', () => {
   const code = read('docker-entrypoint-lib.sh')
     .split('\n')
@@ -492,14 +476,7 @@ test('the entrypoint never touches /tmp', () => {
 /* A redirect that fails on a { } group does not end the script under set -e.
    nginx would then start on a stale or missing file. */
 test('a generated file that cannot be written stops the container', () => {
-  for (const name of [
-    'realip.conf',
-    'listen.conf',
-    'icons-alias.conf',
-    'icons-root.conf',
-    'nginx-user.conf',
-    'supervisord-user.conf',
-  ]) {
+  for (const name of ['realip.conf', 'listen.conf', 'icons-alias.conf', 'icons-root.conf', 'nginx-user.conf']) {
     const r = run({ uid: 2000, setup: ({ runtime }) => fs.mkdirSync(path.join(runtime, name)) });
     assert.equal(r.status, 1, name);
     assert.ok(!r.started, name);
@@ -513,17 +490,7 @@ test('no path the entrypoint writes or deletes can be moved by the environment',
   const decoy = tmpDir('entrypoint-any-user-decoy');
   fs.writeFileSync(path.join(decoy, 'apps.json'), 'keep\n');
   const env = {};
-  for (const name of [
-    'RUNTIME_DIR',
-    'DATA_DIR',
-    'ICONS_DIR',
-    'REALIP_CONF',
-    'LISTEN_CONF',
-    'NGINX_USER_CONF',
-    'SUPERVISOR_USER_CONF',
-    'SUPERVISOR_FATAL_MARKER',
-    'MARKER',
-  ]) {
+  for (const name of ['RUNTIME_DIR', 'DATA_DIR', 'ICONS_DIR', 'REALIP_CONF', 'LISTEN_CONF', 'NGINX_USER_CONF']) {
     env[name] = decoy;
   }
   const r = run({ uid: 0, env });
@@ -577,13 +544,6 @@ test('the runtime folder is the one the image creates for every UID', () => {
   assert.match(read('Dockerfile'), /mkdir -p \/run\/stackyard && chmod 1777 \/run\/stackyard/);
 });
 
-/* The API's account cannot write the runtime folder on the root path. It gets
-   the default temporary folder back. */
-test("the API does not inherit supervisord's temporary folder", () => {
-  const api = read('supervisord.conf').split('[program:api]')[1].split('\n[')[0];
-  assert.match(api, /^environment=.*TMPDIR="\/tmp"/m);
-});
-
 test('nginx reads the files the entrypoint writes', () => {
   const dashboard = read('nginx/dashboard.conf');
   assert.ok(dashboard.includes(`include ${defaultPath('LISTEN_CONF')};`));
@@ -602,28 +562,17 @@ test('the image build writes a stand-in for every generated nginx include', () =
   for (const file of includes) assert.ok(build.includes(`> ${file} &&`), `${file} has no stand-in before nginx -t`);
 });
 
-test('supervisord reads the file the entrypoint writes, and sets no user itself', () => {
-  const supervisord = read('supervisord.conf');
-  assert.match(supervisord, new RegExp(`^\\[include\\]\\nfiles=${defaultPath('SUPERVISOR_USER_CONF')}$`, 'm'));
-  assert.doesNotMatch(supervisord, /^user=/m);
-});
-
-/* Every path nginx and supervisord write at start must be under the runtime
-   folder. The Alpine defaults are writable by root or nginx only. */
-test('nothing nginx or supervisord writes is outside the runtime folder', () => {
+/* Every path nginx writes at start must be under the runtime folder. The
+   Alpine defaults are writable by root or nginx only. */
+test('nothing nginx writes is outside the runtime folder', () => {
   const dashboard = read('nginx/dashboard.conf');
   for (const kind of ['client_body', 'proxy', 'fastcgi', 'uwsgi', 'scgi']) {
     assert.match(dashboard, new RegExp(`^${kind}_temp_path\\s+/run/stackyard/nginx/${kind};$`, 'm'), kind);
-  }
-  const supervisord = read('supervisord.conf');
-  for (const key of ['logfile', 'pidfile']) {
-    assert.match(supervisord, new RegExp(`^${key}=/run/stackyard/`, 'm'), key);
   }
   const dockerfile = read('Dockerfile');
   assert.match(dockerfile, /error_log stderr warn;/);
   assert.match(dockerfile, /pid \/run\/stackyard\/nginx\.pid;/);
   assert.match(dockerfile, /access_log off;/);
-  assert.match(read('supervisord.conf'), /^command=\/usr\/sbin\/nginx -e stderr /m);
 });
 
 /* A health check on a fixed port marks a container with LISTEN_PORT set as

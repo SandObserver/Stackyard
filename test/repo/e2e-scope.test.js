@@ -118,7 +118,7 @@ test('the filter decides each kind of change as intended', () => {
     [['scripts/a-new-script.js'], true],
     [['.github/workflows/e2e.yml'], true],
     [['scripts/bump-cache-busting.js'], true],
-    [['scripts/exit-on-fatal.py'], true],
+    [['scripts/start.js'], true],
   ];
   for (const [files, expected] of cases) assert.equal(runsFor(files), expected, files.join(', '));
 });
