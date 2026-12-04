@@ -5,23 +5,30 @@ import {
   parseWallpaperUrl,
   rememberBackground,
   resolveBackground,
-} from '/js/background.js?v=2554fcb9';
-import { glassWallpaper } from '/js/dashboard-glass.js?v=3b6c6e6a';
+} from '/js/background.js?v=bf84ba7c';
+import { glassWallpaper } from '/js/dashboard-glass.js?v=f966f50e';
 import {
+  addressNamesPicture,
   applyLabelTones,
   averageColor,
   loadSamplingImage,
+  readStoredSample,
+  sameSample,
   sampleImage,
+  sampleKey,
   solidColors,
   solidGrid,
   toneForColor,
-} from '/js/label-contrast.js?v=55e3cd08';
+  writeStoredSample,
+} from '/js/label-contrast.js?v=a7bd26ee';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { creditPlacement, showPhotoCredit } from '/js/photo-credit.js?v=e6e79571';
-import { el, titleWhenTruncated } from '/js/utils.js?v=753f1a6b';
+import { el, storeGet, storeSet, titleWhenTruncated } from '/js/utils.js?v=c0f05de0';
 import { saveBootHint } from '/js/wallpaper-cache.js?v=a5e4abc0';
 
 const CREDIT_EDGE = 20;
+const SAMPLE_STORE = 'sy-label-sample';
+const RECHECK_MS = 3000;
 
 const themeTone = () => (pageTheme() === 'light' ? 'dark' : 'light');
 
@@ -77,24 +84,42 @@ export function createWallpaper(dash) {
   window.addEventListener('sy:glass', retone);
 
   async function sampleWallpaper(url, brightness, fit, call) {
+    const stored = readStoredSample(
+      storeGet(SAMPLE_STORE),
+      sampleKey(url, window.innerWidth, window.innerHeight, brightness, fit, BACKDROP),
+    );
+    if (stored) {
+      bgTone = { ...stored, tone: themeTone() };
+      retone();
+    }
     const sameOrigin = parseWallpaperUrl(url)?.origin === location.origin;
     const img = await (sameOrigin ? decoded(url) : loadSamplingImage(url));
     if (call !== _bgCall) return;
-    _bgSample = img ? { img, brightness, fit } : null;
-    resampleBg();
-    if (img) saveBootHint({ color: averageColor(img, brightness) });
+    _bgSample = img ? { img, url, brightness, fit } : null;
+    if (!stored) {
+      resampleBg();
+      if (img) saveBootHint({ color: averageColor(img, brightness) });
+      return;
+    }
+    if (addressNamesPicture(url, location.origin)) return;
+    /* Keep the recheck. This address can serve a new picture, and the stored
+       tones would then stay wrong. */
+    setTimeout(() => {
+      if (call === _bgCall) resampleBg(true);
+    }, RECHECK_MS);
   }
 
-  function resampleBg() {
+  function resampleBg(recheck = false) {
     if (!_bgSample) return retone();
-    const sample = sampleImage(
-      _bgSample.img,
-      window.innerWidth,
-      window.innerHeight,
-      _bgSample.brightness,
-      _bgSample.fit,
-      BACKDROP,
-    );
+    const { img, url, brightness, fit } = _bgSample;
+    const vw = window.innerWidth,
+      vh = window.innerHeight;
+    const sample = sampleImage(img, vw, vh, brightness, fit, BACKDROP);
+    if (sample) {
+      if (recheck && sameSample(bgTone, sample)) return;
+      storeSet(SAMPLE_STORE, writeStoredSample(sampleKey(url, vw, vh, brightness, fit, BACKDROP), sample));
+      if (recheck) saveBootHint({ color: averageColor(img, brightness) });
+    }
     bgTone = { grid: sample?.grid ?? null, colors: sample?.colors ?? null, tone: themeTone() };
     retone();
   }
