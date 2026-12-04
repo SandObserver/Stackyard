@@ -50,6 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Load the dashboard's scripts in parallel, so it appears sooner on slow
   devices.
 
+- Stop the weather icon's clouds and fog from drifting, which cuts an open
+  dashboard's CPU and GPU use.
+
 ### Fixed
 
 - Name the credentials to enter again after restoring a backup on a new install.
