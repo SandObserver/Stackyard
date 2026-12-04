@@ -56,6 +56,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reuse the wallpaper's label colours on later visits, so the dashboard loads
   faster on slow devices.
 
+- Send each page's code as one file, so the dashboard, Settings and widgets load
+  faster on slow devices.
+
 ### Fixed
 
 - Name the credentials to enter again after restoring a backup on a new install.
