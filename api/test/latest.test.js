@@ -125,3 +125,44 @@ test('an outcome carries the time it settled, and a stored one keeps it', async 
   const stored = await latestWithTime('k', () => new Promise(() => {}), { holdMs: 0, keepMs: OPTS.keepMs });
   assert.deepEqual(stored, { ok: true, value: 'old', at: 1_000_000 });
 });
+
+test('a success younger than freshMs is returned without a refresh', async () => {
+  let runs = 0;
+  const refresh = async () => ++runs;
+  const opts = { ...OPTS, freshMs: 50 };
+  await latest('k', refresh, opts);
+  assert.deepEqual(await latest('k', refresh, opts), { ok: true, value: 1 });
+  await wait(60);
+  assert.deepEqual(await latest('k', refresh, opts), { ok: true, value: 2 });
+});
+
+test('a failure is refreshed at once even with freshMs', async () => {
+  let runs = 0;
+  const refresh = async () => {
+    if (++runs === 1) throw new Error('down');
+    return runs;
+  };
+  const opts = { ...OPTS, freshMs: 60_000 };
+  await latest('k', refresh, opts);
+  assert.deepEqual(await latest('k', refresh, opts), { ok: true, value: 2 });
+});
+
+test('a clock that steps back makes the stored success stale, with or without freshMs', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10_000_000 });
+  for (const freshMs of [0, 60_000]) {
+    reset();
+    let runs = 0;
+    const opts = { ...OPTS, freshMs };
+    await latest('k', async () => ++runs, opts);
+    t.mock.timers.setTime(10_000_000 - 3_600_000);
+    assert.deepEqual(await latest('k', async () => ++runs, opts), { ok: true, value: 2 }, `freshMs ${freshMs}`);
+    t.mock.timers.setTime(10_000_000);
+  }
+});
+
+test('a clock that steps back drops a stored outcome nobody can refresh in time', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10_000_000 });
+  await latest('k', async () => 'old', OPTS);
+  t.mock.timers.setTime(10_000_000 - 3_600_000);
+  assert.equal(await latest('k', () => new Promise(() => {}), { holdMs: 0, keepMs: OPTS.keepMs }), null);
+});

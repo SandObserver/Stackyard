@@ -1,14 +1,22 @@
 /* One refresh per key runs at a time. A caller waits for it only until it is
    holdMs old. After that it gets the last settled outcome, or null when there
-   is none younger than keepMs. */
+   is none younger than keepMs. A successful outcome younger than freshMs is
+   returned without a refresh. */
 
 /** @typedef {{ ok: true, value: any, at: number } | { ok: false, error: unknown, at: number }} Outcome */
 
 /** @type {Map<string, { started: number, at: number, keepMs: number, outcome: Outcome | null, pending: Promise<Outcome> | null, group: string | null }>} */
 const _entries = new Map();
 
+/* A negative age means the clock stepped back. Count it as expired, or the
+   stored outcome is served without a refresh until the clock catches up. */
+function younger(now, at, ms) {
+  const age = now - at;
+  return age >= 0 && age < ms;
+}
+
 function prune(now) {
-  for (const [key, e] of _entries) if (!e.pending && now - e.at >= e.keepMs) _entries.delete(key);
+  for (const [key, e] of _entries) if (!e.pending && !younger(now, e.at, e.keepMs)) _entries.delete(key);
 }
 
 /* Drops the oldest settled entries of a group until at most max remain. A
@@ -36,9 +44,9 @@ function within(ms, pending) {
 }
 
 /** @param {string} key @param {() => any} refresh
-    @param {{ holdMs: number, keepMs: number, group?: string, maxPerGroup?: number }} opts
+    @param {{ holdMs: number, keepMs: number, freshMs?: number, group?: string, maxPerGroup?: number }} opts
     @returns {Promise<Outcome | null>} */
-async function latest(key, refresh, { holdMs, keepMs, group, maxPerGroup }) {
+async function latest(key, refresh, { holdMs, keepMs, freshMs = 0, group, maxPerGroup }) {
   const now = Date.now();
   prune(now);
   let e = _entries.get(key);
@@ -49,6 +57,7 @@ async function latest(key, refresh, { holdMs, keepMs, group, maxPerGroup }) {
   }
   e.keepMs = keepMs;
   const entry = e;
+  if (!entry.pending && entry.outcome?.ok && younger(now, entry.at, freshMs)) return entry.outcome;
   if (!entry.pending) {
     entry.started = now;
     entry.pending = (async () => refresh())()
@@ -66,7 +75,7 @@ async function latest(key, refresh, { holdMs, keepMs, group, maxPerGroup }) {
   if (created && group != null && maxPerGroup) cap(group, maxPerGroup);
   const fresh = await within(entry.started + holdMs - now, entry.pending);
   if (fresh) return fresh;
-  return entry.outcome && Date.now() - entry.at < keepMs ? entry.outcome : null;
+  return entry.outcome && younger(Date.now(), entry.at, keepMs) ? entry.outcome : null;
 }
 
 function reset() {
