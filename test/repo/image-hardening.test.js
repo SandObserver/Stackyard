@@ -42,10 +42,10 @@ test('nothing in the image invokes a package manager', () => {
   for (const file of ['Dockerfile', 'docker-entrypoint.sh', 'docker-entrypoint-lib.sh', 'scripts/start.js']) {
     let src = fs.readFileSync(path.join(root, file), 'utf8');
     if (file === 'Dockerfile') {
-      /* The assets stage installs the bundler. Nothing from it but ui/ reaches the image. */
+      /* The bundler stage installs esbuild. Nothing from the build stages but ui/ reaches the image. */
       src = src
         .split(/^(?=FROM )/m)
-        .filter(stage => !/^FROM \S+ AS assets$/m.test(stage.split('\n')[0]))
+        .filter(stage => !/^FROM \S+ AS (stamped|bundler|assets)$/m.test(stage.split('\n')[0]))
         .join('');
     }
     const invocations = src
@@ -129,7 +129,7 @@ test('the API cannot rewrite its own code', () => {
   const runtime = dockerfile
     .split(/^FROM /m)
     .slice(1)
-    .filter(stage => !/^\S+ AS assets$/m.test(stage.split('\n')[0]))
+    .filter(stage => !/^\S+ AS (stamped|bundler|assets)$/m.test(stage.split('\n')[0]))
     .join('\n');
   const copies = runtime.split('\n').filter(l => /^COPY .*\/app\//.test(l));
   assert.ok(copies.length > 0);

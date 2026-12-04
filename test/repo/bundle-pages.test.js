@@ -45,11 +45,25 @@ test('a page without preloads gets none', () => {
   assert.equal(trimPreloads(html, '/js/admin.js', new Set(['/js/admin.js']), '?v=1'), html);
 });
 
-test('the image runs the bundler after the stamps, on its own copy of ui', () => {
-  const dockerfile = fs.readFileSync(path.join(__dirname, '..', '..', 'Dockerfile'), 'utf8');
-  const stage = dockerfile.slice(0, dockerfile.indexOf(' AS base'));
-  assert.match(stage, /node scripts\/bump-cache-busting\.js --release && \\\n\s+node scripts\/bundle-pages\.js ui\n/);
-  assert.match(stage, /npm ci --prefix scripts\/bundle --ignore-scripts/);
+const dockerfile = fs.readFileSync(path.join(__dirname, '..', '..', 'Dockerfile'), 'utf8');
+const stage = name =>
+  dockerfile.split(/^FROM /m).find(st => new RegExp(` AS ${name}\n`).test(st.split('\n')[0] + '\n')) ?? '';
+
+test('the image bundles a stamped copy of ui and stamps the bundles again', () => {
+  assert.match(stage('stamped'), /^RUN node scripts\/bump-cache-busting\.js --release$/m);
+  assert.doesNotMatch(stage('stamped'), /bundle-pages/);
+  assert.match(stage('bundler'), /npm ci --prefix scripts\/bundle --ignore-scripts/);
+  assert.match(stage('assets'), /^stamped AS assets$/m);
+  assert.match(
+    stage('assets'),
+    /node scripts\/bundle-pages\.js ui && \\\n\s+node scripts\/bump-cache-busting\.js --release\n/,
+  );
+  assert.match(dockerfile, /^COPY --from=assets \/src\/ui\/ \/usr\/share\/nginx\/html\/$/m);
+});
+
+/* Compose watch syncs single source files. Over a bundle they never load. */
+test('the dev image serves the unbundled pages', () => {
+  assert.match(stage('dev'), /^COPY --from=stamped \/src\/ui\/ \/usr\/share\/nginx\/html\/$/m);
 });
 
 test('the bundler refuses a ui folder inside a git checkout', () => {
