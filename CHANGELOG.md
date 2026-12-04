@@ -62,6 +62,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Run nginx and the API with a small built-in starter instead of supervisord,
   which makes the image 45 MB smaller and uses less memory.
 
+- Open dashboards share one round of app status checks instead of each checking
+  every app.
+
 ### Fixed
 
 - Name the credentials to enter again after restoring a backup on a new install.
