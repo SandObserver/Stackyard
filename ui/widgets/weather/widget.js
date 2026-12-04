@@ -1,4 +1,4 @@
-import { poll, fetchData, getConfig, reducedMotion, rollText, linkTo, loadStrings, wt, formatNumber, errorState, setCardAppearance, placeholder, sinceLabel, readingTime, whileOnScreen, fitText, html, raw, setHtml } from '/js/widget-toolbox.js?v=96ea0970';
+import { poll, fetchData, getConfig, rollText, linkTo, loadStrings, wt, formatNumber, errorState, setCardAppearance, placeholder, sinceLabel, readingTime, whileOnScreen, fitText, html, raw, setHtml } from '/js/widget-toolbox.js?v=96ea0970';
 import { ensureSprite } from '/js/icon-set.js?v=6f7482eb';
 await loadStrings();
 document.getElementById('widget').setAttribute('aria-label', wt('widget.label', 'Weather'));
@@ -46,7 +46,7 @@ function cloud(day,x,y,W,back,glow=''){
     ?(day?[['#FFFFFF',.5],['#8E8E93',.15]]:[['#8E8E93',.35]])
     :back?(day?[['#FFFFFF',.6],['#8E8E93',.16]]:[['#FFFFFF',.85]])
     :undefined;
-  return glass(day,cloudPath(x,y,W),{cls:`wx-cloud ${back?'wx-back':'wx-front'}`,layers,glow});
+  return glass(day,cloudPath(x,y,W),{cls:'wx-cloud',layers,glow});
 }
 const over=(day,orbAt,x,y,W)=>orb(day,...orbAt)+cloud(day,x,y,W,false,`<g filter="url(#wx-blur)">${orb(day,...orbAt)}</g>`);
 const PC=[8,-3,84],BASE=f(PC[1]+.702*PC[2]),SKY=[78,27,31],LANE=[30,64];
@@ -80,24 +80,24 @@ function snow(day){
 function storm(day){
   const z=`M4 ${f(BASE-6)}L-6 ${f(BASE+10)}L4 ${f(BASE+11)}L-8 ${f(BASE+30)}`;
   const bolt=`</svg><div class="wx-pos wx-flip" data-lo="40" data-hi="58" style="transform:translateX(50%)"><div class="wx-bolt">${LAYER}<path class="wx-draw" pathLength="1" d="${z}" fill="none" stroke="#FFD600" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>${LAYER}`;
-  return bolt+cloud(day,...PC)+`</svg><div class="wx-flash wx-front">${LAYER}<path d="${cloudPath(...PC)}" fill="#FFFFFF"/></svg></div>${LAYER}`;
+  return bolt+cloud(day,...PC)+`</svg><div class="wx-flash">${LAYER}<path d="${cloudPath(...PC)}" fill="#FFFFFF"/></svg></div>${LAYER}`;
 }
 const BANDS=[[10,14,80,.5],[0,28,96,.75],[14,42,84,.9],[2,56,90,.65],[18,68,66,.4]];
 function haze(colours,op,bands=BANDS){
   const grad=c=>`<linearGradient id="wx-fog${c.slice(1)}"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".3" stop-color="${c}"/><stop offset=".7" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`;
   return `<defs>${colours.map(grad).join('')}<filter id="wx-haze" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>`
-    +`<g filter="url(#wx-haze)" opacity="${op}">${bands.map(([x,y,w,o],i)=>`<rect class="wx-mist" x="${x}" y="${y}" width="${w}" height="9" rx="4.5" fill="url(#wx-fog${colours[i%colours.length].slice(1)})" fill-opacity="${o}"/>`).join('')}</g>`;
+    +`<g filter="url(#wx-haze)" opacity="${op}">${bands.map(([x,y,w,o],i)=>`<rect x="${x}" y="${y}" width="${w}" height="9" rx="4.5" fill="url(#wx-fog${colours[i%colours.length].slice(1)})" fill-opacity="${o}"/>`).join('')}</g>`;
 }
 const grey=day=>day?'#8E8E93':'#FFFFFF';
 function gust(day,x,y,w,i,h){
   const r=h/2,d=`M${x+w-r} ${y-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+r}L${x} ${y+.5}A.5 .5 0 0 1 ${x} ${y-.5}z`;
   const len=w-r-4,seg=f(len*.24),clip=`inset(${f(y-2)}% ${f(100-(x+8+len-3))}% ${f(100-(y+2))}% ${x+8}%)`;
-  return `</svg><div class="wx-gust wx-mist">${LAYER}${glass(day,d,{rim:1})}</svg><div style="clip-path:${clip}"><div class="wx-flow" style="--d:${f(-(len+seg))}%;animation-duration:${f(1.3+i*.3)}s;animation-delay:-${f(i*.5)}s">${LAYER}<path d="M${f(x+w-r+seg)} ${y}h${-seg}" stroke="#FFFFFF" stroke-opacity="${day?.95:.85}" stroke-width="1.6" stroke-linecap="round"/></svg></div></div></div>${LAYER}`;
+  return `</svg><div class="wx-gust">${LAYER}${glass(day,d,{rim:1})}</svg><div style="clip-path:${clip}"><div class="wx-flow" style="--d:${f(-(len+seg))}%;animation-duration:${f(1.3+i*.3)}s;animation-delay:-${f(i*.5)}s">${LAYER}<path d="M${f(x+w-r+seg)} ${y}h${-seg}" stroke="#FFFFFF" stroke-opacity="${day?.95:.85}" stroke-width="1.6" stroke-linecap="round"/></svg></div></div></div>${LAYER}`;
 }
 const FUNNEL=[[50,13,38],[54,25,27],[54,37,18],[51,49,11],[47,61,6.5],[45,71,3.5]];
 function tornado(day){
   const c=grey(day);
-  return `<g class="wx-mist">${FUNNEL.map(([cx,cy,rx])=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${f(rx*.28)}" fill="none" stroke="${c}" stroke-opacity="${day?.35:.25}" stroke-width="3.2"/>`).join('')}`
+  return `<g>${FUNNEL.map(([cx,cy,rx])=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${f(rx*.28)}" fill="none" stroke="${c}" stroke-opacity="${day?.35:.25}" stroke-width="3.2"/>`).join('')}`
     +FUNNEL.map(([cx,cy,rx],i)=>{const ry=f(rx*.28);return `<path class="wx-spin" pathLength="100" d="M${f(cx-rx)} ${cy}a${rx} ${ry} 0 1 0 ${f(2*rx)} 0a${rx} ${ry} 0 1 0 ${f(-2*rx)} 0" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" style="animation-duration:${f(1.1+i*.12)}s"/>`;}).join('')+'</g>';
 }
 const BLUR='<defs><filter id="wx-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter><filter id="wx-soft"><feGaussianBlur stdDeviation="1"/></filter></defs>';
@@ -254,7 +254,6 @@ function render(d){
     iconKey=nextIcon;
     setHtml(icoEl,raw((LAYER+buildIcon(m.cond,day)+'</svg>').replaceAll(LAYER+'</svg>','')));
     icoEl.classList.toggle('fit',FIT.has(m.cond));
-    if(ambientTimer)ambient();
   }
   condEl.textContent=m.label;
   fitText(condEl,11);
@@ -299,24 +298,7 @@ function describe() {
 }
 setInterval(() => { if (document.hidden) return; describe(); }, 60000);
 
-const bounce=(t,period)=>{const x=(t/period)%2;return x<1?x:2-x;};
-/* An HTML box the size of the icon needs %, an svg part needs px, for one unit of the artwork. */
-const drift=(e,units)=>{e.style.transform=`translateX(${units.toFixed(2)}${e.tagName==='DIV'?'%':'px'})`;};
-let ambientTimer=0,onScreen=true;
-function ambient(){
-  const t=performance.now()/1000;
-  for(const e of icoEl.querySelectorAll('.wx-front'))drift(e,bounce(t,18)*5-2.5);
-  for(const e of icoEl.querySelectorAll('.wx-back'))drift(e,2.5-bounce(t,26)*5);
-  icoEl.querySelectorAll('.wx-mist').forEach((e,i)=>drift(e,bounce(t+2*i,8+3*i)*6-3));
-}
-function runAmbient(){
-  clearInterval(ambientTimer);
-  ambientTimer=0;
-  if(reducedMotion()){for(const e of icoEl.querySelectorAll('.wx-front,.wx-back,.wx-mist'))e.removeAttribute('style');return;}
-  if(onScreen){ambient();ambientTimer=setInterval(ambient,500);}
-}
-whileOnScreen(icoEl,v=>{onScreen=v;icoEl.classList.toggle('off',!v);runAmbient();});
-reducedMotion(runAmbient);
+whileOnScreen(icoEl,v=>icoEl.classList.toggle('off',!v));
 icoEl.addEventListener('animationiteration',e=>{
   const p=e.target.parentNode;
   if(!p.classList.contains('wx-pos'))return;
