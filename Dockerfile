@@ -1,12 +1,16 @@
 # Both stages are pinned by digest. Change both together.
-# This stage stamps the asset URLs. Assets are served immutable for a year, so an
+# This stage stamps the asset URLs and joins each page's modules into one file.
+# Assets are served immutable for a year, so an
 # unstamped tree keeps serving the old file after an upgrade.
 FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS assets
 WORKDIR /src
+COPY scripts/bundle/package.json scripts/bundle/package-lock.json ./scripts/bundle/
+RUN npm ci --prefix scripts/bundle --ignore-scripts --no-audit --no-fund
 COPY ui/ ./ui/
 COPY nginx/ ./nginx/
-COPY scripts/bump-cache-busting.js ./scripts/bump-cache-busting.js
-RUN node scripts/bump-cache-busting.js --release
+COPY scripts/bump-cache-busting.js scripts/bundle-pages.js ./scripts/
+RUN node scripts/bump-cache-busting.js --release && \
+    node scripts/bundle-pages.js ui
 
 FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS base
 

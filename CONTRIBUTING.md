@@ -5,7 +5,7 @@ The full contributor guide is at [stackyard.sandobserver.com/docs/contributing](
 Contributions are welcome within the constraints that keep Stackyard small and auditable. A change that breaks one of these will not be merged:
 
 - **One container**: Nginx and the Node API run together under supervisord. No extra services, no database.
-- **No runtime dependencies**: the API ships zero npm runtime packages; the frontend is vanilla HTML/CSS/JS with no framework and no build step.
+- **No runtime dependencies**: the API ships zero npm runtime packages; the frontend is vanilla HTML/CSS/JS with no framework and no build step in development. The image build joins each page's modules into one file with `scripts/bundle-pages.js`. The repository's `ui/` stays unbundled.
 - Server-side is CommonJS, the frontend is ES modules.
 
 If a feature seems to need a dependency or a build step, open an issue first.

@@ -524,7 +524,7 @@ test('the image stamps assets and widget manifests itself', () => {
   const dockerfile = fs.readFileSync(path.join(__dirname, '../../Dockerfile'), 'utf8');
   assert.match(
     dockerfile,
-    /RUN node scripts\/bump-cache-busting\.js --release\n/,
+    /RUN node scripts\/bump-cache-busting\.js --release( &&|\n)/,
     'without --release no widget page is stamped',
   );
   assert.match(
