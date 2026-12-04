@@ -103,14 +103,11 @@ test('a snowflake turns around its own centre', () => {
 test('css motion stops for reduced motion and while the card is off screen', () => {
   assert.match(page, /@media\(prefers-reduced-motion:reduce\)\{\.ico \*\{animation:none\}/);
   assert.match(page, /\.ico\.off \*\{animation-play-state:paused\}/);
-  assert.match(
-    page,
-    /whileOnScreen\(icoEl,\s*v\s*=>\s*\{onScreen=v;icoEl\.classList\.toggle\('off',!v\);runAmbient\(\);\}\)/,
-  );
+  assert.match(page, /whileOnScreen\(icoEl,\s*v\s*=>\s*icoEl\.classList\.toggle\('off',!v\)\)/);
 });
 
 test('nothing blurred is moved by a frame-rate css animation', () => {
-  for (const cls of ['wx-front', 'wx-back', 'wx-mist', 'wx-orb', 'wx-cloud'])
+  for (const cls of ['wx-orb', 'wx-cloud'])
     assert.doesNotMatch(page, new RegExp(`\\.${cls}[^{]*\\{[^}]*animation`), `.${cls} has a css animation`);
   for (const cond of CONDITIONS)
     for (const day of [true, false])
@@ -118,45 +115,9 @@ test('nothing blurred is moved by a frame-rate css animation', () => {
         assert.doesNotMatch(part, /filter=/, `${cond}: falling parts carry a filter`);
 });
 
-const ambientSource = /const bounce=[\s\S]*?\nreducedMotion\(runAmbient\);/.exec(page)?.[0];
-
-function ambientHarness(reduced) {
-  const styled = [];
-  const el = { style: {}, removeAttribute: n => styled.push(n) };
-  const icoEl = { querySelectorAll: () => [el] };
-  const timers = [];
-  const env = {
-    reducedMotion: () => reduced,
-    setInterval: (fn, ms) => timers.push(ms),
-    clearInterval: () => {},
-    performance: { now: () => 1000 },
-  };
-  const run = new Function(
-    'icoEl',
-    'reducedMotion',
-    'setInterval',
-    'clearInterval',
-    'performance',
-    `${ambientSource.replace(/\nwhileOnScreen[^\n]*/, '')}; return v => { onScreen = v; runAmbient(); };`,
-  )(icoEl, env.reducedMotion, env.setInterval, env.clearInterval, env.performance);
-  return { run, timers, el, styled };
-}
-
-test('slow motion runs on a timer only while the card is on screen', () => {
-  assert.ok(ambientSource, 'the ambient motion block is gone');
-  const h = ambientHarness(false);
-  h.run(false);
-  assert.deepEqual(h.timers, []);
-  h.run(true);
-  assert.deepEqual(h.timers, [500]);
-  assert.match(h.el.style.transform, /^translateX\(-?[\d.]+px\)$/);
-});
-
-test('slow motion stays still for reduced motion', () => {
-  const h = ambientHarness(true);
-  h.run(true);
-  assert.deepEqual(h.timers, []);
-  assert.ok(h.styled.includes('style'), 'moved parts are put back');
+test('no timer moves the artwork', () => {
+  const intervals = [...page.matchAll(/setInterval\([\s\S]*?,\s*(\d+)\);/g)].map(m => m[1]);
+  assert.deepEqual(intervals, ['60000']);
 });
 
 test('every falling part starts inside its lane', () => {
@@ -216,20 +177,10 @@ test('a falling part restarts at a new spot inside its lane', () => {
 test('squall streaks move as HTML boxes in artwork units', () => {
   for (const day of [true, false]) {
     const svg = buildIcon('squall', day);
-    assert.equal(svg.match(/<div class="wx-gust wx-mist">/g).length, 3);
+    assert.equal(svg.match(/<div class="wx-gust">/g).length, 3);
     assert.match(svg, /<div class="wx-flow" style="--d:-[\d.]+%;/);
     assert.doesNotMatch(svg, /<path class="wx-flow"/);
   }
-});
-
-test('ambient drift uses the unit of the part it moves', () => {
-  const drift = new Function(`${/const drift=.*/.exec(page)[0]}; return drift;`)();
-  const box = { tagName: 'DIV', style: {} };
-  const part = { tagName: 'g', style: {} };
-  drift(box, 1.5);
-  drift(part, 1.5);
-  assert.equal(box.style.transform, 'translateX(1.50%)');
-  assert.equal(part.style.transform, 'translateX(1.50px)');
 });
 
 test('the lightning flash is hidden at rest', () => {
@@ -238,7 +189,7 @@ test('the lightning flash is hidden at rest', () => {
 });
 
 test('the lightning flash drifts with the cloud it lights', () => {
-  for (const day of [true, false]) assert.match(buildIcon('thunder', day), /<div class="wx-flash wx-front">/);
+  for (const day of [true, false]) assert.match(buildIcon('thunder', day), /<div class="wx-flash">/);
 });
 
 test('a faint far layer keeps its opacity off the animated element', () => {
