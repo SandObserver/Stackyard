@@ -4,6 +4,7 @@ const { KIND } = require('../api-error');
 const failureLog = require('../failure-log');
 const LIMITS = require('../poll-limits');
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
 const path = require('node:path');
 const { loadConfig, configFileIsMount, CONFIG_PATH, ICONS_PATH } = require('../config');
 const {
@@ -29,6 +30,10 @@ const { errorBody } = require('../api-error');
 const SOCKET_PROXY_URL_DEFAULT = process.env.SOCKET_PROXY_URL || '';
 const CONTAINERS_KEEP_MS = 2 * 60 * 1000;
 const LABELS_MAX_BYTES = 16 * 1024 * 1024;
+/* Every open dashboard gets the same result for this long. Keep it under the
+   dashboard's 30 s health poll, or a tab shows a result older than one poll. */
+const HEALTH_FRESH_MS = 10_000;
+const HEALTH_HOLD_MS = 60_000;
 
 /** @param {any} item */
 function guestOf(item) {
@@ -310,6 +315,22 @@ on('GET', '/api/health', async (req, res) => {
   }
   const cfg = loadConfig();
   if (cfg.settings?.server?.healthChecks === false) return json(res, 200, {});
+  const fp = createHash('sha256')
+    .update(JSON.stringify([cfg.items, cfg.settings?.server, SOCKET_PROXY_URL_DEFAULT]))
+    .digest('hex');
+  const o = await latest(`health:${fp}`, () => checkAll(cfg), {
+    holdMs: HEALTH_HOLD_MS,
+    keepMs: HEALTH_FRESH_MS,
+    freshMs: HEALTH_FRESH_MS,
+    group: 'health',
+    maxPerGroup: 1,
+  });
+  if (o?.ok) return json(res, 200, o.value);
+  json(res, 500, errorBody(o?.error));
+});
+
+/** @param {any} cfg */
+async function checkAll(cfg) {
   const socketUrl = socketProxyUrl(cfg);
   /* Without a proxy address every container lookup misses, which would report
      every container-backed app as unhealthy. */
@@ -381,5 +402,5 @@ on('GET', '/api/health', async (req, res) => {
         if (cName || ping || vmid != null) result[item.id] = { unhealthy, ...detail };
       }),
   );
-  json(res, 200, result);
-});
+  return result;
+}

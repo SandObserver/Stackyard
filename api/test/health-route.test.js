@@ -2,11 +2,12 @@ const { startApp, fakeUpstream } = require('../test-support/app');
 delete process.env.SOCKET_PROXY_URL;
 const app = startApp({ label: 'health' });
 
-const { test, before } = require('node:test');
+const { test, before, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 
 const { saveConfig } = require('../src/config');
+const latest = require('../src/latest');
 
 let socketBase, targetBase;
 let containers = [];
@@ -48,6 +49,8 @@ function health() {
       .end();
   });
 }
+
+beforeEach(() => latest.reset());
 
 function configure(item, socketProxyUrl = socketBase) {
   saveConfig({
@@ -209,4 +212,33 @@ test('a socket proxy that answers with an HTTP error is named by its status', as
   assert.equal(r.state, 'unknown');
   assert.equal(r.containerCode, 'upstream.status');
   assert.equal(r.containerStatus, 503);
+});
+
+test('open dashboards share one check while it is fresh', async () => {
+  let asked = 0;
+  const { url } = await fakeUpstream((_, res) => {
+    asked++;
+    res.writeHead(200);
+    res.end();
+  });
+  configure(checks({ pingUrl: `${url}/` }), '');
+  const [a, b] = await Promise.all([health(), health()]);
+  const c = await health();
+  assert.equal(asked, 1);
+  assert.deepEqual(a, b);
+  assert.deepEqual(a, c);
+});
+
+test('a config change starts a new check at once', async () => {
+  let asked = 0;
+  const { url } = await fakeUpstream((_, res) => {
+    asked++;
+    res.writeHead(200);
+    res.end();
+  });
+  configure(checks({ pingUrl: `${url}/` }), '');
+  await health();
+  configure(checks({ pingUrl: `${url}/other` }), '');
+  assert.equal((await health()).a1.pingStatus, 200);
+  assert.equal(asked, 2);
 });
