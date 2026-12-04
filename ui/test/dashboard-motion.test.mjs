@@ -292,6 +292,33 @@ test('a newer wallpaper wins over one still decoding', async () => {
   assert.doesNotMatch(html.style.getPropertyValue('--bg-image'), /slow/);
 });
 
+test('a stored label sample is dropped when its wallpaper fails to load', async () => {
+  const { sampleKey, writeStoredSample } = await import('../js/label-contrast.js');
+  const { BACKDROP } = await import('../js/background.js');
+  const url = '/wall/broken.jpg';
+  const cells = 32 * 18;
+  const white = { grid: Array(cells).fill(1), colors: Array.from({ length: cells }, () => [255, 255, 255]) };
+  const key = sampleKey(url, window.innerWidth, window.innerHeight, 0.5, 'fill', BACKDROP);
+  dom.storage.set('sy-label-sample', writeStoredSample(key, white));
+  const dots = doc.getElementById('dots');
+  const dash = createDashboardState();
+  const wall = createWallpaper(dash);
+  dash.S = { background: { type: 'url', url, brightness: 0.5 } };
+  const applying = wall.applyBg();
+  await ticks();
+  dom.flushFrames();
+  assert.equal(dots.getAttribute('data-tone'), 'dark', 'the stored sample of a bright picture was not used');
+  const failed = new Set();
+  for (let i = 0; i < 5; i++) {
+    for (const d of decodes) if (d.src.endsWith(url) && !failed.has(d)) failed.add(d), d.reject(new Error('404'));
+    await ticks(20);
+  }
+  await applying;
+  dom.flushFrames();
+  assert.equal(dots.getAttribute('data-tone'), 'light', 'labels kept the tones of a picture that is not shown');
+  dom.storage.delete('sy-label-sample');
+});
+
 test('the theme crossfade lasts 300 ms and waits for a hidden page', async () => {
   assert.match(css, /::view-transition-old\(root\), ::view-transition-new\(root\) \{ animation-duration:\.3s/);
   doc.hidden = true;

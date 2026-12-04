@@ -88,6 +88,7 @@ export function createWallpaper(dash) {
       storeGet(SAMPLE_STORE),
       sampleKey(url, window.innerWidth, window.innerHeight, brightness, fit, BACKDROP),
     );
+    const before = bgTone;
     if (stored) {
       bgTone = { ...stored, tone: themeTone() };
       retone();
@@ -96,7 +97,8 @@ export function createWallpaper(dash) {
     const img = await (sameOrigin ? decoded(url) : loadSamplingImage(url));
     if (call !== _bgCall) return;
     _bgSample = img ? { img, url, brightness, fit } : null;
-    if (!stored) {
+    if (!img && stored) bgTone = before;
+    if (!stored || !img) {
       resampleBg();
       if (img) saveBootHint({ color: averageColor(img, brightness) });
       return;
