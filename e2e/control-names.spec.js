@@ -149,13 +149,13 @@ test('the current Settings section is marked current', async ({ page }) => {
 
 test('Settings group titles are headings', async ({ page }) => {
   await openSection(page, 'general');
-  await expect(page.locator('#sec-general').getByRole('heading', { level: 2, name: 'Sprache' })).toBeVisible();
+  await expect(page.locator('#sec-general').getByRole('heading', { level: 2, name: 'Überwachung' })).toBeVisible();
 });
 
 test('the Dock and Home Screen titles are headings in the group title style', async ({ page }) => {
   const type = loc => loc.evaluate(e => [getComputedStyle(e).fontSize, getComputedStyle(e).fontWeight]);
   await openSection(page, 'general');
-  const title = await type(page.locator('#sec-general').getByRole('heading', { level: 2, name: 'Sprache' }));
+  const title = await type(page.locator('#sec-general').getByRole('heading', { level: 2, name: 'Überwachung' }));
   await openDashboardList(page);
   for (const name of ['Dock', 'Startbildschirm']) {
     const h = page.locator('#al').getByRole('heading', { level: 2, name, exact: true });

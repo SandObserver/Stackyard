@@ -17,7 +17,7 @@
   <script src="/js/boot-hints.js?v=c37d60eb"></script>
   <script src="/js/page-zoom.js?v=01ccc9cf"></script>
   <link rel="stylesheet" href="/css/tokens.css?v=8ac052ab">
-  <link rel="stylesheet" href="/css/admin.css?v=14583fb6">
+  <link rel="stylesheet" href="/css/admin.css?v=e3bfad32">
   <link rel="stylesheet" href="/css/widget-config-form.css?v=223c09c6">
   <link rel="stylesheet" href="/css/config-recovery.css?v=e78fa39f">
 </head>
@@ -60,18 +60,13 @@
 
     <!-- General -->
     <section class="sec" id="sec-general" hidden>
+      <div id="gen-main" data-gen-view="main">
       <div class="sec-hdr">
         <a class="m-back" href="/" aria-label="Back to dashboard" data-i18n-al="nav.backToDashboard"><svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-back"/></svg></a><h1 class="sec-title" data-i18n="nav.general">General</h1>
         <div class="sec-hdr-actions">
           <button class="btn bp sm sv-btn" id="srv-save" type="button"><span class="sv-lbl" data-i18n="common.save">Save</span><svg class="sv-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="sv-c" cx="6" cy="12.5" r="1.3"/><circle class="sv-c" cx="12" cy="12.5" r="1.3"/><circle class="sv-c" cx="18" cy="12.5" r="1.3"/><path class="sv-k" pathLength="1" d="M6 12.5L10.5 17L18.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L7.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L16.5 17"/><path class="sv-x" pathLength="1" d="M12 12.5L16.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L7.5 17"/></svg></button>
         </div>
       </div>
-      <div class="grp">
-        <div class="row ie-row" id="ie-ip"><span class="rl" data-i18n="general.hostIp">Host IP</span><span class="rv is-ph" id="ie-ip-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button" aria-describedby="host-ip-tip"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
-      </div>
-      <p class="grp-tip" id="host-ip-tip" data-i18n="general.hostIpTip">Lets badges fetch from your server's own address. Without it, those requests are blocked.</p>
-
-      <h2 class="grp-hdr" data-i18n="common.language">Language</h2>
       <div class="grp">
         <div class="row">
           <span class="rl" data-i18n="common.language">Language</span>
@@ -82,37 +77,21 @@
 
       <h2 class="grp-hdr" data-i18n="general.monitoring">Monitoring</h2>
       <div class="grp">
-        <div class="row">
-          <span class="rl" data-i18n="general.loggingLevel">Logging Level</span>
-          <div id="log-level-slot"></div>
-          <input type="hidden" id="log-level" value="info">
-        </div>
-      </div>
-      <p class="grp-tip" data-i18n="general.loggingTip">Warnings logs warnings and errors. Errors logs errors only. Security events are always logged.</p>
-      <p class="grp-tip" id="log-level-env" hidden data-i18n="general.loggingFromEnv">LOG_LEVEL is set for the container, so this setting has no effect.</p>
-      <div class="grp">
         <div class="row"><span class="rl" id="rl-srv-hc-en" data-i18n="general.healthChecks">Health Checks</span><label class="tog"><input type="checkbox" role="switch" id="srv-hc-en" aria-labelledby="rl-srv-hc-en"><div class="tr"></div></label></div>
         <div class="row-wrap reveal" id="srv-hc-rows"><div class="reveal-in">
-        <div class="row" id="srv-hide-healthy-row"><span class="rl" id="rl-srv-hide-healthy" data-i18n="general.hideHealthy">Hide Healthy Badge</span><label class="tog"><input type="checkbox" role="switch" id="srv-hide-healthy" aria-labelledby="rl-srv-hide-healthy"><div class="tr"></div></label></div>
+        <div class="row" id="srv-show-healthy-row"><span class="rl" id="rl-srv-show-healthy" data-i18n="general.showHealthy">Show Healthy Badge</span><label class="tog"><input type="checkbox" role="switch" id="srv-show-healthy" aria-labelledby="rl-srv-show-healthy"><div class="tr"></div></label></div>
         </div></div>
       </div>
-      <div class="reveal" id="hc-off-wrap"><div class="reveal-in">
-      <p class="grp-tip" id="hc-off-hint" data-i18n="general.healthChecksTip">Shows a badge on apps whose container, address or Proxmox guest is down.</p>
-      </div></div>
-      <div class="reveal" id="hc-sources-wrap"><div class="reveal-in">
+      <p class="grp-tip" id="hc-tip" data-i18n="general.healthChecksTip">Shows a badge on apps whose container, address or Proxmox guest is down.</p>
+
+      <h2 class="grp-hdr" data-i18n="general.connections">Connections</h2>
       <div class="grp">
-        <div class="row ie-row" id="ie-socket"><span class="rl" data-i18n="general.socketUrl">Docker Socket URL</span><span class="rv is-ph" id="ie-socket-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button" aria-describedby="socket-hint"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
+        <div class="row ie-row" id="ie-ip"><span class="rl" data-i18n="general.hostIp">Host IP</span><span class="rv is-ph" id="ie-ip-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button" aria-describedby="host-ip-tip"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
+        <button class="row row-link row-go" type="button" data-gen-open="docker" aria-describedby="conn-tip"><span class="rl" data-i18n="general.dockerSocket">Docker Socket</span><span class="rv is-ph" id="go-docker-v" data-i18n="common.notSet">Not set</span><svg class="ract-chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true" focusable="false"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="row row-link row-go" type="button" data-gen-open="proxmox" aria-describedby="conn-tip"><span class="rl" data-i18n="app.proxmox">Proxmox</span><span class="rv is-ph" id="go-proxmox-v" data-i18n="common.notSet">Not set</span><svg class="ract-chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true" focusable="false"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      <p class="grp-tip" id="socket-hint" data-i18n-html="general.socketTip">Use the URL of a <strong>socket proxy</strong> container, never the Docker socket itself. A name such as <code>http://socket-proxy:2375</code> works only when this container and the proxy share a Docker network; an IP address works only when the proxy publishes its port beyond the host's own loopback.</p>
-      <div class="grp">
-        <div class="row ie-row" id="ie-pve-url"><span class="rl" data-i18n="general.proxmoxUrl">Proxmox Address</span><span class="rv is-ph" id="ie-pve-url-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
-        <div class="row ie-row" id="ie-pve-token"><span class="rl" data-i18n="general.proxmoxTokenId">Token ID</span><span class="rv is-ph" id="ie-pve-token-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button" aria-describedby="pve-hint"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
-        <div class="row ie-row" id="ie-pve-secret"><span class="rl" data-i18n="general.proxmoxSecret">Secret</span><span class="rv is-ph" id="ie-pve-secret-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
-        <div class="row"><span class="rl" id="rl-srv-pve-tls" data-i18n="app.allowSelfSigned">Allow Self-Signed Certificate</span><label class="tog"><input type="checkbox" role="switch" id="srv-pve-tls" aria-labelledby="rl-srv-pve-tls"><div class="tr"></div></label></div>
-        <div class="row"><span class="rl" data-i18n="general.proxmoxConnection">Connection</span><span id="pve-status" class="row-status end" role="status" data-i18n="general.proxmoxNotTested">Not tested</span><button type="button" class="row-btn" id="pve-test" data-i18n="app.test">Test</button></div>
-      </div>
-      <p class="grp-tip" id="pve-hint" data-i18n="general.proxmoxTip">For Proxmox checks. Use an API token with the PVEAuditor role.</p>
-      </div></div>
+      <p class="grp-tip" id="host-ip-tip" data-i18n="general.hostIpTip">Lets badges fetch from your server's own address. Without it, those requests are blocked.</p>
+      <p class="grp-tip" id="conn-tip" data-i18n="general.connectionsTip">Docker Socket and Proxmox let health checks see your containers and guests. Import from Docker Labels also uses Docker Socket.</p>
 
       <h2 class="grp-hdr" data-i18n="general.security">Security</h2>
       <form class="grp" id="sec-pw-form" method="post" novalidate>
@@ -140,9 +119,48 @@
         <div class="row"><span class="rl" id="rl-imp-docker" data-i18n="general.importDocker">Import from Docker Labels</span><div class="row-btns"><button class="btn bg sm" id="btn-imp-docker" type="button" aria-labelledby="rl-imp-docker" data-i18n="common.import">Import</button></div></div>
       </div>
       <p class="grp-tip" data-i18n="general.importForeignTip">Reads gethomepage and Dashy YAML files, and gethomepage labels on your containers through the Docker Socket URL. Links and folders are added to your dashboard; widgets from the other dashboard become plain links.</p>
+      <h2 class="grp-hdr" data-i18n="general.diagnostics">Diagnostics</h2>
+      <div class="grp">
+        <div class="row">
+          <span class="rl" data-i18n="general.loggingLevel">Logging Level</span>
+          <div id="log-level-slot"></div>
+          <input type="hidden" id="log-level" value="info">
+        </div>
+      </div>
+      <p class="grp-tip" data-i18n="general.loggingTip">Warnings logs warnings and errors. Errors logs errors only. Security events are always logged.</p>
+      <p class="grp-tip" id="log-level-env" hidden data-i18n="general.loggingFromEnv">LOG_LEVEL is set for the container, so this setting has no effect.</p>
       <div class="signout-row"><button class="btn bd-btn d-none" id="sec-logout" type="button" data-i18n="general.signOut">Sign out</button></div>
-    </section>
+      </div>
 
+      <div id="gen-docker" data-gen-view="docker" class="d-none">
+      <div class="sec-hdr">
+        <button class="ev-back" type="button" data-gen-back aria-label="Back to General" data-i18n-al="general.backToGeneral"><svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-back"/></svg><span data-i18n="nav.general">General</span></button>
+        <h1 class="sec-title" tabindex="-1" data-i18n="general.dockerSocket">Docker Socket</h1>
+        <div class="sec-hdr-actions"></div>
+      </div>
+      <div class="grp">
+        <div class="row ie-row" id="ie-socket"><span class="rl" data-i18n="general.socketUrl">Docker Socket URL</span><span class="rv is-ph" id="ie-socket-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button" aria-describedby="socket-hint"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
+        <div class="row"><span class="rl" data-i18n="general.proxmoxConnection">Connection</span><span id="docker-status" class="row-status end" role="status" data-i18n="general.proxmoxNotTested">Not tested</span><button type="button" class="row-btn" id="docker-test" data-i18n="app.test">Test</button></div>
+      </div>
+      <p class="grp-tip" id="socket-hint" data-i18n-html="general.socketTip">Use the URL of a <strong>socket proxy</strong> container, never the Docker socket itself. A name such as <code>http://socket-proxy:2375</code> works only when this container and the proxy share a Docker network; an IP address works only when the proxy publishes its port beyond the host's own loopback.</p>
+      </div>
+
+      <div id="gen-proxmox" data-gen-view="proxmox" class="d-none">
+      <div class="sec-hdr">
+        <button class="ev-back" type="button" data-gen-back aria-label="Back to General" data-i18n-al="general.backToGeneral"><svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-back"/></svg><span data-i18n="nav.general">General</span></button>
+        <h1 class="sec-title" tabindex="-1" data-i18n="app.proxmox">Proxmox</h1>
+        <div class="sec-hdr-actions"></div>
+      </div>
+      <div class="grp">
+        <div class="row ie-row" id="ie-pve-url"><span class="rl" data-i18n="general.proxmoxUrl">Proxmox Address</span><span class="rv is-ph" id="ie-pve-url-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
+        <div class="row ie-row" id="ie-pve-token"><span class="rl" data-i18n="general.proxmoxTokenId">Token ID</span><span class="rv is-ph" id="ie-pve-token-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button" aria-describedby="pve-hint"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
+        <div class="row ie-row" id="ie-pve-secret"><span class="rl" data-i18n="general.proxmoxSecret">Secret</span><span class="rv is-ph" id="ie-pve-secret-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
+        <div class="row"><span class="rl" id="rl-srv-pve-tls" data-i18n="app.allowSelfSigned">Allow Self-Signed Certificate</span><label class="tog"><input type="checkbox" role="switch" id="srv-pve-tls" aria-labelledby="rl-srv-pve-tls"><div class="tr"></div></label></div>
+        <div class="row"><span class="rl" data-i18n="general.proxmoxConnection">Connection</span><span id="pve-status" class="row-status end" role="status" data-i18n="general.proxmoxNotTested">Not tested</span><button type="button" class="row-btn" id="pve-test" data-i18n="app.test">Test</button></div>
+      </div>
+      <p class="grp-tip" id="pve-hint" data-i18n="general.proxmoxTip">For Proxmox checks. Use an API token with the PVEAuditor role.</p>
+      </div>
+    </section>
     <!-- Appearance -->
     <section class="sec" id="sec-appearance" hidden>
       <div class="sec-hdr">
@@ -353,6 +371,6 @@
     </div>
   </div>
 </noscript>
-<script type="module" src="/js/admin.js?v=509efeb2"></script>
+<script type="module" src="/js/admin.js?v=fb864de1"></script>
 </body>
 </html>

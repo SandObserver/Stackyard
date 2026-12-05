@@ -1,4 +1,4 @@
-import { checkAuth, requireLogin } from '/js/admin-auth.js?v=15c47c22';
+import { checkAuth, requireLogin } from '/js/admin-auth.js?v=110b23ff';
 import {
   editorDirty,
   initEditor,
@@ -6,15 +6,16 @@ import {
   openFolderPicker,
   placeEditTitle,
   wireListButtons,
-} from '/js/admin-editor.js?v=282b2295';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=b9d8aa0c';
-import { createListWrites } from '/js/admin-list-writes.js?v=bfd92054';
-import { animateNavIcons, initNav } from '/js/admin-nav.js?v=7a4ef152';
-import { createPageLoad } from '/js/admin-page-load.js?v=dc16c809';
-import { settingsDirty } from '/js/admin-settings.js?v=7c76ae50';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=12c2e424';
-import { setReauthHandler } from '/js/admin-shared.js?v=bdf24d31';
-import { wireTransfer } from '/js/admin-transfer.js?v=a2c065c0';
+} from '/js/admin-editor.js?v=3bc93675';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=f8373ac3';
+import { initGeneralViews } from '/js/admin-general-views.js?v=a751bae3';
+import { createListWrites } from '/js/admin-list-writes.js?v=e83241ab';
+import { animateNavIcons, initNav } from '/js/admin-nav.js?v=7c8f47bb';
+import { createPageLoad } from '/js/admin-page-load.js?v=aee69c16';
+import { settingsDirty } from '/js/admin-settings.js?v=095c1344';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=4956a6ae';
+import { setReauthHandler } from '/js/admin-shared.js?v=298cea30';
+import { wireTransfer } from '/js/admin-transfer.js?v=3ec71135';
 import { recoveryShown } from '/js/config-recovery.js?v=7f88ee77';
 import { initFluidHover } from '/js/fluid-hover.js?v=eb6cc81c';
 import { syncGlideSelect } from '/js/glide-select.js?v=0c57b286';
@@ -63,6 +64,7 @@ wireTransfer({ restoreBackup: writes.restoreBackup, appendAndSave: writes.append
 
 initList({ openModal: openEditor, openFolderPicker, save: writes.saveOrRevert });
 initNav();
+initGeneralViews();
 initSettingsControls();
 
 setReauthHandler(requireLogin);

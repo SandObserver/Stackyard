@@ -48,7 +48,7 @@ for (const [code, row] of [
   ['invalid.proxmox-missing', 'ie-pve-url'],
 ]) {
   for (const on of [true, false]) {
-    test(`${code} opens ${on ? 'its row' : 'the Health Checks switch'} with Health Checks ${on ? 'on' : 'off'}`, async t => {
+    test(`${code} with Health Checks ${on ? 'on' : 'off'} opens the row that fixes it`, async t => {
       t.mock.timers.enable({ apis: ['setTimeout'] });
       const focused = [];
       const node = id => ({
@@ -65,7 +65,8 @@ for (const [code, row] of [
         assert.ok(action, 'a missing source offers a way to fix it');
         action.run();
         t.mock.timers.tick(300);
-        assert.deepEqual(focused, [on ? row : 'srv-hc-en'], 'a hidden row cannot take focus');
+        const expected = on || code === 'invalid.socket-missing' ? row : 'srv-hc-en';
+        assert.deepEqual(focused, [expected], 'a hidden row cannot take focus');
       } finally {
         globalThis.document = saved;
       }

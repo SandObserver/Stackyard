@@ -19,7 +19,7 @@ import {
 } from '/js/admin-drag-logic.js?v=7033af1f';
 import { DOCK_MAX } from '/js/limits.js?v=ec76ba0c';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { snapshotItems } from '/js/admin-save-logic.js?v=7f89b57e';
+import { snapshotItems } from '/js/admin-save-logic.js?v=e00f09ea';
 import { qa } from '/js/utils.js?v=c0f05de0';
 
 /** @type {(before: unknown) => void} */

@@ -252,6 +252,10 @@ button,a,[role="button"]{touch-action:manipulation}
 @media (hover:hover) and (pointer:fine){.row-link:hover{background:var(--ov-soft)}
 .grp:has(> .fh-hl.on) .row-link:hover{background:transparent}}
 .row-link:active{background:var(--fill-tertiary)}
+.row-go{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.row-go .ract-chev{flex:none;color:var(--dm)}
+.row-go:active{background:var(--fill-tertiary)}
+.row-go:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
 .rl{flex:0 1 auto;min-width:0;margin-inline-end:auto;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body);color:var(--tx);font-weight:400}
 /* A name or value carries its own dir. When it differs from the page's, its own
    start or end is the page's other edge. match-parent resolves against the

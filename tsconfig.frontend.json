@@ -65,6 +65,12 @@
       "/js/admin-error.js?v=*": [
         "./ui/js/admin-error.js"
       ],
+      "/js/admin-general-views.js": [
+        "./ui/js/admin-general-views.js"
+      ],
+      "/js/admin-general-views.js?v=*": [
+        "./ui/js/admin-general-views.js"
+      ],
       "/js/admin-logic.js": [
         "./ui/js/admin-logic.js"
       ],
