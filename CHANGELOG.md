@@ -169,6 +169,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Name the site ID as well as the API key when Plausible rejects the Connections
   request.
 
+- Show the Link URL label once as optional in Now Playing and Books settings.
+
+- Turn a choice that does not fit beside its label on a phone into a menu, so
+  the label is not cut off.
+
 ## [1.25.0] - 2026-11-28
 
 ### Added
