@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Keep a copy of the settings file from before a format change, as
+  `apps.json.bak-schema-<version>`.
+
+### Changed
+
+- Settings saved by a later release stay usable when going back, unless the
+  later release marks its format change as one older versions cannot read.
+
 ## [1.26.0] - 2026-12-05
 
 ### Added
