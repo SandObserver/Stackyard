@@ -74,6 +74,18 @@ test('the steps name the backup when one was written', () => {
     'configRecovery.stepStartOver',
     'configRecovery.stepCheck',
   ]);
+  const withCopy = recoverySteps({ reason: 'newer', file: 'apps.json', backup: 'apps.json.bak-schema-11' });
+  assert.deepEqual(
+    withCopy.map(s => s.key),
+    [
+      'configRecovery.stepNewer',
+      'configRecovery.stepNewerCopy',
+      'configRecovery.stepExport',
+      'configRecovery.stepStartOver',
+      'configRecovery.stepCheck',
+    ],
+  );
+  assert.deepEqual(withCopy[1].vars, { file: 'apps.json', backup: 'apps.json.bak-schema-11' });
 });
 
 test('a file from a newer version gets its own reason and screen', () => {

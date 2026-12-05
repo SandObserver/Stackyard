@@ -402,6 +402,7 @@
     "stepExport": "Or replace <code>{file}</code> with a file you saved with Export. An export holds no password. Set one again in Settings straight away.",
     "stepPermissions": "Give the container’s user read and write access to <code>{file}</code> in the data folder.",
     "stepNewer": "Run the newer Stackyard image again. It uses the file as it is.",
+    "stepNewerCopy": "Or, to keep this version, replace <code>{file}</code> with the copy <code>{backup}</code> saved before the update. Changes made after the update are lost.",
     "stepStartOver": "To start again with no settings, delete <code>{file}</code>. First-time setup then runs.",
     "stepCheck": "Choose Check again.",
     "checkAgain": "Check again",

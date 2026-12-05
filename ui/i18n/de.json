@@ -402,6 +402,7 @@
     "stepExport": "Oder ersetze <code>{file}</code> durch eine Datei, die du mit Exportieren gespeichert hast. Ein Export enthält kein Passwort. Lege in den Einstellungen sofort wieder eines fest.",
     "stepPermissions": "Gib dem Benutzer des Containers Lese- und Schreibrechte für <code>{file}</code> im Datenordner.",
     "stepNewer": "Starte wieder das neuere Stackyard-Image. Es verwendet die Datei unverändert.",
+    "stepNewerCopy": "Oder ersetze <code>{file}</code> durch die Kopie <code>{backup}</code> von vor der Aktualisierung, um bei dieser Version zu bleiben. Änderungen nach der Aktualisierung gehen verloren.",
     "stepStartOver": "Um ohne Einstellungen neu zu beginnen, lösche <code>{file}</code>. Danach startet die Ersteinrichtung.",
     "stepCheck": "Wähle „Erneut prüfen“.",
     "checkAgain": "Erneut prüfen",
