@@ -172,12 +172,10 @@ test('Plausible visitors are summed per country from the stats query', async () 
   assert.equal(calls[0].url, 'https://plausible.local/api/v2/query');
   assert.equal(calls[0].opts.method, 'POST');
   assert.equal(calls[0].opts.headers.Authorization, 'Bearer pk');
-  assert.deepEqual(JSON.parse(calls[0].opts.body), {
-    site_id: 'example.com',
-    metrics: ['visitors'],
-    date_range: '7d',
-    dimensions: ['visit:country'],
-  });
+  const { date_range, ...rest } = JSON.parse(calls[0].opts.body);
+  assert.deepEqual(rest, { site_id: 'example.com', metrics: ['visitors'], dimensions: ['visit:country'] });
+  assert.equal(date_range.length, 2);
+  assert.ok(date_range.every(t => !Number.isNaN(Date.parse(t))));
   const svc = r.services.find(s => s.type === 'plausible');
   assert.deepEqual(svc.regions, { US: 12, DE: 3 });
   assert.equal(svc.connected, 15);
