@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add a Test button for the Docker Socket connection.
 
+- Sign in to Navidrome in Now Playing with an API key (Navidrome 0.65.0 and
+  later).
+
 ### Changed
 
 - Log only errors at the Errors level. A saved Errors level becomes Warnings.
