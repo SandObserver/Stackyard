@@ -409,6 +409,7 @@
     "stepExport": "O reemplaza <code>{file}</code> por un archivo que guardaste con Exportar. Una exportación no incluye la contraseña. Vuelve a definir una en Ajustes enseguida.",
     "stepPermissions": "Da al usuario del contenedor permiso de lectura y escritura sobre <code>{file}</code> en la carpeta de datos.",
     "stepNewer": "Vuelve a ejecutar la imagen más reciente de Stackyard. Usa el archivo tal como está.",
+    "stepNewerCopy": "O, para seguir con esta versión, reemplaza <code>{file}</code> por la copia <code>{backup}</code> guardada antes de la actualización. Se pierden los cambios hechos después de la actualización.",
     "stepStartOver": "Para empezar de nuevo sin ajustes, elimina <code>{file}</code>. Después se inicia la configuración inicial.",
     "stepCheck": "Elige Comprobar de nuevo.",
     "checkAgain": "Comprobar de nuevo",

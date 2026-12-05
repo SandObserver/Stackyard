@@ -14,6 +14,7 @@ const {
   loadConfig,
   loadConfigForUpdate,
   SCHEMA_VERSION,
+  SCHEMA_MINOR,
   missingPathDirs,
 } = require('../src/config');
 
@@ -26,10 +27,16 @@ after(() => {
 test('migrate stamps an unversioned config to the current version', () => {
   const cfg = migrate({ items: [], settings: {} });
   assert.equal(cfg._schemaVersion, SCHEMA_VERSION);
+  assert.equal(cfg._schemaMinor, SCHEMA_MINOR);
 });
 
 test('migrate is idempotent on an already-current config', () => {
-  const cfg = { _schemaVersion: SCHEMA_VERSION, items: [{ id: 'a', type: 'app' }], settings: { theme: 'dark' } };
+  const cfg = {
+    _schemaVersion: SCHEMA_VERSION,
+    _schemaMinor: SCHEMA_MINOR,
+    items: [{ id: 'a', type: 'app' }],
+    settings: { theme: 'dark' },
+  };
   const before = JSON.stringify(cfg);
   migrate(cfg);
   assert.equal(JSON.stringify(cfg), before);

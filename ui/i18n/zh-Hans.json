@@ -395,6 +395,7 @@
     "stepExport": "或者用你通过“导出”保存的文件替换 <code>{file}</code>。导出的文件不含密码，请立即在设置中重新设置密码。",
     "stepPermissions": "在数据文件夹中，为容器的用户授予 <code>{file}</code> 的读写权限。",
     "stepNewer": "请重新运行较新的 Stackyard 镜像。它会直接使用该文件。",
+    "stepNewerCopy": "或者，如需继续使用此版本，请用更新前保存的副本 <code>{backup}</code> 替换 <code>{file}</code>。更新后所做的更改将会丢失。",
     "stepStartOver": "如要不带任何设置重新开始，请删除 <code>{file}</code>。之后将运行首次设置。",
     "stepCheck": "选择“重新检查”。",
     "checkAgain": "重新检查",

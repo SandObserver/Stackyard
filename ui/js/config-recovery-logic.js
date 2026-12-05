@@ -69,6 +69,7 @@ export function recoverySteps({ reason, file, backup }) {
   if (reason === 'unreadable') steps.push({ key: 'configRecovery.stepPermissions', vars: { file } });
   else if (reason === 'newer') {
     steps.push({ key: 'configRecovery.stepNewer' });
+    if (backup) steps.push({ key: 'configRecovery.stepNewerCopy', vars: { file, backup } });
     steps.push({ key: 'configRecovery.stepExport', vars: { file } });
   } else {
     steps.push(

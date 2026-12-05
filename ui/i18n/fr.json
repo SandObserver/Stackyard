@@ -409,6 +409,7 @@
     "stepExport": "Ou remplacez <code>{file}</code> par un fichier enregistré avec Exporter. Un export ne contient aucun mot de passe. Définissez-en un de nouveau dans les Réglages sans attendre.",
     "stepPermissions": "Donnez à l’utilisateur du conteneur les droits de lecture et d’écriture sur <code>{file}</code> dans le dossier de données.",
     "stepNewer": "Relancez l’image plus récente de Stackyard. Elle utilise le fichier tel quel.",
+    "stepNewerCopy": "Ou, pour garder cette version, remplacez <code>{file}</code> par la copie <code>{backup}</code> enregistrée avant la mise à jour. Les changements faits après la mise à jour sont perdus.",
     "stepStartOver": "Pour repartir sans aucun réglage, supprimez <code>{file}</code>. La première configuration se lance alors.",
     "stepCheck": "Choisissez Vérifier à nouveau.",
     "checkAgain": "Vérifier à nouveau",

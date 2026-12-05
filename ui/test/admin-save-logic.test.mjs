@@ -716,12 +716,18 @@ test('an import compares against the list this page sent, not the server copy', 
   assert.equal(JSON.stringify(next.saved), JSON.stringify(next.items));
 });
 
-test('a backup restores its own settings, schema version and items', () => {
+test('a backup restores its own settings, schema version, minor and items', () => {
   const live = { _rev: 4, _schemaVersion: 8, items: [{ id: 'a' }], settings: { theme: 'light' } };
-  const file = { _schemaVersion: 6, items: [{ id: 'b' }], settings: { theme: 'dark', auth: { enabled: false } } };
+  const file = {
+    _schemaVersion: 6,
+    _schemaMinor: 2,
+    items: [{ id: 'b' }],
+    settings: { theme: 'dark', auth: { enabled: false } },
+  };
   assert.deepEqual(restoreBody(file, live), {
     _rev: 4,
     _schemaVersion: 6,
+    _schemaMinor: 2,
     items: [{ id: 'b' }],
     settings: { theme: 'dark' },
   });

@@ -33,8 +33,11 @@ let _cfgCache = null,
   _cfgCacheAt = 0;
 const CONFIG_TTL_MS = 5000;
 
-/* Bump when a release changes the shape. Add a matching step in migrate(). */
+/* Bump SCHEMA_MINOR only when every release with this SCHEMA_VERSION reads the
+   new file correctly and its saves do not break it. Otherwise bump
+   SCHEMA_VERSION and set SCHEMA_MINOR to 0. Add a matching step in migrate(). */
 const SCHEMA_VERSION = 11;
+const SCHEMA_MINOR = 0;
 
 function migrateSocketProxyScheme(settings) {
   const url = settings?.server?.socketProxyUrl;
@@ -138,7 +141,8 @@ function migrateErrorLogLevel(settings, version) {
   return version < 11 && settings?.logLevel === 'error' ? 'warn' : settings?.logLevel;
 }
 
-/* Must stay idempotent. It runs on every read and every write. A config with no
+/* Must stay idempotent. It runs on every read and every write, and a minor step
+   runs again after an older release saved the file. A config with no
    _schemaVersion is version 1. */
 function migrate(cfg) {
   if (!cfg || typeof cfg !== 'object') return cfg;
@@ -189,6 +193,7 @@ function migrate(cfg) {
   freeSettingsId(cfg);
   dropBadChildren(cfg);
   cfg._schemaVersion = SCHEMA_VERSION;
+  cfg._schemaMinor = SCHEMA_MINOR;
   return cfg;
 }
 
@@ -324,6 +329,28 @@ function _backupCorrupt(raw) {
   return _lastBackup;
 }
 
+const FORMAT_COPY = `${path.basename(CONFIG_PATH)}.bak-schema-`;
+
+function _ownFormatCopy() {
+  const name = `${FORMAT_COPY}${SCHEMA_VERSION}`;
+  return fs.existsSync(path.join(path.dirname(CONFIG_PATH), name)) ? name : undefined;
+}
+
+/* Written with wx. A later save must not replace the copy from before the upgrade. */
+function _keepFormatCopy(raw, version) {
+  const target = path.join(path.dirname(CONFIG_PATH), `${FORMAT_COPY}${version}`);
+  try {
+    fs.writeFileSync(target, raw, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+    log.info('kept the settings file from before the format change', { backup: path.basename(target) });
+  } catch (e) {
+    if (e.code !== 'EEXIST')
+      log.warn('could not keep the settings file from before the format change', {
+        path: target,
+        error: e.message,
+      });
+  }
+}
+
 let _modeChecked = false;
 
 function _tightenEarlierFiles() {
@@ -331,7 +358,7 @@ function _tightenEarlierFiles() {
   const backup = `${path.basename(CONFIG_PATH)}.corrupt`;
   let names = [];
   try {
-    names = fs.readdirSync(dir).filter(n => n === backup || n.startsWith(`${backup}-`));
+    names = fs.readdirSync(dir).filter(n => n === backup || n.startsWith(`${backup}-`) || n.startsWith(FORMAT_COPY));
   } catch {
     /* unreadable folder: the config read reports it */
   }
@@ -361,8 +388,12 @@ function jsonErrorAt(raw, e) {
   return ` at line ${before.length} column ${before[before.length - 1].length + 1}`;
 }
 
+let _diskRaw = null;
+let _diskVersion = 0;
+
 function _readDisk() {
   let raw;
+  _diskRaw = null;
   try {
     raw = fs.readFileSync(CONFIG_PATH, 'utf8');
   } catch (e) {
@@ -394,9 +425,11 @@ function _readDisk() {
      upgrade migrates the data a second time. */
   const version = Number(shaped._schemaVersion);
   if (version > SCHEMA_VERSION) {
-    _markDamaged('newer', `schema version ${version}, this version reads up to ${SCHEMA_VERSION}`);
+    _markDamaged('newer', `schema version ${version}, this version reads up to ${SCHEMA_VERSION}`, _ownFormatCopy());
     return null;
   }
+  _diskRaw = raw;
+  _diskVersion = version || 1;
 
   _clearDamage();
   /* Every reader dereferences items without a guard. */
@@ -426,7 +459,8 @@ function loadConfig() {
   const shaped = _readDisk();
   if (!shaped) return migrate({ items: [], settings: {} });
 
-  const before = shaped._schemaVersion;
+  const wasVersion = Number(shaped._schemaVersion) || 1;
+  const wasMinor = Number(shaped._schemaMinor) || 0;
   migrate(shaped);
   const filled = fillWidgetSizes(shaped);
   const { moved, stale } = releaseHeldConfigs(shaped, _readHeldForLoad());
@@ -435,13 +469,14 @@ function loadConfig() {
   _cfgCache = shaped;
   _cfgCacheAt = now;
   /* A failed write must not break reads. */
-  if (shaped._schemaVersion !== before || filled || moved.length) {
+  const upgraded = wasVersion < SCHEMA_VERSION || wasMinor < SCHEMA_MINOR;
+  if (upgraded || filled || moved.length) {
     try {
       saveConfig(shaped, { release: [...moved, ...stale] });
       for (const id of moved) _releaseLogged.delete(id);
     } catch (e) {
       for (const id of moved) _releaseLogged.add(id);
-      if (shaped._schemaVersion !== before || filled || fresh.length)
+      if (upgraded || filled || fresh.length)
         log.warn('migrated config could not be written back', { path: CONFIG_PATH, error: e.message });
     }
   } else if (stale.length) {
@@ -536,8 +571,10 @@ function saveConfig(data, { keepRev = false, hold = {}, release = [] } = {}) {
      kept, not overwritten. */
   _readDisk();
   if (_damage) throw new Error('config file cannot be used; refusing to overwrite it');
+  if (_diskRaw !== null && _diskVersion < SCHEMA_VERSION) _keepFormatCopy(_diskRaw, _diskVersion);
   if (data && typeof data === 'object') {
     data._schemaVersion = SCHEMA_VERSION;
+    data._schemaMinor = SCHEMA_MINOR;
     if (!keepRev) data._rev = (Number(data._rev) || 0) + 1;
     fillWidgetSizes(data);
   }
@@ -594,6 +631,7 @@ module.exports = {
   CONFIG_PATH,
   ICONS_PATH,
   SCHEMA_VERSION,
+  SCHEMA_MINOR,
   loadConfig,
   loadConfigForUpdate,
   storedLogLevel,

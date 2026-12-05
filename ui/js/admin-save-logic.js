@@ -189,6 +189,7 @@ export function restoreBody(file, live, keepBackground = false) {
   return {
     _rev: live?._rev,
     _schemaVersion: file?._schemaVersion,
+    _schemaMinor: file?._schemaMinor,
     items: withoutBadFolderChildren(file?.items),
     settings: settings || live?.settings,
   };
