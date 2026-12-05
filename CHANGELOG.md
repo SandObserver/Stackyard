@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-12-05
+
 ### Added
 
 - Add a Warnings logging level.
@@ -3249,7 +3251,8 @@ Everything before 1.0.0 was iterative development, condensed here:
 - **i18n**: full localization added
 - **Tooling**: linting, type-checking, test coverage, core docs added
 
-[Unreleased]: https://github.com/SandObserver/stackyard/compare/v1.25.0...HEAD
+[Unreleased]: https://github.com/SandObserver/stackyard/compare/v1.26.0...HEAD
+[1.26.0]: https://github.com/SandObserver/stackyard/compare/v1.25.0...v1.26.0
 [1.25.0]: https://github.com/SandObserver/stackyard/compare/v1.24.0...v1.25.0
 [1.24.0]: https://github.com/SandObserver/stackyard/compare/v1.23.0...v1.24.0
 [1.23.0]: https://github.com/SandObserver/stackyard/compare/v1.22.0...v1.23.0
