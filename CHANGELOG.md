@@ -164,6 +164,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Show the Docker Socket setting when Health Checks are off.
 
+- Count today's visitors in the Plausible service of the Connections widget.
+
+- Name the site ID as well as the API key when Plausible rejects the Connections
+  request.
+
 ## [1.25.0] - 2026-11-28
 
 ### Added
