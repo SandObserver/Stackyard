@@ -117,3 +117,34 @@ test('Show Healthy Badge on stores the badge as shown', async ({ page, request }
   const { settings } = await (await request.get('/api/config')).json();
   expect(settings.server.hideHealthyBadge).toBe(false);
 });
+
+/** @param {import('@playwright/test').Page} page @param {boolean} animated */
+const browserBack = (page, animated) =>
+  page.evaluate(ua => {
+    history.replaceState(null, '');
+    dispatchEvent(new PopStateEvent('popstate', { state: null, hasUAVisualTransition: ua }));
+    return document.getElementById('gen-main')?.getAnimations().length ?? -1;
+  }, animated);
+
+test('a back step the browser already animated shows General without a second motion', async ({ page }) => {
+  await openGeneral(page);
+  await page.getByRole('button', { name: /^Docker Socket/ }).click();
+  await expect(page.locator('#gen-docker')).toBeVisible();
+  expect(await browserBack(page, true)).toBe(0);
+  await expect(page.locator('#gen-main')).toBeVisible();
+
+  await page.getByRole('button', { name: /^Docker Socket/ }).click();
+  await expect(page.locator('#gen-docker')).toBeVisible();
+  expect(await browserBack(page, false)).toBeGreaterThan(0);
+});
+
+test('Back pressed with the keyboard shows General without motion', async ({ page }) => {
+  await openGeneral(page);
+  await page.getByRole('button', { name: /^Docker Socket/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#gen-docker')).toBeVisible();
+  await page.locator('#gen-docker [data-gen-back]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#gen-main')).toBeVisible();
+  expect(await page.evaluate(() => document.getElementById('gen-main')?.getAnimations().length)).toBe(0);
+});

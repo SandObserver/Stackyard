@@ -38,7 +38,7 @@ import {
   toast,
   wireInlineEdit,
 } from '/js/admin-shared.js?v=298cea30';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=4df24c79';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=a751bae3';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BACKDROP } from '/js/background.js?v=bf84ba7c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';

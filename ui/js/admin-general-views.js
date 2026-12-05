@@ -14,6 +14,8 @@ const step = () => stepName() !== '';
 let shown = 'main';
 let keyboardPress = false;
 let droppingStep = false;
+/** @type {boolean|null} */
+let backStill = null;
 
 /** @param {string} name @returns {HTMLElement|null} */
 const view = name => /** @type {HTMLElement|null} */ (document.querySelector(`[data-gen-view="${name}"]`));
@@ -29,8 +31,8 @@ export function syncConnectionRows() {
   set('go-proxmox-v', !!inp('srv-pve-url')?.value?.trim());
 }
 
-/** @param {string} name @param {{ push?: boolean, focus?: Element|null }} [opts] */
-function showView(name, { push = false, focus = null } = {}) {
+/** @param {string} name @param {{ push?: boolean, focus?: Element|null, still?: boolean }} [opts] */
+function showView(name, { push = false, focus = null, still = keyboardPress } = {}) {
   const next = view(name);
   if (!next) return;
   const from = shown;
@@ -43,7 +45,7 @@ function showView(name, { push = false, focus = null } = {}) {
   if (push && !step()) history.pushState({ [STEP]: name }, '');
   if (from === name) return;
   scrollSettingsTop();
-  if (!keyboardPress) fadeIn(next);
+  if (!still) fadeIn(next);
   const target =
     focus ?? (name === 'main' ? document.querySelector(`[data-gen-open="${from}"]`) : next.querySelector('.sec-title'));
   /** @type {HTMLElement|null} */ (target)?.focus({ preventScroll: true });
@@ -54,8 +56,10 @@ const openView = name => showView(name, { push: true });
 
 function closeView() {
   if (shown === 'main') return;
-  if (step()) history.back();
-  else showView('main');
+  if (step()) {
+    backStill = keyboardPress;
+    history.back();
+  } else showView('main');
 }
 
 /** @param {Element|null} row */
@@ -94,12 +98,16 @@ export function initGeneralViews() {
   for (const b of qa('[data-gen-open]')) b.addEventListener('click', () => openView(b.dataset.genOpen || ''));
   for (const b of qa('[data-gen-back]')) b.addEventListener('click', closeView);
   for (const l of qa('.nl[data-sec], .mtab[data-sec]')) l.addEventListener('click', resetView);
-  addEventListener('popstate', () => {
+  addEventListener('popstate', e => {
+    const still =
+      /** @type {PopStateEvent & { hasUAVisualTransition?: boolean }} */ (e).hasUAVisualTransition === true ||
+      backStill === true;
+    backStill = null;
     if (droppingStep) {
       droppingStep = false;
       return;
     }
     const want = stepName() || 'main';
-    if (want !== shown) showView(want);
+    if (want !== shown) showView(want, { still });
   });
 }
