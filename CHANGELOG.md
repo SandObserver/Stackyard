@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Save settings in a new file format. Version 1.25.0 and earlier cannot read it,
+  so back up `/data/apps.json` before upgrading to keep a way back.
+
 - Log only errors at the Errors level. A saved Errors level becomes Warnings.
 
 - Log only errors with `LOG_LEVEL=error`. Use `LOG_LEVEL=warn` to keep warnings.
