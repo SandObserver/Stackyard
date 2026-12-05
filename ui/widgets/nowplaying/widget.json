@@ -102,9 +102,21 @@
       }
     },
     {
+      "key": "navidromeApiKey",
+      "type": "secret",
+      "label": "navidromeApiKey.label",
+      "hint": "navidromeApiKey.hint",
+      "optional": true,
+      "showIf": {
+        "field": "provider",
+        "equals": "navidrome"
+      }
+    },
+    {
       "key": "navidromeUser",
       "type": "text",
       "label": "navidromeUser.label",
+      "optional": true,
       "showIf": {
         "field": "provider",
         "equals": "navidrome"
@@ -114,6 +126,7 @@
       "key": "navidromePassword",
       "type": "secret",
       "label": "navidromePassword.label",
+      "optional": true,
       "showIf": {
         "field": "provider",
         "equals": "navidrome"

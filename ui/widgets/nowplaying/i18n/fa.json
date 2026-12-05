@@ -18,6 +18,8 @@
   "embyKey.label": "کلید API Emby",
   "navidromeUrl.label": "آدرس Navidrome",
   "navidromeUrl.placeholder": "http://host:4533",
+  "navidromeApiKey.label": "کلید API",
+  "navidromeApiKey.hint": "از Navidrome نسخه 0.65.0 به بعد. برای ورود با نام کاربری و رمز عبور، خالی بگذارید.",
   "navidromeUser.label": "نام کاربری",
   "navidromePassword.label": "رمز عبور",
   "href.label": "آدرس پیوند (اختیاری)",

@@ -141,24 +141,46 @@ async function jellyfinLike(ctx, provider) {
 
 async function navidrome(ctx) {
   const base = ctx.normalizeBase(ctx.config.navidromeUrl);
-  const user = ctx.config.navidromeUser,
+  const key = (ctx.config.navidromeApiKey || '').trim(),
+    user = ctx.config.navidromeUser,
     pass = ctx.config.navidromePassword;
-  if (!base || !user || !pass) ctx.fail('Navidrome URL, username and password required', { kind: ctx.KIND.INVALID });
-  /* md5(password + salt) is the Subsonic API's authentication token. Anything
-     stronger fails to authenticate, and the only alternative the protocol
-     offers is the password in clear text. Not a password hash at rest. CodeQL
-     flags it as js/insufficient-password-hash and the alert is dismissed. */
-  const salt = crypto.randomBytes(6).toString('hex');
-  const token = crypto
-    .createHash('md5')
-    .update(pass + salt)
-    .digest('hex');
-  const url = `${base}/rest/getNowPlaying?u=${encodeURIComponent(user)}&t=${token}&s=${salt}&v=1.16.1&c=stackyard&f=json`;
+  if (!base) ctx.fail('Navidrome URL required', { kind: ctx.KIND.INVALID });
+  if (!key && (!user || !pass))
+    ctx.fail('Enter a Navidrome API key, or a username and password', { kind: ctx.KIND.INVALID });
+  let auth;
+  if (key) {
+    /* Do not add u, p, t or s next to apiKey. Navidrome rejects the request. */
+    auth = `apiKey=${encodeURIComponent(key)}`;
+  } else {
+    /* md5(password + salt) is the Subsonic API's authentication token. Anything
+       stronger fails to authenticate, and the only alternative the protocol
+       offers is the password in clear text. Not a password hash at rest. CodeQL
+       flags it as js/insufficient-password-hash and the alert is dismissed. */
+    const salt = crypto.randomBytes(6).toString('hex');
+    const token = crypto
+      .createHash('md5')
+      .update(pass + salt)
+      .digest('hex');
+    auth = `u=${encodeURIComponent(user)}&t=${token}&s=${salt}`;
+  }
+  const url = `${base}/rest/getNowPlaying?${auth}&v=1.16.1&c=stackyard&f=json`;
   const r = await ctx.fetchJSON(url, { timeout: 8000 });
   if (r.status >= 400) ctx.fail('Navidrome HTTP ' + r.status);
   const sr = r.data && r.data['subsonic-response'];
-  if (sr && sr.status === 'failed')
-    ctx.fail('Navidrome rejected the request, check username and password', { kind: ctx.KIND.AUTH });
+  if (sr && sr.status === 'failed') {
+    const code = sr.error && sr.error.code;
+    if (key && code === 44) ctx.fail('Navidrome rejected the API key', { kind: ctx.KIND.AUTH });
+    if (key && code === 10)
+      ctx.fail('This Navidrome version does not accept API keys. Update to 0.65.0, or use a username and password.', {
+        kind: ctx.KIND.AUTH,
+      });
+    ctx.fail(
+      key
+        ? 'Navidrome rejected the request, check the API key'
+        : 'Navidrome rejected the request, check username and password',
+      { kind: ctx.KIND.AUTH },
+    );
+  }
   let entries = (sr && sr.nowPlaying && sr.nowPlaying.entry) || [];
   if (!Array.isArray(entries)) entries = [entries];
   return entries.map(e => {
