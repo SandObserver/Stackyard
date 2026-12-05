@@ -188,10 +188,9 @@ test('a stored section from an older version does not blank the page', () => {
 test('the logging tip follows the logging row, not the group below it', () => {
   const level = html.indexOf('id="log-level"');
   const tip = html.indexOf('data-i18n="general.loggingTip"');
-  const health = html.indexOf('id="rl-srv-hc-en"');
-  assert.ok(level > -1 && tip > -1 && health > -1, 'the Monitoring group has moved');
+  assert.ok(level > -1 && tip > -1, 'the Diagnostics group has moved');
   assert.ok(tip > level, 'the tip comes before the row it explains');
-  assert.ok(tip < health, 'a row it does not describe sits between them');
+  assert.doesNotMatch(html.slice(level, tip), /class="row[ "]/, 'a row it does not describe sits between them');
 });
 
 /* "Errors shows warnings and errors only" used the option name as a bare

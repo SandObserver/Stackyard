@@ -5,7 +5,7 @@ import { repeatJittered } from '/js/jitter.js?v=087a1fcf';
 import { el } from '/js/utils.js?v=c0f05de0';
 
 /** @param {{
-      badges: import('/js/dashboard-badges.js?v=57993834').Badges,
+      badges: import('/js/dashboard-badges.js?v=4eb85f92').Badges,
       differs: (c: any) => boolean,
       rev?: () => unknown,
       version?: string | null,

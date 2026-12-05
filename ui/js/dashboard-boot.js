@@ -1,12 +1,12 @@
 import { firstViewWait } from '/js/background.js?v=bf84ba7c';
 import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=7f88ee77';
-import { createBadges } from '/js/dashboard-badges.js?v=57993834';
-import { createDesktopGrid } from '/js/dashboard-grid.js?v=beffa990';
+import { createBadges } from '/js/dashboard-badges.js?v=4eb85f92';
+import { createDesktopGrid } from '/js/dashboard-grid.js?v=5828ded2';
 import { wirePageInput, wireTileSettle } from '/js/dashboard-input.js?v=5987e25a';
-import { createLayout } from '/js/dashboard-layout.js?v=3d0ad646';
+import { createLayout } from '/js/dashboard-layout.js?v=a7bdf89b';
 import { configChanged, withKnownSizes } from '/js/dashboard-logic.js?v=1098482c';
 import { createPager } from '/js/dashboard-pager.js?v=46c2c43d';
-import { createPolling } from '/js/dashboard-polling.js?v=c25677e7';
+import { createPolling } from '/js/dashboard-polling.js?v=862cfe0d';
 import { liftVeil, showApiDown } from '/js/dashboard-screens.js?v=79b0c104';
 import { showSetupPrompt } from '/js/dashboard-setup.js?v=f6b10e67';
 import { wireThemeChanges } from '/js/dashboard-theme.js?v=4d723b5d';

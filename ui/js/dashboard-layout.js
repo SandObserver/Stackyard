@@ -7,7 +7,7 @@ import { el, loadImagesNow, storeGet } from '/js/utils.js?v=c0f05de0';
 
 /** @param {{
       dash: import('/js/dashboard-state.js?v=51013727').DashboardState,
-      grid: import('/js/dashboard-grid.js?v=beffa990').DesktopGrid,
+      grid: import('/js/dashboard-grid.js?v=5828ded2').DesktopGrid,
       pager: import('/js/dashboard-pager.js?v=46c2c43d').Pager,
       wallpaper: import('/js/dashboard-wallpaper.js?v=1fb24660').Wallpaper,
     }} deps */

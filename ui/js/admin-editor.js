@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=9c42b955';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=b9d8aa0c';
+} from '/js/admin-app-form.js?v=22396363';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=f8373ac3';
 import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=7a4ef152';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=7c8f47bb';
 import {
   applyEdit,
   buildAppItem,
@@ -17,7 +17,7 @@ import {
   POLL_MIN,
   removeItem,
   snapshotItems,
-} from '/js/admin-save-logic.js?v=7f89b57e';
+} from '/js/admin-save-logic.js?v=e00f09ea';
 import {
   busyPress,
   clearFieldErrors,
@@ -29,10 +29,10 @@ import {
   showFieldError,
   swapContent,
   toast,
-} from '/js/admin-shared.js?v=bdf24d31';
+} from '/js/admin-shared.js?v=298cea30';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=6231a8cb';
-import { BADGE_DEFAULT } from '/js/badge-logic.js?v=7a1f7e8e';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=fcd0b421';
+import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';

@@ -1,4 +1,4 @@
-import { wirePasswordStrength } from '/js/admin-auth.js?v=15c47c22';
+import { wirePasswordStrength } from '/js/admin-auth.js?v=110b23ff';
 import {
   applyHealthChecks,
   isPastedLink,
@@ -6,9 +6,10 @@ import {
   saveLabelsMode,
   showBgFields,
   showWallpaperFile,
+  wireDockerTest,
   wireProxmox,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=7c76ae50';
+} from '/js/admin-settings.js?v=17e62ee5';
 import {
   apiPost,
   apiUpload,
@@ -18,7 +19,7 @@ import {
   reveal,
   showFieldError,
   toast,
-} from '/js/admin-shared.js?v=bdf24d31';
+} from '/js/admin-shared.js?v=298cea30';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { LANGUAGES, t } from '/js/i18n.js?v=82ba9da2';
 import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=ec76ba0c';
@@ -132,6 +133,7 @@ function initAllInlineEdits() {
 
   wireUnsplashKey();
   wireProxmox();
+  wireDockerTest();
 
   const colInp = document.createElement('input');
   colInp.id = 'bg-col-inp';

@@ -1,4 +1,4 @@
-import { renderColorControl } from '/js/admin-color-control.js?v=63c60ba9';
+import { renderColorControl } from '/js/admin-color-control.js?v=600f37b1';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=98a82d49';
 import {
   BLOCK,
@@ -18,7 +18,7 @@ import {
   labelsFromMode,
   labelsMode,
   planFieldSave,
-} from '/js/admin-save-logic.js?v=7f89b57e';
+} from '/js/admin-save-logic.js?v=e00f09ea';
 import {
   announce,
   apiGet,
@@ -37,7 +37,8 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=bdf24d31';
+} from '/js/admin-shared.js?v=298cea30';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=4df24c79';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BACKDROP } from '/js/background.js?v=bf84ba7c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
@@ -94,7 +95,7 @@ const readServerForm = () =>
     _val('srv-ip'),
     _val('srv-hc-en'),
     _val('srv-socket'),
-    _val('srv-hide-healthy'),
+    _val('srv-show-healthy'),
     _val('srv-pve-url'),
     _val('srv-pve-token'),
     _val('srv-pve-secret'),
@@ -121,7 +122,7 @@ const readGeneralFields = () => ({
   hostIp: inp('srv-ip')?.value?.trim() || '',
   healthChecks: inp('srv-hc-en')?.checked !== false,
   socketProxyUrl: inp('srv-socket')?.value?.trim() || '',
-  hideHealthyBadge: inp('srv-hide-healthy')?.checked !== false,
+  hideHealthyBadge: inp('srv-show-healthy')?.checked !== true,
   proxmox: readProxmoxForm(),
   allowedHosts: parseHostList(inp('srv-hosts')?.value || ''),
   logLevel: inp('log-level')?.value || 'info',
@@ -341,13 +342,14 @@ export function loadSettings(c, page) {
   if (ipEl) ipEl.value = s.server?.hostIp || '';
   const hcEnEl = inp('srv-hc-en');
   const socketEl = inp('srv-socket');
-  const hideHealthyEl = inp('srv-hide-healthy');
+  const showHealthyEl = inp('srv-show-healthy');
   if (hcEnEl) {
     hcEnEl.checked = s.server?.healthChecks !== false;
     applyHealthChecks(hcEnEl.checked, true);
   }
-  if (hideHealthyEl) hideHealthyEl.checked = s.server?.hideHealthyBadge !== false;
+  if (showHealthyEl) showHealthyEl.checked = s.server?.hideHealthyBadge === false;
   if (socketEl) socketEl.value = s.server?.socketProxyUrl || '';
+  syncConnectionRows();
   el('srv-save').addEventListener(
     'click',
     busyPress(/** @type {HTMLButtonElement} */ (el('srv-save')), saveServer, () => _srvTrack?.sync()),
@@ -432,8 +434,6 @@ export function showWallpaperFile(url) {
 
 export function applyHealthChecks(on, now = false) {
   reveal(el('srv-hc-rows'), on, now);
-  reveal(el('hc-sources-wrap'), on, now);
-  reveal(el('hc-off-wrap'), !on, now);
 }
 
 const readProxmoxForm = () => ({
@@ -485,6 +485,38 @@ export function wireProxmox() {
       const r = await apiPost('/api/proxmox/test', readProxmoxForm());
       if (r.ok) setStatus(st, 'ok', t('general.proxmoxConnected', { count: r.guests }));
       else setStatus(st, 'err', errorText(r));
+    } catch (e) {
+      setStatus(st, 'err', errorText(e));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+/** @param {{ ok?: boolean, hint?: string }} probe @returns {string} */
+function socketReason(probe) {
+  const advice = socketProbeAdvice(probe);
+  const hint = SOCKET_HINTS[probe.hint] ? ` ${t(SOCKET_HINTS[probe.hint])}` : '';
+  return t(advice.key, advice.vars) + hint;
+}
+
+export function wireDockerTest() {
+  const btn = /** @type {HTMLButtonElement | null} */ (el('docker-test'));
+  const st = el('docker-status');
+  btn?.addEventListener('click', async () => {
+    if (!st) return;
+    const url = inp('srv-socket')?.value?.trim() || '';
+    if (!url) {
+      setStatus(st, 'err', t('general.dockerMissing'));
+      return;
+    }
+    btn.disabled = true;
+    setStatus(st, '', t('app.testing'));
+    try {
+      const r = await apiPost('/api/docker/test', { url });
+      if (r.ok)
+        setStatus(st, 'ok', r.version ? t('general.dockerConnected', { version: r.version }) : t('general.connected'));
+      else setStatus(st, 'err', socketReason(r));
     } catch (e) {
       setStatus(st, 'err', errorText(e));
     } finally {
@@ -726,7 +758,8 @@ async function saveServer() {
   /* Asked with the other refusals, so a wrong address never reaches the
      config. */
   const socketUrlTyped = inp('srv-socket')?.value?.trim() || '';
-  if (inp('srv-hc-en')?.checked && socketUrlTyped) {
+  const socketChanged = socketUrlTyped !== _srvBase.form.socketProxyUrl;
+  if (socketUrlTyped && (inp('srv-hc-en')?.checked || socketChanged)) {
     const url = socketUrlTyped;
     let probe;
     try {
@@ -739,16 +772,14 @@ async function saveServer() {
     /* The error and the hint are both needed: "connection refused" for an IP is
        exactly what a proxy published on the host's loopback looks like from
        inside a container. */
-    const hint = SOCKET_HINTS[probe.hint] ? ` ${t(SOCKET_HINTS[probe.hint])}` : '';
-    const advice = socketProbeAdvice(probe);
-    const socketReason = t(advice.key, advice.vars);
+    const reason = socketReason(probe);
     if (!probe.ok && probe.fatal) {
-      showFieldError(el('ie-socket'), t('toast.socketUrlBad', { reason: socketReason }) + hint);
+      showFieldError(el('ie-socket'), t('toast.socketUrlBad', { reason }));
       return;
     }
     /* Not answering yet is not the same as wrong. A proxy still starting would
        otherwise block a save that is correct. */
-    if (!probe.ok) socketWarning = t('toast.socketUrlUnverified', { reason: socketReason }) + hint;
+    if (!probe.ok) socketWarning = t('toast.socketUrlUnverified', { reason });
   }
 
   const write = (currentPassword, code) =>
@@ -913,6 +944,7 @@ async function writeServer({ enabled, pw, currentPassword, code, allowedHosts })
       clearNewPassword();
     }
     clearPveSecretInput();
+    syncConnectionRows();
     _srvTrack?.reset();
     const after = await apiGet('/api/config').catch(() => null);
     if (after) showPveSecretState(!!after.settings?.server?.proxmox?.secretSet);

@@ -83,15 +83,7 @@ test('state read back from the server opens instantly', () => {
 /* The rows these wrappers hold used to carry .d-none. Both mechanisms on one
    row leaves it hidden with the wrapper open. */
 test('a wrapped row no longer hides itself', () => {
-  const ids = [
-    'ie-pw',
-    'sec-revoke-row',
-    'srv-hide-healthy-row',
-    'ie-socket',
-    'socket-hint',
-    'revoke-tip',
-    'pw-hint-static',
-  ];
+  const ids = ['ie-pw', 'sec-revoke-row', 'srv-show-healthy-row', 'revoke-tip', 'pw-hint-static'];
   for (const id of ids) {
     const tag = new RegExp(`<[^>]*id="${id}"[^>]*>`).exec(html);
     assert.ok(tag, `${id} is gone from the markup`);

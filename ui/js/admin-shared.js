@@ -197,12 +197,21 @@ function scrollBehavior() {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 }
 
+/** @type {(row: Element|null) => void} */
+let _revealRow = () => {};
+
+/** @param {(row: Element|null) => void} fn */
+export function setRowRevealer(fn) {
+  _revealRow = fn;
+}
+
 /** @param {string} rowId */
 function openGeneralAt(rowId) {
   if (location.hash === '#general') dispatchEvent(new HashChangeEvent('hashchange'));
   else location.hash = 'general';
   setTimeout(() => {
     const row = el(rowId);
+    _revealRow(row);
     const target = /** @type {HTMLElement|null} */ (row?.querySelector('.pe, input, button') ?? row);
     row?.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
     target?.focus();
@@ -222,7 +231,8 @@ export function errorAction(e) {
   const source = SOURCE_ROW.get(code);
   if (source) {
     const off = !(/** @type {HTMLInputElement|null} */ (el('srv-hc-en'))?.checked);
-    return { label: t('toast.openGeneral'), run: () => openGeneralAt(off ? 'srv-hc-en' : source) };
+    const row = off && code === 'invalid.proxmox-missing' ? 'srv-hc-en' : source;
+    return { label: t('toast.openGeneral'), run: () => openGeneralAt(row) };
   }
   if (err?.status === 409 || code === 'invalid.password-changed')
     return { label: t('toast.reload'), run: () => location.reload() };
@@ -391,6 +401,7 @@ export function showFieldError(row, message, { focus = true } = {}) {
     toast(message, 'err');
     return;
   }
+  if (focus) _revealRow(row);
   clearFieldError(row);
   const box = /** @type {HTMLElement} */ (row);
   const note = document.createElement('p');

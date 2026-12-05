@@ -32,7 +32,7 @@ const EN = {
   'adminError.proxmoxRefused': 'Proxmox refused the token. Check the token ID and secret.',
   'adminError.proxmoxPermission': 'The token cannot read this. Give it the PVEAuditor role.',
   'adminError.notProxmox': 'Something answered there, but it is not Proxmox.',
-  'adminError.proxmoxMissing': 'Enter the Proxmox address, token ID and secret under Health Checks in General.',
+  'adminError.proxmoxMissing': 'Enter the Proxmox address, token ID and secret under Connections in General.',
   'adminError.timedOut': 'The service did not answer in time.',
   'adminError.refused': 'The host refused the connection. Check the port.',
   'adminError.hostNotFound': 'The host name could not be found.',
