@@ -22,7 +22,7 @@
   "navidromeApiKey.hint": "Navidrome 0.65.0 及以上版本。留空则使用用户名和密码登录。",
   "navidromeUser.label": "用户名",
   "navidromePassword.label": "密码",
-  "href.label": "链接地址（可选）",
+  "href.label": "链接地址",
   "href.placeholder": "https://…",
   "href.hint": "浏览器访问此服务所用的地址。留空则使用上方地址（前提是浏览器能访问它）。",
   "ui.nothingPlaying": "当前没有播放",

@@ -22,7 +22,7 @@
   "navidromeApiKey.hint": "Navidrome 0.65.0 o posterior. Déjalo vacío para iniciar sesión con usuario y contraseña.",
   "navidromeUser.label": "Usuario",
   "navidromePassword.label": "Contraseña",
-  "href.label": "URL del enlace (opcional)",
+  "href.label": "URL del enlace",
   "href.placeholder": "https://…",
   "href.hint": "La dirección con la que tu navegador abre este servicio. Déjalo en blanco para usar la de arriba, si tu navegador puede acceder a ella.",
   "ui.nothingPlaying": "No se reproduce nada",

@@ -22,7 +22,7 @@
   "navidromeApiKey.hint": "Ab Navidrome 0.65.0. Leer lassen, um sich mit Benutzername und Passwort anzumelden.",
   "navidromeUser.label": "Benutzername",
   "navidromePassword.label": "Passwort",
-  "href.label": "Link-URL (optional)",
+  "href.label": "Link-URL",
   "href.placeholder": "https://…",
   "href.hint": "Die Adresse, unter der dein Browser diesen Dienst öffnet. Leer lassen, um die Adresse oben zu verwenden, sofern dein Browser sie erreicht.",
   "ui.nothingPlaying": "Nichts wird abgespielt",

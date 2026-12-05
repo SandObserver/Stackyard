@@ -5,7 +5,7 @@ import {
   captureActLabels,
   serializeKvRows,
 } from '/js/admin-app-form.js?v=22396363';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=f8373ac3';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=58048d1b';
 import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
 import { scrollSettingsTop } from '/js/admin-nav.js?v=7c8f47bb';
 import {
@@ -31,7 +31,7 @@ import {
   toast,
 } from '/js/admin-shared.js?v=298cea30';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=fcd0b421';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=e709177a';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';

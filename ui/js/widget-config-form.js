@@ -355,9 +355,16 @@ function _pills(field, value) {
   /* A segmented control cannot shrink: its labels do not wrap, so it can be
      wider than the screen. When it does not fit it becomes the picker. */
   const label = row.querySelector('.rl');
+  const fullWidth = el => {
+    const flex = el.style.flex;
+    el.style.flex = '0 0 max-content';
+    const w = el.getBoundingClientRect().width;
+    el.style.flex = flex;
+    return w;
+  };
   const fits = () => {
-    const room = row.clientWidth - label.getBoundingClientRect().width - 24;
-    return room <= 0 || group.scrollWidth <= room;
+    if (!row.clientWidth) return true;
+    return group.scrollWidth <= row.clientWidth - fullWidth(label) - 24;
   };
   if (typeof ResizeObserver === 'function') {
     const ro = new ResizeObserver(() => {

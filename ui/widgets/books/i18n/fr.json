@@ -27,7 +27,7 @@
   "source.opt.list": "Liste personnalisée",
   "listId.label": "Liste",
   "listId.hint": "Saisissez l’URL et la clé ci-dessus, puis cliquez sur Récupérer pour charger vos collections et listes de lecture.",
-  "href.label": "URL du lien (facultatif)",
+  "href.label": "URL du lien",
   "href.placeholder": "https://…",
   "href.hint": "L’adresse que votre navigateur utilise pour ce service. Laissez vide pour utiliser celle ci-dessus, si votre navigateur peut l’atteindre.",
   "ui.reading": "En cours de lecture",
