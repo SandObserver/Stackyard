@@ -302,10 +302,12 @@ async function mapView(ctx) {
           o.peersTotal = peers.length;
           o.limit = 0;
         } else if (s.type === 'plausible') {
+          const now = Date.now();
           const body = JSON.stringify({
             site_id: s.siteId || '',
             metrics: ['visitors'],
-            date_range: '7d',
+            /* Do not use "7d". From Plausible 3.0 it ends yesterday and drops today's visitors. */
+            date_range: [new Date(now - 7 * 24 * 3600 * 1000).toISOString(), new Date(now).toISOString()],
             dimensions: ['visit:country'],
           });
           const r = await fetchJSON(base + '/api/v2/query', {
@@ -313,7 +315,7 @@ async function mapView(ctx) {
             headers: { 'Content-Type': 'application/json', Authorization: s.apiKey ? 'Bearer ' + s.apiKey : '' },
             body,
           });
-          if (authErr(r)) ctx.fail('Auth required — check the API key', { kind: ctx.KIND.AUTH });
+          if (authErr(r)) ctx.fail('Auth required — check the API key and site ID', { kind: ctx.KIND.AUTH });
           if (r.status >= 400) ctx.fail('HTTP ' + r.status);
           const rows = (r.data && r.data.results) || [];
           const regions = {};
