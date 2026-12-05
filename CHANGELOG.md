@@ -65,6 +65,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Open dashboards share one round of app status checks instead of each checking
   every app.
 
+- Move the weather icon's rain, snow and storm animations 20 times a second
+  instead of every frame, which cuts an open dashboard's CPU and GPU use while
+  they show.
+
 ### Fixed
 
 - Name the credentials to enter again after restoring a backup on a new install.
