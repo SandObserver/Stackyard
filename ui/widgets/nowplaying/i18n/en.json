@@ -22,7 +22,7 @@
   "navidromeApiKey.hint": "Navidrome 0.65.0 and later. Leave empty to sign in with a username and password.",
   "navidromeUser.label": "Username",
   "navidromePassword.label": "Password",
-  "href.label": "Link URL (optional)",
+  "href.label": "Link URL",
   "href.placeholder": "https://…",
   "href.hint": "The address your browser uses for this service. Leave blank to use the one above, if your browser can reach it.",
   "ui.nothingPlaying": "Nothing playing",
