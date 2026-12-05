@@ -18,6 +18,8 @@
   "embyKey.label": "Clave de API de Emby",
   "navidromeUrl.label": "URL de Navidrome",
   "navidromeUrl.placeholder": "http://host:4533",
+  "navidromeApiKey.label": "Clave de API",
+  "navidromeApiKey.hint": "Navidrome 0.65.0 o posterior. Déjalo vacío para iniciar sesión con usuario y contraseña.",
   "navidromeUser.label": "Usuario",
   "navidromePassword.label": "Contraseña",
   "href.label": "URL del enlace (opcional)",

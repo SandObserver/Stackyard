@@ -362,3 +362,66 @@ test('a session the source does not identify has an empty id', async () => {
   );
   assert.equal(r.sessions[0].id, '');
 });
+
+function navidromeCtx(config, payload) {
+  const ctx = ctxFor({ provider: 'navidrome', navidromeUrl: 'https://nd.example.com', ...config }, payload);
+  ctx.urls = [];
+  ctx.fetchJSON = async url => {
+    ctx.urls.push(new URL(url));
+    return { status: 200, data: payload };
+  };
+  return ctx;
+}
+
+const ND_OK = { 'subsonic-response': { status: 'ok', nowPlaying: {} } };
+const ndFailed = code => ({ 'subsonic-response': { status: 'failed', error: { code, message: 'x' } } });
+
+test('navidrome with an API key sends only the key', async () => {
+  const ctx = navidromeCtx({ navidromeApiKey: ' nds_abc ', navidromeUser: 'u', navidromePassword: 'p' }, ND_OK);
+  await dataFn(ctx);
+  const q = ctx.urls[0].searchParams;
+  assert.equal(q.get('apiKey'), 'nds_abc');
+  for (const p of ['u', 'p', 't', 's']) assert.equal(q.has(p), false, p);
+});
+
+test('navidrome without an API key signs in with a salted token', async () => {
+  const ctx = navidromeCtx({ navidromeUser: 'u', navidromePassword: 'p' }, ND_OK);
+  await dataFn(ctx);
+  const q = ctx.urls[0].searchParams;
+  assert.equal(q.has('apiKey'), false);
+  assert.equal(q.get('u'), 'u');
+  const md5 = crypto
+    .createHash('md5')
+    .update('p' + q.get('s'))
+    .digest('hex');
+  assert.equal(q.get('t'), md5);
+});
+
+test('navidrome needs an API key or both username and password', async () => {
+  for (const config of [{}, { navidromeUser: 'u' }, { navidromePassword: 'p' }, { navidromeApiKey: '  ' }])
+    await assert.rejects(dataFn(navidromeCtx(config, ND_OK)), { name: 'WidgetError', kind: KIND.INVALID });
+});
+
+test('navidrome names a rejected API key', async () => {
+  await assert.rejects(dataFn(navidromeCtx({ navidromeApiKey: 'nds_bad' }, ndFailed(44))), {
+    name: 'WidgetError',
+    kind: KIND.AUTH,
+    message: 'Navidrome rejected the API key',
+  });
+});
+
+test('navidrome before 0.65.0 says it does not accept API keys', async () => {
+  await assert.rejects(dataFn(navidromeCtx({ navidromeApiKey: 'nds_abc' }, ndFailed(10))), {
+    name: 'WidgetError',
+    kind: KIND.AUTH,
+    message: /does not accept API keys/,
+  });
+});
+
+test('navidrome names a rejected password without blaming a key', async () => {
+  await assert.rejects(dataFn(navidromeCtx({ navidromeUser: 'u', navidromePassword: 'p' }, ndFailed(40))), {
+    name: 'WidgetError',
+    kind: KIND.AUTH,
+    message: 'Navidrome rejected the request, check username and password',
+  });
+});
