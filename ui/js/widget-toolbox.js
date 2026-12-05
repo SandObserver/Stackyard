@@ -943,6 +943,49 @@ export function whileOnScreen(el, onChange) {
   };
 }
 
+/** Moves the CSS animations inside `root` together, `hz` steps a second, in
+    place of every frame. Each step redraws the whole page, so the cost follows
+    the step rate. Call `refresh()` after the animated content changes and
+    `run(false)` while it is off screen.
+    @param {Element} root @param {number} hz
+    @returns {{ refresh: () => void, run: (on: boolean) => void }} */
+export function stepAnimations(root, hz) {
+  let timer = 0;
+  let last = 0;
+  let on = true;
+  const stop = () => {
+    clearInterval(timer);
+    timer = 0;
+  };
+  const tick = () => {
+    const now = performance.now();
+    const dt = now - last;
+    last = now;
+    const list = root.getAnimations({ subtree: true }).filter(a => 'animationName' in a);
+    if (!list.length) stop();
+    for (const a of list) {
+      if (a.playState !== 'paused') a.pause();
+      else a.currentTime = Number(a.currentTime) + dt;
+    }
+    return list.length > 0;
+  };
+  const refresh = () => {
+    stop();
+    if (!on || document.hidden) return;
+    last = performance.now();
+    if (tick()) timer = setInterval(tick, 1000 / hz);
+  };
+  document.addEventListener('visibilitychange', refresh);
+  reducedMotion(refresh);
+  return {
+    refresh,
+    run(v) {
+      on = v;
+      refresh();
+    },
+  };
+}
+
 /* Widgets on a page the user has swiped away from keep running: the dashboard
    mounts every page at once. It multiplies their poll interval through
    window.__setPollRate, which the dashboard calls on each frame. */

@@ -1,4 +1,4 @@
-import { poll, fetchData, getConfig, rollText, linkTo, loadStrings, wt, formatNumber, errorState, setCardAppearance, placeholder, sinceLabel, readingTime, whileOnScreen, fitText, html, raw, setHtml } from '/js/widget-toolbox.js?v=366fa709';
+import { poll, fetchData, getConfig, rollText, linkTo, loadStrings, wt, formatNumber, errorState, setCardAppearance, placeholder, sinceLabel, readingTime, whileOnScreen, stepAnimations, fitText, html, raw, setHtml } from '/js/widget-toolbox.js?v=dce9144f';
 import { ensureSprite } from '/js/icon-set.js?v=6f7482eb';
 await loadStrings();
 document.getElementById('widget').setAttribute('aria-label', wt('widget.label', 'Weather'));
@@ -236,6 +236,7 @@ document.addEventListener('keydown',e=>{
 });
 for(const ev of ['mouseleave','focusout'])widgetEl.addEventListener(ev,()=>widgetEl.classList.remove('hush'));
 
+const motion=stepAnimations(icoEl,20);
 let iconKey='';
 function render(d){
   state.ok();
@@ -254,6 +255,7 @@ function render(d){
     iconKey=nextIcon;
     setHtml(icoEl,raw((LAYER+buildIcon(m.cond,day)+'</svg>').replaceAll(LAYER+'</svg>','')));
     icoEl.classList.toggle('fit',FIT.has(m.cond));
+    motion.refresh();
   }
   condEl.textContent=m.label;
   fitText(condEl,11);
@@ -298,7 +300,7 @@ function describe() {
 }
 setInterval(() => { if (document.hidden) return; describe(); }, 60000);
 
-whileOnScreen(icoEl,v=>icoEl.classList.toggle('off',!v));
+whileOnScreen(icoEl,v=>{icoEl.classList.toggle('off',!v);motion.run(v);});
 icoEl.addEventListener('animationiteration',e=>{
   const p=e.target.parentNode;
   if(!p.classList.contains('wx-pos'))return;
