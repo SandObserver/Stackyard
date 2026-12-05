@@ -24,128 +24,179 @@
   <DonateText>If Stackyard is useful to you, you can buy me a coffee.</DonateText>
   <DonateLink>https://buymeacoffee.com/sandobserver</DonateLink>
   <Changes>
-### 1.25.0 - 2026-11-28
+### 1.26.0 - 2026-12-05
 
 ### Added
 
-- Show an inline completion in phone search that Return opens.
+- Add a Warnings logging level.
 
-- Add a request id to every API answer and its log line.
+- Add a Glass setting under Appearance that sets glass from Clear to Tinted.
 
-- Add a link to password help on the sign-in screen.
+- Add the Clear style for icons and widgets, under Appearance &gt; Icons &amp; Widgets.
 
-- Show the error code and request id under a failed test in Settings.
+- Add a Test button for the Docker Socket connection.
 
-- Give the Settings tab bar icons a short spring when a tab is picked.
+- Sign in to Navidrome in Now Playing with an API key (Navidrome 0.65.0 and
+  later).
 
 ### Changed
 
-- Bend the Settings tab bar on phones like iOS: the glass lens lifts on any
-  press, the bar swells, and the selected colour follows the lens.
+- Save settings in a new file format. Version 1.25.0 and earlier cannot read it,
+  so back up `/data/apps.json` before upgrading to keep a way back.
 
-- Keep drag-to-pick on the Settings tab bar with Reduce Motion on, as a plain
-  pill.
+- Log only errors at the Errors level. A saved Errors level becomes Warnings.
 
-- Fade the Settings page between light and dark instead of switching at once.
+- Log only errors with `LOG_LEVEL=error`. Use `LOG_LEVEL=warn` to keep warnings.
 
-- Redesign search on phones: the field grows from the Search pill, follows the
-  keyboard, and results show a Top Hit card with Apps and Folders sections.
+- Settings asks before Back discards unsaved edits to an app, widget or folder.
 
-- Show only names that start with the query in phone search, when any do.
+- On phones, Back, Delete and Save stay pinned above the item editor while the
+  form scrolls.
 
-- Close an empty search with the field's x on phones.
+- The setup code field offers one-time code autofill and capital letters on
+  phones.
 
-- Let `LOG_LEVEL` override the Logging Level setting.
+- Settings fields show the Done key, and number and address fields open the
+  matching keyboard.
 
-- Refuse a language or log level Stackyard cannot use instead of dropping it.
+- The delete confirmation puts the first focus on Cancel.
 
-- Balance seven icons optically so they look centred in their buttons and
-  plates.
+- Make toggles and sliders show a glass lens while pressed, and snap sliders to
+  their marks.
 
-- Balance the side padding of pill buttons next to their round ends.
+- Match the open folder on phones to iOS in size, page width and text tone.
 
-- Show an ocean coast wallpaper in the demo and the install screenshots.
+- Make the folder page dots one control that turns a page on a tap at either
+  side.
 
-- Replace the two App Title switches in Appearance with one Show App Names menu.
+- Group the Appearance settings into Display, Home Screen, Wallpaper and
+  Accessibility.
 
-- Require the current `_rev` in API config saves.
+- Save wallpaper changes as they are made, without a Save button.
+
+- Load the dashboard's scripts in parallel, so it appears sooner on slow
+  devices.
+
+- Stop the weather icon's clouds and fog from drifting, which cuts an open
+  dashboard's CPU and GPU use.
+
+- Reuse the wallpaper's label colours on later visits, so the dashboard loads
+  faster on slow devices.
+
+- Send each page's code as one file, so the dashboard, Settings and widgets load
+  faster on slow devices.
+
+- Run nginx and the API with a small built-in starter instead of supervisord,
+  which makes the image 45 MB smaller and uses less memory.
+
+- Open dashboards share one round of app status checks instead of each checking
+  every app.
+
+- Move the weather icon's rain, snow and storm animations 20 times a second
+  instead of every frame, which cuts an open dashboard's CPU and GPU use while
+  they show.
+
+- Group General settings into Monitoring, Connections and Diagnostics.
+
+- Open Docker Socket and Proxmox settings on their own screens.
+
+- Replace Hide Healthy Badge with Show Healthy Badge.
+
+- Refresh the install screenshots.
 
 ### Fixed
 
-- A press on the Settings tab bar lens right after picking a tab is no longer
-  ignored.
+- Name the credentials to enter again after restoring a backup on a new install.
 
-- The Settings tab bar lens no longer settles 1 px off its tab.
+- Phone folders fade their blur in and out instead of popping it.
 
-- Rotating the phone while holding the Settings tab bar no longer picks the
-  wrong tab.
+- The status bar on an installed iPhone app keeps its colour when a folder or
+  the first-run prompt opens.
 
-- Reset the search overlay's edges when the window crosses to the desktop layout
-  while search is open.
+- A long press on a widget on a touch screen no longer selects text or opens the
+  service.
 
-- Stop an older version from rewriting a settings file saved by a newer one.
+- Up Next shows the start of an episode name written in another script.
 
-- Explain a dashboard or Settings page whose scripts cannot start, instead of
-  loading forever.
+- The GitHub pull-request label shows every filter.
 
-- Keep a widget's working frame when a refresh of it fails to start.
+- The installed iPhone app no longer leaves an empty band above the Search pill.
 
-- Log where a broken settings file stops being valid JSON.
+- Backup shows the start of a slot name written in another script than the
+  dashboard language.
 
-- Warn at start about environment values Stackyard cannot use.
+- Choosing the widget type that is already selected no longer resets the widget
+  size.
 
-- Import the usable files when one of several import files cannot be read.
+- A double-click on a Settings menu option no longer acts on the control under
+  the menu.
 
-- Keep an icon or wallpaper upload going after the session expires.
+- Latin names and addresses in a right-to-left language no longer lose their
+  start or show their characters out of order in Settings.
 
-- Refuse a file over the upload limit before sending it.
+- A failed dashboard load in Settings shows a translated message instead of
+  string keys.
 
-- Show a rejected widget key in widget settings instead of an expired session.
+- The Connections map no longer animates its marker on low-density screens,
+  where the pulse is too small to see.
 
-- Send an open dashboard to sign-in when its session ends.
+- The VPN glow uses less CPU on devices without graphics acceleration.
 
-- Explain a sign-in or save refused because a reverse proxy rewrote the Host
-  header.
+- System Summary shows the Processes label next to a five-digit count.
 
-- Name the reason a settings save or import was refused.
+- System Summary in Persian uses the Persian percent sign.
 
-- Ask to wait when sign-in is busy, and say when the device is offline.
+- Downloads never shows 100% for a download that is still running.
 
-- Reload an open dashboard after Stackyard is updated.
+- The first-run password prompt stays above the keyboard on a phone, and Return
+  moves to the next field.
 
-- Name the real cause of a failed connection test instead of suggesting the
-  container name.
+- The status bar on an iPhone matches the light dashboard background.
 
-- Show a translated reason for a failed app health check, and name a socket
-  proxy failure instead of a missing container.
+- A double tap on a widget no longer zooms the page, and a tap no longer flashes
+  grey.
 
-- Show certificate, rate limit and permission failures on widgets.
+- A long press on a Search result or Cancel no longer opens a link preview.
 
-- Refuse a config save that has no revision instead of overwriting the
-  dashboard.
+- The phone Search pill no longer jumps when pages are swiped quickly.
 
-- Show an error when a health check is turned on with nothing to check, instead
-  of saving it as off.
+- Settings dialogs and the sign-in screen stay above the iPhone keyboard.
 
-- Load the install manifest behind a sign-in proxy such as Authelia.
+- The browser Back button and the edge swipe in the item editor return to the
+  list instead of leaving Settings.
 
-- Count the current hour in Technitium DNS totals.
+- Small controls in Settings have full-size tap areas on touch screens.
 
-- Show "Last test failed" instead of negative speeds when the latest speed test
-  failed.
+- The status bar of a Home Screen install no longer changes colour when the
+  sign-in screen opens.
 
-- Show a CPU temperature in a remote temperature slot saved without a sensor.
+- Screen readers announce an error in a Settings prompt.
 
-- Tell volumes of one series apart on a Kavita reading list shelf.
+- Password managers can update the saved password after it changes in Settings.
 
-- Keep rain, snow, storm, Mostly Clear and Tornado weather icons clear of the
-  card's top edge.
+- Settings menus stay clear of the notch and the home indicator in a Home Screen
+  install.
 
-- Stop Safari from highlighting drop-down option text in Admin.
+- At 200% zoom the item editor title no longer breaks inside words.
 
-- Stop Settings menus cutting off the chosen value on narrow screens.
+- Colour swatches that match their card's colour are now visible.
 
-- Stop the Unraid template saying most homelabs need Allow Private IPs.
+- Close an open list when another list opens.
+
+- Labels keep readable contrast when the wallpaper fails to load after a
+  previous visit.
+
+- Show the Docker Socket setting when Health Checks are off.
+
+- Count today's visitors in the Plausible service of the Connections widget.
+
+- Name the site ID as well as the API key when Plausible rejects the Connections
+  request.
+
+- Show the Link URL label once as optional in Now Playing and Books settings.
+
+- Turn a choice that does not fit beside its label on a phone into a menu, so
+  the label is not cut off.
   </Changes>
   <Config Name="WebUI Port" Target="80" Default="8700" Mode="tcp" Description="Port the dashboard is reached on." Type="Port" Display="always" Required="true" Mask="false">8700</Config>
   <Config Name="Config Storage" Target="/data" Default="/mnt/user/appdata/stackyard/data" Mode="rw" Description="Dashboard configuration. Keep this, or every setting is lost on update." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/stackyard/data</Config>
