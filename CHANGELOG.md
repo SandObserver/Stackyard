@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add the Clear style for icons and widgets, under Appearance > Icons & Widgets.
 
+- Add a Test button for the Docker Socket connection.
+
 ### Changed
 
 - Log only errors at the Errors level. A saved Errors level becomes Warnings.
@@ -68,6 +70,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Move the weather icon's rain, snow and storm animations 20 times a second
   instead of every frame, which cuts an open dashboard's CPU and GPU use while
   they show.
+
+- Group General settings into Monitoring, Connections and Diagnostics.
+
+- Open Docker Socket and Proxmox settings on their own screens.
+
+- Replace Hide Healthy Badge with Show Healthy Badge.
 
 ### Fixed
 
@@ -150,6 +158,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Labels keep readable contrast when the wallpaper fails to load after a
   previous visit.
+
+- Show the Docker Socket setting when Health Checks are off.
 
 ## [1.25.0] - 2026-11-28
 
