@@ -103,7 +103,12 @@ test('a snowflake turns around its own centre', () => {
 test('css motion stops for reduced motion and while the card is off screen', () => {
   assert.match(page, /@media\(prefers-reduced-motion:reduce\)\{\.ico \*\{animation:none\}/);
   assert.match(page, /\.ico\.off \*\{animation-play-state:paused\}/);
-  assert.match(page, /whileOnScreen\(icoEl,\s*v\s*=>\s*icoEl\.classList\.toggle\('off',!v\)\)/);
+  assert.match(page, /whileOnScreen\(icoEl,v=>\{icoEl\.classList\.toggle\('off',!v\);motion\.run\(v\);\}\)/);
+});
+
+test('the artwork moves on one shared clock of 20 steps a second', () => {
+  assert.match(page, /const motion=stepAnimations\(icoEl,20\);/);
+  assert.match(page, /setHtml\(icoEl,[^\n]*\n[^\n]*\n\s*motion\.refresh\(\);/, 'a new icon joins the clock');
 });
 
 test('nothing blurred is moved by a frame-rate css animation', () => {
