@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Match the Dock, search pill and folder glass to iOS, with the glass slider
   changing only blur.
 
+### Fixed
+
+- Keep app icons visible in forced colors.
+
+- Draw Settings sliders with a thin track in forced colors.
+
+- Make the phone Settings tab bar and open folders opaque in forced colors.
+
 ## [1.26.0] - 2026-12-05
 
 ### Added
