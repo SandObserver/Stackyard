@@ -299,35 +299,67 @@ const memoryStore = () => {
   const m = new Map();
   return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) };
 };
-const alpha = s => Number(/\/ ([\d.]+)\)/.exec(s)[1]);
 const blurPx = s => Number(/blur\(([\d.]+)px\)/.exec(s)[1]);
 
 test('Clear leaves the stylesheet glass untouched', () => {
   assert.equal(glass.glassVars(0, 'dark'), null);
 });
 
-test('the glass gets more solid and more blurred from Clear to Tinted', () => {
-  const at = l => glass.glassVars(l, 'light');
-  for (const [veil, blur] of [
-    ['--glass-veil-drawn', '--glass-blur-drawn'],
-    ['--glass-tile-veil', '--glass-tile-blur'],
-    ['--glass-pill-veil', '--glass-pill-blur'],
-  ]) {
-    let last = { a: 0, b: -1 };
-    for (const l of [0.1, 0.5, 0.75, 1]) {
-      const v = at(l);
-      assert.ok(alpha(v[veil]) > last.a && blurPx(v[blur]) > last.b, `${veil} at ${l}`);
-      last = { a: alpha(v[veil]), b: blurPx(v[blur]) };
+test('from Clear to Tinted the Dock and pill only blur more, and the tiles stay', () => {
+  for (const theme of ['light', 'dark']) {
+    const at = l => glass.glassVars(l, theme);
+    for (const [veil, blur, grows] of [
+      ['--glass-veil-drawn', '--glass-blur-drawn', true],
+      ['--glass-pill-veil', '--glass-pill-blur', true],
+      ['--glass-tile-veil', '--glass-tile-blur', false],
+      ['--clear-folder', '--clear-folder-blur', false],
+    ]) {
+      let last = -1;
+      for (const l of [0.1, 0.5, 0.75, 1]) {
+        const v = at(l);
+        assert.equal(v[veil], undefined, `${veil} keeps the stylesheet veil at ${l}`);
+        if (grows) assert.ok(blurPx(v[blur]) > last, `${blur} at ${l}`);
+        else assert.equal(blurPx(v[blur]), 0.75, `${blur} at ${l}`);
+        last = blurPx(v[blur]);
+      }
     }
-    assert.ok(alpha(at(1)[veil]) >= 0.9, `${veil} is near solid at Tinted`);
   }
 });
 
-test('Tinted follows the theme: the Dock is lighter in light mode', () => {
-  const grey = s => Number(/rgb\((\d+)/.exec(s)[1]);
-  assert.ok(
-    grey(glass.glassVars(1, 'light')['--glass-veil-drawn']) > grey(glass.glassVars(1, 'dark')['--glass-veil-drawn']),
-  );
+test('the Dock, pill, tiles and folder panel match iOS over greys', () => {
+  const css = read('../css/tokens.css') + read('../css/dashboard.css');
+  const token = name => new RegExp(`${name}:\\s*([^;}]+)`).exec(css)?.[1].trim() ?? '';
+  const lightRule =
+    /html\[data-theme="light"\]:not\(\[data-clear\], \[data-transparency="reduce"\]\) \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  const inLight = name => new RegExp(`${name}:\\s*([^;}]+)`).exec(lightRule)?.[1].trim() ?? '';
+  const through = (veil, lift, x) => {
+    const [r, g, b, a] = (veil.match(/[\d.]+/g) ?? []).map(Number);
+    return Math.min(255, lift * x * (1 - a) + (0.2126 * r + 0.7152 * g + 0.0722 * b) * a);
+  };
+  /* Measured on an iPhone over grey stripes, 2026-12-05. */
+  const ios = {
+    dark: x => 0.833 * x + 16.9,
+    light: x => Math.min(255, 0.906 * x + 31.5),
+    tile: x => 0.853 * x + 30,
+    panel: x => Math.min(255, 0.951 * x + 32.2),
+  };
+  const cases = [
+    [token('--glass-veil-drawn'), Number(token('--glass-brighten')), ios.dark],
+    [token('--glass-pill-veil'), Number(token('--glass-brighten')), ios.dark],
+    [inLight('--glass-veil-drawn'), Number(inLight('--glass-brighten')), ios.light],
+    [inLight('--glass-pill-veil'), Number(inLight('--glass-brighten')), ios.light],
+    [token('--glass-tile-veil'), 1, ios.tile],
+    [token('--clear-folder'), 1, ios.tile],
+    [token('--folder-panel-mobile'), Number(token('--folder-panel-lift')), ios.panel],
+  ];
+  for (const [veil, lift, want] of cases) {
+    assert.ok(veil && lift, 'a glass token is missing');
+    for (let x = 0; x <= 255; x += 17)
+      assert.ok(
+        Math.abs(through(veil, lift, x) - want(x)) <= 1.5,
+        `${veil} x${lift} over ${x}: ${through(veil, lift, x)}`,
+      );
+  }
 });
 
 test('the Glass level is kept per device and read back clamped', () => {
@@ -497,16 +529,20 @@ test('the Glass table starts from the stylesheet glass at Clear', () => {
   for (const theme of ['light', 'dark']) {
     const clear = glass.glassVars(1e-9, theme);
     for (const [veil, veilToken, blur, blurToken] of [
-      ['--glass-veil-drawn', '--glass-veil-drawn', '--glass-blur-drawn', '--glass-blur-drawn'],
-      ['--glass-tile-veil', '--glass-tile-veil', '--glass-tile-blur', '--glass-tile-blur'],
-      ['--glass-pill-veil', '--glass-pill-veil', '--glass-pill-blur', '--glass-pill-blur'],
+      ['--glass-veil-drawn', null, '--glass-blur-drawn', '--glass-blur-drawn'],
+      ['--glass-tile-veil', null, '--glass-tile-blur', '--glass-tile-blur'],
+      ['--glass-pill-veil', null, '--glass-pill-blur', '--glass-pill-blur'],
       ['--glass-bar-veil', `--glass-fill-${theme}`, '--glass-bar-blur', '--glass-blur'],
-      ['--folder-panel-mobile', '--folder-panel-mobile', '--folder-panel-blur', null],
+      ['--folder-panel-mobile', null, '--folder-panel-blur', '--folder-panel-blur'],
     ]) {
+      assert.ok(Math.abs(blurOf(clear[blur]) - blurOf(token(blurToken))) < 0.01, `${theme} ${blur}`);
+      if (!veilToken) {
+        assert.equal(clear[veil], undefined, `${theme} ${veil} stays the stylesheet's`);
+        continue;
+      }
       const want = nums(token(veilToken));
       assert.equal(want.length, 4, `${veilToken} is a colour with alpha`);
       nums(clear[veil]).forEach((n, i) => assert.ok(Math.abs(n - want[i]) < 0.01, `${theme} ${veil}: ${clear[veil]}`));
-      assert.ok(Math.abs(blurOf(clear[blur]) - (blurToken ? blurOf(token(blurToken)) : 0)) < 0.01, `${theme} ${blur}`);
     }
   }
 });
@@ -548,7 +584,7 @@ test('Reduce Transparency keeps its solid surfaces whatever the Glass level', ()
   assert.equal(props.size, 0);
   attrs.delete('data-transparency');
   glass.applyGlass(doc, store);
-  assert.ok(props.has('--glass-bar-veil') && props.has('--folder-panel-mobile'));
+  assert.ok(props.has('--glass-bar-veil') && props.has('--folder-panel-blur'));
 });
 
 test('from the middle to Tinted every surface only moves toward its Tinted look', () => {

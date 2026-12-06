@@ -55,6 +55,35 @@ test('Reduce Transparency on this device gives solid surfaces on both pages', as
   await expect(page.locator('html')).not.toHaveAttribute('data-transparency', 'reduce');
 });
 
+for (const scheme of /** @type {const} */ (['light', 'dark']))
+  for (const style of ['default', 'clear'])
+    test(`the Dock and search pill blur at Tinted in ${scheme} with ${style} icons`, async ({ page, request }) => {
+      await seedConfig(request, {
+        items: [{ ...app('a', 'A'), dock: true }],
+        settings: { background: { ...WALLPAPER } },
+      });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.addInitScript(clear => {
+        localStorage.setItem('sy-glass', JSON.stringify({ level: 1 }));
+        if (clear) localStorage.setItem('sy-style', 'clear');
+      }, style === 'clear');
+      await page.goto('/');
+      await expect(page.locator('body.is-mob')).toHaveCount(1);
+      test.skip(!(await hasWebGL2(page)), 'Without WebGL2 the Dock keeps its CSS glass.');
+      await expect(page.locator('html')).toHaveAttribute('data-glass-live', '');
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            ['dock', 'mob-search-pill'].map(id => {
+              const el = document.getElementById(id);
+              return el ? getComputedStyle(el).backdropFilter : 'missing';
+            }),
+          ),
+        )
+        .toEqual([expect.stringContaining('blur(14px)'), expect.stringContaining('blur(14px)')]);
+    });
+
 const dns = {
   id: 'dns',
   type: 'widget',
