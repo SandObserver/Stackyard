@@ -611,7 +611,9 @@ const reduceTransparency = () => document.documentElement.dataset.transparency =
 /** The search pill's tone: the wallpaper seen through its veil.
     @param {HTMLElement} pill @param {number[]} grid @param {number} vw @param {number} vh */
 function pillTone(pill, grid, vw, vh) {
-  const [gain, offset] = layerMap(1, getComputedStyle(pill).getPropertyValue('--glass-pill-veil'));
+  const st = getComputedStyle(pill);
+  const lift = Number.parseFloat(st.getPropertyValue('--glass-brighten')) || 1;
+  const [gain, offset] = layerMap(lift, st.getPropertyValue('--glass-pill-veil'));
   const cells = cellsForRect(labelViewportRect(pill, null), vw, vh, GRID_COLS, GRID_ROWS);
   return toneUnderLayer(
     cells.map(i => grid[i]),

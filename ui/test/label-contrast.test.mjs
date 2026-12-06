@@ -193,7 +193,15 @@ test('text under a dimming layer takes the tone that clears 4.5 at every grey', 
   };
   const [g1, o1] = layer(Number(value('--folder-dim')), value('--folder-scrim-mobile'));
   const [g2, o2] = layer(Number(value('--folder-panel-lift')), value('--folder-panel-mobile'));
-  for (const [gain, offset] of [[g1, o1], [g2 * g1, g2 * o1 + o2], layer(1, value('--glass-pill-veil'))]) {
+  const light =
+    /html\[data-theme="light"\]:not\(\[data-clear\], \[data-transparency="reduce"\]\) \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  const inLight = name => new RegExp(`${name}:\\s*([^;}]+)`).exec(light)?.[1].trim() ?? '';
+  for (const [gain, offset] of [
+    [g1, o1],
+    [g2 * g1, g2 * o1 + o2],
+    layer(Number(value('--glass-brighten')), value('--glass-pill-veil')),
+    layer(Number(inLight('--glass-brighten')), inLight('--glass-pill-veil')),
+  ]) {
     for (let v = 0; v <= 255; v += 5) {
       const c = Math.min(255, v * gain + offset);
       const tone = toneUnderLayer([relativeLuminance(v, v, v)], gain, offset);

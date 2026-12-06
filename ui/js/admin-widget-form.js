@@ -1,13 +1,13 @@
 import { carriesTypedValues, rejectionLines, sizesForView, widgetConfigMode } from '/js/admin-logic.js?v=81fd47cf';
-import { initInlineEdit, PE_SVG, REQ_MARK, swapContent, syncRequiredLegend } from '/js/admin-shared.js?v=6a052556';
+import { initInlineEdit, PE_SVG, REQ_MARK, swapContent, syncRequiredLegend } from '/js/admin-shared.js?v=87ced293';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { iconSvg } from '/js/icon-set.js?v=6f7482eb';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=ec76ba0c';
-import { createListbox } from '/js/listbox.js?v=6d9d8249';
-import { focusFirst, q, qa, qi } from '/js/utils.js?v=c0f05de0';
-import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=adc2f7e4';
+import { createListbox } from '/js/listbox.js?v=307b87c9';
+import { focusFirst, q, qa, qi } from '/js/utils.js?v=8519337a';
+import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=ec05c2ef';
 
 const SIZES_WITH_ICONS = new Set(['small', 'medium', 'large', 'xlarge']);
 

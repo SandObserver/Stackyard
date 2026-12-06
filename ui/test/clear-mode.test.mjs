@@ -9,11 +9,6 @@ register('./js-root-hooks.mjs', import.meta.url);
 const { cardClears, cardPreset } = await import('../js/widget-types.js');
 
 const tokens = readFileSync(new URL('../css/tokens.css', import.meta.url), 'utf8');
-/** A colour seen through a CSS rgb() layer laid over it. */
-function underLayer(rgb, layer) {
-  const [r, g, b, a] = (layer.match(/[\d.]+/g) ?? []).map(Number);
-  return rgb.map((c, i) => c * (1 - a) + [r, g, b][i] * a);
-}
 
 test('Clear never darkens the wallpaper: Brightness is the only dim', () => {
   const dashboardCss = readFileSync(new URL('../css/dashboard.css', import.meta.url), 'utf8');
@@ -361,10 +356,7 @@ test('the Glass slider moves the Clear glass from its stylesheet look to the iOS
     /* On greys iOS Tinted keeps the Clear tone. Only the blur grows, and it hides the wallpaper's lines. */
     assert.equal(end['--clear-glass'], start['--clear-glass']);
     assert.equal(nums(end['--clear-glass-blur'])[0], 14);
-    const folderTop = underLayer([206, 206, 213], end['--clear-folder']);
-    folderTop.forEach((c, i) =>
-      assert.ok(Math.abs(c - [211, 212, 219][i]) < 3, `${theme} folder at Tinted: ${folderTop}`),
-    );
+    assert.equal(end['--clear-folder'], undefined, `${theme} folder keeps its Clear glass at Tinted`);
   }
 });
 
@@ -380,16 +372,11 @@ test('a folder preview icon takes the tile glass, so it is dark in Clear dark', 
   }
 });
 
-test('the open folder panel turns near solid at Tinted in both themes, like iOS', async () => {
+test('the open folder panel keeps its glass at Tinted and only blurs more, like iOS', async () => {
   const glass = await import('../js/theme.js');
-  /* The lifted backdrop under the panel on Armin's grid wallpaper. iOS measured 193 193 198 in Light and Dark Mode. */
-  for (const [theme, backdrop] of [
-    ['light', 187],
-    ['dark', 125],
-  ]) {
-    const veil = glass.glassVars(1, theme)['--folder-panel-mobile'];
-    const out = underLayer([backdrop, backdrop, backdrop], veil);
-    out.forEach((c, i) => assert.ok(Math.abs(c - [193, 193, 198][i]) < 4, `${theme} panel at Tinted: ${out}`));
-    assert.ok(underLayer([0, 0, 0], veil)[0] > 170, `${theme} panel still shows a black backdrop`);
+  for (const theme of ['light', 'dark']) {
+    const [clear, end] = [glass.glassVars(1e-9, theme), glass.glassVars(1, theme)];
+    assert.equal(end['--folder-panel-mobile'], undefined, `${theme} panel keeps its stylesheet veil`);
+    assert.ok(Number.parseFloat(end['--folder-panel-blur']) > Number.parseFloat(clear['--folder-panel-blur']));
   }
 });
