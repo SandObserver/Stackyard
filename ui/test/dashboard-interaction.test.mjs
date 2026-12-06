@@ -1,11 +1,11 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import path from 'node:path';
 import { register } from 'node:module';
+import path from 'node:path';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { fakeFetch, fire, installDom, pageBody } from './fake-dom.mjs';
 import { readInlined } from './css-source.mjs';
+import { fakeFetch, fire, installDom, pageBody } from './fake-dom.mjs';
 
 register('./js-root-hooks.mjs', import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -433,11 +433,8 @@ test('reduced transparency gets solid surfaces after the theme rules', () => {
     'the light theme would win',
   );
   const block = css.slice(at);
-  assert.match(block, /--glass-clear:rgba\(44,44,46,\.94\)/);
-  assert.match(
-    block,
-    /html\[data-transparency="reduce"\]\[data-theme="light"\] \{ --glass-clear:rgba\(242,242,247,\.94\)/,
-  );
+  assert.match(block, /--glass-clear:#2C2C2E/);
+  assert.match(block, /html\[data-transparency="reduce"\]\[data-theme="light"\] \{\s*--glass-clear:#F2F2F7/);
 });
 
 test('no blur is stacked on a blurred parent, and the phone search blur is halved', () => {

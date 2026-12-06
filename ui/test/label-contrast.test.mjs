@@ -5,12 +5,14 @@ import { test } from 'node:test';
 import {
   addressNamesPicture,
   applyBrightness,
+  applyLabelTones,
   cellsForRect,
   containDestRect,
   contrastRatio,
   coverSourceRect,
   drawPlan,
   gridFromPixels,
+  pillInk,
   readStoredSample,
   relativeLuminance,
   sameSample,
@@ -193,14 +195,9 @@ test('text under a dimming layer takes the tone that clears 4.5 at every grey', 
   };
   const [g1, o1] = layer(Number(value('--folder-dim')), value('--folder-scrim-mobile'));
   const [g2, o2] = layer(Number(value('--folder-panel-lift')), value('--folder-panel-mobile'));
-  const light =
-    /html\[data-theme="light"\]:not\(\[data-clear\], \[data-transparency="reduce"\]\) \{([^}]*)\}/.exec(css)?.[1] ?? '';
-  const inLight = name => new RegExp(`${name}:\\s*([^;}]+)`).exec(light)?.[1].trim() ?? '';
   for (const [gain, offset] of [
     [g1, o1],
     [g2 * g1, g2 * o1 + o2],
-    layer(Number(value('--glass-brighten')), value('--glass-pill-veil')),
-    layer(Number(inLight('--glass-brighten')), inLight('--glass-pill-veil')),
   ]) {
     for (let v = 0; v <= 255; v += 5) {
       const c = Math.min(255, v * gain + offset);
@@ -209,6 +206,83 @@ test('text under a dimming layer takes the tone that clears 4.5 at every grey', 
       const r = contrastRatio(ink, relativeLuminance(c, c, c));
       assert.ok(r >= 4.5, `grey ${v} under ${gain}x+${offset}: ${tone} ink at ${r.toFixed(2)}`);
     }
+  }
+});
+
+test('the search text clears 4.5 on every wallpaper, in the colour it is drawn in', () => {
+  const css = ['tokens.css', 'dashboard.css']
+    .map(f => fs.readFileSync(new URL(`../css/${f}`, import.meta.url), 'utf8'))
+    .join('');
+  const value = name => new RegExp(`${name}:\\s*([^;}]+)`).exec(css)?.[1].trim() ?? '';
+  const light =
+    /html\[data-theme="light"\]:not\(\[data-clear\], \[data-transparency="reduce"\]\) \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  const inLight = name => new RegExp(`${name}:\\s*([^;}]+)`).exec(light)?.[1].trim() ?? '';
+  const hex = /^#(..)(..)(..)$/.exec(value('--pill-ink-light'));
+  assert.ok(hex, '--pill-ink-light is a hex colour');
+  const inks = { light: 1, dark: relativeLuminance(...hex.slice(1).map(h => Number.parseInt(h, 16))) };
+  const numbers = c => (c.match(/[\d.]+/g) ?? []).map(Number);
+  const grey = v => [v, v, v];
+  const patches = [
+    [grey(0), grey(255)],
+    [grey(90), grey(170)],
+    [[255, 0, 0]],
+    [
+      [0, 160, 255],
+      [240, 200, 40],
+    ],
+  ];
+  for (let v = 0; v <= 255; v += 5) patches.push([grey(v)]);
+  for (const [veil, lift] of [
+    [value('--glass-pill-veil'), 1],
+    [inLight('--glass-pill-veil'), Number(inLight('--glass-brighten'))],
+  ]) {
+    const base = numbers(veil);
+    assert.equal(base.length, 4, `${veil} is a colour with alpha`);
+    for (const patch of patches) {
+      const { tone, shade } = pillInk(patch, base, lift);
+      const s = shade ? numbers(shade) : [0, 0, 0, 0];
+      for (const c of patch) {
+        const under = c
+          .map((v, i) => Math.min(255, v * lift) * (1 - base[3]) + base[i] * base[3])
+          .map((v, i) => v * (1 - s[3]) + s[i] * s[3]);
+        const r = contrastRatio(inks[tone], relativeLuminance(...under));
+        assert.ok(r >= 4.499, `${c} in ${JSON.stringify(patch)}: ${tone} ink at ${r.toFixed(2)}`);
+      }
+    }
+  }
+  assert.equal(pillInk([grey(0)], [101, 101, 101, 0.167]).shade, null, 'a dark wallpaper needs no shade');
+  assert.equal(pillInk([grey(255)], [101, 101, 101, 0.167]).shade, null, 'a light wallpaper needs no shade');
+});
+
+test('the search pill drops its shade when the wallpaper can no longer be read', () => {
+  const props = new Map();
+  const attrs = new Map();
+  const pill = {
+    id: 'mob-search-pill',
+    closest: () => null,
+    getBoundingClientRect: () => ({ left: 150, top: 700, right: 240, bottom: 730 }),
+    setAttribute: (k, v) => attrs.set(k, v),
+    removeAttribute: k => attrs.delete(k),
+    style: { setProperty: (k, v) => props.set(k, v), removeProperty: k => props.delete(k) },
+  };
+  const root = { querySelectorAll: sel => (sel.includes('#mob-search-pill') ? [pill] : []) };
+  const was = {
+    document: globalThis.document,
+    window: globalThis.window,
+    getComputedStyle: globalThis.getComputedStyle,
+  };
+  globalThis.document = { documentElement: { dataset: {} } };
+  globalThis.window = { innerWidth: 390, innerHeight: 844 };
+  globalThis.getComputedStyle = () => ({ backdropFilter: 'none', getPropertyValue: () => '' });
+  try {
+    const colors = Array.from({ length: 32 * 18 }, () => [150, 150, 150]);
+    applyLabelTones({ grid: colors.map(c => relativeLuminance(...c)), colors, tone: 'light' }, root);
+    assert.match(props.get('--pill-shade') ?? '', /^rgb\(/);
+    applyLabelTones({ grid: null, tone: 'dark' }, root);
+    assert.equal(props.has('--pill-shade'), false);
+    assert.equal(attrs.get('data-tone'), 'dark');
+  } finally {
+    Object.assign(globalThis, was);
   }
 });
 

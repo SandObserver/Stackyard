@@ -1,7 +1,7 @@
-import { scrollSettingsTop } from '/js/admin-nav.js?v=1350e9d9';
-import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=22dfa0ca';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=226cf129';
+import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=efc7d1e3';
 import { t } from '/js/i18n.js?v=82ba9da2';
-import { el, inp, qa } from '/js/utils.js?v=8519337a';
+import { el, inp, qa } from '/js/utils.js?v=584283ee';
 
 const STEP = 'sy-general';
 /** @returns {string} */

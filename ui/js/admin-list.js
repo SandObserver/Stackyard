@@ -11,7 +11,7 @@
    The filter and the collapsed folders are in admin-state.js, because the page
    reads and writes them too. */
 
-import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=04ad6870';
+import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=5e1f7c1a';
 import { listGroup } from '/js/admin-drag-logic.js?v=7033af1f';
 import {
   filterActive,
@@ -23,9 +23,9 @@ import {
   topLevelRows,
 } from '/js/admin-logic.js?v=81fd47cf';
 import { snapshotItems } from '/js/admin-save-logic.js?v=5e4746df';
-import { announce, paintIcon, toast } from '/js/admin-shared.js?v=22dfa0ca';
+import { announce, paintIcon, toast } from '/js/admin-shared.js?v=efc7d1e3';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=7732ebf8';
+import { sizeLabel } from '/js/admin-widget-form.js?v=8469db26';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
@@ -34,7 +34,7 @@ import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=ec76ba0c';
 import { EASE_IOS } from '/js/motion-curve.js?v=7fea8800';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
-import { el, focusFirst, initial, isolate, paintSolidTile, qa, setUserLine } from '/js/utils.js?v=8519337a';
+import { el, focusFirst, initial, isolate, paintSolidTile, qa, setUserLine } from '/js/utils.js?v=584283ee';
 import { widgetGlyph } from '/js/widget-glyphs.js?v=5ffb71f4';
 
 /** @type {{ openModal: (id: string|null) => void,

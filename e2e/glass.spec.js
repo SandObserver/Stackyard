@@ -55,6 +55,31 @@ test('Reduce Transparency on this device gives solid surfaces on both pages', as
   await expect(page.locator('html')).not.toHaveAttribute('data-transparency', 'reduce');
 });
 
+test('Increase Contrast gives solid surfaces, and turning it off brings the glass back', async ({ page, request }) => {
+  await seedConfig(request, {
+    items: [{ ...app('a', 'A'), dock: true }],
+    settings: { background: { ...WALLPAPER } },
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('sy-style', 'clear'));
+  await page.emulateMedia({ contrast: 'more' });
+  await page.goto('/');
+  await expect(page.locator('body.is-mob')).toHaveCount(1);
+  const fills = () =>
+    page.evaluate(() =>
+      ['dock', 'mob-search-pill'].map(id => {
+        const st = getComputedStyle(/** @type {HTMLElement} */ (document.getElementById(id)));
+        return [st.backgroundColor, st.backgroundImage, st.backdropFilter].join(' ');
+      }),
+    );
+  await expect
+    .poll(fills)
+    .toEqual([expect.stringMatching(/^rgb\([^)]*\) none none$/), expect.stringMatching(/^rgb\([^)]*\) none none$/)]);
+  await page.emulateMedia({ contrast: 'no-preference' });
+  await expect(page.locator('html')).not.toHaveAttribute('data-transparency', 'reduce');
+  await expect.poll(fills).toEqual([expect.stringContaining('blur('), expect.stringContaining('blur(')]);
+});
+
 for (const scheme of /** @type {const} */ (['light', 'dark']))
   for (const style of ['default', 'clear'])
     test(`the Dock and search pill blur at Tinted in ${scheme} with ${style} icons`, async ({ page, request }) => {

@@ -24,10 +24,10 @@ import {
   qa,
   setCentredText,
   setUserText,
-} from '/js/utils.js?v=8519337a';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=ab415ad9';
+} from '/js/utils.js?v=584283ee';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=0a8cb059';
 import { t, currentLang } from '/js/i18n.js?v=82ba9da2';
-import { applyFolderTones } from '/js/label-contrast.js?v=9555fc54';
+import { applyFolderTones } from '/js/label-contrast.js?v=ad7a0e63';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=ec76ba0c';
 import {
   BASE_VW,
@@ -38,7 +38,7 @@ import {
   WIDEST_PHONE,
 } from '/js/mobile-metrics.js?v=ae661544';
 import { animate, easing, glide, isScripted, requestFrame, stopGlide } from '/js/frame-motion.js?v=82a8ea89';
-import { openFolderGlass } from '/js/dashboard-glass.js?v=f8326a50';
+import { openFolderGlass } from '/js/dashboard-glass.js?v=d2672998';
 import {
   dotStep,
   fingerSpeed,

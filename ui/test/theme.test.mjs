@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
 import { register } from 'node:module';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 register('./js-root-hooks.mjs', import.meta.url);
@@ -185,7 +185,13 @@ test('this device can reduce transparency on its own, and the system can too', a
     },
   };
   let system = false;
-  globalThis.window = { matchMedia: () => ({ matches: system }) };
+  const asked = [];
+  globalThis.window = {
+    matchMedia: q => {
+      asked.push(q);
+      return { matches: system };
+    },
+  };
   globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
   globalThis.document = doc;
   writeReduceTransparency(true, store);
@@ -197,6 +203,8 @@ test('this device can reduce transparency on its own, and the system can too', a
   system = true;
   applyTransparency(doc);
   assert.equal(attr, 'reduce', 'the system setting is ignored');
+  assert.ok(preload.includes(`matchMedia('${asked.at(-1)}')`), 'the boot script asks for other settings');
+  assert.match(asked.at(-1), /prefers-contrast: more/);
 });
 
 test('the boot script and the module read the same transparency key', () => {
@@ -208,21 +216,22 @@ test('the boot script and the module read the same transparency key', () => {
   );
 });
 
-test('blocked storage does not hide the system reduced-transparency setting', async () => {
-  const { runInNewContext } = await import('node:vm');
-  const attrs = new Map();
-  const context = {
-    document: { documentElement: { setAttribute: (k, v) => attrs.set(k, v) }, querySelector: () => null },
-    window: { matchMedia: q => ({ matches: q.includes('reduced-transparency') }) },
-  };
-  Object.defineProperty(context, 'localStorage', {
-    get() {
-      throw new Error('SecurityError');
-    },
+for (const setting of ['reduced-transparency', 'prefers-contrast: more'])
+  test(`blocked storage does not hide the system setting: ${setting}`, async () => {
+    const { runInNewContext } = await import('node:vm');
+    const attrs = new Map();
+    const context = {
+      document: { documentElement: { setAttribute: (k, v) => attrs.set(k, v) }, querySelector: () => null },
+      window: { matchMedia: q => ({ matches: q.includes(setting) }) },
+    };
+    Object.defineProperty(context, 'localStorage', {
+      get() {
+        throw new Error('SecurityError');
+      },
+    });
+    runInNewContext(preload, context);
+    assert.equal(attrs.get('data-transparency'), 'reduce');
   });
-  runInNewContext(preload, context);
-  assert.equal(attrs.get('data-transparency'), 'reduce');
-});
 
 test('the transparency watcher applies the setting at once', async () => {
   const { watchTransparency } = await import('../js/theme.js');

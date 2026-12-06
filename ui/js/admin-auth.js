@@ -1,10 +1,10 @@
-import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=22dfa0ca';
+import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=efc7d1e3';
 import { initI18n, t } from '/js/i18n.js?v=82ba9da2';
 import { loginErrorAdvice } from '/js/admin-error.js?v=98a82d49';
 import { passwordMeter, contextWords, meterColor } from '/js/password-policy.js?v=e16ebd1a';
-import { el, inp as inpById, qa, setLiveText } from '/js/utils.js?v=8519337a';
-import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=2654c44b';
-import { fillUsernames, setRevealed, wireReveal } from '/js/password-reveal.js?v=bb54f8dd';
+import { el, inp as inpById, qa, setLiveText } from '/js/utils.js?v=584283ee';
+import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=e28d37a5';
+import { fillUsernames, setRevealed, wireReveal } from '/js/password-reveal.js?v=f3ac1152';
 import { trackKeyboard } from '/js/keyboard-inset.js?v=04c6fe98';
 
 export async function checkAuth(onLogin) {
