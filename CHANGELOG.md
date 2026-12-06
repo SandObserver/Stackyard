@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep a copy of the settings file from before a format change, as
   `apps.json.bak-schema-<version>`.
 
+- Let a widget choose the preset colors of its color field.
+
 ### Changed
 
 - Settings saved by a later release stay usable when going back, unless the
@@ -21,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   changing only blur.
 
 - Slide Settings screens in and out on a phone.
+
+- Show fewer preset colors in every color picker, with the rest under Custom.
 
 ### Fixed
 
