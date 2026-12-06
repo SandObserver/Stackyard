@@ -357,9 +357,10 @@ html[data-transparency="reduce"] .row-dd-list{background:var(--bg-outer)}
 .adm-range:active::-webkit-slider-thumb,.hsb-range:active::-webkit-slider-thumb{background-color:var(--knob-held-range);box-shadow:var(--shadow-knob-held)}
 .adm-range:active::-moz-range-thumb,.hsb-range:active::-moz-range-thumb{background-color:var(--knob-held-range);box-shadow:var(--shadow-knob-held)}
 @media (forced-colors: active){
-  .adm-range,.hsb-range{border:1px solid CanvasText}
-  .adm-range::-webkit-slider-thumb,.hsb-range::-webkit-slider-thumb{background:CanvasText}
-  .adm-range::-moz-range-thumb,.hsb-range::-moz-range-thumb{background:CanvasText}
+  .adm-range::-webkit-slider-thumb,.hsb-range::-webkit-slider-thumb{background:CanvasText;border:2px solid Canvas}
+  .adm-range::-moz-range-thumb,.hsb-range::-moz-range-thumb{background:CanvasText;border:2px solid Canvas}
+  .adm-range,.hsb-range{forced-color-adjust:none;border:0}
+  .adm-range{background-color:transparent;background-image:linear-gradient(var(--slider-dir),Highlight var(--range-tip),GrayText var(--range-tip))}
   .glass-marks::after{--range-mark:CanvasText}
 }
 
@@ -1206,4 +1207,5 @@ body:not(.loaded):not(.load-stopped)::after{
 .rico .sy-icon{--icon-accent:currentColor}
 @media (forced-colors:active){
   .nl.active .sy-icon,.mtab.active .sy-icon,.tile-opt.on .sy-icon{--icon-accent:Highlight}
+  html.is-mobile body.authed .mtabbar{background-color:Canvas}
 }
