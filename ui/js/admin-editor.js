@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=ba2d5399';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=8942fcc7';
+} from '/js/admin-app-form.js?v=42bc89c0';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=0a1b5467';
 import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=684a04d0';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=1350e9d9';
 import {
   applyEdit,
   buildAppItem,
@@ -26,12 +26,14 @@ import {
   failedSave,
   fadeIn,
   paintIcon,
+  pushViews,
+  settlePush,
   showFieldError,
   swapContent,
   toast,
-} from '/js/admin-shared.js?v=87ced293';
+} from '/js/admin-shared.js?v=22dfa0ca';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=e4462eb0';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=f3dd76d1';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
@@ -111,7 +113,8 @@ async function leaveEditor() {
   closeEditor();
 }
 
-function onHistoryBack() {
+/** @param {PopStateEvent & { hasUAVisualTransition?: boolean }} e */
+function onHistoryBack(e) {
   if (_droppingStep) {
     _droppingStep = false;
     return;
@@ -119,8 +122,9 @@ function onHistoryBack() {
   if (el('dash-edit-view').classList.contains('d-none')) return;
   history.pushState({ [EDITOR_STEP]: true }, '');
   if (_asking) return;
+  const still = e.hasUAVisualTransition === true && !editorDirty();
   mayLeave().then(leave => {
-    if (leave) closeEditor();
+    if (leave) closeEditor(state.eid, still);
   });
 }
 
@@ -162,20 +166,32 @@ export function wireListButtons() {
   el('btn-reorder').onclick = () => setReordering(!isReordering());
 }
 
+const slides = () => document.documentElement.classList.contains('is-mobile');
+
 /** @param {string|null} [focusId] the item whose row takes focus */
-function showListView(focusId = null) {
-  el('dash-list-view').classList.remove('d-none');
-  el('dash-edit-view').classList.add('d-none');
-  if (!_keyboardPress) fadeIn(el('dash-list-view'));
+function showListView(focusId = null, still = _keyboardPress) {
+  const slide = !still && slides();
+  if (slide) pushViews(el('dash-edit-view'), el('dash-list-view'), { back: true });
+  else {
+    settlePush();
+    el('dash-list-view').classList.remove('d-none');
+    el('dash-edit-view').classList.add('d-none');
+    if (!still) fadeIn(el('dash-list-view'));
+  }
   if (!focusRow(focusId)) focusFirst(el('btn-add'));
 }
 
 function showEditView() {
   setReordering(false);
-  el('dash-list-view').classList.add('d-none');
-  el('dash-edit-view').classList.remove('d-none');
-  scrollSettingsTop();
-  if (!_keyboardPress) fadeIn(el('dash-edit-view'));
+  const slide = !_keyboardPress && slides();
+  if (slide) pushViews(el('dash-list-view'), el('dash-edit-view'), { top: true });
+  else {
+    settlePush();
+    el('dash-list-view').classList.add('d-none');
+    el('dash-edit-view').classList.remove('d-none');
+    scrollSettingsTop();
+    if (!_keyboardPress) fadeIn(el('dash-edit-view'));
+  }
 }
 
 /* Read at draw time. The catalog is not loaded when this module evaluates. */
@@ -357,11 +373,11 @@ async function deleteItem(item) {
   }
 }
 
-/** @param {string|null} [focusId] the item whose row takes focus */
-function closeEditor(focusId = state.eid) {
+/** @param {string|null} [focusId] the item whose row takes focus @param {boolean} [still] */
+function closeEditor(focusId = state.eid, still = _keyboardPress) {
   _baseline = null;
   dropEditorStep();
-  showListView(focusId);
+  showListView(focusId, still);
   state.eid = null;
   state._wtype = 'custom';
   state._wsize = 'medium';

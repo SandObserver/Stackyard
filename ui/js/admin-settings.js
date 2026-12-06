@@ -1,4 +1,4 @@
-import { renderColorControl } from '/js/admin-color-control.js?v=ec4501ab';
+import { renderColorControl } from '/js/admin-color-control.js?v=fcf3b93f';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=98a82d49';
 import {
   BLOCK,
@@ -37,8 +37,8 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=87ced293';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=bc10803d';
+} from '/js/admin-shared.js?v=22dfa0ca';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=cc4c2bc4';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BACKDROP } from '/js/background.js?v=83f4ebc7';
 import { formatNumber } from '/js/format-number.js?v=263fa390';

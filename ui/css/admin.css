@@ -84,6 +84,7 @@
   --row-drop:rgba(0,168,107,.12);       /* a drag hovering over a folder */
   --scrim:rgba(0,0,0,.48);
   --scrim-strong:rgba(0,0,0,.70);
+  --push-dim:rgba(0,0,0,.45);
   --menu-bg:var(--glass-bg);
   --menu-rim:var(--glass-rim);
 
@@ -141,6 +142,7 @@ html[data-theme="light"] {
   --row-drop:rgba(0,168,107,.14);
   --scrim:rgba(0,0,0,.2);
   --scrim-strong:rgba(0,0,0,.45);
+  --push-dim:rgba(0,0,0,.12);
   --menu-bg:var(--glass-bg);
   --menu-rim:var(--glass-rim);
 
@@ -1004,6 +1006,12 @@ html.is-mobile .adm{max-width:none;width:100%;min-height:100dvh;border:none;bord
 html.is-mobile .sb{display:none}
 html.is-mobile .cp{width:100%}
 html.is-mobile .sec{padding-block:var(--sp-16) calc(132px + var(--safe-bottom));padding-inline:max(var(--sp-16),var(--safe-left)) max(var(--sp-16),var(--safe-right))}
+html.is-mobile .sec.is-pushing{position:relative;overflow-x:clip}
+html.is-mobile .sec.is-pushing > .push-view{position:relative;margin-inline:calc(-1 * max(var(--sp-16),var(--safe-left))) calc(-1 * max(var(--sp-16),var(--safe-right)));padding-inline:max(var(--sp-16),var(--safe-left)) max(var(--sp-16),var(--safe-right));background:var(--pane)}
+html.is-mobile .sec.is-pushing > .push-view.push-out{position:absolute;inset-inline:0;margin-inline:0}
+html.is-mobile .sec.is-pushing > .push-view.d-none{display:block!important}
+html.is-mobile .sec.is-pushing > .push-view.push-up{margin-block-start:calc(-1 * (var(--sp-16) + var(--safe-top)));padding-block-start:calc(var(--sp-16) + var(--safe-top));min-height:100lvh}
+.push-dim{position:absolute;inset:0;z-index:30;background:var(--push-dim);pointer-events:none}
 html.is-mobile .sec-title{font-size:var(--fs-large-title);line-height:var(--lh-large-title);letter-spacing:var(--tr-large-title)}
 html.is-mobile .cc-row{flex-wrap:wrap;row-gap:var(--sp-10)}
 html.is-mobile .cc-row .rl{flex:0 0 100%}

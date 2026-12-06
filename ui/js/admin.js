@@ -1,4 +1,4 @@
-import { checkAuth, requireLogin } from '/js/admin-auth.js?v=1886d034';
+import { checkAuth, requireLogin } from '/js/admin-auth.js?v=215e9b3b';
 import {
   editorDirty,
   initEditor,
@@ -6,16 +6,16 @@ import {
   openFolderPicker,
   placeEditTitle,
   wireListButtons,
-} from '/js/admin-editor.js?v=f187fc1c';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=8942fcc7';
-import { initGeneralViews } from '/js/admin-general-views.js?v=bc10803d';
-import { createListWrites } from '/js/admin-list-writes.js?v=65bd0845';
-import { animateNavIcons, initNav } from '/js/admin-nav.js?v=684a04d0';
-import { createPageLoad } from '/js/admin-page-load.js?v=5da5a8a4';
-import { settingsDirty } from '/js/admin-settings.js?v=874a9d98';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=e661a508';
-import { setReauthHandler } from '/js/admin-shared.js?v=87ced293';
-import { wireTransfer } from '/js/admin-transfer.js?v=fc7e46fb';
+} from '/js/admin-editor.js?v=67f31ebd';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=0a1b5467';
+import { initGeneralViews } from '/js/admin-general-views.js?v=cc4c2bc4';
+import { createListWrites } from '/js/admin-list-writes.js?v=1c186adf';
+import { animateNavIcons, initNav } from '/js/admin-nav.js?v=1350e9d9';
+import { createPageLoad } from '/js/admin-page-load.js?v=8cf6b048';
+import { settingsDirty } from '/js/admin-settings.js?v=a62cb0a7';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=e5e21a4b';
+import { setReauthHandler } from '/js/admin-shared.js?v=22dfa0ca';
+import { wireTransfer } from '/js/admin-transfer.js?v=954a84d2';
 import { recoveryShown } from '/js/config-recovery.js?v=2654c44b';
 import { initFluidHover } from '/js/fluid-hover.js?v=eb6cc81c';
 import { syncGlideSelect } from '/js/glide-select.js?v=0c57b286';
