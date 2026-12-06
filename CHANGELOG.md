@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings saved by a later release stay usable when going back, unless the
   later release marks its format change as one older versions cannot read.
 
+- Match the Dock, search pill and folder glass to iOS, with the glass slider
+  changing only blur.
+
 ## [1.26.0] - 2026-12-05
 
 ### Added
