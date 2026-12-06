@@ -230,6 +230,9 @@ test('the icon colour Style is a named drop-down', async ({ page }) => {
   await pick('color');
   await expect(swatch('red')).toHaveAttribute('aria-pressed', 'true');
   await swatch('custom').click();
+  await expect(swatch('custom')).toHaveAttribute('aria-expanded', 'true');
+  await expect(swatch('red')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#icon-col-h').press('ArrowRight');
   await expect(swatch('custom')).toHaveAttribute('aria-pressed', 'true');
   await expect(swatch('red')).toHaveAttribute('aria-pressed', 'false');
 });

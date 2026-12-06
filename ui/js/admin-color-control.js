@@ -7,7 +7,17 @@ import { createListbox } from '/js/listbox.js?v=307b87c9';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { HUE_NAMES, ROLE_NAMES, TILE_KEYWORDS, pageTheme, tileColor } from '/js/palette.js?v=8406ec36';
 
-const CC_SWATCHES = ['#1c1c1e', '#8e8e93', '#f2f2f7', '#ff393c', '#ffcd00', '#35c759', '#0289ff', '#cb30df'];
+export const COLOR_PRESETS = {
+  icon: ['red', 'green', 'blue', 'purple'],
+  label: ['danger', 'yellow', 'info', 'gray'],
+  activity: ['danger', 'yellow', 'success', 'info'],
+  widget: ['red', 'yellow', 'green', 'blue'],
+  wallpaper: [
+    { value: '#000000', name: 'black' },
+    { value: '#8e8e93', name: 'gray' },
+    { value: '#f2f2f7', name: 'lightGray' },
+  ],
+};
 const _ccIco = {
   hueLo: iconSvg('hue-lo', 16),
   hueHi: iconSvg('hue-hi', 16),
@@ -151,6 +161,8 @@ const COLOR_KEYS = {
   pink: 'color.pink',
   brown: 'color.brown',
   gray: 'color.gray',
+  black: 'color.black',
+  lightGray: 'color.lightGray',
 };
 
 /** @param {string} v */
@@ -159,40 +171,37 @@ const _swatchFill = v => tileColor(v, pageTheme());
 /** @param {HTMLElement} container
     @param {{ value?: string, idPrefix?: string,
               onChange?: (value: string) => void, variant?: 'tile'|'badge',
-              swatchColors?: string[], label?: string }} [opts] */
+              presets?: (string|{ value: string, name: string })[], label?: string }} [opts]
+    A preset name is saved as a name with a variant, and as its hex without one. */
 export function renderColorControl(
   container,
-  { value = '#0289ff', idPrefix, onChange, variant, swatchColors = CC_SWATCHES, label = t('common.color') } = {},
+  { value = '#0091FF', idPrefix, onChange, variant, presets = COLOR_PRESETS.widget, label = t('common.color') } = {},
 ) {
   const styled = variant === 'tile';
   const styles = styled ? TILE_KEYWORDS : [];
-  const top = variant === 'badge' ? ROLE_NAMES : [];
-  const hues = variant ? HUE_NAMES : [];
-  const isKw = v => typeof v === 'string' && (styles.includes(v) || top.includes(v) || hues.includes(v));
+  const names = variant ? [...(styled ? styles : ROLE_NAMES), ...HUE_NAMES] : [];
+  const isKw = v => typeof v === 'string' && names.includes(v);
   const kwName = v => t(COLOR_KEYS[v]);
-  const init = _hexToHsv(isKw(value) ? _swatchFill(value) || '#0289ff' : value) || { h: 212, s: 99, v: 100 };
-  const kwSwatch = v =>
-    html`<button type="button" class="cc-swatch cc-kw cc-kw-${v}" data-v="${v}" title="${kwName(v)}" aria-label="${kwName(v)}"></button>`;
-  const swatch = h => html`<button type="button" class="cc-swatch" data-v="${h}" aria-label="${h}"></button>`;
-  const rainbow = html`<button type="button" class="cc-swatch cc-rainbow" data-v="custom" aria-label="${t('appearance.customColor')}"></button>`;
-  const swatches = variant ? html`${top.map(kwSwatch)}${rainbow}` : html`${rainbow}${swatchColors.map(swatch)}`;
+  const init = _hexToHsv(isKw(value) ? _swatchFill(value) || '#0091FF' : value) || { h: 206, s: 100, v: 100 };
+  const choices = presets.map(p =>
+    typeof p === 'string' ? { value: variant ? p : tileColor(p, 'dark'), name: p } : p,
+  );
+  const swatch = c =>
+    html`<button type="button" class="cc-swatch" data-v="${c.value}" title="${kwName(c.name)}" aria-label="${kwName(c.name)}"></button>`;
+  const rainbow = html`<button type="button" class="cc-swatch cc-rainbow" data-v="custom" title="${t('appearance.customColor')}" aria-label="${t('appearance.customColor')}"></button>`;
   const wrap = document.createElement('div');
   const slider = (name, cls, id, max, val, lo, hi) => html`
     <div class="row hsb-row"><span class="rl">${name}</span><div class="hsb-track"><span class="hsb-ico">${raw(lo)}</span><input type="range" class="${cls}" id="${id}" min="0" max="${max}" value="${val}" aria-label="${name}"><span class="hsb-ico">${raw(hi)}</span></div></div>`;
-  const hueRow = !hues.length
-    ? ''
-    : styled
-      ? html`<div class="row cc-row cc-hues"><span class="rl">${label}</span><div class="cc-sw">${hues.map(kwSwatch)}${rainbow}</div></div>`
-      : html`<div class="row cc-row cc-hues"><span class="rl">${t('color.system')}</span><div class="cc-sw">${hues.map(kwSwatch)}</div></div>`;
-  const topRow = styled
-    ? html`<div class="row cc-style-row"><span class="rl">${t('color.style')}</span></div>`
-    : html`<div class="row cc-row"><span class="rl">${label}</span><div class="cc-sw">${swatches}</div></div>`;
+  const swatchRow = html`<div class="row cc-row"><span class="rl">${label}</span><div class="cc-sw">${choices.map(swatch)}${rainbow}</div></div>`;
+  const topRows = styled
+    ? html`<div class="row cc-style-row"><span class="rl">${t('color.style')}</span></div>
+    <div class="row-wrap reveal cc-pick"><div class="reveal-in">${swatchRow}</div></div>`
+    : swatchRow;
   setHtml(
     wrap,
     html`
-    ${topRow}
+    ${topRows}
     <div class="row-wrap reveal cc-tune"><div class="reveal-in">
-    ${hueRow}
     ${slider(t('appearance.hue'), 'hsb-range hsb-hue', `${idPrefix}-h`, 360, init.h, _ccIco.hueLo, _ccIco.hueHi)}
     ${slider(t('appearance.saturation'), 'hsb-range', `${idPrefix}-s`, 100, init.s, _ccIco.satLo, _ccIco.satHi)}
     ${slider(t('appearance.brightness'), 'hsb-range', `${idPrefix}-v`, 100, init.v, _ccIco.brLo, _ccIco.brHi)}
@@ -215,12 +224,13 @@ export function renderColorControl(
   const codeRow = qLocal(`#${idPrefix}-code-row`);
   const codeRv = qLocal(`#${idPrefix}-code-row .rv`);
   const tune = rows.find(r => r.classList.contains('cc-tune'));
+  const pickRow = rows.find(r => r.classList.contains('cc-pick'));
   const hidden = document.createElement('input');
   hidden.type = 'hidden';
   hidden.id = `${idPrefix}-val`;
   container.appendChild(hidden);
   let mode = isKw(value) ? value : 'color';
-  let showTune = hues.includes(mode);
+  let showTune = false;
   /* The colour a Style other than Color replaced, so choosing Color brings it back. */
   let resume = null;
   const styleOf = () => (styles.includes(mode) ? mode : 'color');
@@ -242,7 +252,6 @@ export function renderColorControl(
             mode = resume?.mode ?? 'blue';
             setSliders(resume?.hex ?? _swatchFill('blue'));
           }
-          showTune = true;
           commit();
         },
       })
@@ -255,15 +264,6 @@ export function renderColorControl(
      picked. Null once a slider moves. */
   let pristine = mode === 'color' ? value : isKw(value) ? _swatchFill(value) || null : null;
   const curHex = () => _hsvToHex(+hEl.value, +sEl.value, +vEl.value);
-  const _rgb = h => {
-    const x = _cssToHex(h);
-    return x ? [parseInt(x.slice(1, 3), 16), parseInt(x.slice(3, 5), 16), parseInt(x.slice(5, 7), 16)] : null;
-  };
-  const _near = (a, b) => {
-    const ra = _rgb(a),
-      rb = _rgb(b);
-    return ra && rb && ra.every((n, i) => Math.abs(n - rb[i]) <= 3);
-  };
   const setSliders = color => {
     const hv = _hexToHsv(color);
     if (!hv) return;
@@ -298,21 +298,16 @@ export function renderColorControl(
     hEl.setAttribute('aria-valuetext', `${formatNumber(h)}°`);
     sEl.setAttribute('aria-valuetext', formatNumber(+sEl.value / 100, { style: 'percent' }));
     vEl.setAttribute('aria-valuetext', formatNumber(v / 100, { style: 'percent' }));
+    const chosen = mode === 'color' ? hex : mode;
+    const preset = choices.find(c => c.value.toLowerCase() === chosen)?.value;
+    const picked = preset ?? (styles.includes(mode) ? '' : 'custom');
     qa('.cc-swatch', container).forEach(b => {
-      let on = false;
-      if (mode !== 'color') on = b.dataset.v === mode;
-      else if (!showTune) on = b.dataset.v !== 'custom' && !b.classList.contains('cc-kw') && _near(b.dataset.v, hex);
+      const on = b.dataset.v === picked;
       b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
     });
-    const rb = q('.cc-rainbow', container);
-    if (rb)
-      rb.classList.toggle('on', styled ? mode === 'color' : showTune && (mode === 'color' || hues.includes(mode)));
-    const sw = qa('.cc-swatch', container);
-    const preset = sw.some(b => b !== rb && b.classList.contains('on'));
-    sw.forEach(b =>
-      b.setAttribute('aria-pressed', String(b === rb ? mode === 'color' && !preset : b.classList.contains('on'))),
-    );
-    if (!styled) rb?.setAttribute('aria-expanded', String(showTune));
+    q('.cc-rainbow', container)?.setAttribute('aria-expanded', String(showTune));
+    if (pickRow) reveal(pickRow, !styles.includes(mode), !_painted);
     styleBox?.setValue(styleOf());
     reveal(tune, showTune, !_painted);
     if (!codeRv.closest('.editing')) {
@@ -340,27 +335,14 @@ export function renderColorControl(
   qa('.cc-swatch', container).forEach(b =>
     b.addEventListener('click', () => {
       const v = b.dataset.v || '';
-      if (v === 'custom' && styled) {
-        mode = 'color';
-        commit();
-        return;
-      }
       if (v === 'custom') {
-        showTune = !(showTune && (mode === 'color' || hues.includes(mode)));
-        if (showTune && !hues.includes(mode)) mode = 'color';
-        commit();
+        showTune = !showTune;
+        paint();
         return;
       }
-      if (isKw(v)) {
-        mode = v;
-        showTune = hues.includes(v);
-        if (showTune) setSliders(_swatchFill(v));
-        commit();
-        return;
-      }
-      mode = 'color';
+      mode = isKw(v) ? v : 'color';
       showTune = false;
-      setSliders(v);
+      setSliders(isKw(v) ? _swatchFill(v) : v);
       commit();
     }),
   );
@@ -380,12 +362,6 @@ export function renderColorControl(
       if (!hv && val) showFieldError(codeRow, t('toast.colorInvalid'), { focus: false });
     },
   });
-  if (mode === 'color') {
-    const presets = qa('.cc-swatch', container)
-      .filter(b => b.dataset.v !== 'custom' && !b.classList.contains('cc-kw'))
-      .map(b => b.dataset.v);
-    showTune = !presets.some(pv => _near(pv, value));
-  }
   paint();
   return { getValue: () => hidden.value };
 }

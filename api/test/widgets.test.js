@@ -136,6 +136,28 @@ test('validateManifest accepts a color field inside a group', () => {
   );
 });
 
+test('validateManifest accepts presets on a color field', () => {
+  assert.deepEqual(errsFor([{ key: 'tint', type: 'color', label: 'Tint', presets: ['green', 'cyan'] }]), []);
+});
+
+test('validateManifest rejects presets it cannot show', () => {
+  const bad = [[], ['lime'], ['#30d158'], ['red', 'red'], ['red', 'yellow', 'green', 'blue', 'pink'], 'red'];
+  for (const presets of bad) {
+    const errs = errsFor([{ key: 'tint', type: 'color', label: 'Tint', presets }]);
+    assert.ok(
+      errs.some(e => /may set "presets" only on a color field/.test(e)),
+      JSON.stringify(presets),
+    );
+  }
+  assert.equal(errsFor([{ key: 'tint', type: 'text', label: 'Tint', presets: ['red'] }]).length, 1);
+});
+
+test('the preset names a manifest may use are the palette hues', async () => {
+  const { HUE_NAMES } = await import('../../ui/js/palette.js');
+  for (const name of HUE_NAMES)
+    assert.deepEqual(errsFor([{ key: 'tint', type: 'color', label: 'Tint', presets: [name] }]), [], name);
+});
+
 test('validateManifest still rejects an unknown field type', () => {
   const errs = errsFor([{ key: 'tint', type: 'colour', label: 'Tint' }]);
   assert.equal(errs.length, 1);

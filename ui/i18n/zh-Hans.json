@@ -667,7 +667,6 @@
     "light": "白色",
     "auto": "自动",
     "clear": "透明",
-    "system": "系统",
     "accent": "强调色",
     "success": "成功",
     "warning": "警告",
@@ -685,6 +684,8 @@
     "purple": "紫色",
     "pink": "粉色",
     "brown": "棕色",
-    "gray": "灰色"
+    "gray": "灰色",
+    "black": "黑色",
+    "lightGray": "浅灰色"
   }
 }

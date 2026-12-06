@@ -38,6 +38,23 @@ const VALID_FIELDTYPES = new Set([
   'object',
 ]);
 
+const PRESET_COLORS = new Set([
+  'red',
+  'orange',
+  'yellow',
+  'green',
+  'mint',
+  'teal',
+  'cyan',
+  'blue',
+  'indigo',
+  'purple',
+  'pink',
+  'brown',
+  'gray',
+]);
+const MAX_PRESETS = 4;
+
 const DOCS_URL = 'https://stackyard.sandobserver.com/docs/create-a-widget/';
 const PAGE_MAX_BYTES = 2 * 1024 * 1024;
 const SCRIPT_TAG = /<script\b([^>]*)>/gi;
@@ -190,6 +207,18 @@ function _validateField(f, where, depth = 0) {
       if (o && typeof o === 'object' && o.hint !== undefined && (typeof o.hint !== 'string' || !o.hint))
         errs.push(`${where}: option ${i} of "${f.key}" has a "hint" that is not a non-empty string`);
     });
+  if (
+    f.presets !== undefined &&
+    (f.type !== 'color' ||
+      !Array.isArray(f.presets) ||
+      !f.presets.length ||
+      f.presets.length > MAX_PRESETS ||
+      f.presets.some(p => !PRESET_COLORS.has(p)) ||
+      new Set(f.presets).size !== f.presets.length)
+  )
+    errs.push(
+      `${where}: field "${f.key}" may set "presets" only on a color field, to 1 to ${MAX_PRESETS} different system color names`,
+    );
   if (f.link !== undefined && (f.link !== true || f.type !== 'text'))
     errs.push(`${where}: field "${f.key}" may set "link" only to true, and only on a text field`);
   if (f.type === 'object' && Array.isArray(f.fields) && f.fields.some(sf => sf && sf.link !== undefined))

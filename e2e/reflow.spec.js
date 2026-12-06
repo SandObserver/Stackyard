@@ -82,7 +82,8 @@ test.describe('on a touch screen', () => {
       await page.locator('#icon-col-style-btn').click();
       await page.locator('#icon-col-style-list [data-val="color"]').click();
       const picker = page.locator('#icon-color-slot');
-      await picker.locator('.cc-hues').waitFor({ state: 'visible' });
+      await picker.locator('.cc-rainbow').click();
+      await picker.locator('.hsb-hue').waitFor({ state: 'visible' });
       await animationsDone(page);
       const misfits = await picker.evaluate(slot => {
         const out = [];
@@ -106,25 +107,28 @@ test.describe('on a touch screen', () => {
     });
   }
 
-  test('the icon colour swatches stay packed on a wide phone', async ({ page, request }) => {
-    await seedConfig(request, { items: [app('one', 'One')] });
-    await dismissSetupPrompt(request);
-    await page.setViewportSize({ width: 430, height: 932 });
-    await page.goto('/admin/#dashboard');
-    await expect(page.locator('html')).toHaveClass(/\bis-mobile\b/);
-    await page.locator('#al [data-act="edit"]').first().click();
-    await page.locator('#icon-col-style-btn').click();
-    await page.locator('#icon-col-style-list [data-val="color"]').click();
-    const hues = page.locator('#icon-color-slot .cc-hues');
-    await hues.waitFor({ state: 'visible' });
-    await animationsDone(page);
-    const gaps = await hues.evaluate(row => {
-      const sw = [...row.querySelectorAll('.cc-swatch')].map(n => n.getBoundingClientRect());
-      return sw.slice(1).flatMap((b, i) => (Math.abs(b.top - sw[i].top) < 1 ? [b.left - sw[i].right] : []));
+  for (const language of ['en', 'de', 'es', 'fa', 'fr', 'zh-Hans']) {
+    test(`the colour label and its circles share one row at 393px in ${language}`, async ({ page, request }) => {
+      await seedConfig(request, { items: [app('one', 'One')], settings: { language } });
+      await dismissSetupPrompt(request);
+      await page.setViewportSize({ width: 393, height: 852 });
+      await page.goto('/admin/#dashboard');
+      await expect(page.locator('html')).toHaveClass(/\bis-mobile\b/);
+      await page.locator('#al [data-act="edit"]').first().click();
+      await page.locator('#icon-col-style-btn').click();
+      await page.locator('#icon-col-style-list [data-val="color"]').click();
+      const row = page.locator('#icon-color-slot .cc-row');
+      await row.waitFor({ state: 'visible' });
+      await animationsDone(page);
+      const label = await box(row.locator('.rl'));
+      const circles = await Promise.all((await row.locator('.cc-swatch').all()).map(box));
+      expect(circles).toHaveLength(5);
+      for (const c of circles) {
+        expect(c.y, 'a circle is below the label').toBeLessThan(label.y + label.height);
+        expect(c.y + c.height, 'a circle is above the label').toBeGreaterThan(label.y);
+      }
     });
-    expect(gaps.length).toBeGreaterThan(0);
-    for (const gap of gaps) expect(gap, 'swatches do not spread across the row').toBeLessThanOrEqual(16.5);
-  });
+  }
 });
 
 test('the colour sliders share one length', async ({ page, request }) => {
@@ -135,6 +139,7 @@ test('the colour sliders share one length', async ({ page, request }) => {
   await page.locator('#al [data-act="edit"]').first().click();
   await page.locator('#icon-col-style-btn').click();
   await page.locator('#icon-col-style-list [data-val="color"]').click();
+  await page.locator('#icon-color-slot .cc-rainbow').click();
   const sliders = page.locator('#icon-color-slot .hsb-range');
   await expect(sliders).toHaveCount(3);
   await animationsDone(page);
