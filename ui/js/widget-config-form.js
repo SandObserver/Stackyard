@@ -15,7 +15,7 @@ import {
   wireInlineEdit,
 } from '/js/admin-shared.js?v=22dfa0ca';
 import { createListbox } from '/js/listbox.js?v=307b87c9';
-import { renderColorControl } from '/js/admin-color-control.js?v=fcf3b93f';
+import { renderColorControl } from '/js/admin-color-control.js?v=d72f0d34';
 import {
   seedCarried,
   applyOptionSet,
@@ -442,10 +442,11 @@ function _color(field, value) {
   const wrap = document.createElement('div');
   const idPrefix = uniqueId('wcf-' + String(field.key).replace(/[^a-zA-Z0-9_-]/g, ''));
   const initial =
-    value != null && value !== '' ? String(value) : field.default != null ? String(field.default) : '#0289ff';
+    value != null && value !== '' ? String(value) : field.default != null ? String(field.default) : '#0091FF';
   const ctl = renderColorControl(wrap, {
     value: initial,
     idPrefix,
+    presets: field.presets,
     label: field.label,
     onChange: () => wrap.dispatchEvent(new Event('change')),
   });

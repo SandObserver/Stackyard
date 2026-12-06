@@ -684,7 +684,6 @@
     "light": "Weiß",
     "auto": "Automatisch",
     "clear": "Klar",
-    "system": "System",
     "accent": "Akzent",
     "success": "Erfolg",
     "warning": "Warnung",
@@ -702,6 +701,8 @@
     "purple": "Violett",
     "pink": "Pink",
     "brown": "Braun",
-    "gray": "Grau"
+    "gray": "Grau",
+    "black": "Schwarz",
+    "lightGray": "Hellgrau"
   }
 }

@@ -1,4 +1,4 @@
-import { renderColorControl } from '/js/admin-color-control.js?v=fcf3b93f';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=d72f0d34';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=98a82d49';
 import {
   BLOCK,
@@ -244,7 +244,12 @@ function renderBgColor(value) {
   const slot = el('bg-color-slot');
   if (!slot) return;
   slot.textContent = '';
-  renderColorControl(slot, { value, idPrefix: 'bg-color', label: t('appearance.color') });
+  renderColorControl(slot, {
+    value,
+    idPrefix: 'bg-color',
+    presets: COLOR_PRESETS.wallpaper,
+    label: t('appearance.color'),
+  });
 }
 
 /** @param {any} c the config as loaded @param {typeof _page} page what the page owns */

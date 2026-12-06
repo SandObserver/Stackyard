@@ -147,6 +147,7 @@
           "type": "color",
           "label": "vpn.color.label",
           "default": "#30d158",
+          "presets": ["green", "cyan", "purple", "pink"],
           "cosmetic": true
         }
       ]
@@ -330,6 +331,7 @@
           "type": "color",
           "label": "services.color.label",
           "default": "#30d158",
+          "presets": ["green", "cyan", "purple", "pink"],
           "cosmetic": true
         }
       ]

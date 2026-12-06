@@ -53,7 +53,6 @@ const SAME_ON_PURPOSE = {
     /* German software says Backup, as the Backup widget does. */
     'general.backup',
     /* Colour names German writes the same way. */
-    'color.system',
     'color.info',
     'color.orange',
     'color.mint',

@@ -180,6 +180,7 @@ test('a colour code that is not a colour is announced and clears when a swatch i
   await rowByName(page, 'Alpha').getByRole('button', { name: /^Edit/ }).click();
   await page.locator('#icon-col-style-btn').click();
   await page.locator('#icon-col-style-list [data-val="color"]').click();
+  await page.locator('#icon-color-slot .cc-rainbow').click();
   await expect
     .poll(() => page.locator('#icon-color-slot .cc-tune').evaluate(tune => tune.getAnimations().length))
     .toBe(0);

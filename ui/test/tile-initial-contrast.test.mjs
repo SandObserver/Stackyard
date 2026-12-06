@@ -1,7 +1,6 @@
 /* An app with no icon shows its first letter on the colour the user picked, so
-   the ink is computed. Hardcoded white fails 1.4.3 on seven of the eight
-   swatches the picker offers, and the picker's free colour wheel means a list
-   of exceptions cannot close it. */
+   the ink is computed. Hardcoded white fails 1.4.3 on most of the palette, and
+   the picker's free colour wheel means a list of exceptions cannot close it. */
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,6 +13,7 @@ import { installDom } from './fake-dom.mjs';
 
 register('./js-root-hooks.mjs', import.meta.url);
 const { relativeLuminance, contrastRatio, toneForLuminances } = await import('../js/label-contrast.js');
+const { HUE_NAMES, tileColor } = await import('../js/palette.js');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
@@ -21,13 +21,12 @@ const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const AA = 4.5;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 
-/* Read them from the control rather than restating them, so a swatch added
-   there is measured here without anyone remembering to. */
+/* Every named tile colour, not only the presets: a saved tile can hold any of them. */
 function swatches() {
-  const src = read('js/admin-color-control.js');
   const out = new Set();
-  for (const m of src.matchAll(/'(#[0-9a-fA-F]{6})'/g)) out.add(m[1].toLowerCase());
-  assert.ok(out.size >= 8, 'the swatch lists could not be read');
+  for (const theme of ['light', 'dark']) for (const name of HUE_NAMES) out.add(tileColor(name, theme).toLowerCase());
+  for (const c of out) assert.match(c, /^#[0-9a-f]{6}$/);
+  assert.ok(out.size >= HUE_NAMES.length, 'the palette could not be read');
   return [...out];
 }
 
@@ -42,7 +41,7 @@ function inks() {
 
 const lumOf = rgb => relativeLuminance(rgb[0], rgb[1], rgb[2]);
 
-test('every colour the picker offers carries a readable initial', () => {
+test('every palette colour carries a readable initial', () => {
   const { light, dark } = inks();
   for (const swatch of swatches()) {
     const plate = lumOf(hex(swatch));

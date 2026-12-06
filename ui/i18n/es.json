@@ -701,7 +701,6 @@
     "light": "Blanco",
     "auto": "Automático",
     "clear": "Transparente",
-    "system": "Sistema",
     "accent": "Acento",
     "success": "Éxito",
     "warning": "Advertencia",
@@ -719,6 +718,8 @@
     "purple": "Morado",
     "pink": "Rosa",
     "brown": "Marrón",
-    "gray": "Gris"
+    "gray": "Gris",
+    "black": "Negro",
+    "lightGray": "Gris claro"
   }
 }

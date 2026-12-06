@@ -217,7 +217,7 @@ globalThis.document = {
       : new FakeEl(tag),
 };
 
-const { renderColorControl, _internals } = await import('../js/admin-color-control.js');
+const { COLOR_PRESETS, renderColorControl, _internals } = await import('../js/admin-color-control.js');
 
 /* Each of these comes back as a different colour once read out of the sliders. */
 const SHIFTED = ['#abcdef', '#0289ff', '#123456', '#1c1c1e'];
@@ -271,12 +271,68 @@ test('a typed code still moves the sliders to show it', () => {
   assert.deepEqual([+$('#cc-h').value, +$('#cc-s').value, +$('#cc-v').value], [want.h, want.s, want.v]);
 });
 
+const values = box => box.querySelectorAll('.cc-swatch').map(b => b.dataset.v);
+const pressed = box =>
+  box
+    .querySelectorAll('.cc-swatch')
+    .filter(b => b.getAttribute('aria-pressed') === 'true')
+    .map(b => b.dataset.v);
+
 test('a preset swatch is saved exactly as picked', () => {
-  for (const hex of ['#0289ff', '#1c1c1e']) {
-    const { api, $ } = control();
-    $(`.cc-swatch[data-v="${hex}"]`).fire('click');
-    assert.equal(api.getValue(), hex);
+  for (const { value } of COLOR_PRESETS.wallpaper) {
+    const { api, box, $ } = control({ presets: COLOR_PRESETS.wallpaper });
+    $(`.cc-swatch[data-v="${value}"]`).fire('click');
+    assert.equal(api.getValue(), value);
+    assert.deepEqual(pressed(box), [value]);
   }
+});
+
+test('every picker shows at most five circles, Custom last', () => {
+  globalThis.document.body = new FakeEl('body');
+  for (const [name, presets] of Object.entries(COLOR_PRESETS)) {
+    const variant = { icon: 'tile', label: 'badge', activity: 'badge' }[name];
+    const { box } = control({ presets, variant });
+    const shown = values(box);
+    assert.ok(shown.length <= 5, `${name} shows ${shown.length}`);
+    assert.equal(shown.at(-1), 'custom', name);
+    assert.equal(new Set(shown).size, shown.length, `${name} repeats a colour`);
+    for (const b of box.querySelectorAll('.cc-swatch')) assert.ok(b.getAttribute('aria-label'), `${name} has no name`);
+  }
+});
+
+test('a widget preset is saved as a hex code, a label preset by name', () => {
+  const widget = control({ presets: ['green', 'cyan'] });
+  assert.ok(
+    values(widget.box)
+      .slice(0, -1)
+      .every(v => /^#[0-9a-f]{6}$/i.test(v)),
+  );
+  const label = control({ presets: COLOR_PRESETS.label, variant: 'badge' });
+  label.$('.cc-swatch[data-v="info"]').fire('click');
+  assert.equal(label.api.getValue(), 'info');
+});
+
+test('a stored colour that is not a preset is kept and shown as Custom', () => {
+  for (const [value, opts] of [
+    ['#123456', {}],
+    ['indigo', { variant: 'badge', presets: COLOR_PRESETS.label }],
+  ]) {
+    const { api, box } = control({ value, ...opts });
+    assert.equal(api.getValue(), value);
+    assert.deepEqual(pressed(box), ['custom']);
+  }
+});
+
+test('Custom opens and closes the sliders without changing the colour', () => {
+  const { api, $, changes } = control({ value: '#123456' });
+  const custom = $('.cc-rainbow');
+  assert.equal(custom.getAttribute('aria-expanded'), 'false');
+  custom.fire('click');
+  assert.equal(custom.getAttribute('aria-expanded'), 'true');
+  custom.fire('click');
+  assert.equal(custom.getAttribute('aria-expanded'), 'false');
+  assert.equal(api.getValue(), '#123456');
+  assert.deepEqual(changes, []);
 });
 
 test('a slider drag saves what the sliders show', () => {
@@ -295,25 +351,9 @@ test('a slider drag saves what the sliders show', () => {
   assert.match($('#cc-h').style['--lens-lc'], /^color-mix\(in srgb,#[0-9a-f]{6} 80%,var\(--control-knob\)\)$/);
 });
 
-test('opening the sliders does not change a stored colour', () => {
-  const { api, $ } = control({ value: '#123456' });
-  $('.cc-rainbow').fire('click');
-  assert.equal(api.getValue(), '#123456');
-});
-
 test('an emptied code row keeps the colour that was there', () => {
   const { api, type } = control();
   type('#abcdef');
   type('');
   assert.equal(api.getValue(), '#abcdef');
-});
-
-test('a system colour turned into a custom one keeps that exact colour', async () => {
-  const { tileColor } = await import('../js/palette.js');
-  globalThis.document.body = new FakeEl('body');
-  const { api, $ } = control({ variant: 'tile', value: '#ff393c' });
-  $('.cc-kw-indigo').fire('click');
-  assert.equal(api.getValue(), 'indigo');
-  $('.cc-hues .cc-rainbow').fire('click');
-  assert.equal(api.getValue(), tileColor('indigo', 'dark'));
 });

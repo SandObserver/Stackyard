@@ -52,7 +52,7 @@ test('a value already in #rrggbb form is not parsed through a canvas', () => {
   for (const hex of ['#1c1c1e', '#8e8e93', '#f2f2f7', '#ff393c', '#ffcd00', '#35c759', '#0289ff', '#cb30df']) {
     assert.equal(cssToHex(hex), hex);
   }
-  assert.equal(canvasCount, 0, 'the eight presets should need no parsing at all');
+  assert.equal(canvasCount, 0, 'a six-digit hex should need no parsing at all');
 });
 
 test('a colour that does need parsing still gets a canvas', () => {

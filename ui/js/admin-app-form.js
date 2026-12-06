@@ -1,4 +1,4 @@
-import { renderColorControl } from '/js/admin-color-control.js?v=fcf3b93f';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=d72f0d34';
 import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=98a82d49';
 import {
   clearsStoredSecret,
@@ -313,6 +313,7 @@ export function buildAppForm(body, item) {
     value: state.scol || 'auto',
     idPrefix: 'icon-col',
     variant: 'tile',
+    presets: COLOR_PRESETS.icon,
     label: t('common.color'),
     onChange(v) {
       state.scol = v;
@@ -324,6 +325,7 @@ export function buildAppForm(body, item) {
     value: staticBadge.color || BADGE_DEFAULT,
     idPrefix: 'static-col',
     variant: 'badge',
+    presets: COLOR_PRESETS.label,
     label: t('common.color'),
   });
   state._bpar = normKvRows(act.params);
@@ -523,6 +525,7 @@ function renderActLabels(host) {
       value: l.color || BADGE_DEFAULT,
       idPrefix: `albl-col-${i}`,
       variant: 'badge',
+      presets: COLOR_PRESETS.activity,
       label: t('common.color'),
     });
     const pathRow = el(`albl-path-row-${i}`);
