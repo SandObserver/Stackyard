@@ -197,3 +197,52 @@ test('a remote temperature slot with no sensor chosen shows the default reading'
   await page.goto('/');
   await expect(page.frameLocator('iframe[src*="ss-temp"]').locator('.val').first()).toContainText('56');
 });
+
+test.describe('the spoken summary', () => {
+  const network = { enabled: true, mode: 'speed', provider: 'myspeed', url: 'http://myspeed.invalid' };
+  /** @param {any} request @param {object} net */
+  const seed = async (request, net) => {
+    const item = widget('ss-spoken', 'medium');
+    await seedConfig(request, { items: [{ ...item, widgetConfig: { ...item.widgetConfig, network: net } }] });
+    await dismissSetupPrompt(request);
+  };
+  /** @param {import('@playwright/test').Page} page @param {object} speed @param {boolean} [statsFail] */
+  const replies = async (page, speed, statsFail = false) => {
+    await stub(page, statsFail, /** @type {any} */ ({ ...stats, uptime: 90_000 }));
+    await page.route(/\/api\/widget-data\/ss-spoken.*endpoint=speed/, r =>
+      r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(speed) }),
+    );
+  };
+
+  test('it carries the speeds', async ({ page, request }) => {
+    await seed(request, network);
+    await replies(page, { download: 468, upload: 40 });
+    const frame = await open(page, 'ss-spoken');
+    await expect(frame.locator('#sr-sum')).toContainText('CPU 50%');
+    await expect(frame.locator('#sr-sum')).toContainText('Download 468 Mbps, Upload 40 Mbps');
+  });
+
+  test('it carries a failed speed test', async ({ page, request }) => {
+    await seed(request, network);
+    await replies(page, { failed: true });
+    const frame = await open(page, 'ss-spoken');
+    await expect(frame.locator('#sr-sum')).toContainText('Last speed test failed');
+  });
+
+  test('it carries the uptime', async ({ page, request }) => {
+    await seed(request, { enabled: true, mode: 'uptime' });
+    await replies(page, {});
+    const frame = await open(page, 'ss-spoken');
+    await expect(frame.locator('#sr-sum')).toContainText(/Uptime \d/);
+  });
+
+  test('speeds never replace the failure line', async ({ page, request }) => {
+    await seed(request, network);
+    await replies(page, { download: 468, upload: 40 }, true);
+    await page.goto('/');
+    const frame = page.frameLocator('iframe[src*="ss-spoken"]');
+    await expect(frame.locator('#net-dn')).toHaveText('468 Mbps');
+    await expect(frame.locator('#sr-sum')).not.toBeEmpty();
+    await expect(frame.locator('#sr-sum')).not.toContainText('Download');
+  });
+});

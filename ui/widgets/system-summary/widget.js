@@ -29,6 +29,19 @@ let lastSampleAt = 0;
 const history = [{}, {}, {}];
 let stamps = Array(COLS).fill(null);
 const rows = [];
+/* Null while the stats poll is failing. The failure line must stay in the summary. */
+let spokenStats = null;
+let spokenNet = [];
+function speak() {
+  const sum = document.getElementById('sr-sum');
+  if (sum && spokenStats) sum.textContent = formatList([...spokenStats, ...spokenNet], 'plain');
+}
+function speakRates(down, up) {
+  spokenNet = [];
+  if (down) spokenNet.push(wt('sr.download', 'Download {value}', { value: down }));
+  if (up) spokenNet.push(wt('sr.upload', 'Upload {value}', { value: up }));
+  speak();
+}
 
 const LABELS = {
   cpu: ['slots.type.opt.cpu', 'CPU'],
@@ -89,6 +102,7 @@ async function boot() {
       const line = state.fail(error, { since, inert: everOk });
       /* #widget is aria-hidden, so the summary paragraph is the only thing a
          screen reader reads here. */
+      spokenStats = null;
       const sum = document.getElementById('sr-sum');
       if (sum) sum.textContent = failureName(line, since);
     } });
@@ -306,6 +320,7 @@ function startNetwork(net) {
       const n = document.getElementById(name);
       if (n) n.textContent = '—';
     }
+    speakRates('', '');
   };
   if (mode === 'speed')
     poll({ fetch: fetchSpeed, interval: SPEED_MS,
@@ -462,11 +477,13 @@ function applyStats(raw) {
   const netCfg = cfg.widgetConfig?.network || {};
   if (medium && netCfg.enabled && (netCfg.mode || 'speed') === 'uptime') {
     const up = document.getElementById('net-uptime');
-    if (up) up.textContent = reading(data.uptime) === null ? '—' : fmtUptime(data.uptime);
+    const text = reading(data.uptime) === null ? '' : fmtUptime(data.uptime);
+    if (up) up.textContent = text || '—';
+    spokenNet = text ? [`${wt('network.mode.opt.uptime', 'Uptime')} ${text}`] : [];
   }
 
-  const sum = document.getElementById('sr-sum');
-  if (sum) sum.textContent = formatList(spoken, 'plain');
+  spokenStats = spoken;
+  speak();
 }
 
 /* The server omits the seeded past unless this asks for it. */
@@ -508,6 +525,7 @@ async function fetchThroughput() {
 function applyThroughput(d) {
   const dn = document.getElementById('net-dn'); if (dn) dn.textContent = d ? fmtRate(d.rx) : '—';
   const up = document.getElementById('net-up'); if (up) up.textContent = d ? fmtRate(d.tx) : '—';
+  speakRates(d?.rx == null ? '' : fmtRate(d.rx), d?.tx == null ? '' : fmtRate(d.tx));
 }
 
 async function fetchSpeed() {
@@ -522,6 +540,9 @@ function applySpeed(d) {
   const dn = document.getElementById('net-dn');
   if (dn) dn.textContent = failed ? wt('ui.testFailed', 'Last test failed') : fmtMbps(d.download);
   const up = document.getElementById('net-up'); if (up) up.textContent = failed ? '' : fmtMbps(d.upload);
+  if (!failed) return speakRates(d.download == null ? '' : fmtMbps(d.download), d.upload == null ? '' : fmtMbps(d.upload));
+  spokenNet = [wt('sr.testFailed', 'Last speed test failed')];
+  speak();
 }
 
 boot();
