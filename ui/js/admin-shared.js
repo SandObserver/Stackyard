@@ -10,7 +10,7 @@ import { iconSvg } from '/js/icon-set.js?v=6f7482eb';
 import { iconChain } from '/js/icons.js?v=76c29d43';
 import { slideBlock } from '/js/modal.js?v=cc080f7b';
 import { EASE_IOS } from '/js/motion-curve.js?v=7fea8800';
-import { el, isolate, plainInput, q, qa, userDir } from '/js/utils.js?v=8519337a';
+import { el, isolate, pageDir, plainInput, q, qa, userDir } from '/js/utils.js?v=8519337a';
 
 const API = '';
 
@@ -533,6 +533,102 @@ export function fadeIn(node) {
         ],
     { duration: 200, easing: EASE_IOS },
   );
+}
+
+export const PUSH_MS = 350;
+
+/** @type {{ from: HTMLElement, to: HTMLElement, flipped: boolean, turn: () => void, end: () => void }|null} */
+let push = null;
+
+export const settlePush = () => push?.end();
+
+/** @param {HTMLElement|null} from @param {HTMLElement|null} to
+    @param {{ back?: boolean, top?: boolean }} [opts] */
+export function pushViews(from, to, { back = false, top = false } = {}) {
+  const scrolled = scrollY;
+  from?.classList.add('d-none');
+  to?.classList.remove('d-none');
+  if (push && push.from === to && push.to === from) {
+    push.turn();
+    return;
+  }
+  push?.end();
+  const sec = to?.parentElement;
+  const still = typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!from || !to || !sec || typeof to.animate !== 'function' || still) {
+    if (top) scrollTo(0, 0);
+    fadeIn(to);
+    return;
+  }
+  const dir = pageDir();
+  sec.classList.add('is-pushing');
+  from.classList.add('push-view', 'push-out');
+  to.classList.add('push-view');
+  const slot = to.offsetTop;
+  if (top) scrollTo(0, 0);
+  const lift = slot - scrolled + scrollY;
+  from.style.top = `${lift}px`;
+  const upper = back ? from : to;
+  const lower = back ? to : from;
+  upper.classList.add('push-up');
+  upper.style.zIndex = '40';
+  upper.style.boxShadow = `${-dir * 8}px 0 28px rgba(0,0,0,.25)`;
+  const dim = document.createElement('div');
+  dim.className = 'push-dim';
+  lower.append(dim);
+  const timing = /** @type {KeyframeAnimationOptions} */ ({ duration: PUSH_MS, easing: EASE_IOS, fill: 'both' });
+  const off = `translateX(${dir * 100}%)`;
+  const under = `translateX(${-dir * 30}%)`;
+  /** @type {[HTMLElement, 'transform'|'opacity', string, string][]} */
+  const parts = back
+    ? [
+        [upper, 'transform', 'none', off],
+        [lower, 'transform', under, 'none'],
+        [dim, 'opacity', '1', '0'],
+      ]
+    : [
+        [upper, 'transform', off, 'none'],
+        [lower, 'transform', 'none', under],
+        [dim, 'opacity', '0', '1'],
+      ];
+  let anims = parts.map(([node, prop, a, b]) => node.animate([{ [prop]: a }, { [prop]: b }], timing));
+  anims[0].onfinish = end;
+  from.inert = true;
+  const run = { from, to, flipped: false, turn, end };
+  push = run;
+  function turn() {
+    run.flipped = !run.flipped;
+    from.inert = !run.flipped;
+    to.inert = run.flipped;
+    const width = upper.offsetWidth || 1;
+    const shifted = Math.abs(new DOMMatrixReadOnly(getComputedStyle(upper).transform).m41) / width;
+    const left = back === run.flipped ? shifted : 1 - shifted;
+    const now = parts.map(([node, prop]) => getComputedStyle(node)[prop]);
+    const old = anims;
+    const again = { ...timing, duration: Math.max(1, PUSH_MS * left) };
+    anims = parts.map(([node, prop, a, b], i) =>
+      node.animate([{ [prop]: now[i] }, { [prop]: run.flipped ? a : b }], again),
+    );
+    anims[0].onfinish = end;
+    for (const a of old) a.cancel();
+  }
+  function end() {
+    if (push !== run) return;
+    push = null;
+    for (const a of anims) a.cancel();
+    dim.remove();
+    const kept = run.flipped ? from : to;
+    const was = scrollY;
+    for (const v of [from, to]) {
+      v.inert = false;
+      v.classList.remove('push-view', 'push-out', 'push-up');
+      v.style.removeProperty('top');
+      v.style.removeProperty('z-index');
+      v.style.removeProperty('box-shadow');
+    }
+    sec.classList.remove('is-pushing');
+    if (kept === from) scrollTo(0, was + slot - lift);
+  }
 }
 
 /** @param {ParentNode} root */

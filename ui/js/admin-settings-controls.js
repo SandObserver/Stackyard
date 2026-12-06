@@ -1,4 +1,4 @@
-import { wirePasswordStrength } from '/js/admin-auth.js?v=1886d034';
+import { wirePasswordStrength } from '/js/admin-auth.js?v=215e9b3b';
 import {
   applyHealthChecks,
   isPastedLink,
@@ -9,7 +9,7 @@ import {
   wireDockerTest,
   wireProxmox,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=874a9d98';
+} from '/js/admin-settings.js?v=a62cb0a7';
 import {
   apiPost,
   apiUpload,
@@ -19,7 +19,7 @@ import {
   reveal,
   showFieldError,
   toast,
-} from '/js/admin-shared.js?v=87ced293';
+} from '/js/admin-shared.js?v=22dfa0ca';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { LANGUAGES, t } from '/js/i18n.js?v=82ba9da2';
 import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=ec76ba0c';
