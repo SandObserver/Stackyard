@@ -103,13 +103,20 @@ test('the badge keeps its status colour, and keeps its shape', () => {
   assert.match(dash, /\.badge\s*\{[^}]*border:\s*1px solid CanvasText/, 'the pill loses its shape without a border');
 });
 
-/* Opting the whole page out would override a setting the user turned on. */
-test('nothing outside the badge opts out of the mode', () => {
+/* Opting the whole page out would override a setting the user turned on. App
+   plates are artwork: most glyphs are white and vanish on a Canvas plate.
+   Sliders draw their track and fill with system colours in a gradient, which
+   the mode would drop. */
+test('only the badge, app plates and sliders opt out of the mode', () => {
   const all = [tokens, dashboard, read('admin.css')].join('\n');
   const optOuts = [...all.matchAll(/([^{}]*)\{[^}]*forced-color-adjust:\s*none/g)].map(m =>
     m[1].trim().split('\n').pop().trim(),
   );
-  assert.deepEqual(optOuts, ['.badge'], `unexpected opt-outs: ${optOuts.join(', ')}`);
+  assert.deepEqual(
+    optOuts,
+    ['.badge', '.plate, .folder-mini-bg', '.adm-range,.hsb-range'],
+    `unexpected opt-outs: ${optOuts.join(', ')}`,
+  );
 });
 
 /* System colour keywords only. A literal here would be replaced anyway, and
@@ -150,8 +157,12 @@ test('the keyboard row in search and the icon picker is outlined', () => {
   assert.match(adm, /\.ipr\.kb-active\{[^}]*outline:\s*2px solid Highlight/);
 });
 
-test('Settings sliders keep a track and a thumb', () => {
-  assert.match(adm, /\.adm-range,\.hsb-range\{[^}]*border:\s*1px solid CanvasText/);
+test('Settings sliders keep a thin track, its fill and a thumb', () => {
+  assert.match(adm, /\.adm-range,\.hsb-range\{[^}]*border:\s*0/, 'a border outlines the whole touch area');
+  assert.match(
+    adm,
+    /\.adm-range\{[^}]*background-image:\s*linear-gradient\(var\(--slider-dir\),Highlight var\(--range-tip\),GrayText var\(--range-tip\)\)/,
+  );
   assert.match(adm, /-webkit-slider-thumb\{[^}]*background:\s*CanvasText/);
   assert.match(adm, /-moz-range-thumb\{[^}]*background:\s*CanvasText/);
 });
@@ -277,10 +288,13 @@ test('no forced-colors rule is overridden by a plain rule', () => {
     const plain = rules(css).filter(r => !inside(r.at));
     for (const range of ranges) {
       for (const forced of rules(css.slice(range.from, range.to), range.from)) {
-        for (const f of split(forced.selector)) {
+        const listed = split(forced.selector);
+        for (const f of listed) {
           for (const other of plain) {
+            /* A later forced rule that lists the longer selector too covers it. */
+            const covered = s => listed.includes(s) && other.at < range.from;
             const wins = split(other.selector).some(
-              s => (s === f && other.at > range.to) || s.endsWith(` ${f}`) || s.endsWith(`>${f}`),
+              s => !covered(s) && ((s === f && other.at > range.to) || s.endsWith(` ${f}`) || s.endsWith(`>${f}`)),
             );
             const prop = wins && forced.props.find(p => !p.startsWith('--') && other.props.some(q => overlaps(p, q)));
             const entry = `${name}: ${f} { ${prop} } loses to ${other.selector}`;
@@ -291,4 +305,22 @@ test('no forced-colors rule is overridden by a plain rule', () => {
     }
   }
   assert.deepEqual(bad, []);
+});
+
+test('app plates keep their colour, in Clear too', () => {
+  assert.match(dash, /\.plate, \.folder-mini-bg \{[^}]*forced-color-adjust:\s*none/);
+  assert.match(
+    dash,
+    /:root\[data-clear\] \.plate\.plate-clear \{[^}]*background-color:\s*var\(--tc, var\(--sy-gray\)\)/,
+  );
+});
+
+/* The mode keeps a colour's alpha. A translucent fill lets what is behind show through. */
+test('the phone tab bar and the open phone folder are opaque', () => {
+  assert.match(adm, /html\.is-mobile body\.authed \.mtabbar\{background-color:Canvas\}/);
+  assert.match(
+    dash,
+    /body\.is-mob \.folder-overlay-mobile\[open\]::before,[^{]*\[data-transparency="reduce"\][^{]*\{\s*background-color:\s*Canvas/,
+  );
+  assert.match(dash, /\.folder-overlay-mobile \.dyn-box-mob\.glass-surface::after \{[^}]*background:\s*Canvas/);
 });

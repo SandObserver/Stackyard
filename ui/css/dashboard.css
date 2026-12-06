@@ -1338,6 +1338,10 @@ body.is-mob .spot-field:focus-within { outline:2px solid var(--accent); outline-
      no way to say "needs attention". The border keeps the pill a shape once the
      fill is no longer trusted to. */
   .badge { forced-color-adjust:none; border:1px solid CanvasText; }
+  /* Keep. White glyphs vanish on a Canvas plate. */
+  .plate, .folder-mini-bg { forced-color-adjust:none; }
+  :root[data-clear] .plate.plate-clear { background-color:var(--tc, var(--sy-gray)); background-image:none; }
+  :root .folder-overlay-mobile .dyn-box-mob.glass-surface::after { background:Canvas; }
   .sr.sel { outline:2px solid Highlight; outline-offset:-2px; }
 }
 
@@ -1609,6 +1613,11 @@ html[data-transparency="reduce"][data-theme="light"] body.is-mob .folder-overlay
 }
 @starting-style {
   html[data-transparency="reduce"] body.is-mob #spot[open]::before { background-color:transparent }
+}
+@media (forced-colors: active) {
+  body.is-mob .folder-overlay-mobile[open]::before,
+  html[data-transparency="reduce"] body.is-mob .folder-overlay-mobile[open]::before,
+  html[data-transparency="reduce"][data-theme="light"] body.is-mob .folder-overlay-mobile[open]::before { background-color:Canvas }
 }
 @media (prefers-reduced-motion: reduce) {
   body.is-mob #spot #sres, body.is-mob #spot[open]:not(.typed) #sres { transform:none }

@@ -55,7 +55,7 @@ test.describe('forced colors', () => {
     await page.locator('.nl[data-sec="appearance"]').click();
     const slider = page.locator('#bg-br');
     await slider.scrollIntoViewIfNeeded();
-    expect((await styleOf(slider, ['border-top-style']))['border-top-style']).toBe('solid');
+    expect((await styleOf(slider, ['border-top-style']))['border-top-style']).toBe('none');
     /* getComputedStyle cannot read a slider thumb in Chromium, so read its pixels.
        The thumb is 24px tall over a 6px track: sample 8px above the centre line. */
     await slider.evaluate(el => {
@@ -65,7 +65,7 @@ test.describe('forced colors', () => {
     if (!box) throw new Error('the slider is not laid out');
     const mid = box.y + box.height / 2;
     const png = await page.screenshot({ clip: { x: box.x, y: mid - 14, width: box.width, height: 28 } });
-    const [thumb, canvas] = await page.evaluate(
+    const [thumb, canvas, track] = await page.evaluate(
       async ([src, at]) => {
         const img = new Image();
         img.src = src;
@@ -77,12 +77,13 @@ test.describe('forced colors', () => {
         g.drawImage(img, 0, 0);
         const scale = img.width / at.width;
         const px = g.getImageData(Math.round(at.x * scale), Math.round(6 * scale), 1, 1).data;
+        const line = g.getImageData(Math.round(4 * scale), Math.round(14 * scale), 1, 1).data;
         const probe = document.createElement('div');
         probe.style.background = 'Canvas';
         document.body.append(probe);
         const bg = getComputedStyle(probe).backgroundColor;
         probe.remove();
-        return [`rgb(${px[0]}, ${px[1]}, ${px[2]})`, bg];
+        return [`rgb(${px[0]}, ${px[1]}, ${px[2]})`, bg, `rgb(${line[0]}, ${line[1]}, ${line[2]})`];
       },
       /** @type {[string, { x: number, width: number }]} */ ([
         `data:image/png;base64,${png.toString('base64')}`,
@@ -90,6 +91,43 @@ test.describe('forced colors', () => {
       ]),
     );
     expect(thumb).not.toBe(canvas);
+    expect(track, 'the track is not drawn').not.toBe(canvas);
+  });
+
+  test('an app plate keeps its colour', async ({ page, request }) => {
+    await seedConfig(request, { items: [{ ...app('alpha', 'Alpha'), color: '#4A2E6B' }] });
+    await dismissSetupPrompt(request);
+    await page.goto('/');
+    const plate = page.locator('.icon .plate').first();
+    await plate.waitFor({ state: 'visible' });
+    expect((await styleOf(plate, ['background-color']))['background-color']).toBe('rgb(74, 46, 107)');
+  });
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 393, height: 695 }, hasTouch: true, isMobile: true });
+
+    test('the Settings tab bar is opaque', async ({ page, request }) => {
+      await seedConfig(request, { items: [app('alpha', 'Alpha')] });
+      await page.goto('/admin/');
+      const bar = page.locator('.mtabbar');
+      await bar.waitFor({ state: 'visible' });
+      const bg = (await styleOf(bar, ['background-color']))['background-color'];
+      expect(bg).not.toMatch(/rgba\(.*, 0\.\d+\)/);
+    });
+
+    test('an open folder covers the dashboard', async ({ page, request }) => {
+      await seedConfig(request, {
+        items: [{ id: 'box', type: 'folder', label: 'Box', children: ['f1', 'f2'] }, app('f1', 'F1'), app('f2', 'F2')],
+      });
+      await dismissSetupPrompt(request);
+      await page.goto('/');
+      await page.locator('#pages .dyn-mob-btn[data-tile-name*="Box"]').tap();
+      const overlay = page.locator('dialog.folder-overlay-mobile');
+      await expect(overlay).toBeVisible();
+      await expect
+        .poll(async () => (await styleOf(overlay, ['background-color'], '::before'))['background-color'])
+        .not.toMatch(/rgba\(.*, 0(\.\d+)?\)/);
+    });
   });
 
   test('the search row Enter opens is outlined', async ({ page, request }) => {
