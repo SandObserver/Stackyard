@@ -477,6 +477,28 @@ export function solidColors(color) {
   return new Array(GRID_COLS * GRID_ROWS).fill(parsed);
 }
 
+/* Keep in step with --pill-ink and --pill-ink-light in dashboard.css. */
+const PILL_INK = { light: relativeLuminance(255, 255, 255), dark: relativeLuminance(60, 60, 67) };
+const TEXT_MIN = 4.5;
+
+/** The search pill's text tone, and the least shade its glass needs for that
+    text to reach 4.5:1 over every patch of wallpaper under it. The tone that
+    needs less shade wins.
+
+    @param {ArrayLike<number[]>} colors wallpaper colours under the pill, rgb 0-255
+    @param {number[]} base the pill's veil, rgb 0-255 and alpha 0-1
+    @param {number} [brightness] @param {number} [saturation] the pill's backdrop filter
+    @returns {{tone: 'light'|'dark', shade: string|null}} */
+export function pillInk(colors, base, brightness = 1, saturation = 1) {
+  const lit = Array.from(colors, c => c.map(v => Math.min(255, v * brightness)));
+  const seen = colorsThrough(lit, base, saturation);
+  const light = leastVeil(seen, CARD_EXTRA.light, l => contrastRatio(PILL_INK.light, l) >= TEXT_MIN);
+  const dark = leastVeil(seen, CARD_EXTRA.dark, l => l > PILL_INK.dark && contrastRatio(PILL_INK.dark, l) >= TEXT_MIN);
+  const tone = dark < light ? 'dark' : 'light';
+  const alpha = Math.min(light, dark);
+  return { tone, shade: alpha ? `rgb(${CARD_EXTRA[tone].join(' ')} / ${alpha})` : null };
+}
+
 /** @typedef {{grid: number[]|null, colors?: [number, number, number][]|null, tone: 'light'|'dark'|null}} Backdrop */
 
 /** @type {Backdrop} */
@@ -608,18 +630,19 @@ export function applyFolderTones(ov) {
 
 const reduceTransparency = () => document.documentElement.dataset.transparency === 'reduce';
 
-/** The search pill's tone: the wallpaper seen through its veil.
-    @param {HTMLElement} pill @param {number[]} grid @param {number} vw @param {number} vh */
-function pillTone(pill, grid, vw, vh) {
+/** Gives the search pill its text tone and shade.
+    @param {HTMLElement} pill @param {[number, number, number][]} colors @param {number} vw @param {number} vh */
+function applyPillInk(pill, colors, vw, vh) {
   const st = getComputedStyle(pill);
-  const lift = Number.parseFloat(st.getPropertyValue('--glass-brighten')) || 1;
-  const [gain, offset] = layerMap(lift, st.getPropertyValue('--glass-pill-veil'));
   const cells = cellsForRect(labelViewportRect(pill, null), vw, vh, GRID_COLS, GRID_ROWS);
-  return toneUnderLayer(
-    cells.map(i => grid[i]),
-    gain,
-    offset,
+  const { tone, shade } = pillInk(
+    cells.map(i => colors[i]),
+    rgbaOfComputed(st.getPropertyValue('--glass-pill-veil')) ?? [0, 0, 0, 0],
+    Number.parseFloat(st.getPropertyValue('--glass-brighten')) || 1,
+    backdropSaturation(pill),
   );
+  pill.setAttribute('data-tone', tone);
+  if (shade) pill.style.setProperty('--pill-shade', shade);
 }
 
 /** The page colour as a colour grid, for a background with no sampled wallpaper. */
@@ -697,10 +720,11 @@ export function applyLabelTones(bg, root = document) {
   const vw = window.innerWidth,
     vh = window.innerHeight;
   for (const label of root.querySelectorAll(LABEL_SELECTOR)) {
+    if (label.id === 'mob-search-pill') /** @type {HTMLElement} */ (label).style.removeProperty('--pill-shade');
     if (label.closest(SCRIM)) {
       label.removeAttribute('data-tone');
-    } else if (bg.grid && label.id === 'mob-search-pill' && !reduceTransparency()) {
-      label.setAttribute('data-tone', pillTone(/** @type {HTMLElement} */ (label), bg.grid, vw, vh));
+    } else if (bg.colors && label.id === 'mob-search-pill' && !reduceTransparency()) {
+      applyPillInk(/** @type {HTMLElement} */ (label), bg.colors, vw, vh);
     } else if (bg.grid) {
       const page = label.closest('.page');
       label.setAttribute(

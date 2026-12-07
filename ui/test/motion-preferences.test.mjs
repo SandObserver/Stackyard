@@ -5,11 +5,11 @@
    The general rules live in tokens.css, which both pages load. Contrast cannot
    live there: each page's block overrides tokens its own stylesheet defines. */
 
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import path from 'node:path';
 import { register } from 'node:module';
+import path from 'node:path';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { fakeFetch, installDom, pageBody } from './fake-dom.mjs';
 
@@ -57,7 +57,7 @@ test('reduced transparency is handled in the shared stylesheet', () => {
   const boot = read('js/admin-theme.js');
   assert.match(
     boot,
-    /reduce = localStorage\.getItem\('sy-transparency'\) === 'reduce';[\s\S]*reduce = reduce \|\| window\.matchMedia\('\(prefers-reduced-transparency: reduce\)'\)\.matches;/,
+    /reduce = localStorage\.getItem\('sy-transparency'\) === 'reduce';[\s\S]*reduce = reduce \|\| window\.matchMedia\('\(prefers-reduced-transparency: reduce\), \(prefers-contrast: more\)'\)\.matches;/,
   );
   assert.match(boot, /setAttribute\('data-transparency', 'reduce'\)/);
 });
@@ -248,7 +248,7 @@ test('the dashboard keeps its own selectors and token overrides', () => {
   const motion = dashboard.slice(dashboard.indexOf('@media (prefers-reduced-motion'));
   assert.match(motion.slice(0, 300), /#pages/);
   const transparency = dashboard.slice(dashboard.indexOf('html[data-transparency="reduce"] {'));
-  assert.match(transparency.slice(0, 200), /--glass-clear:rgba\(44,44,46,\.94\)/);
+  assert.match(transparency.slice(0, 200), /--glass-clear:#2C2C2E/);
 });
 
 /* The general rules are in one place, so no page can drift from another. */

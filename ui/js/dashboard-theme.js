@@ -1,5 +1,5 @@
-import { applyMode, fadeTheme, followsSystem, readMode, STYLE_KEY, THEME_KEY } from '/js/theme.js?v=a0a5eb95';
-import { rethemeTiles } from '/js/utils.js?v=8519337a';
+import { applyMode, fadeTheme, followsSystem, readMode, STYLE_KEY, THEME_KEY } from '/js/theme.js?v=10ae46ac';
+import { rethemeTiles } from '/js/utils.js?v=584283ee';
 
 /** @param {{ refreshBadges: () => void, applyBg: () => unknown, retone: () => void }} deps */
 export function wireThemeChanges({ refreshBadges, applyBg, retone }) {

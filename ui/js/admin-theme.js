@@ -22,7 +22,7 @@
     reduce = localStorage.getItem('sy-transparency') === 'reduce';
   } catch {}
   try {
-    reduce = reduce || window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+    reduce = reduce || window.matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)').matches;
   } catch {}
   if (reduce) document.documentElement.setAttribute('data-transparency', 'reduce');
   try {

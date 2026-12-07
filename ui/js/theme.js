@@ -156,12 +156,15 @@ export function readReduceTransparency(store) {
   }
 }
 
+/** Increase Contrast asks for the same solid surfaces. */
+const SOLID_QUERY = '(prefers-reduced-transparency: reduce), (prefers-contrast: more)';
+
 /** admin-theme.js repeats this before first paint. Keep the two in step.
     @param {Document} [doc] @param {Storage} [store] */
 export function applyTransparency(doc = document, store) {
   let system = false;
   try {
-    system = window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+    system = window.matchMedia(SOLID_QUERY).matches;
   } catch {}
   if (system || readReduceTransparency(store)) doc.documentElement.setAttribute('data-transparency', 'reduce');
   else doc.documentElement.removeAttribute('data-transparency');
@@ -179,7 +182,7 @@ export function writeReduceTransparency(on, store) {
 export function watchTransparency() {
   applyTransparency();
   try {
-    window.matchMedia('(prefers-reduced-transparency: reduce)').addEventListener('change', () => applyTransparency());
+    window.matchMedia(SOLID_QUERY).addEventListener('change', () => applyTransparency());
   } catch {}
   addEventListener('storage', e => {
     if (e.key === TRANSPARENCY_KEY) applyTransparency();
