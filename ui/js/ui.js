@@ -48,7 +48,7 @@ import {
   SWIPE_LOCK_PX,
 } from '/js/dashboard-logic.js?v=1098482c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
-import { EASE_IOS, EASE_OUT } from '/js/motion-curve.js?v=7fea8800';
+import { EASE_IOS, EASE_OUT, EASE_SPRING } from '/js/motion-curve.js?v=d3ff7fc5';
 
 /* Matches the --pill-inset transition in dashboard.css. */
 const PILL_MS = 250;
@@ -408,16 +408,70 @@ function folderNow(tr) {
   return [m.e, m.f, m.a];
 }
 
+/** Runs `go` once the frame that is ready now is on screen.
+    @param {() => void} go @returns {() => void} cancels it */
+function afterPaint(go) {
+  let id = requestAnimationFrame(() => {
+    id = requestAnimationFrame(go);
+  });
+  return () => cancelAnimationFrame(id);
+}
+
+/** @typedef {{ play: () => void, step: (ms: number) => void }} Scrim */
+
+/** The scrim is a CSS transition. Safari starts its clock before the first
+    frame and runs it ahead of a scripted panel, so hold it at its first frame.
+    @param {HTMLElement} ov @returns {Scrim} */
+function holdScrim(ov) {
+  const runs = ov.getAnimations({ subtree: true }).filter(a => {
+    const effect = /** @type {KeyframeEffect|null} */ (a.effect);
+    return effect?.target === ov && effect.pseudoElement === '::before';
+  });
+  const held = () => runs.filter(a => a.playState === 'paused');
+  for (const a of runs) {
+    a.pause();
+    a.currentTime = 0;
+  }
+  return {
+    play: () => held().forEach(a => a.play()),
+    step: ms => {
+      for (const a of held()) {
+        if (ms < Number(a.effect?.getComputedTiming().endTime)) a.currentTime = ms;
+        else a.finish();
+      }
+    },
+  };
+}
+
 /** @param {FolderTrack[]} tracks @param {boolean} hold keep the end state
-    @param {() => void} [done] @returns {() => void} stops them */
-function playFolder(tracks, hold, done) {
+    @param {() => void} [done] @param {HTMLElement} [scrim] the phone overlay: its
+    scrim and the tracks start together, after the first frame
+    @returns {() => void} stops them */
+function playFolder(tracks, hold, done, scrim) {
+  if (!scrim) return runFolder(tracks, hold, done);
+  const held = holdScrim(scrim);
+  for (const tr of tracks) tr.el.style.setProperty(tr.prop, folderCss(tr.prop, tr.from));
+  let stop = afterPaint(() => {
+    if (!isScripted()) for (const tr of tracks) tr.el.style.removeProperty(tr.prop);
+    stop = runFolder(tracks, hold, done, held);
+  });
+  return () => {
+    stop();
+    held.play();
+  };
+}
+
+/** @param {FolderTrack[]} tracks @param {boolean} hold @param {() => void} [done]
+    @param {Scrim} [scrim] @returns {() => void} */
+function runFolder(tracks, hold, done, scrim) {
   if (!isScripted()) {
     const runs = tracks.map(tr =>
       tr.el.animate(
         { [tr.prop]: [folderCss(tr.prop, tr.from), folderCss(tr.prop, tr.to)] },
-        { duration: tr.duration, delay: tr.delay, easing: tr.easing, fill: hold ? 'both' : 'none' },
+        { duration: tr.duration, delay: tr.delay, easing: tr.easing, fill: hold ? 'both' : 'backwards' },
       ),
     );
+    scrim?.play();
     Promise.all(runs.map(a => a.finished)).then(
       () => done?.(),
       () => {},
@@ -443,7 +497,10 @@ function playFolder(tracks, hold, done) {
   const run = animate(
     total,
     p => p,
-    p => apply(p * total),
+    p => {
+      scrim?.step(p * total);
+      apply(p * total);
+    },
     () => {
       if (!hold) for (const tr of tracks) tr.el.style.removeProperty(tr.prop);
       done?.();
@@ -472,16 +529,24 @@ function folderMotion(ov, parts, tile, panel, phone = false) {
     ];
   };
   for (const p of parts) p.style.transformOrigin = '0 0';
-  const shut = parts.map(intoTile);
-  /** @param {string} prop @param {boolean} open */
-  const timing = (prop, open) =>
+  /** The phone title fades in place. @param {HTMLElement} p */
+  const inPlace = p => phone && p !== panel;
+  const shut = parts.map(p => (inPlace(p) ? [0, 0, 1] : intoTile(p)));
+  /** @param {string} prop @param {boolean} open @param {HTMLElement} node */
+  const timing = (prop, open, node) =>
     still
       ? { duration: 150, delay: 0, easing: EASE_OUT }
-      : prop === 'opacity'
+      : inPlace(node)
         ? open
-          ? { duration: 120, delay: 0, easing: FADE_EASE }
-          : { duration: 160, delay: 90, easing: FADE_EASE }
-        : { duration: open ? 300 : 250, delay: 0, easing: EASE_IOS };
+          ? { duration: 268, delay: 120, easing: 'cubic-bezier(.443,.118,.954,.87)' }
+          : { duration: 155, delay: 0, easing: 'cubic-bezier(.744,.949,.313,.528)' }
+        : prop === 'opacity'
+          ? open
+            ? { duration: 120, delay: 0, easing: FADE_EASE }
+            : { duration: 160, delay: phone ? 140 : 90, easing: FADE_EASE }
+          : phone
+            ? { duration: open ? 400 : 345, delay: open ? 20 : 0, easing: EASE_SPRING }
+            : { duration: open ? 300 : 250, delay: 0, easing: EASE_IOS };
   /* Keep the phone overlay at opacity 1. Safari draws no backdrop blur below
      opacity 1. */
   const faded = phone ? parts : [ov];
@@ -492,23 +557,28 @@ function folderMotion(ov, parts, tile, panel, phone = false) {
       prop: /** @type {const} */ ('opacity'),
       from: [0],
       to: [1],
-      ...timing('opacity', true),
+      ...timing('opacity', true, node),
     })),
     ...parts.map((part, i) => ({
       el: part,
       prop: /** @type {const} */ ('transform'),
       from: shut[i],
       to: [0, 0, 1],
-      ...timing('transform', true),
+      ...timing('transform', true, part),
     })),
   ];
-  let stop = playFolder(opening, false);
+  const scrim = phone && !still ? ov : undefined;
+  let stop = playFolder(opening, false, undefined, scrim);
   openFolderGlass(ov, panel);
   return () => {
     if (!ov.isConnected) return;
     if (ov.contains(document.activeElement)) /** @type {HTMLElement} */ (document.activeElement).blur();
     const now = opening.map(folderNow);
     stop();
+    if (scrim && now[parts.indexOf(panel)][0] === 0) {
+      ov.remove();
+      return;
+    }
     ov.style.opacity = '1';
     stop = playFolder(
       parts.flatMap((part, i) => [
@@ -517,12 +587,19 @@ function folderMotion(ov, parts, tile, panel, phone = false) {
           prop: /** @type {const} */ ('transform'),
           from: now[faded.length + i],
           to: shut[i],
-          ...timing('transform', false),
+          ...timing('transform', false, part),
         },
-        { el: part, prop: /** @type {const} */ ('opacity'), from: now[0], to: [0], ...timing('opacity', false) },
+        {
+          el: part,
+          prop: /** @type {const} */ ('opacity'),
+          from: now[phone ? i : 0],
+          to: [0],
+          ...timing('opacity', false, part),
+        },
       ]),
       true,
       () => ov.remove(),
+      scrim,
     );
   };
 }

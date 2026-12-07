@@ -8,8 +8,8 @@ import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { iconSvg } from '/js/icon-set.js?v=6f7482eb';
 import { iconChain } from '/js/icons.js?v=76c29d43';
-import { slideBlock } from '/js/modal.js?v=ed478f21';
-import { EASE_IOS } from '/js/motion-curve.js?v=7fea8800';
+import { slideBlock } from '/js/modal.js?v=4adcf1be';
+import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { el, isolate, pageDir, plainInput, q, qa, userDir } from '/js/utils.js?v=198f8609';
 
 const API = '';

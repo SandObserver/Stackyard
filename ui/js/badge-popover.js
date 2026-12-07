@@ -3,7 +3,7 @@
    the grid rebuilds on every resize. */
 
 import { formatList, formatNumber } from '/js/format-number.js?v=263fa390';
-import { EASE_IOS, EASE_OUT } from '/js/motion-curve.js?v=7fea8800';
+import { EASE_IOS, EASE_OUT } from '/js/motion-curve.js?v=d3ff7fc5';
 
 const HOVER_IN_MS = 320;
 const COMPAT_CLICK_MS = 500;

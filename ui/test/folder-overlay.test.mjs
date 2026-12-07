@@ -136,7 +136,27 @@ test('a folder grows from the size and place of the tile that opened it', () => 
   assert.match(ui, /openFolderMobile\(item, a\)/);
 });
 
+/* Panel size in an iPhone screen recording, as a share of the way open. Both
+   are a spring with no bounce: response 341 ms opening, 294 ms closing. */
+test('a phone folder panel grows and shrinks on the iOS spring', async () => {
+  const { EASE_SPRING } = await import('../js/motion-curve.js');
+  const { easing } = await import('../js/frame-motion.js');
+  assert.match(motion, /phone\s*\? \{ duration: open \? 400 : 345, delay: open \? 20 : 0, easing: EASE_SPRING \}/);
+  const curve = easing(EASE_SPRING);
+  for (const [duration, response] of [
+    [400, 341],
+    [345, 294],
+  ])
+    for (let ms = 0; ms <= duration; ms += 1000 / 60) {
+      const w = (2 * Math.PI * ms) / response;
+      const spring = 1 - Math.exp(-w) * (1 + w);
+      const got = curve(ms / duration);
+      assert.ok(Math.abs(got - spring) < 0.02, `${duration} ms: ${got} at ${ms}, the spring is at ${spring}`);
+    }
+});
+
 test('reduced motion keeps only the fade', () => {
+  assert.match(motion, /still\s*\? \{ duration: 150, delay: 0, easing: EASE_OUT \}/);
   assert.match(motion, /prefers-reduced-motion: reduce/);
   assert.match(motion, /!still && tile\?\.isConnected/);
   assert.match(motion, /if \(!from\?\.width\) return \[0, 0, 1\];/);
@@ -410,11 +430,11 @@ test('a phone folder fades its dim and blur on a layer under the dialog, never t
   );
   assert.match(
     css,
-    /body\.is-mob \.folder-overlay-mobile::before \{\s*content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;\s*background-color:transparent;\s*backdrop-filter:blur\(0px\) brightness\(1\);\s*transition:background-color \.25s cubic-bezier\(\.32,\.72,0,1\), backdrop-filter \.25s cubic-bezier\(\.32,\.72,0,1\);/,
+    /body\.is-mob \.folder-overlay-mobile::before \{\s*content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;\s*background-color:transparent;\s*backdrop-filter:blur\(0px\) brightness\(1\);\s*transition:background-color \.155s cubic-bezier\(\.437,\.79,\.577,\.634\), backdrop-filter \.155s cubic-bezier\(\.437,\.79,\.577,\.634\);/,
   );
   assert.match(
     css,
-    /body\.is-mob \.folder-overlay-mobile\[open\]::before \{\s*background-color:var\(--folder-scrim-mobile\);\s*backdrop-filter:blur\(var\(--folder-blur\)\) brightness\(var\(--folder-dim\)\);\s*transition-duration:\.3s;/,
+    /body\.is-mob \.folder-overlay-mobile\[open\]::before \{\s*background-color:var\(--folder-scrim-mobile\);\s*backdrop-filter:blur\(var\(--folder-blur\)\) brightness\(var\(--folder-dim\)\);\s*transition-duration:\.2s; transition-timing-function:cubic-bezier\(\.216,0,\.483,\.987\);/,
   );
   assert.match(
     css,

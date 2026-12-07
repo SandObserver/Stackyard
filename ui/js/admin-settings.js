@@ -1,4 +1,4 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=c47c68dc';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=a53d0c74';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=98a82d49';
 import {
   BLOCK,
@@ -37,8 +37,8 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=6134f713';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=5df8e0d4';
+} from '/js/admin-shared.js?v=13bdfa41';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=e88e8c7e';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BACKDROP } from '/js/background.js?v=9eb4eff4';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
@@ -50,7 +50,7 @@ import {
   parseHostList,
 } from '/js/host-names.js?v=98bf44d7';
 import { t } from '/js/i18n.js?v=82ba9da2';
-import { confirmText, promptModal } from '/js/modal.js?v=ed478f21';
+import { confirmText, promptModal } from '/js/modal.js?v=4adcf1be';
 import { contextWords, passwordMeter, passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
 import { setRevealed } from '/js/password-reveal.js?v=4dd72da8';
 import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=198f8609';

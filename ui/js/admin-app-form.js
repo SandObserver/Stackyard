@@ -1,4 +1,4 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=c47c68dc';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=a53d0c74';
 import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=98a82d49';
 import {
   clearsStoredSecret,
@@ -31,7 +31,7 @@ import {
   syncRequiredLegend,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=6134f713';
+} from '/js/admin-shared.js?v=13bdfa41';
 import { activityAuth, activityHasAuth, POLL_MAX, POLL_MIN } from '/js/admin-save-logic.js?v=5e4746df';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BADGE_DEFAULT, MAX_LABELS } from '/js/badge-logic.js?v=89dda50d';
@@ -50,7 +50,7 @@ import {
 } from '/js/icons.js?v=76c29d43';
 import { DOCK_MAX, ICON_MAX_BYTES, URL_MAX } from '/js/limits.js?v=ec76ba0c';
 import { createListbox } from '/js/listbox.js?v=875a7339';
-import { slideBlock } from '/js/modal.js?v=ed478f21';
+import { slideBlock } from '/js/modal.js?v=4adcf1be';
 import {
   el,
   focusFirst,
