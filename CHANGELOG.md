@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Show fewer preset colors in every color picker, with the rest under Custom.
 
+- Add a soft glow to the top and bottom edges of the Dock in Clear.
+
+- Show solid surfaces across the dashboard when the system asks for increased
+  contrast.
+
 ### Fixed
 
 - Keep app icons visible in forced colors.
@@ -35,6 +40,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Make the phone Settings tab bar and open folders opaque in forced colors.
 
 - Read the System Summary network row to screen readers.
+
+- Keep the phone Search label readable on mid-tone wallpapers.
+
+- Make surfaces fully solid with Reduce Transparency on.
 
 ## [1.26.0] - 2026-12-05
 
