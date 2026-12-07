@@ -2,7 +2,7 @@
 /* Structure only; callers fill the body. */
 
 import { trackKeyboard } from '/js/keyboard-inset.js?v=04c6fe98';
-import { EASE_IOS } from '/js/motion-curve.js?v=7fea8800';
+import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { plainInput, setLiveText } from '/js/utils.js?v=198f8609';
 
 /* A counter, not randomness. Six base-36 characters collide plausibly over a

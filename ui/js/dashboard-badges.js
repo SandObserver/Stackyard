@@ -5,7 +5,7 @@ import {
   folderLabelName,
   readBadgeUpdate,
 } from '/js/badge-logic.js?v=89dda50d';
-import { describeBadgeTile, wireBadgePopover } from '/js/badge-popover.js?v=578d337c';
+import { describeBadgeTile, wireBadgePopover } from '/js/badge-popover.js?v=77bdc147';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { pageTheme, paletteColor } from '/js/palette.js?v=8406ec36';

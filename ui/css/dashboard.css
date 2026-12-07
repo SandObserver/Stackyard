@@ -1063,12 +1063,12 @@
       content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
       background-color:transparent;
       backdrop-filter:blur(0px) brightness(1);
-      transition:background-color .25s cubic-bezier(.32,.72,0,1), backdrop-filter .25s cubic-bezier(.32,.72,0,1);
+      transition:background-color .155s cubic-bezier(.437,.79,.577,.634), backdrop-filter .155s cubic-bezier(.437,.79,.577,.634);
     }
     body.is-mob .folder-overlay-mobile[open]::before {
       background-color:var(--folder-scrim-mobile);
       backdrop-filter:blur(var(--folder-blur)) brightness(var(--folder-dim));
-      transition-duration:.3s;
+      transition-duration:.2s; transition-timing-function:cubic-bezier(.216,0,.483,.987);
     }
     @starting-style {
       body.is-mob .folder-overlay-mobile[open]::before { background-color:transparent; backdrop-filter:blur(0px) brightness(1) }

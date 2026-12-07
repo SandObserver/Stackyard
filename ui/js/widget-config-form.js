@@ -13,9 +13,9 @@ import {
   REQ_MARKS_CHANGED,
   reveal,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=6134f713';
+} from '/js/admin-shared.js?v=13bdfa41';
 import { createListbox } from '/js/listbox.js?v=875a7339';
-import { renderColorControl } from '/js/admin-color-control.js?v=c47c68dc';
+import { renderColorControl } from '/js/admin-color-control.js?v=a53d0c74';
 import {
   seedCarried,
   applyOptionSet,
@@ -29,7 +29,7 @@ import { qi } from '/js/utils.js?v=198f8609';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { SAVED_ROW } from '/js/saved-row.js?v=44039df6';
 import { visibleFieldFlags } from '/js/widget-types.js?v=6bbfef06';
-import { slideBlock } from '/js/modal.js?v=ed478f21';
+import { slideBlock } from '/js/modal.js?v=4adcf1be';
 
 /* A counter, not randomness. Six base-36 characters collide plausibly over a
    long session, and an id that changes per run cannot be asserted on. */
