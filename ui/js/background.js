@@ -1,5 +1,5 @@
 // @ts-check
-import { cssColor, sanitizeCssUrl } from '/js/utils.js?v=584283ee';
+import { cssColor, sanitizeCssUrl } from '/js/utils.js?v=198f8609';
 import {
   loadWallpaper,
   saveBootHint,

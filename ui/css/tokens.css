@@ -130,7 +130,7 @@
   --glass-blur-drawn:     blur(.33px) saturate(1.15);
   --glass-veil-drawn:     rgb(101 101 101 / .167);
   --glass-brighten:       1;
-  --glass-tile-blur:      blur(.75px) saturate(1.15);
+  --glass-tile-blur:      blur(.3px) saturate(1.15);
   --glass-tile-veil:      rgb(204 204 204 / .147);
   --glass-pill-blur:      blur(.33px) saturate(1.15);
   --glass-pill-veil:      rgb(101 101 101 / .167);
@@ -138,6 +138,9 @@
   --glass-shine:          rgb(255 255 255 / .15);
   --glass-rim-paint:      linear-gradient(to bottom right, var(--glass-shine) 0 36%, transparent 50%, var(--glass-shine) 64% 100%);
   --glass-rim-mask:       linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  --glass-fade:           rgb(255 255 255 / .14), rgb(255 255 255 / .051) 25%, rgb(255 255 255 / .031) 37%, rgb(255 255 255 / .018) 50%, rgb(255 255 255 / .008) 75%, transparent;
+  --rim-light:            rgb(255 255 255 / .24);
+  --rim-side:             rgb(0 0 0 / .25);
   --glass-control:        rgb(120 120 128 / .28);
   --glass-control-shadow: 0 1px 2px rgb(0 0 0 / .25);
   --glass-bend:           .9;
@@ -350,13 +353,14 @@ html.type-rem {
 html[data-theme="light"] { color-scheme:light }
 
 :root {
-  --clear-glass:rgb(96 96 96 / .314); --clear-glass-blur:blur(.75px) saturate(1.46);
-  --clear-folder:rgb(204 204 204 / .147); --clear-folder-blur:blur(.75px) saturate(1.15);
+  --clear-glass:rgb(96 96 96 / .314); --clear-glass-blur:blur(.75px) brightness(.891) contrast(.76) saturate(1.76);
+  --clear-folder:rgb(204 204 204 / .147); --clear-folder-blur:blur(.3px) saturate(1.15);
 }
 html[data-theme="light"]:not([data-clear], [data-transparency="reduce"]) {
   --glass-veil-drawn:rgb(255 255 255 / .124); --glass-pill-veil:rgb(255 255 255 / .124); --glass-brighten:1.034;
+  --rim-light:rgb(255 255 255 / .6); --glass-fade:rgb(255 255 255 / .28), rgb(255 255 255 / .1) 25%, rgb(255 255 255 / .06) 37%, rgb(255 255 255 / .036) 50%, rgb(255 255 255 / .016) 75%, transparent;
 }
-html[data-clear][data-theme="dark"] { --clear-glass:rgb(16 16 16 / .742); --clear-glass-blur:blur(.75px) saturate(3.44) }
+html[data-clear][data-theme="dark"] { --clear-glass:rgb(16 16 16 / .742); --clear-glass-blur:blur(.75px) brightness(.277) contrast(.901) saturate(3.16) }
 
 /* The wallpaper. Promoted to its own layer, so scrolling does not repaint
    it. */

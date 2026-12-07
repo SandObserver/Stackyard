@@ -120,9 +120,11 @@ const dns = {
 
 const CLEARS = '.widget[data-clears] iframe, .mob-widget-card[data-clears] iframe';
 
+const CLEAR_CARD = '.widget[data-clears], .mob-widget-card[data-clears]';
+
 /** The card fill, and the frame's own glass mark and page background. */
 async function cardState(page) {
-  const card = page.locator('.widget[data-clears], .mob-widget-card[data-clears]').first();
+  const card = page.locator(CLEAR_CARD).first();
   await card.locator('iframe').waitFor({ state: 'attached' });
   const frame = page.frameLocator(CLEARS).first();
   await frame.locator('body').waitFor({ state: 'attached' });
@@ -147,9 +149,10 @@ test('a widget card in Clear shows the wallpaper, and turns solid with Reduce Tr
     .poll(async () => {
       const state = await cardState(page);
       const alpha = Number(state.card.match(/rgba\([^)]*, ([\d.]+)\)/)?.[1] ?? 1);
-      return { seeThrough: alpha > 0 && alpha < 1, glass: state.glass, page: state.page };
+      return { seeThrough: alpha < 1, glass: state.glass, page: state.page };
     })
     .toEqual({ seeThrough: true, glass: true, page: 'rgba(0, 0, 0, 0)' });
+  await expect(page.locator(CLEAR_CARD).first()).toHaveCSS('backdrop-filter', /brightness\(.*contrast\(.*saturate\(/);
 
   await page.evaluate(() => localStorage.setItem('sy-transparency', 'reduce'));
   await page.reload();

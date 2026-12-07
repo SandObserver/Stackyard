@@ -1,11 +1,11 @@
 // @ts-check
 import { onFrame, requestFrame, setScripted } from '/js/frame-motion.js?v=82a8ea89';
-import { createGlass } from '/js/glass-backdrop.js?v=ce301571';
-import { createGlassContext } from '/js/glass-gpu.js?v=f1f894cd';
-import { loadSamplingImage } from '/js/label-contrast.js?v=ad7a0e63';
+import { createGlass } from '/js/glass-backdrop.js?v=91b9aada';
+import { createGlassContext } from '/js/glass-gpu.js?v=b848bf30';
+import { loadSamplingImage } from '/js/label-contrast.js?v=9bdf207c';
 
 /** The dashboard's glass surfaces, for the glass layer.
-    @type {import('/js/glass-backdrop.js?v=ce301571').GlassSite} */
+    @type {import('/js/glass-backdrop.js?v=91b9aada').GlassSite} */
 export const DASHBOARD_GLASS = {
   /* Keep in step with the rim list in dashboard.css. */
   surfaces:
@@ -15,7 +15,8 @@ export const DASHBOARD_GLASS = {
     const cl = el.classList;
     const clearMode = el.ownerDocument?.documentElement.hasAttribute('data-clear') === true;
     if (cl.contains('dyn-fold-wrap') || cl.contains('folder-icon-grid')) return 'tile';
-    if (clearMode && cl.contains('plate-clear')) return 'tile';
+    if (clearMode && cl.contains('plate-clear')) return 'plate';
+    if (el.id === 'dock') return 'dock';
     if (el.id === 'mob-search-pill') return 'pill';
     const card = cl.contains('widget') || cl.contains('mob-widget-card');
     if (card && (el.dataset.card === 'translucent' || (clearMode && 'clears' in el.dataset))) return 'card';

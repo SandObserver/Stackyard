@@ -1,4 +1,4 @@
-import { checkAuth, requireLogin } from '/js/admin-auth.js?v=36f8d1ac';
+import { checkAuth, requireLogin } from '/js/admin-auth.js?v=b58a7d1a';
 import {
   editorDirty,
   initEditor,
@@ -6,23 +6,23 @@ import {
   openFolderPicker,
   placeEditTitle,
   wireListButtons,
-} from '/js/admin-editor.js?v=ed590fe6';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=c24ecd0a';
-import { initGeneralViews } from '/js/admin-general-views.js?v=09ee17d2';
-import { createListWrites } from '/js/admin-list-writes.js?v=01c8a571';
-import { animateNavIcons, initNav } from '/js/admin-nav.js?v=226cf129';
-import { createPageLoad } from '/js/admin-page-load.js?v=d7bd15bc';
-import { settingsDirty } from '/js/admin-settings.js?v=87321f5d';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=7f5b19eb';
-import { setReauthHandler } from '/js/admin-shared.js?v=efc7d1e3';
-import { wireTransfer } from '/js/admin-transfer.js?v=7f7fbd13';
-import { recoveryShown } from '/js/config-recovery.js?v=e28d37a5';
+} from '/js/admin-editor.js?v=52daf41f';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=01196a19';
+import { initGeneralViews } from '/js/admin-general-views.js?v=5df8e0d4';
+import { createListWrites } from '/js/admin-list-writes.js?v=bdb289d2';
+import { animateNavIcons, initNav } from '/js/admin-nav.js?v=5a20bdfa';
+import { createPageLoad } from '/js/admin-page-load.js?v=4ee51ece';
+import { settingsDirty } from '/js/admin-settings.js?v=b541bd58';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=51ecf510';
+import { setReauthHandler } from '/js/admin-shared.js?v=6134f713';
+import { wireTransfer } from '/js/admin-transfer.js?v=906d98b5';
+import { recoveryShown } from '/js/config-recovery.js?v=6829e445';
 import { initFluidHover } from '/js/fluid-hover.js?v=eb6cc81c';
 import { syncGlideSelect } from '/js/glide-select.js?v=0c57b286';
 import { ensureSprite } from '/js/icon-set.js?v=6f7482eb';
 import { isMobileLayout, onLayoutChange } from '/js/layout.js?v=6680c0bf';
-import { el } from '/js/utils.js?v=584283ee';
-import { initGlassControls } from '/js/glass-controls.js?v=3f763b45';
+import { el } from '/js/utils.js?v=198f8609';
+import { initGlassControls } from '/js/glass-controls.js?v=376b9772';
 
 /** @type {any} */ (window).__bootStarted = true;
 

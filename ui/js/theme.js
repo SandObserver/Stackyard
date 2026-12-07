@@ -204,13 +204,13 @@ const GLASS_SATURATE = 1.5;
     the blur added at Tinted. A surface with `blurs` keeps its stylesheet veil
     and takes only the blur at Clear, the middle and Tinted.
     @typedef {{ veil: string, blur: string, clear?: GlassLayer & { blur: number }, middle?: GlassLayer,
-                tinted?: GlassLayer & { blur: number }, blurs?: [number, number, number], blurAsLength?: boolean, saturate?: Themed<number> }} GlassSurface */
+                tinted?: GlassLayer & { blur: number }, blurs?: [number, number, number], blurAsLength?: boolean, tone?: Themed<string>, saturate?: Themed<number> }} GlassSurface */
 
 /** The Clear rows repeat tokens.css and dashboard.css; a test keeps them equal.
     @type {Record<string, GlassSurface>} */
 const GLASS_SURFACES = {
   dock: { veil: '--glass-veil-drawn', blur: '--glass-blur-drawn', blurs: [0.33, 1, 14], saturate: 1.15 },
-  tile: { veil: '--glass-tile-veil', blur: '--glass-tile-blur', blurs: [0.75, 0.75, 0.75], saturate: 1.15 },
+  tile: { veil: '--glass-tile-veil', blur: '--glass-tile-blur', blurs: [0.3, 0.3, 0.3], saturate: 1.15 },
   pill: { veil: '--glass-pill-veil', blur: '--glass-pill-blur', blurs: [0.33, 1, 14], saturate: 1.15 },
   bar: {
     veil: '--glass-bar-veil',
@@ -223,12 +223,11 @@ const GLASS_SURFACES = {
   clearTile: {
     veil: '--clear-glass',
     blur: '--clear-glass-blur',
-    saturate: { light: 1.46, dark: 3.44 },
-    clear: { rgb: { light: [96, 96, 96], dark: [16, 16, 16] }, alpha: { light: 0.314, dark: 0.742 }, blur: 0.75 },
-    middle: { rgb: [128, 128, 128], alpha: 0 },
-    tinted: { rgb: [128, 128, 128], alpha: 0, blur: 13.25 },
+    blurs: [0.75, 1.75, 14],
+    tone: { light: 'brightness(.891) contrast(.76)', dark: 'brightness(.277) contrast(.901)' },
+    saturate: { light: 1.76, dark: 3.16 },
   },
-  clearFolder: { veil: '--clear-folder', blur: '--clear-folder-blur', blurs: [0.75, 0.75, 0.75], saturate: 1.15 },
+  clearFolder: { veil: '--clear-folder', blur: '--clear-folder-blur', blurs: [0.3, 0.3, 0.3], saturate: 1.15 },
 };
 
 /** The level set while storage refuses writes, or null. */
@@ -267,7 +266,8 @@ export function glassVars(level, theme) {
     if (s.blurs) {
       const [from, to] = toMiddle ? [s.blurs[0], s.blurs[1]] : [s.blurs[1], s.blurs[2]];
       const px = `${(from + (to - from) * t).toFixed(2)}px`;
-      out[s.blur] = s.blurAsLength ? px : `blur(${px}) saturate(${saturate})`;
+      const tone = s.tone ? `${themed(s.tone)} ` : '';
+      out[s.blur] = s.blurAsLength ? px : `blur(${px}) ${tone}saturate(${saturate})`;
       continue;
     }
     if (!s.clear || !s.middle || !s.tinted) continue;

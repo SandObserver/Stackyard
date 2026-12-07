@@ -1,15 +1,15 @@
-import { initAboutLogo, initVersion } from '/js/admin-about.js?v=5d74c8c6';
-import { render } from '/js/admin-list.js?v=c24ecd0a';
-import { titleSettingsPage } from '/js/admin-nav.js?v=226cf129';
-import { loadSettings } from '/js/admin-settings.js?v=87321f5d';
-import { syncPickerLabels } from '/js/admin-settings-controls.js?v=7f5b19eb';
-import { apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=efc7d1e3';
+import { initAboutLogo, initVersion } from '/js/admin-about.js?v=0168d065';
+import { render } from '/js/admin-list.js?v=01196a19';
+import { titleSettingsPage } from '/js/admin-nav.js?v=5a20bdfa';
+import { loadSettings } from '/js/admin-settings.js?v=b541bd58';
+import { syncPickerLabels } from '/js/admin-settings-controls.js?v=51ecf510';
+import { apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=6134f713';
 import { collapsedFolders, state } from '/js/admin-state.js?v=064b9b85';
-import { applyBackground, firstViewWait, rememberBackground, resolveBackground } from '/js/background.js?v=5dbabadd';
+import { applyBackground, firstViewWait, rememberBackground, resolveBackground } from '/js/background.js?v=9eb4eff4';
 import { html, setHtml } from '/js/html.js?v=48f9dc21';
 import { initI18n, t } from '/js/i18n.js?v=82ba9da2';
 import { loadLocalIcons } from '/js/icons.js?v=76c29d43';
-import { el, q, qa, within } from '/js/utils.js?v=584283ee';
+import { el, q, qa, within } from '/js/utils.js?v=198f8609';
 import { bootHintLang, saveBootHint } from '/js/wallpaper-cache.js?v=a5e4abc0';
 
 /** Load the config into the admin page, and show the wallpaper behind it.
