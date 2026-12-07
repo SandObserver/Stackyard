@@ -95,6 +95,7 @@
       else { a.setAttribute('target', '_top'); }
       if (s.isCurrent) a.setAttribute('aria-current', 'page');
       setHtml(a, raw(
+        `<rect x="${(cx - cellW / 2).toFixed(1)}" y="0" width="${cellW.toFixed(1)}" height="${H}" fill="none" pointer-events="all"/>` +
         `<rect class="focus" x="${(cx - cellW / 2 + 2).toFixed(1)}" y="4" width="${(cellW - 4).toFixed(1)}" height="${H - 8}" rx="12" fill="none" stroke="#00D2E0" stroke-width="2"/>` +
         '<g class="chain">' +
         fullRing(cx) +
