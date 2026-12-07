@@ -431,36 +431,39 @@ function leastVeil(colors, extra, ok) {
   return k;
 }
 
-/** A Clear mode card's veil for text of `tone`: its own material plus the least
-    extra veil that keeps every patch of wallpaper under it inside the range the
-    widget inks are measured for.
+/** A colour through the colour functions of a CSS filter, in their order.
+    @param {number[]} rgb 0-255 @param {string} filter @returns {number[]} */
+export function filtered(rgb, filter) {
+  let c = rgb;
+  for (const [, name, n, pct] of filter.matchAll(/(brightness|contrast|saturate)\(([\d.]+)(%?)\)/g)) {
+    const k = Number(n) / (pct ? 100 : 1);
+    if (name === 'saturate') c = saturated(c, k);
+    else c = c.map(v => Math.max(0, Math.min(255, name === 'contrast' ? (v - 127.5) * k + 127.5 : v * k)));
+  }
+  return c;
+}
 
-    @param {ArrayLike<number[]>} colors wallpaper colours under the card, rgb 0-255
-    @param {number[]} base the material, rgb 0-255 and alpha 0-1
+/** The least veil that keeps every patch of a Clear mode card inside the range
+    the widget inks are measured for.
+
+    @param {number[][]} seen wallpaper colours through the card's backdrop filter, rgb 0-255
     @param {'light'|'dark'} tone the text tone
-    @param {number} [saturation] the card's backdrop saturate()
     @returns {string} */
-export function clearCardVeil(colors, base, tone, saturation = 1) {
-  const seen = colorsThrough(colors, base, saturation);
+export function clearCardVeil(seen, tone) {
   const alpha =
     tone === 'dark'
       ? leastVeil(seen, CARD_EXTRA.dark, l => l >= CARD_LIMIT.dark)
       : leastVeil(seen, CARD_EXTRA.light, l => l <= CARD_LIMIT.light);
-  const ba = base[3];
-  const a = 1 - (1 - ba) * (1 - alpha);
-  const rgb = base.slice(0, 3).map((c, i) => Math.round((c * ba * (1 - alpha) + CARD_EXTRA[tone][i] * alpha) / a));
-  return `rgb(${rgb.join(' ')} / ${a.toFixed(3)})`;
+  return `rgb(${CARD_EXTRA[tone].join(' ')} / ${alpha})`;
 }
 
 /** The shade a Clear tile lays over its glass: the least dark veil that keeps
     its white icon at 3:1 over every patch of wallpaper under it.
 
-    @param {ArrayLike<number[]>} colors wallpaper colours under the tile, rgb 0-255
-    @param {number[]} base the tile's glass, rgb 0-255 and alpha 0-1
-    @param {number} [saturation] the tile's backdrop saturate()
+    @param {number[][]} seen wallpaper colours through the tile's backdrop filter and fill, rgb 0-255
     @returns {number} the shade's alpha, 0 when the glass alone is enough */
-export function clearTileShade(colors, base, saturation = 1) {
-  return leastVeil(colorsThrough(colors, base, saturation), CARD_EXTRA.light, l => l <= TILE_LIMIT);
+export function clearTileShade(seen) {
+  return leastVeil(seen, CARD_EXTRA.light, l => l <= TILE_LIMIT);
 }
 
 /** One colour, as a uniform luminance grid. @param {string} color @returns {number[]|null} */
@@ -564,7 +567,10 @@ function imageLum(img) {
 function elementLum(el) {
   const plate = el.matches('.plate') ? el : el.querySelector('.plate');
   const card = el.matches('.mob-widget-card') ? el : null;
-  const fill = rgbaOfComputed(getComputedStyle(card ?? plate ?? el).backgroundColor);
+  const st = getComputedStyle(card ?? plate ?? el);
+  let fill = rgbaOfComputed(st.backgroundColor);
+  if (!(fill && fill[3] >= 0.5) && /contrast\(/.test(st.backdropFilter || ''))
+    fill = rgbaOfComputed(st.getPropertyValue('--clear-glass'));
   let lum = fill && fill[3] >= 0.5 ? relativeLuminance(fill[0], fill[1], fill[2]) : null;
   const img = /** @type {HTMLImageElement|null} */ (card ? null : el.querySelector('img'));
   const il = img ? imageLum(img) : null;
@@ -666,12 +672,10 @@ function applyCardTones(grid, root) {
     const colors = grid ?? fallback;
     if (!colors) continue;
     const cells = cellsForRect(labelViewportRect(card, card.closest('.page')), vw, vh, GRID_COLS, GRID_ROWS);
-    const base = rgbaOfComputed(getComputedStyle(card).getPropertyValue('--clear-glass')) ?? [0, 0, 0, 0];
+    const filter = getComputedStyle(card).backdropFilter || '';
     const veil = clearCardVeil(
-      cells.map(i => colors[i]),
-      base,
+      cells.map(i => filtered(colors[i], filter)),
       tone,
-      backdropSaturation(card),
     );
     card.style.setProperty('--clear-veil', veil);
     if (card.dataset.tone === tone) continue;
@@ -699,11 +703,14 @@ function applyTileShades(grid, root) {
       continue;
     }
     const cells = cellsForRect(labelViewportRect(tile, tile.closest('.page')), vw, vh, GRID_COLS, GRID_ROWS);
-    const base = rgbaOfComputed(getComputedStyle(tile).backgroundColor) ?? [0, 0, 0, 0];
+    const st = getComputedStyle(tile);
+    const filter = st.backdropFilter || '';
     const k = clearTileShade(
-      cells.map(i => colors[i]),
-      base,
-      backdropSaturation(tile),
+      colorsThrough(
+        cells.map(i => filtered(colors[i], filter)),
+        rgbaOfComputed(st.backgroundColor) ?? [0, 0, 0, 0],
+        1,
+      ),
     );
     if (k) tile.style.setProperty('--tile-shade', `rgb(${CARD_EXTRA.light.join(' ')} / ${k})`);
     else tile.style.removeProperty('--tile-shade');

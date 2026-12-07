@@ -40,7 +40,8 @@
       --dots-ink-rest:                 rgba(255,255,255,.75);
       --pill-dot-rest:                 rgba(255,255,255,.35);
       --folder-rim-paint:              linear-gradient(to bottom, rgb(255 255 255 / .4), rgb(255 255 255 / .1) 18%, rgb(255 255 255 / .1) 82%, rgb(255 255 255 / .65));
-      --folder-rim-mobile:             linear-gradient(to bottom, rgb(255 255 255 / .34) 0 2.5%, rgb(0 0 0 / .4) 8% 92%, rgb(255 255 255 / 1) 97.5% 100%);
+      --folder-fade-top:               rgb(255 255 255 / .28), rgb(255 255 255 / .1) 30%, transparent;
+      --folder-rim-mobile:             linear-gradient(to bottom, rgb(255 255 255 / .75) 0 2.5%, rgb(0 0 0 / .4) 8% 92%, rgb(255 255 255 / .45) 97.5% 100%);
       --chrome-ink:                    rgba(255,255,255,.92);
       --chrome-ink-secondary:          rgba(235,235,245,.7);
       --chrome-ink-secondary-hc:       rgba(235,235,245,.85);
@@ -275,7 +276,7 @@
     }
     @media not (prefers-contrast: more) {
       html[data-clear]:not([data-transparency="reduce"]) :is(.widget, .mob-widget-card)[data-clears] {
-        background: var(--clear-veil, var(--clear-glass)); border-color: transparent;
+        background: var(--clear-veil, transparent); border-color: transparent;
         backdrop-filter: var(--clear-glass-blur);
       }
     }
@@ -642,6 +643,10 @@
       border-radius:inherit; padding:1px; pointer-events:none;
       background:var(--glass-rim-paint); mask:var(--glass-rim-mask);
     }
+    html:not([data-transparency="reduce"]) :is(#dock, #mob-search-pill)::before {
+      background:linear-gradient(to bottom, var(--rim-light) 0 10%, var(--rim-side) 40% 60%, var(--rim-light) 90%);
+    }
+    html[data-glass-live] :is(.dyn-fold-wrap, .folder-icon-grid)::before { background:none }
     #mob-search-pill::before { inset:0 var(--pill-inset) }
     :is(.folder-overlay, .folder-overlay-mobile) .glass-surface {
       background:var(--glass-folder);
@@ -657,9 +662,10 @@
     html:not([data-transparency="reduce"]) .folder-overlay-mobile .dyn-box-mob.glass-surface::after {
       content:""; position:absolute; inset:0; z-index:0; border-radius:inherit; pointer-events:none;
       background:var(--folder-panel-mobile);
+      background-image:linear-gradient(to bottom, var(--folder-fade-top)), linear-gradient(to top, var(--glass-fade));
+      background-size:100% 9px; background-position:top, bottom; background-repeat:no-repeat;
       backdrop-filter:brightness(var(--folder-panel-lift)) blur(var(--folder-panel-blur));
-      box-shadow:inset 0 -5px 7px -3px rgb(255 255 255 / .8), inset 0 2px 3px -1px rgb(255 255 255 / .25),
-        inset 6px 0 10px -5px rgb(0 0 0 / .15), inset -6px 0 10px -5px rgb(0 0 0 / .15);
+      box-shadow:inset 6px 0 10px -5px rgb(0 0 0 / .15), inset -6px 0 10px -5px rgb(0 0 0 / .15);
     }
     .dyn-box-mob.glass-surface::before { background:var(--folder-rim-mobile) }
 
@@ -1465,14 +1471,18 @@ html[data-clear]:not([data-transparency="reduce"]) .plate-clear {
   background-image:linear-gradient(var(--tile-shade, transparent), var(--tile-shade, transparent));
 }
 html[data-clear]:not([data-transparency="reduce"]) .plate-clear {
-  background-color:var(--clear-glass); backdrop-filter:var(--clear-glass-blur);
+  background-color:transparent; backdrop-filter:var(--clear-glass-blur);
+}
+/* Keep the fill here. Safari draws no backdrop-filter inside an element with
+   its own backdrop-filter, and the icon loses its plate. */
+html[data-clear]:not([data-transparency="reduce"]) :is(#dock, .folder-icon-grid, .dyn-fold-wrap) .plate-clear {
+  background-color:var(--clear-glass); backdrop-filter:none;
 }
 html[data-clear]:not([data-transparency="reduce"]) :is(.folder-icon-grid, .dyn-fold-wrap) {
   background-color:var(--clear-folder); backdrop-filter:var(--clear-folder-blur);
 }
-html[data-clear]:not([data-transparency="reduce"]) #dock {
-  --fade:rgb(255 255 255 / .14), rgb(255 255 255 / .051) 25%, rgb(255 255 255 / .031) 37%, rgb(255 255 255 / .018) 50%, rgb(255 255 255 / .008) 75%, transparent;
-  background-image:linear-gradient(to bottom, var(--fade)), linear-gradient(to top, var(--fade));
+html:not([data-transparency="reduce"]) #dock {
+  background-image:linear-gradient(to bottom, var(--glass-fade)), linear-gradient(to top, var(--glass-fade));
   background-size:100% calc(9px * var(--sc,1)); background-position:top, bottom; background-repeat:no-repeat;
 }
 

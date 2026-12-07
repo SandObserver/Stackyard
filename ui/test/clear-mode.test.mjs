@@ -3,7 +3,14 @@ import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
 import { test } from 'node:test';
 
-import { clearCardVeil, clearTileShade, contrastRatio, relativeLuminance, saturated } from '../js/label-contrast.js';
+import {
+  clearCardVeil,
+  clearTileShade,
+  contrastRatio,
+  filtered,
+  relativeLuminance,
+  saturated,
+} from '../js/label-contrast.js';
 
 register('./js-root-hooks.mjs', import.meta.url);
 const { cardClears, cardPreset } = await import('../js/widget-types.js');
@@ -17,8 +24,10 @@ test('Clear never darkens the wallpaper: Brightness is the only dim', () => {
   assert.match(gpu, /texture\(uTex, \(p - uImg\.xy\) \/ uImg\.zw\)\.rgb \* uBright/);
 });
 
-const card = /--clear-glass:(rgb\([^)]*\))/.exec(tokens)?.[1] ?? '';
-const base = (card.match(/[\d.]+/g) ?? []).map(Number);
+const filters = {
+  light: /:root \{[^}]*--clear-glass-blur:([^;]*);/.exec(tokens)?.[1] ?? '',
+  dark: /data-theme="dark"\] \{[^}]*--clear-glass-blur:([^}]*?) \}/.exec(tokens)?.[1] ?? '',
+};
 const grey = c => relativeLuminance(c, c, c);
 const greyRgb = c => [c, c, c];
 /** A grey patch seen through a veil, as a luminance. */
@@ -27,16 +36,15 @@ const through = (veil, c) => {
   return relativeLuminance(c * (1 - a) + r * a, c * (1 - a) + g * a, c * (1 - a) + b * a);
 };
 
-test('a Clear card over a dark wallpaper needs only its own material for light text', () => {
-  assert.equal(base.length, 4, 'tokens.css has no --clear-glass');
-  assert.match(clearCardVeil([greyRgb(0), greyRgb(10)], base, 'light'), new RegExp(`/ ${base[3].toFixed(3)}\\)$`));
+test('a Clear card over a dark wallpaper needs no veil for light text', () => {
+  assert.match(clearCardVeil([greyRgb(0), greyRgb(10)], 'light'), /\/ 0\)$/);
 });
 
 for (const tone of ['light', 'dark']) {
   test(`a Clear card with ${tone} text adds the least veil that keeps it readable on a mixed wallpaper`, () => {
     const cells = [0, 90, 160, 255];
-    const veil = clearCardVeil(cells.map(greyRgb), base, tone);
-    assert.ok(Number(veil.match(/([\d.]+)\)$/)[1]) > base[3], 'no veil was added');
+    const veil = clearCardVeil(cells.map(greyRgb), tone);
+    assert.ok(Number(veil.match(/([\d.]+)\)$/)[1]) > 0, 'no veil was added');
     for (const c of cells)
       if (tone === 'light') assert.ok(through(veil, c) <= grey(62) + 1e-3, `patch ${c}`);
       else assert.ok(through(veil, c) >= grey(217) - 1e-3, `patch ${c}`);
@@ -49,42 +57,12 @@ test('Clear cards take their text tone from the page theme, not the wallpaper', 
 });
 
 const grey255 = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
-const tileVeil = (/rgb\(([\d ]+) \/ ([\d.]+)\)/.exec(/--clear-glass:\s*(rgb\([^)]*\))/.exec(tokens)?.[1] ?? '') ?? [])
-  .slice(1)
-  .flatMap(v => v.split(' ').map(Number));
-/** A grey patch under the tile glass and a shade of alpha k, as a luminance. */
-const underTile = (c, k) => {
-  const g = c * (1 - tileVeil[3]) + grey255(tileVeil) * tileVeil[3];
-  const s = g * (1 - k) + grey255([28, 28, 30]) * k;
-  return relativeLuminance(s, s, s);
-};
-
-test('a Clear tile over a dark wallpaper needs no shade', () => {
-  assert.equal(tileVeil.length, 4, 'tokens.css has no --clear-glass');
-  assert.equal(clearTileShade([greyRgb(0), greyRgb(40)], tileVeil), 0);
-});
-
-test('a Clear tile over a bright wallpaper takes the least shade that keeps its white icon at 3:1', () => {
-  for (const cells of [[255], [200, 255], [120, 180]]) {
-    const k = clearTileShade(cells.map(greyRgb), tileVeil);
-    assert.ok(k > 0 && k < 1, `no shade for ${cells}`);
-    for (const c of cells) assert.ok(contrastRatio(1, underTile(c, k)) >= 3, `${c} at ${k}`);
-    const less = Math.round((k - 0.01) * 100) / 100;
-    assert.ok(
-      cells.some(c => contrastRatio(1, underTile(c, less)) < 3),
-      `${less} is enough for ${cells}`,
-    );
-  }
-});
-
 /* Measured in Chromium: #35c759 under the dark Clear card's saturate(3.44) and fill draws rgb(12 78 12). */
 test('the backdrop saturation is the one CSS draws', () => {
   const seen = saturated([53, 199, 89], 3.44).map((v, i) => v * (1 - 0.742) + [16, 16, 16][i] * 0.742);
   assert.deepEqual(seen.map(Math.round), [12, 78, 12]);
 });
 
-const saturation = side =>
-  Number(new RegExp(`${side}[^}]*--clear-glass-blur:[^;]*saturate\\(([\\d.]+)\\)`).exec(tokens)?.[1]);
 const SATURATED = [
   [53, 199, 89],
   [195, 210, 0],
@@ -92,37 +70,34 @@ const SATURATED = [
   [255, 204, 0],
 ];
 
-test('a Clear tile over a saturated wallpaper keeps its white icon at 3:1', () => {
-  const s = saturation(':root');
-  assert.ok(s > 1, 'tokens.css has no light --clear-glass-blur saturate()');
-  for (const c of SATURATED) {
-    const k = clearTileShade([c], tileVeil, s);
-    const glass = saturated(c, s).map((v, i) => v * (1 - tileVeil[3]) + tileVeil[i] * tileVeil[3]);
-    const shaded = glass.map((v, i) => v * (1 - k) + [28, 28, 30][i] * k);
-    assert.ok(contrastRatio(1, relativeLuminance(...shaded)) >= 3, `${c} at ${k}`);
-  }
-});
+for (const [theme, tone] of [
+  ['dark', 'light'],
+  ['light', 'dark'],
+]) {
+  test(`a ${theme} Clear card over a saturated wallpaper keeps ${tone} text in range`, () => {
+    assert.match(filters[theme], /brightness.*contrast.*saturate/, `tokens.css has no ${theme} Clear filter`);
+    for (const c of SATURATED) {
+      const glass = filtered(c, filters[theme]);
+      const [r, g, b, a] = (clearCardVeil([glass], tone).match(/[\d.]+/g) ?? []).map(Number);
+      const lum = relativeLuminance(...glass.map((v, i) => v * (1 - a) + [r, g, b][i] * a));
+      if (tone === 'light') assert.ok(lum <= grey(62) + 1e-3, `${c}`);
+      else assert.ok(lum >= grey(217) - 1e-3, `${c}`);
+    }
+  });
+}
 
-test('a dark Clear card over a saturated wallpaper keeps light text in range', () => {
-  const darkCard = /data-theme="dark"\] \{ --clear-glass:(rgb\([^)]*\))/.exec(tokens)?.[1] ?? '';
-  const darkBase = (darkCard.match(/[\d.]+/g) ?? []).map(Number);
-  const s = saturation('data-theme="dark"');
-  assert.equal(darkBase.length, 4, 'tokens.css has no dark --clear-glass');
-  for (const c of SATURATED) {
-    const [r, g, b, a] = (clearCardVeil([c], darkBase, 'light', s).match(/[\d.]+/g) ?? []).map(Number);
-    const seen = saturated(c, s).map((v, i) => v * (1 - a) + [r, g, b][i] * a);
-    assert.ok(relativeLuminance(...seen) <= relativeLuminance(62, 62, 64) + 1e-3, `${c}`);
-  }
-});
-
-test('a light Clear card over a saturated wallpaper keeps dark text in range', () => {
-  const s = saturation(':root');
-  for (const c of SATURATED) {
-    const [r, g, b, a] = (clearCardVeil([c], base, 'dark', s).match(/[\d.]+/g) ?? []).map(Number);
-    const seen = saturated(c, s).map((v, i) => v * (1 - a) + [r, g, b][i] * a);
-    assert.ok(relativeLuminance(...seen) >= relativeLuminance(217, 217, 217) - 1e-3, `${c}`);
-  }
-});
+for (const theme of ['light', 'dark'])
+  test(`a ${theme} Clear tile takes the least shade that keeps its white icon at 3:1`, () => {
+    const ratio = (c, k) => contrastRatio(1, relativeLuminance(...c.map((v, i) => v * (1 - k) + [28, 28, 30][i] * k)));
+    for (const c of [...SATURATED, greyRgb(0), greyRgb(120), greyRgb(200), greyRgb(255)]) {
+      const glass = filtered(c, filters[theme]);
+      const k = clearTileShade([glass]);
+      assert.ok(ratio(glass, k) >= 3, `${c} at ${k}`);
+      if (k) assert.ok(ratio(glass, k - 0.01) < 3, `${k} is more than ${c} needs`);
+    }
+    assert.equal(clearTileShade([filtered(greyRgb(128), filters[theme])]), 0, 'mid grey needs no shade');
+    assert.equal(clearTileShade([filtered(greyRgb(255), filters[theme])]) > 0, theme === 'light');
+  });
 
 test('a Clear tile shade sits on the glass and turns off with Reduce Transparency', () => {
   const css = readFileSync(new URL('../css/dashboard.css', import.meta.url), 'utf8');
@@ -134,6 +109,21 @@ test('a Clear tile shade sits on the glass and turns off with Reduce Transparenc
   const tiles = /const CLEAR_TILES = '([^']*)'/.exec(contrast)?.[1] ?? '';
   assert.match(tiles, /\.plate-clear$/);
   assert.doesNotMatch(tiles, /folder/, 'a folder tile has no icon of its own to shade for');
+});
+
+/* iPhone, Clear icons over flat colour blocks: the wallpaper dims first, then gains saturation. */
+test('the Clear filters draw the iOS Clear colours', () => {
+  for (const [theme, gain, lift, s] of [
+    ['dark', 0.25, 12.6, 3.16],
+    ['light', 0.677, 30.6, 1.76],
+  ])
+    for (const c of [...SATURATED, [120, 30, 30], [30, 40, 110], [0, 0, 0], [255, 255, 255]]) {
+      const want = saturated(
+        c.map(v => v * gain + lift),
+        s,
+      );
+      filtered(c, filters[theme]).forEach((v, i) => assert.ok(Math.abs(v - want[i]) < 1.5, `${theme} ${c}: ${v}`));
+    }
 });
 
 test('a view can turn its card to glass, and wins over the manifest', () => {
@@ -281,16 +271,18 @@ test('Clear tiles and widget cards share the glass, and folder tiles take their 
   const css = readFileSync(new URL('../css/dashboard.css', import.meta.url), 'utf8');
   assert.match(
     css,
-    /html\[data-clear\]:not\(\[data-transparency="reduce"\]\) \.plate-clear \{\s*background-color:var\(--clear-glass\); backdrop-filter:var\(--clear-glass-blur\);/,
+    /html\[data-clear\]:not\(\[data-transparency="reduce"\]\) \.plate-clear \{\s*background-color:transparent; backdrop-filter:var\(--clear-glass-blur\);/,
+  );
+  /* Safari draws no backdrop-filter inside another one. */
+  assert.match(
+    css,
+    /:is\(#dock, \.folder-icon-grid, \.dyn-fold-wrap\) \.plate-clear \{\s*background-color:var\(--clear-glass\); backdrop-filter:none;/,
   );
   assert.match(
     css,
     /html\[data-clear\]:not\(\[data-transparency="reduce"\]\) :is\(\.folder-icon-grid, \.dyn-fold-wrap\) \{\s*background-color:var\(--clear-folder\); backdrop-filter:var\(--clear-folder-blur\);/,
   );
-  assert.match(
-    css,
-    /background: var\(--clear-veil, var\(--clear-glass\)\);[^}]*backdrop-filter: var\(--clear-glass-blur\);/,
-  );
+  assert.match(css, /background: var\(--clear-veil, transparent\);[^}]*backdrop-filter: var\(--clear-glass-blur\);/);
 });
 
 test('the phone folder draws its glass beside its tiles, so Safari keeps the tiles glass', () => {
@@ -339,22 +331,13 @@ test('Clear is a style beside the mode, so it works with every mode', async () =
 
 test('the Glass slider moves the Clear glass from its stylesheet look to the iOS Tinted look', async () => {
   const glass = await import('../js/theme.js');
-  const darkToken =
-    /html\[data-clear\]\[data-theme="dark"\] \{ --clear-glass:(rgb\([^)]*\)); --clear-glass-blur:([^}]*?) \}/.exec(
-      tokens,
-    );
-  const want = {
-    light: [/--clear-glass:(rgb\([^)]*\))/.exec(tokens)?.[1], /--clear-glass-blur:([^;]*);/.exec(tokens)?.[1]],
-    dark: [darkToken?.[1], darkToken?.[2]],
-  };
   const nums = s => (s.match(/[\d.]+/g) ?? []).map(Number);
   for (const theme of ['light', 'dark']) {
     const start = glass.glassVars(1e-9, theme);
-    nums(start['--clear-glass']).forEach((n, i) => assert.ok(Math.abs(n - nums(want[theme][0])[i]) < 0.01, theme));
-    assert.deepEqual(nums(start['--clear-glass-blur']), nums(want[theme][1]), `${theme} blur at Clear`);
+    assert.deepEqual(nums(start['--clear-glass-blur']), nums(filters[theme]), `${theme} blur at Clear`);
     const end = glass.glassVars(1, theme);
     /* On greys iOS Tinted keeps the Clear tone. Only the blur grows, and it hides the wallpaper's lines. */
-    assert.equal(end['--clear-glass'], start['--clear-glass']);
+    assert.deepEqual(nums(end['--clear-glass-blur']).slice(1), nums(filters[theme]).slice(1));
     assert.equal(nums(end['--clear-glass-blur'])[0], 14);
     assert.equal(end['--clear-folder'], undefined, `${theme} folder keeps its Clear glass at Tinted`);
   }

@@ -328,7 +328,7 @@ test('from Clear to Tinted the Dock and pill only blur more, and the tiles stay'
         const v = at(l);
         assert.equal(v[veil], undefined, `${veil} keeps the stylesheet veil at ${l}`);
         if (grows) assert.ok(blurPx(v[blur]) > last, `${blur} at ${l}`);
-        else assert.equal(blurPx(v[blur]), 0.75, `${blur} at ${l}`);
+        else assert.equal(blurPx(v[blur]), 0.3, `${blur} at ${l}`);
         last = blurPx(v[blur]);
       }
     }
