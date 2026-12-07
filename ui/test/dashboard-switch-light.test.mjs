@@ -24,3 +24,15 @@ test('keychain names on the light card clear 4.5:1', () => {
   assert.ok(m, 'light theme sets a resting fill for .nm');
   assert.ok(contrast(m[1], '#FFFFFF') >= 4.5, `${m[1]} on white is ${contrast(m[1], '#FFFFFF').toFixed(2)}:1`);
 });
+
+test('the focus ring clears 3:1 on the light card and its rail, and is darker on light glass', () => {
+  const solid = html.match(/\n\s*html\[data-theme="light"\] \.kc \.focus \{ stroke:(#[0-9a-fA-F]{6}) \}/);
+  const glass = html.match(/html\[data-glass\]\[data-theme="light"\] \.kc \.focus \{ stroke:(#[0-9a-fA-F]{6}) \}/);
+  assert.ok(solid, 'light theme sets the focus ring');
+  assert.ok(glass, 'light glass sets the focus ring');
+  /* #EDEDED is the rail: 7% black on white. */
+  for (const card of ['#FFFFFF', '#EDEDED']) {
+    assert.ok(contrast(solid[1], card) >= 3, `${solid[1]} on ${card} is ${contrast(solid[1], card).toFixed(2)}:1`);
+  }
+  assert.ok(contrast(glass[1], '#FFFFFF') > contrast(solid[1], '#FFFFFF'), 'the glass ring is the darker one');
+});
