@@ -31,6 +31,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show solid surfaces across the dashboard when the system asks for increased
   contrast.
 
+- Match the glass edges, corners and rim light of the Dock, search pill and
+  folders more closely to iOS.
+
+- Show truer wallpaper colors through Clear icons and widgets.
+
 ### Fixed
 
 - Keep app icons visible in forced colors.
