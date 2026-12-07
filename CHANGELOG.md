@@ -50,6 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Make surfaces fully solid with Reduce Transparency on.
 
+- Match the phone folder open and close motion to iOS.
+
 ## [1.26.0] - 2026-12-05
 
 ### Added
