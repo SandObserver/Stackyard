@@ -55,6 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Make the whole column of a Dashboard Switch key respond to hover, clicks and
   taps.
 
+- Make the Dashboard Switch keyboard focus ring readable in Light.
+
 ## [1.26.0] - 2026-12-05
 
 ### Added
