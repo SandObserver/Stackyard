@@ -96,11 +96,16 @@ export function iconMarkup(symbol, color, accent, w, h) {
   return new XMLSerializer().serializeToString(root);
 }
 
-/** Tab icons are drawn inline at runtime, not as <use>. Reading only <use> drops them.
+/** The icon at rest, without a running pick motion.
+    Tab icons are drawn inline at runtime, not as <use>. Reading only <use> drops them.
     @param {SVGSVGElement} svg */
 function iconSource(svg) {
   const href = svg.querySelector(':scope > use')?.getAttribute('href') ?? '';
-  return href.startsWith('#') ? document.getElementById(href.slice(1)) : svg;
+  if (href.startsWith('#')) return document.getElementById(href.slice(1));
+  if (!svg.querySelector(':scope > [data-pick]')) return svg;
+  const rest = /** @type {SVGSVGElement} */ (svg.cloneNode(true));
+  rest.querySelector(':scope > [data-pick]')?.remove();
+  return rest;
 }
 
 /** @param {Element} source @param {string} color @param {string} accent @param {number} w @param {number} h
@@ -253,6 +258,21 @@ export function drawTabInks(gx, items, pad) {
     gx.fillText(t.text, pad + (t.rtl ? t.lx + t.lw : t.lx), pad + t.base);
   }
   gx.globalAlpha = 1;
+}
+
+/** Room kept between two magnified labels, CSS px. */
+const LABEL_GAP = 4;
+
+/** Each tab's part of the bar, left to right: its centre, where it ends, and how far its label can grow.
+    A label that grows past its part loses its first and last letters.
+    @param {{ l: number, w: number, c: number }[]} rects @param {{ lw: number }[]} inks @param {number} by */
+export function tabCells(rects, inks, by) {
+  const tabs = rects.map((r, n) => ({ ...r, lw: inks[n]?.lw ?? 0 })).sort((a, b) => a.c - b.c);
+  const ends = tabs.map((t, n) => (n < tabs.length - 1 ? (t.l + t.w + tabs[n + 1].l) / 2 : 1e5));
+  return tabs.map((t, n) => {
+    const room = 2 * Math.min(t.c - (n ? ends[n - 1] : -1e5), ends[n] - t.c) - LABEL_GAP;
+    return { c: t.c, to: ends[n], label: t.lw ? Math.min(by, Math.max(1, room / t.lw)) : by };
+  });
 }
 
 /** @param {number} cx @param {number} cy @param {number} w @param {number} h */

@@ -9,7 +9,7 @@ import {
   wireDockerTest,
   wireProxmox,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=1c22f6a9';
+} from '/js/admin-settings.js?v=57eaf762';
 import {
   apiPost,
   apiUpload,

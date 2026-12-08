@@ -1,4 +1,4 @@
-import { scrollSettingsTop } from '/js/admin-nav.js?v=f7eab9c9';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=3d7b0576';
 import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=13bdfa41';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { el, inp, qa } from '/js/utils.js?v=198f8609';

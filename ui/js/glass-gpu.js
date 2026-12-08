@@ -2,6 +2,8 @@
 
 /** Samples in a bend profile. */
 const LUT = 64;
+/** Most tabs the lens can magnify. */
+const CELLS = 8;
 
 const VS = `#version 300 es
 in vec2 aPos;
@@ -516,6 +518,9 @@ uniform float uVert;
 uniform float uSqueeze;
 uniform float uSqueezeBand;
 uniform float uIso;
+uniform vec4 uMag;
+uniform vec3 uCell[${CELLS}];
+uniform int uCells;
 uniform float uProfile[${LUT}];
 float sdf(vec2 p, vec2 h, float r) {
   vec2 q = abs(p) - h + r;
@@ -538,9 +543,19 @@ vec3 scene(vec2 p) {
   vec2 uv = p / uSize;
   return mix(texture(uScene, uv).rgb, texture(uScene2, uv).rgb, uMix);
 }
-vec4 inkAt(vec2 uv) {
-  vec4 i = texture(uScene, uv);
-  return i + texture(uScene2, uv) * uMix * (1.0 - i.a);
+vec2 unmagnify(vec2 q) {
+  int n = 0;
+  while (n < uCells - 1 && q.x >= uCell[n].y) n++;
+  vec3 c = uCell[n];
+  vec2 mid = vec2(c.x, uMag.y);
+  if (q.y < uMag.y + (uMag.z - uMag.y) * uMag.x) return mid + (q - mid) / uMag.x;
+  float base = uMag.y + (uMag.w - uMag.y) * uMag.x;
+  return vec2(c.x + (q.x - c.x) / c.z, max(uMag.z, uMag.w + (q.y - base) / c.z));
+}
+vec4 inkAt(vec2 p, vec2 q) {
+  if (uCells > 0) q = unmagnify(q);
+  vec4 i = texture(uScene, q / uSize);
+  return i + texture(uScene2, p / uSize) * uMix * (1.0 - i.a);
 }
 vec3 sceneBlur(vec2 p) {
   if (uBlur < 0.05) return scene(p);
@@ -575,14 +590,16 @@ void main() {
       int i = int(x);
       pr = min(mix(uProfile[i], uProfile[min(i + 1, ${LUT - 1})], fract(x)) * uSlab, r) * mix(uVert, 1.0, g.x * g.x);
     }
+    float inkPull = pr;
     if (uSqueeze > 0.0) {
       float sx = clamp(d / uSqueezeBand, 0.0, 1.0);
       pr -= uSqueeze * 4.0 * sx * (1.0 - sx) * (g.y * g.y);
     }
-    vec4 k = inkAt((p - g * pr) / uSize);
+    if (uCells == 0) inkPull = pr;
+    vec4 k = inkAt(p - g * pr, p - g * inkPull);
     if (uDisp > 0.0) {
-      vec4 kr = inkAt((p - g * pr * (1.0 + uDisp)) / uSize);
-      vec4 kb = inkAt((p - g * pr * (1.0 - uDisp)) / uSize);
+      vec4 kr = inkAt(p - g * pr * (1.0 + uDisp), p - g * inkPull * (1.0 + uDisp));
+      vec4 kb = inkAt(p - g * pr * (1.0 - uDisp), p - g * inkPull * (1.0 - uDisp));
       k = vec4(kr.r, k.g, kb.b, max(k.a, max(kr.a, kb.a)));
     }
     o = k * cover;
@@ -607,7 +624,8 @@ void main() {
 
 /** @typedef {{ x: number, y: number, w: number, h: number, mix?: number, bevel?: number, depth?: number, frost?: number,
                veil?: number[], blur?: number, line?: number, rim?: number, shadow?: number, shadowShape?: number[], disp?: number,
-               lift?: number, iso?: number, ink?: boolean, slab?: { side: number, bend: number, vert?: number }, squeeze?: number, squeezeBand?: number,
+               lift?: number, iso?: number, ink?: boolean, slab?: { side: number, bend: number, vert?: number },
+               mag?: { by: number, mid: number, split: number, base: number, cells: number[][] }, squeeze?: number, squeezeBand?: number,
                rail?: { card: number[], x: number, y: number, w: number, h: number, rail: number[], fill: number[], fillW: number, grad: boolean,
                        marks?: number[], markY?: number, markCol?: number[] } }} LensLook */
 
@@ -811,6 +829,13 @@ export function lensFrame(s, a, b, w, h, dpr, look) {
   gl.uniform1f(u.uSqueeze, look.squeeze ?? 0);
   gl.uniform1f(u.uSqueezeBand, look.squeezeBand ?? 1);
   gl.uniform1f(u.uIso, look.iso ?? 0);
+  const mg = look.mag;
+  const cells = mg && mg.cells.length <= CELLS ? mg.cells : [];
+  gl.uniform1i(u.uCells, cells.length);
+  if (mg && cells.length) {
+    gl.uniform4f(u.uMag, mg.by, mg.mid, mg.split, mg.base);
+    gl.uniform3fv(u['uCell[0]'], cells.flat());
+  }
   if (look.slab) gl.uniform1fv(u['uProfile[0]'], slabProfile(look.slab.bend));
   const x0 = Math.max(0, Math.floor((look.x - 10) * dpr));
   const x1 = Math.min(W, Math.ceil((look.x + look.w + 10) * dpr));
