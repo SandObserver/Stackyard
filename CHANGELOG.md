@@ -36,6 +36,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Show truer wallpaper colors through Clear icons and widgets.
 
+- Match the phone tab bar's movement, stretch and magnified icons to iOS.
+
+- Play a shorter motion on the picked tab bar icon.
+
 ### Fixed
 
 - Keep app icons visible in forced colors.
