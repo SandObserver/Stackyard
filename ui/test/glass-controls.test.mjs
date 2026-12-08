@@ -74,7 +74,7 @@ const { magnet } = await import('../js/frame-motion.js');
 const { indexAt, rectAt, edgePull, nearestItem, profileBend, GlassBar, tabBar, segmented } = await import(
   '../js/glass-bar.js'
 );
-const { pillPath, referencedIds } = await import('../js/glass-tabs.js');
+const { pillPath, referencedIds, tabCells } = await import('../js/glass-tabs.js');
 const { parseColour, over } = await import('../js/glass-paint.js');
 const { lensPicture } = await import('../js/glass-gpu.js');
 
@@ -201,7 +201,7 @@ test('the tab bar bends its icons and labels on the GPU, not with strips of copi
   assert.doesNotMatch(bar, /mtab-bend/, 'strip copies split letters where they meet');
   assert.match(bar, /lensPicture\([\s\S]*?true,\s*\)/, 'the see-through picture is uploaded premultiplied');
   const gpu = fs.readFileSync(path.join(root, 'js/glass-gpu.js'), 'utf8');
-  assert.match(gpu, /vec4 k = inkAt\(\(p - g \* pr\) \/ uSize\);/, 'the slab edge reads the scene from inside');
+  assert.match(gpu, /vec4 k = inkAt\(p - g \* pr, p - g \* inkPull\);/, 'the slab edge reads the scene from inside');
   assert.match(
     gpu,
     /uSqueeze \* 4\.0 \* sx \* \(1\.0 - sx\)/,
@@ -357,49 +357,154 @@ const tabNav = () =>
     classList: { add() {}, remove() {}, toggle() {} },
   });
 
-test('a tab bar pick waits for the lens to land, and its click is not dropped as the gesture click', () => {
-  /** @type {number[]} */
-  const chosen = [];
-  const nav = tabNav();
-  const bar = new GlassBar(/** @type {any} */ (nav), {
-    ...tabBar(/** @type {any} */ (nav)),
-    items: () => [],
-    selected: () => 0,
-    choose: i => chosen.push(i),
-  });
-  bar.wake = () => {};
-  bar.rects = LTR;
-  bar.pointer = { id: 1, x0: 90, moved: false };
-  bar.hit = 1;
-  bar.end(false);
-  assert.deepEqual(chosen, [], 'nothing is picked on release');
-  assert.ok(bar.swallowUntil > 0, 'the browser click of the gesture is still dropped');
-  bar.commit();
-  assert.deepEqual(chosen, [1], 'the pick is made when the lens lands');
-  assert.equal(bar.swallowUntil, 0, 'the pick click must not be dropped as the gesture click');
-  bar.commit();
-  assert.deepEqual(chosen, [1], 'a pick is made once');
-});
-
-test('a press before the last pick landed makes that pick first', () => {
-  /** @type {number[]} */
-  const chosen = [];
+const tabLens = (/** @type {number[]} */ chosen = [], /** @type {object} */ more = {}) => {
   const nav = tabNav();
   const tabs = [0, 1, 2].map(() => ({ contains: () => false }));
+  let at = 0;
   const bar = new GlassBar(/** @type {any} */ (nav), {
     ...tabBar(/** @type {any} */ (nav)),
     items: () => /** @type {any} */ (tabs),
-    selected: () => 0,
-    choose: i => chosen.push(i),
+    selected: () => at,
+    choose: i => {
+      at = i;
+      chosen.push(i);
+    },
+    still() {},
+    cleared() {},
+    ...more,
   });
   bar.wake = () => {};
+  bar.box = { left: 0, w: 180, h: 32, dx: 0, dy: 0, pw: 180 };
   bar.measure = () => {
     bar.rects = LTR;
   };
-  bar.hold = () => {};
-  bar.chosen = 2;
-  bar.down(/** @type {any} */ ({ target: nav, clientX: 30, pointerId: 3 }));
-  assert.deepEqual(chosen, [2]);
+  bar.hold = () => {
+    bar.swallowUntil = 0;
+  };
+  bar.render = () => {};
+  const press = (/** @type {number} */ x) => bar.down(/** @type {any} */ ({ target: nav, clientX: x, pointerId: 3 }));
+  return { bar, press };
+};
+/** Steps the lens at 60 fps until it stops, on a clock that moves with it. */
+const run = (/** @type {GlassBar} */ bar, each = (/** @type {number} */ _ms) => {}) => {
+  const real = performance.now;
+  const t0 = real.call(performance);
+  let ms = 0;
+  performance.now = () => t0 + ms;
+  globalThis.document.querySelectorAll ??= /** @type {any} */ (() => []);
+  try {
+    while (ms < 5000) {
+      ms += 1000 / 60;
+      const more = bar.frame(1 / 60);
+      each(ms);
+      if (!more) break;
+    }
+  } finally {
+    performance.now = real;
+  }
+  return ms;
+};
+
+test('a tab is picked when the finger lifts, and the browser click that follows is dropped', () => {
+  /** @type {number[]} */
+  const chosen = [];
+  const { bar, press } = tabLens(chosen);
+  press(90);
+  assert.deepEqual(chosen, [], 'a press alone picks nothing');
+  const seen = bar.kind.choose;
+  bar.kind.choose = i => {
+    assert.equal(bar.swallowUntil, 0, 'the pick click must not be dropped as the gesture click');
+    seen(i);
+  };
+  bar.end(false);
+  assert.deepEqual(chosen, [1]);
+  assert.ok(bar.swallowUntil > 0);
+  press(150);
+  bar.end(true);
+  assert.deepEqual(chosen, [1], 'a cancelled press picks nothing');
+  assert.equal(bar.pos.t, 1, 'and the lens goes back to the picked tab');
+});
+
+test('a tapped lens stretches on its way and comes to rest on the tab', () => {
+  const { bar, press } = tabLens();
+  press(150);
+  bar.end(false);
+  let flex = 0;
+  const ms = run(bar, () => {
+    flex = Math.max(flex, Math.abs(bar.flex.v));
+  });
+  assert.ok(flex > 0.02, `flex ${flex}`);
+  assert.ok(ms < 1300, `still drawing after ${ms} ms`);
+  for (const s of [bar.flex, bar.lag, bar.wide, bar.grow]) assert.equal(s.v, 0);
+  assert.equal(bar.pos.v, 2);
+  assert.equal(bar.lifted, false);
+});
+
+test('a dragged lens grows wider with speed', () => {
+  const { bar, press } = tabLens();
+  press(30);
+  bar.pointer = { id: 3, x0: 30, moved: true };
+  bar.render = () => {};
+  for (let i = 0; i < 30; i++) {
+    bar.pos.to(i / 15, bar.P.follow);
+    bar.frame(1 / 60);
+  }
+  assert.ok(bar.flex.v > 0.005, `flex ${bar.flex.v}`);
+});
+
+test('the lens reports that it cleared the icons after the release, before it stops', () => {
+  /** @type {number[]} */
+  const cleared = [];
+  let now = 0;
+  const { bar, press } = tabLens([], { cleared: () => cleared.push(now) });
+  press(90);
+  for (let i = 0; i < 30; i++) bar.frame(1 / 60);
+  assert.equal(cleared.length, 0, 'never under a finger');
+  bar.end(false);
+  const ms = run(bar, t => {
+    now = t;
+  });
+  assert.ok(cleared.length > 0 && cleared[0] < ms - 100, `cleared at ${cleared[0]} of ${ms}`);
+});
+
+test('under Reduce Motion a tap keeps the short press and never stretches the pill', () => {
+  const { bar, press } = tabLens();
+  media = ['prefers-reduced-motion'];
+  try {
+    press(150);
+    bar.end(false);
+    let landed = 0;
+    run(bar, ms => {
+      assert.equal(bar.flex.v, 0);
+      assert.equal(bar.grow.v, 0);
+      if (!bar.landing) landed ||= ms;
+    });
+    assert.ok(landed > 0 && landed < 200, `landed after ${landed} ms`);
+  } finally {
+    media = [];
+  }
+});
+
+test('a magnified label grows only as far as its part of the bar', () => {
+  const inks = [30, 54, 30].map(lw => ({ lw }));
+  const cells = tabCells(LTR, inks, 1.17);
+  assert.deepEqual(
+    cells.map(q => q.c),
+    [30, 90, 150],
+  );
+  assert.equal(cells[0].label, 1.17, 'a short label grows in full');
+  assert.ok(cells[1].label >= 1 && cells[1].label * 54 <= 60, 'a long one stops short of its neighbours');
+  assert.equal(
+    tabCells(
+      LTR,
+      [30, 90, 30].map(lw => ({ lw })),
+      1.17,
+    )[1].label,
+    1,
+    'and never shrinks',
+  );
+  const rtl = tabCells(RTL, inks, 1.17);
+  assert.ok(rtl[0].c < rtl[1].c && rtl[0].to < rtl[1].to, 'right to left, parts still run left to right');
 });
 
 test('a press on the lens, which clips the tab under it, still finds that tab', () => {
@@ -493,7 +598,6 @@ test('under Reduce Motion a press moves a plain pill: no lens growth, no swell, 
     'the highlight fades by opacity, not by repainting the pill colour',
   );
   assert.doesNotMatch(css, /\.mtab-lens::before\{[^}]*color-mix/);
-  assert.equal(bar.chosen, 2);
 });
 
 test('a segmented control pressed during the shrink keeps shrinking, as before the tab bar lens', () => {

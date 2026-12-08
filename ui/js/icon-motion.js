@@ -356,52 +356,77 @@ export const MOTION = {
   },
 };
 
-/** @param {string} prop @param {(v: number) => string} fmt @param {number} a @returns {Keyframe[]} */
-const kick = (prop, fmt, a) =>
-  [
-    [0, 0],
-    [0.3, a],
-    [0.58, -0.3 * a],
-    [0.8, 0.1 * a],
-    [1, 0],
-  ].map(([offset, k]) => ({ [prop]: fmt(r3(k)), offset, easing: 'ease-in-out' }));
-/** @param {number} x @param {number} y */
-const nudge = (x, y) => kick('translate', k => px(r3(k * x), r3(k * y)), 1);
-const PICK_MS = 600;
-const LENS_CLEAR_MS = 100;
-/** @type {WeakMap<SVGSVGElement, number>} */
-const pickEnds = new WeakMap();
+const PICK_MS = 280;
+const SETTLE_MS = 120;
+const THIN = 1.15;
+/** Leaves at speed, peaks at 1 after 30% of the time and arrives at rest. @param {number} s */
+const impact = s => (s * (1 - s) ** 2.33) / 0.1307;
 
-/** @typedef {{ icon?: string, origin?: Record<string, [box: string, origin: string]>,
-               steps: [part: string, frames: Keyframe[], delay?: number][] }} Pick */
-/** @type {Record<string, Pick>} */
-export const PICK = {
-  general: {
-    origin: { knob: CENTRE },
-    steps: [
-      ['knob', nudge(-4, 0)],
-      ['knob', kick('scale', k => `${r3(1 + 0.12 * k)} ${r3(1 - 0.06 * k)}`, 1)],
-    ],
-  },
-  appearance: {
-    origin: { half: ['view-box', '12px 12px'] },
-    steps: [['half', kick('rotate', k => `${k}deg`, 32)]],
-  },
-  dashboard: {
-    steps: [
-      ['left', nudge(2.5, 0)],
-      ['right', nudge(-2.5, 0), 50],
-    ],
-  },
-  about: {
-    icon: 'info',
-    origin: { stem: ['fill-box', 'bottom'] },
-    steps: [
-      ['dot', nudge(0, -3)],
-      ['stem', kick('scale', k => `1 ${r3(1 + 0.14 * k)}`, 1), 30],
-    ],
-  },
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} r */
+const slab = (x, y, w, h, r) => {
+  const c = (dx, dy) => `a${r3(r)} ${r3(r)} 0 0 1 ${r3(dx)} ${r3(dy)}`;
+  const [a, b] = [r3(w - 2 * r), r3(h - 2 * r)];
+  return `M${r3(x + r)} ${r3(y)}h${a}${c(r, r)}v${b}${c(-r, r)}h${-a}${c(-r, -r)}v${-b}${c(r, -r)}z`;
 };
+/** @param {number} r */
+const disc = r => slab(12 - r, 12 - r, 2 * r, 2 * r, r);
+/** The hole that opens from the middle of a solid box and leaves a thin outline.
+    @param {number} x @param {number} y @param {number} w @param {number} h @param {number} r @param {number} k */
+const hollow = (x, y, w, h, r, k) => {
+  if (k < 0.02) return '';
+  const [a, b] = [(w - 2 * THIN) * k, (h - 2 * THIN) * k];
+  return slab(x + (w - a) / 2, y + (h - b) / 2, a, b, Math.max(0.9, r - THIN) * k);
+};
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} r @param {number} k */
+const tile = (x, y, w, h, r, k) => slab(x, y, w, h, r) + hollow(x, y, w, h, r, k);
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} k */
+const bit = (x, y, w, h, k) => {
+  const d = 0.45 * k;
+  return slab(x + d, y + d, w - 2 * d, h - 2 * d, 1 - d);
+};
+/** @param {number} k */
+const ring = k => disc(10) + disc(8 + (2 - THIN) * k);
+/** @param {number} k */
+const half = k => {
+  const solid = 'M12 6a6 6 0 0 1 0 12z';
+  if (k < 0.02) return solid;
+  const R = 6 - THIN;
+  const [x, y, r] = [14.6 + (THIN - 2.6) * k, Math.sqrt(R * R - THIN * THIN) * k, r3(R * k)];
+  return `${solid}M${r3(x)} ${r3(12 - y)}A${r} ${r} 0 0 1 ${r3(x)} ${r3(12 + y)}z`;
+};
+
+/** Each tab's icon as filled paths, from full weight at 0 to a thin outline at 1. The outer edges stay still.
+    At 0 it must draw the same as the icon in icon-set.js.
+    @type {Record<string, (k: number) => ['i' | 'a', string][]>} */
+export const PICK = {
+  general: k => {
+    const d = (2 - THIN) * k;
+    return [
+      ['a', slab(2, 3, 20, 8, 4) + slab(13, 5 - d, 7 + d, 4 + 2 * d, 2 + d) + hollow(2, 3, 11, 8, 4, k)],
+      ['i', slab(2, 13, 20, 8, 4) + slab(4 - d, 15 - d, 16 + 2 * d, 4 + 2 * d, 2 + d)],
+      ['i', bit(5, 16, 6, 2, k)],
+    ];
+  },
+  appearance: k => [
+    ['i', ring(k)],
+    ['a', half(k)],
+  ],
+  dashboard: k => [
+    ['i', tile(3, 5, 18, 6, 2, k)],
+    ['i', tile(3, 13, 8, 6, 2, k)],
+    ['a', tile(13, 13, 8, 6, 2, k)],
+  ],
+  about: k => [
+    ['i', ring(k)],
+    ['i', bit(11, 10, 2, 7, k)],
+    ['i', bit(11, 7, 2, 2, k)],
+  ],
+};
+
+/** @type {{ svg: SVGSVGElement, id: string } | null} */
+let waiting = null;
+/** @type {Map<SVGSVGElement, { settling: boolean, settle: () => void, stop: () => void }>} */
+const picks = new Map();
 
 let seq = 0;
 
@@ -453,6 +478,7 @@ const env = () => {
   };
   m.reduce.addEventListener('change', () => {
     if (!m.reduce.matches) return;
+    for (const run of picks.values()) run.stop();
     for (const [svg, reset] of m.resets) if (svg.isConnected) reset();
   });
   media = m;
@@ -467,35 +493,85 @@ const held = new Set();
 export function holdIcons(root, on) {
   if (!on) {
     held.delete(root);
+    playHeldPick(root);
     return;
   }
   held.add(root);
+  for (const [svg, run] of picks) if (root.contains(svg)) run.settle();
   for (const [svg, reset] of media?.resets ?? []) if (root.contains(svg)) reset();
 }
 
-/** @param {SVGSVGElement} svg @param {string} id */
+/** Plays the tab's pick motion. Under a held root it waits for `playHeldPick`.
+    @param {SVGSVGElement} svg @param {string} id */
 export function pickIcon(svg, id) {
-  const p = PICK[id];
-  const icon = p?.icon ?? id;
-  if (!p || !ICONS[icon] || typeof svg.animate !== 'function' || env().reduce.matches) return;
-  const now = performance.now();
-  if (now < (pickEnds.get(svg) ?? 0)) return;
-  if (!svg.querySelector('[data-part]') && !inlineIcon(svg, icon)) return;
-  for (const [part, [box, origin]] of Object.entries(p.origin || {})) {
-    for (const el of svg.querySelectorAll(`[data-part="${part}"]`)) {
-      const s = /** @type {SVGElement} */ (el).style;
-      s.transformBox = box;
-      s.transformOrigin = origin;
+  if ([...held].some(r => r.contains(svg))) waiting = { svg, id };
+  else playPick(svg, id);
+}
+
+/** @param {Element} root */
+export function playHeldPick(root) {
+  if (!waiting || !root.contains(waiting.svg)) return;
+  const { svg, id } = waiting;
+  waiting = null;
+  playPick(svg, id);
+}
+
+/** @param {SVGSVGElement} svg @param {string} id */
+function playPick(svg, id) {
+  const shapes = PICK[id];
+  const own = picks.get(svg);
+  if (own && !own.settling) return;
+  own?.stop();
+  for (const run of picks.values()) run.settle();
+  if (!shapes || env().reduce.matches) return;
+  env().resets.get(svg)?.();
+
+  const make = tag => svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', tag);
+  const art = make('svg');
+  art.setAttribute('viewBox', '0 0 24 24');
+  art.setAttribute('data-pick', '');
+  const paths = shapes(0).map(([role]) => {
+    const p = make('path');
+    p.setAttribute('class', `sy-${role}`);
+    p.setAttribute('fill-rule', 'evenodd');
+    return p;
+  });
+  art.append(...paths);
+  const draw = at => shapes(at).forEach(([, d], i) => paths[i].setAttribute('d', d));
+
+  let start = performance.now();
+  let k = 0;
+  let raf = 0;
+  const run = {
+    settling: false,
+    settle() {
+      if (run.settling) return;
+      run.settling = true;
+      start = performance.now();
+    },
+    stop() {
+      cancelAnimationFrame(raf);
+      picks.delete(svg);
+      art.remove();
+    },
+  };
+  const step = now => {
+    const s = Math.max(0, now - start) / (run.settling ? SETTLE_MS : PICK_MS);
+    if (s >= 1) {
+      run.stop();
+      return;
     }
-  }
-  let end = now;
-  for (const [part, frames, delay = 0] of p.steps) {
-    const wait = LENS_CLEAR_MS + delay;
-    end = Math.max(end, now + wait + PICK_MS);
-    for (const el of svg.querySelectorAll(`[data-part="${part}"]`))
-      el.animate(frames, { duration: PICK_MS, delay: wait });
-  }
-  pickEnds.set(svg, end);
+    if (run.settling) draw(k * (1 - s) ** 3);
+    else {
+      k = impact(s);
+      draw(k);
+    }
+    raf = requestAnimationFrame(step);
+  };
+  picks.set(svg, run);
+  draw(0);
+  svg.append(art);
+  raf = requestAnimationFrame(step);
 }
 
 /** @param {SVGSVGElement} svg @param {string} id @param {Element} [trigger] */

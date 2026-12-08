@@ -1,7 +1,7 @@
 import { wheelPager } from '/js/dashboard-logic.js?v=1098482c';
 import { overlayOpen } from '/js/dashboard-pager.js?v=c74055e3';
 import { isScripted } from '/js/frame-motion.js?v=82a8ea89';
-import { swipePager } from '/js/ui.js?v=08dd23b7';
+import { swipePager } from '/js/ui.js?v=81c90863';
 import { el, pageDir } from '/js/utils.js?v=198f8609';
 import { scrollsSideways } from '/js/widget-frame.js?v=85718108';
 

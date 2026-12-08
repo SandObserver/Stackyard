@@ -1,9 +1,9 @@
 // @ts-check
 import { magnet, rubber, Spring } from '/js/frame-motion.js?v=82a8ea89';
-import { AT_REST, GlassControl, knobShadow, lensLook } from '/js/glass-control-base.js?v=de152af4';
-import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=b848bf30';
+import { AT_REST, GlassControl, knobShadow, lensLook } from '/js/glass-control-base.js?v=0325b5ab';
+import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=b76eb9ed';
 import { behind, clamp, dpr, isDark, over, sized, token, unit } from '/js/glass-paint.js?v=800e4865';
-import { inlineIcon } from '/js/icon-motion.js?v=7ffc8d74';
+import { inlineIcon } from '/js/icon-motion.js?v=4f5358ff';
 import { ripple } from '/js/icon-set.js?v=6f7482eb';
 
 /** Thumb, lens and the rail's box, CSS px. */

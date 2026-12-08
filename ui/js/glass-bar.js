@@ -1,12 +1,12 @@
 // @ts-check
 import { rubber, Spring } from '/js/frame-motion.js?v=82a8ea89';
-import { AT_REST, GlassControl, lensLook } from '/js/glass-control-base.js?v=de152af4';
-import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=b848bf30';
+import { AT_REST, GlassControl, lensLook } from '/js/glass-control-base.js?v=0325b5ab';
+import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=b76eb9ed';
 import { behind, clamp, colour, css, dpr, isDark, over, pill, sized, unit } from '/js/glass-paint.js?v=800e4865';
 import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
-import { drawTabInks, pillPath, tabInks } from '/js/glass-tabs.js?v=f20d2f91';
+import { drawTabInks, pillPath, tabCells, tabInks } from '/js/glass-tabs.js?v=9a3d3cf0';
 import { syncGlideSelect } from '/js/glide-select.js?v=0c57b286';
-import { holdIcons } from '/js/icon-motion.js?v=7ffc8d74';
+import { holdIcons, playHeldPick } from '/js/icon-motion.js?v=4f5358ff';
 
 /** Pointer travel in px before a press becomes a drag. */
 const DRAG_SLOP = 4;
@@ -20,7 +20,6 @@ const PAD = 24;
 const SEGMENTED = {
   pressDelay: 0,
   liftAny: false,
-  deferChoose: false,
   tap: /** @type {readonly [number, number]} */ ([0.34, 0.9]),
   tapLiftMin: LIFT_MIN_MS,
   widen: 1.094,
@@ -32,12 +31,12 @@ const SEGMENTED = {
   stretch: 0.0005,
   maxStretch: 0.22,
   rubber: 0.05,
-  land: /** @type {const} */ ([0.34, 0.9]),
+  land: /** @type {readonly [number, number]} */ ([0.34, 0.9]),
   quick: /** @type {const} */ ([0.25, 1]),
   follow: /** @type {const} */ ([0.12, 0.9]),
-  growIn: /** @type {const} */ ([0.2, 0.9]),
-  frostIn: /** @type {const} */ ([0.12, 1]),
-  shrink: /** @type {const} */ ([0.18, 1]),
+  growIn: /** @type {readonly [number, number]} */ ([0.2, 0.9]),
+  frostIn: /** @type {readonly [number, number]} */ ([0.12, 1]),
+  shrink: /** @type {readonly [number, number]} */ ([0.18, 1]),
   frostOut: /** @type {const} */ ([0.2, 1]),
   swell: 0,
   swellIn: /** @type {const} */ ([0.26, 0.68]),
@@ -56,19 +55,36 @@ const SEGMENTED = {
   plainTap: /** @type {const} */ ([0.12, 1]),
   plainRubber: 0.02,
   flashOut: /** @type {const} */ ([0.25, 1]),
+  plainLiftMin: 80,
+  near: LAND_NEAR,
+  magnify: 1,
+  pillOut: 0,
+  flex: /** @type {readonly [number, number]} */ ([0.978, 0.52]),
+  flexSpeed: 0,
+  flexPush: 0,
+  dragSpeed: 0,
+  dragPush: 0,
+  flexTall: 1.25,
+  flexLag: 0,
+  tapWide: /** @type {readonly [number, number]} */ ([0, 0]),
+  tapFlat: 0,
 };
 const TAB_BAR = {
   ...SEGMENTED,
   liftAny: true,
-  deferChoose: true,
-  tap: /** @type {readonly [number, number]} */ ([0.26, 0.9]),
-  tapLiftMin: 80,
-  widen: 1.22,
-  taller: 17,
+  tap: /** @type {readonly [number, number]} */ ([0.436, 0.81]),
+  land: /** @type {readonly [number, number]} */ ([0.436, 0.81]),
+  growIn: /** @type {readonly [number, number]} */ ([0.295, 1]),
+  shrink: /** @type {readonly [number, number]} */ ([0.304, 0.86]),
+  frostIn: /** @type {readonly [number, number]} */ ([0.25, 1]),
+  tapLiftMin: 240,
+  near: 0.5,
+  widen: 1.175,
+  taller: 16.2,
   maxStretch: 0,
   swell: 0.04,
   rubber: 0.1,
-  drag: 0.2,
+  drag: 0.3,
   dragStretch: 0.7,
   bend: 0.35,
   moveBend: 1.6,
@@ -77,7 +93,26 @@ const TAB_BAR = {
   squeezeBand: 16,
   restFringe: 0.1,
   moveFringe: 0.18,
+  magnify: 1.17,
+  pillOut: 4,
+  flexSpeed: -0.092,
+  flexPush: 0.279,
+  dragSpeed: 0.127,
+  dragPush: 0.372,
+  flexLag: 60,
+  tapWide: /** @type {readonly [number, number]} */ ([21.5, -15]),
+  tapFlat: 1.15,
 };
+
+/** Longest step of the flex simulation, seconds. */
+const FLEX_STEP = 1 / 240;
+/** Flex limit either way. */
+const FLEX_MAX = 0.35;
+/** The lens is put away once no edge can still move by more than this, CSS px. */
+const REST_PX = 0.3;
+/** Below this the rest of the flex eases out on `CALM`, CSS px. */
+const CALM_PX = 1.5;
+const CALM = /** @type {const} */ ([0.2, 1]);
 
 /** Below this strength the bend is off. */
 const RIM_MIN = 0.02;
@@ -87,7 +122,7 @@ const TINT_RAMP = 1.6;
 /** @typedef {{ l: number, w: number, c: number, t: number, h: number }} ItemRect left, width, centre, top, height in bar px */
 /** @typedef {{ items: () => HTMLElement[], selected: () => number, choose: (i: number) => void,
                pill: () => HTMLElement|null, pillColour: string, P: typeof SEGMENTED, css?: boolean, reselect?: boolean,
-               still?: (on: boolean) => void }} BarKind */
+               still?: (on: boolean) => void, cleared?: () => void }} BarKind */
 
 /** Fractional item index at bar x `px`. Works for either direction of items.
     @param {ItemRect[]} r @param {number} px */
@@ -137,7 +172,7 @@ export class GlassBar extends GlassControl {
     this.cv.setAttribute('aria-hidden', 'true');
     /** @type {HTMLElement|null} */
     this.lensEl = null;
-    /** @type {import('/js/glass-tabs.js?v=f20d2f91').TabInks|null} */
+    /** @type {import('/js/glass-tabs.js?v=9a3d3cf0').TabInks|null} */
     this.ink = null;
     this.inkStale = false;
     if (kind.css) {
@@ -158,17 +193,20 @@ export class GlassBar extends GlassControl {
     this.swell = new Spring(0);
     this.motion = new Spring(0);
     this.flash = new Spring(0);
+    this.flex = new Spring(0);
+    this.lag = new Spring(0);
+    this.wide = new Spring(0);
+    this.trip = 0;
+    this.calm = false;
     this.plain = false;
     this.hit = 0;
     this.lifted = false;
     this.landing = false;
     this.liftAt = 0;
     this.tapped = false;
-    /** @type {number|undefined} */
-    this.chosen = undefined;
     this.scale = 1;
     this.shift = 0;
-    /** @type {import('/js/glass-tabs.js?v=f20d2f91').Lit|undefined} */
+    /** @type {import('/js/glass-tabs.js?v=9a3d3cf0').Lit|undefined} */
     this.lit = undefined;
     /** @type {ItemRect[]} */
     this.rects = [];
@@ -234,12 +272,14 @@ export class GlassBar extends GlassControl {
       const x = (e.clientX - mid) / this.scale + this.box.w / 2;
       hit = nearestItem(this.rects, x);
     }
-    this.commit();
     if (!this.pointer && !this.lifted) this.plain = !!this.kind.css && prefersReducedMotion();
     if (!this.pointer && !this.lifted) this.pos.snap(Math.max(0, this.kind.selected()));
     this.pointer = { id: e.pointerId, x0: e.clientX, moved: false };
     this.hit = hit;
+    this.trip = Math.abs(hit - this.pos.v);
+    this.wide.to(0, this.P.growIn);
     this.landing = false;
+    this.calm = false;
     this.hold(e, this.el);
     if (this.P.liftAny) {
       this.lift();
@@ -297,24 +337,15 @@ export class GlassBar extends GlassControl {
         : this.hit;
     this.lift();
     this.tapped = !p.moved;
+    if (this.tapped && this.P.tapWide[0] && this.trip > 0.5 && performance.now() - this.liftAt < this.P.tapLiftMin)
+      this.wide.to(this.P.tapWide[0] + this.P.tapWide[1] * (clamp(this.trip, 1, 3) - 1), [0.15, 1]);
     if (this.tapped && this.P.swell) this.swell.to(0, this.P.swellOut);
     this.pos.to(i, this.plain ? this.P.plainTap : this.tapped ? this.P.tap : this.P.land);
     this.flash.to(0, this.P.flashOut);
     this.landing = true;
-    if (!cancelled && (i !== this.kind.selected() || (this.kind.reselect && !p.moved))) {
-      if (this.P.deferChoose) this.chosen = i;
-      else this.kind.choose(i);
-    }
+    if (!cancelled && (i !== this.kind.selected() || (this.kind.reselect && !p.moved))) this.kind.choose(i);
     this.swallowClick();
     this.wake();
-  }
-  /** Clear the swallow window first, or the pick click is dropped as the gesture click. */
-  commit() {
-    if (this.chosen === undefined) return;
-    const i = this.chosen;
-    this.chosen = undefined;
-    this.swallowUntil = 0;
-    this.kind.choose(i);
   }
   /** A change from the keyboard or the page: the pill moves, no lens. */
   follow() {
@@ -339,34 +370,78 @@ export class GlassBar extends GlassControl {
   /** @param {number} dt */
   frame(dt) {
     this.motion.to(clamp(Math.abs(this.pos.vel) / this.P.moveFull, 0, 1), this.P.moveIn);
-    for (const s of [this.pos, this.grow, this.frost, this.swell, this.motion, this.flash]) s.step(dt);
+    if (this.P.flexPush && !this.plain) this.stepFlex(dt);
+    else this.pos.step(dt);
+    for (const s of [this.grow, this.frost, this.swell, this.motion, this.flash, this.wide]) s.step(dt);
+    const shown = !this.tapped ? LIFT_MIN_MS : this.plain ? this.P.plainLiftMin : this.P.tapLiftMin;
     if (
       this.landing &&
       !this.pointer &&
-      Math.abs(this.pos.v - this.pos.t) < LAND_NEAR &&
-      performance.now() - this.liftAt > (this.tapped ? this.P.tapLiftMin : LIFT_MIN_MS)
+      Math.abs(this.pos.v - this.pos.t) < (this.plain ? LAND_NEAR : this.P.near) &&
+      performance.now() - this.liftAt > shown
     ) {
       this.landing = false;
-      this.commit();
       this.el.classList.remove('glass-lifted');
       this.grow.to(0, this.P.shrink);
       if (this.P.swell) this.swell.to(0, this.P.swellOut);
       this.frost.to(1, this.P.frostOut);
     }
-    const done =
-      !this.pointer && !this.landing && [this.pos, this.grow, this.frost, this.swell, this.flash].every(s => s.idle);
+    const free = !this.pointer && !this.landing;
+    this.calm = free && (this.calm || this.travelLeft() < CALM_PX);
+    const done = free && this.settled();
     if (done) {
-      this.commit();
+      for (const s of [this.pos, this.grow, this.frost, this.swell, this.flash]) s.snap(s.t);
+      for (const s of [this.flex, this.lag, this.wide]) s.snap(0);
       this.lifted = false;
       this.el.classList.remove('glass-lifted');
       this.kind.still?.(false);
     }
     this.render(done);
+    if (free && this.grow.v * (1 - this.frost.v) <= RIM_MIN) this.kind.cleared?.();
     if (done && this.kind.css) syncGlideSelect(document, { snap: true });
     return !done;
   }
+  /** How far a lens edge can still move, CSS px. */
+  travelLeft() {
+    const step = this.rects.length > 1 ? Math.abs(this.rects[1].c - this.rects[0].c) : 0;
+    const w = this.rects[0]?.w ?? 0;
+    const size =
+      sway(this.grow) * Math.max(w * (this.P.widen - 1), this.P.taller) +
+      sway(this.swell) * this.P.swell * this.box.w +
+      sway(this.flex) * w;
+    return sway(this.pos) * step + size / 2 + sway(this.lag) * this.P.flexLag;
+  }
+  settled() {
+    if (!this.kind.css) return [this.pos, this.grow, this.frost, this.swell, this.flash].every(s => s.idle);
+    return this.travelLeft() < REST_PX && sway(this.frost) < 0.01 && sway(this.flash) < 0.01;
+  }
+  /** Moves the lens in small steps. Speed and push set its stretch.
+      @param {number} dt */
+  stepFlex(dt) {
+    const step = this.rects.length > 1 ? this.rects[1].c - this.rects[0].c : 0;
+    const n = Math.max(1, Math.ceil(dt / FLEX_STEP));
+    const h = dt / n;
+    const p = this.pos;
+    const held = !!this.pointer?.moved;
+    const rd = this.calm ? CALM : this.P.flex;
+    const speed = held ? this.P.dragSpeed : this.P.flexSpeed;
+    const push = held ? this.P.dragPush : this.P.flexPush;
+    for (let i = 0; i < n; i++) {
+      const before = p.vel;
+      p.step(h);
+      const v = p.vel * step;
+      const acc = p.idle ? 0 : ((p.vel - before) / h) * step;
+      const dir = Math.sign(v);
+      const want = clamp((speed * Math.abs(v)) / 1000 + (push * dir * acc) / 10000, -4, 4);
+      this.flex.to(this.calm ? 0 : want, rd).step(h);
+      this.lag.to(held || this.calm ? 0 : want * dir, rd).step(h);
+    }
+  }
   stop() {
     super.stop();
+    this.flex.snap(0);
+    this.lag.snap(0);
+    this.wide.snap(0);
     this.lifted = false;
     this.el.classList.remove('glass-lifted');
     this.kind.still?.(false);
@@ -387,6 +462,11 @@ export class GlassBar extends GlassControl {
     const f = clamp(this.frost.v, 0, 1);
     if (!this.rects.length) return;
     const R = rectAt(this.rects, this.pos.v);
+    const s = clamp(this.flex.v, -FLEX_MAX, FLEX_MAX);
+    if (this.kind.css) {
+      R.w += 2 * this.P.pillOut;
+      R.c -= this.P.flexLag * clamp(this.lag.v, -FLEX_MAX, FLEX_MAX);
+    }
     if (pillEl?.classList.contains('segr-pill')) {
       this.el.classList.toggle('glass-moving', !done);
       pillEl.style.background = css(this.col.pill);
@@ -408,8 +488,9 @@ export class GlassBar extends GlassControl {
         this.shift = 0;
       }
     }
-    const w = R.w * (1 + (this.P.widen - 1) * g) * st;
-    const h = R.h + this.P.taller * g;
+    const gs = this.P.flexPush ? this.grow.v : g;
+    const w = (R.w * (1 + (this.P.widen - 1) * gs) + this.wide.v * gs) * st * (1 + s);
+    const h = (R.h + (this.P.taller - this.P.tapFlat * Math.max(0, this.wide.v)) * gs) * (1 + s) ** -this.P.flexTall;
     if (this.kind.css) this.cssLens(done, R, w, h, g, f);
     else this.glLens(done, R, w, h, g, f);
   }
@@ -468,6 +549,19 @@ export class GlassBar extends GlassControl {
     this.el.classList.add('glass-on');
     this.bend(R.c, R.t + R.h / 2, w, h, g * (1 - f), this.plain && this.lifted);
   }
+  /** @param {import('/js/glass-tabs.js?v=9a3d3cf0').TabInks} ink */
+  magnified(ink) {
+    const first = ink.items[0];
+    if (this.P.magnify <= 1 || !first) return undefined;
+    const g = clamp(this.grow.v, 0, 1);
+    return {
+      by: 1 + (this.P.magnify - 1) * g,
+      mid: PAD + this.rects[0].t + this.rects[0].h / 2,
+      split: PAD + first.iy + first.ih,
+      base: PAD + first.base,
+      cells: tabCells(this.rects, ink.items, this.P.magnify).map(q => [PAD + q.c, PAD + q.to, 1 + (q.label - 1) * g]),
+    };
+  }
   /** @param {number} cx @param {number} cy @param {number} w @param {number} h @param {number} strength
       @param {boolean} flat the selected inks show under the pill, with no bend */
   bend(cx, cy, w, h, strength, flat) {
@@ -488,9 +582,9 @@ export class GlassBar extends GlassControl {
     const pic = lensPicture(
       L,
       this,
-      ['ink', dpr(), this.box.w, this.box.h, ink.key].join('|'),
+      ['ink', dpr(), this.box.w, this.box.h, this.P.magnify, ink.key].join('|'),
       () => {
-        const gx = sized(this.sc, CW, CH);
+        const gx = sized(this.sc, CW, CH, dpr() * this.P.magnify);
         gx.clearRect(0, 0, CW, CH);
         drawTabInks(gx, ink.items, PAD);
         return this.sc;
@@ -534,6 +628,7 @@ export class GlassBar extends GlassControl {
       squeeze: this.P.squeeze * s,
       squeezeBand: this.P.squeezeBand,
       ink: true,
+      mag: flat ? undefined : this.magnified(ink),
       disp: (this.P.restFringe + this.P.moveFringe * m) * s,
       shadow: 0,
     });
@@ -552,6 +647,10 @@ export class GlassBar extends GlassControl {
     });
   }
 }
+
+/** The furthest a spring can still swing from its target.
+    @param {Spring} s */
+const sway = s => Math.hypot(s.v - s.t, s.vel / Math.sqrt(s.k));
 
 /** Each bend value caches a profile. Keep to steps of 0.01 or the cache grows without bound.
     @param {number} b */
@@ -625,5 +724,6 @@ export const tabBar = bar => {
     P: TAB_BAR,
     css: true,
     still: on => holdIcons(bar, on),
+    cleared: () => playHeldPick(bar),
   };
 };

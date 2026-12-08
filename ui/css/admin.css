@@ -1030,7 +1030,7 @@ html.is-mobile body.authed .mtabbar{
   z-index:8000;justify-content:space-around;align-items:center;gap:var(--sp-2);
   background:var(--glass-bar-veil,var(--glass-fill));backdrop-filter:var(--glass-bar-blur,var(--glass-blur));
   border:.5px solid transparent;border-radius:50px;
-  padding:var(--sp-4);box-shadow:var(--shadow-bar);
+  padding:var(--sp-4) var(--sp-8);box-shadow:var(--shadow-bar);
 }
 html.is-mobile body.authed .mtabbar{view-transition-name:mtabbar}
 ::view-transition-group(mtabbar){border-radius:50px;backdrop-filter:var(--glass-bar-blur,var(--glass-blur));animation-duration:.3s;animation-timing-function:ease}
@@ -1176,8 +1176,9 @@ html[data-transparency="reduce"]{--glass-bg:var(--cp);--glass-control:var(--cp);
 /* Navigation selection. */
 .sb-nav{position:relative}
 .sb-nav>.gs-pill{background:var(--nav-tint)}
-.mtabbar>.gs-pill{background:var(--tab-pill);transition:transform .19s cubic-bezier(.22,1,.36,1)}
+.mtabbar>.gs-pill{box-sizing:content-box;padding-inline:var(--sp-4);margin-inline:calc(-1*var(--sp-4));background:var(--tab-pill);transition:transform .19s cubic-bezier(.22,1,.36,1)}
 .mtabbar>.gs-pill.mp-snap{transition:none}
+.mtab svg:has(> [data-pick]) > :not([data-pick]){visibility:hidden}
 .sb-nav:has(> .gs-pill.on) .nl.active{background:transparent}
 .mtabbar:has(> .gs-pill.on) .mtab.active{background:transparent}
 .sb-nav.gs-moving .nl{transition:background var(--t),font-weight .12s ease .17s}

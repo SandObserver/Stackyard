@@ -19,8 +19,8 @@ globalThis.Image = /** @type {any} */ (
 );
 globalThis.XMLSerializer = /** @type {any} */ (
   class {
-    serializeToString() {
-      return '<svg/>';
+    serializeToString(/** @type {any} */ n) {
+      return n.xml?.() ?? '<svg/>';
     }
   }
 );
@@ -112,6 +112,34 @@ test('the lens picture shows a new selection in its end colours while the change
   assert.equal(ink.items[0].color, 'rgb(10, 132, 255)');
   assert.equal(fade.currentTime, 30, 'the fade on the page goes on from where it was');
   assert.equal(hover.currentTime, 80, 'only CSS transitions are moved');
+});
+
+test('a running pick motion does not change the icon the lens draws', async () => {
+  const inline = (/** @type {boolean} */ picking) => {
+    const svg = node({
+      picking,
+      ownerDocument: globalThis.document,
+      xml: () => (svg.picking ? '<svg><path/><svg data-pick=""/></svg>' : '<svg><path/></svg>'),
+      querySelector: (/** @type {string} */ q) =>
+        q === ':scope > [data-pick]' && svg.picking ? { remove: () => (svg.picking = false) } : null,
+      cloneNode: () => inline(svg.picking),
+      getBoundingClientRect: () => ({ left: 10, top: 5, width: 26, height: 26 }),
+    });
+    return svg;
+  };
+  const svg = inline(false);
+  const tab = /** @type {any} */ ({
+    classList: { contains: () => true },
+    querySelector: (/** @type {string} */ q) => (q === 'svg' ? svg : null),
+  });
+  const rest = await ready([tab]);
+  const made = images;
+  svg.picking = true;
+  const during = tabInks([tab], BAR, () => {});
+  assert.equal(during.key, rest.key);
+  assert.equal(during.pending, false, 'the lens has its picture at once');
+  assert.equal(images, made, 'no new picture is made');
+  assert.equal(svg.picking, true, 'the motion on the page goes on');
 });
 
 test('the lens draws each tab icon and label at its own opacity', async () => {
