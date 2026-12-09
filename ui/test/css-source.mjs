@@ -86,3 +86,25 @@ export function inlineTokens(css, { colours = false } = {}) {
 
 /** A stylesheet from ui/css, read through inlineTokens. */
 export const readInlined = (name, options) => inlineTokens(fs.readFileSync(path.join(cssDir, name), 'utf8'), options);
+
+/** CSS text with each light-dark(light, dark) written as the side one theme
+    uses. */
+export function themed(css, light) {
+  const name = 'light-dark(';
+  let out = css;
+  for (let at = out.indexOf(name); at > -1; at = out.indexOf(name, at)) {
+    const start = at + name.length;
+    let depth = 1;
+    let comma = -1;
+    let i = start;
+    for (; i < out.length && depth > 0; i++) {
+      if (out[i] === '(') depth++;
+      else if (out[i] === ')') depth--;
+      else if (out[i] === ',' && depth === 1 && comma < 0) comma = i;
+    }
+    if (depth > 0 || comma < 0) throw new Error(`malformed light-dark(): ${out.slice(at, at + 60)}`);
+    const side = light ? out.slice(start, comma) : out.slice(comma + 1, i - 1);
+    out = out.slice(0, at) + side.trim() + out.slice(i);
+  }
+  return out;
+}

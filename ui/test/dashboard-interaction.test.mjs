@@ -428,10 +428,9 @@ test('a translucent card is glass, and solid with increased contrast', () => {
 
 test('reduced transparency gets solid surfaces after the theme rules', () => {
   const at = css.lastIndexOf('html[data-transparency="reduce"] {');
-  assert.ok(
-    at > css.indexOf('html[data-theme="light"] #spot { background:rgba(242,242,247,.9)'),
-    'the light theme would win',
-  );
+  const theme = css.lastIndexOf('html[data-theme="light"] {');
+  assert.ok(theme > -1, 'the light theme block is gone');
+  assert.ok(at > theme, 'the light theme would win');
   const block = css.slice(at);
   assert.match(block, /--glass-clear:#2C2C2E/);
   assert.match(block, /html\[data-transparency="reduce"\]\[data-theme="light"\] \{\s*--glass-clear:#F2F2F7/);
