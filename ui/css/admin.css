@@ -1216,3 +1216,32 @@ body:not(.loaded):not(.load-stopped)::after{
   .nl.active .sy-icon,.mtab.active .sy-icon,.tile-opt.on .sy-icon{--icon-accent:Highlight}
   html.is-mobile body.authed .mtabbar{background-color:Canvas}
 }
+
+/* ── Large text ──
+   Keep the width in em. It follows the text size of the system. In px these
+   rules never apply and large text is cut off. */
+.sb{min-width:7rem}
+@media (max-width:30em){
+  html:not(.is-mobile) .sec-hdr{flex-wrap:wrap}
+  html:not(.is-mobile) .sec-title{flex:1 0 auto;max-width:100%}
+}
+@media (max-width:19em){
+  .adm{overflow-wrap:break-word}
+  .sec-title,html.is-mobile .sec-title{font-size:min(var(--fs-large-title),14vw)}
+  .sec-hdr-actions{flex-wrap:wrap;justify-content:flex-end;flex-shrink:1;min-width:0}
+  .sec-hdr-actions .btn.al-add{align-self:center}
+  .row:not(.drow,:has(.row-dd)){flex-wrap:wrap;row-gap:var(--sp-4);padding-block:var(--sp-10)}
+  .row:not(.drow):has(> .tog){flex-wrap:nowrap}
+  .row:not(.drow) > .rl{overflow-wrap:anywhere}
+  .row:has(> :is(.rv,.row-btns,.row-status,.row-btn,.slider-wrap)) > .rl:not(:empty){flex:1 0 100%}
+  .rv,.row-dd-text{white-space:normal;overflow-wrap:anywhere;text-align:start}
+  .rv{flex-basis:4em}
+  .grp-hdr{min-width:0;overflow-wrap:anywhere}
+  .poll-inline{flex-wrap:wrap;min-width:0}
+  .ie-row .row-inp,.icon-srch{text-align:start}
+  .icon-srch{flex-basis:calc(100% - 60px)}
+  .row-btns{flex-wrap:wrap;flex-shrink:1;min-width:0}
+  .row-btns .btn{white-space:normal;max-width:100%}
+  .row-status.end{text-align:start}
+  .rnm,.rnm-txt,.rmt{white-space:normal;overflow-wrap:anywhere}
+}
