@@ -21,6 +21,44 @@ export function contrastRatio(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** APCA 0.1.9 screen luminance of an sRGB triple.
+    @param {number} r @param {number} g @param {number} b 0-255 */
+export function apcaLuminance(r, g, b) {
+  return 0.2126729 * (r / 255) ** 2.4 + 0.7151522 * (g / 255) ** 2.4 + 0.072175 * (b / 255) ** 2.4;
+}
+
+/** APCA 0.1.9 lightness contrast, without its sign.
+    @param {number} fgY @param {number} bgY two APCA luminances
+    @returns {number} Lc, 0-108 */
+export function apcaContrast(fgY, bgY) {
+  // biome-ignore lint/suspicious/noApproximativeNumericConstant: APCA 0.1.9 constant, not the square root of 2.
+  const clamp = (/** @type {number} */ y) => (y > 0.022 ? y : y + (0.022 - y) ** 1.414);
+  const fg = clamp(fgY);
+  const bg = clamp(bgY);
+  if (Math.abs(bg - fg) < 0.0005) return 0;
+  const s = bg > fg ? (bg ** 0.56 - fg ** 0.57) * 1.14 : (fg ** 0.62 - bg ** 0.65) * 1.14;
+  return s < 0.1 ? 0 : (s - 0.027) * 100;
+}
+
+const DISCERNIBLE_LC = 15;
+const DISCERNIBLE_SHARE = 0.2;
+
+/** @param {Uint8ClampedArray} data RGBA pixels of the icon
+    @param {[number, number, number]} fill sRGB 0-255 */
+export function iconFadesOn(data, fill) {
+  const bgY = apcaLuminance(...fill);
+  let opaque = 0;
+  let seen = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const a = data[i + 3] / 255;
+    if (a < 0.5) continue;
+    opaque++;
+    const [r, g, b] = [0, 1, 2].map(j => data[i + j] * a + fill[j] * (1 - a));
+    if (apcaContrast(apcaLuminance(r, g, b), bgY) >= DISCERNIBLE_LC) seen++;
+  }
+  return opaque > 0 && seen / opaque < DISCERNIBLE_SHARE;
+}
+
 /** The two tones a label can take. */
 const TONE_LUM = {
   light: relativeLuminance(255, 255, 255),

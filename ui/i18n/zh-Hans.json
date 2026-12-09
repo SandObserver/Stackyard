@@ -202,6 +202,8 @@
     "iconVariantDark": "深色",
     "showInDock": "在程序坞中显示",
     "dockFull": "程序坞已满（{max}/{max}）。请先从程序坞移除一个应用。",
+    "iconFaintLight": "此图标在浅色模式下的“自动”磁贴上难以看清。",
+    "iconFaintDark": "此图标在深色模式下的“自动”磁贴上难以看清。",
     "badge": "徽章",
     "healthCheck": "健康检查",
     "hcTargetRequired": "请填写此项，或关闭健康检查。",

@@ -2,7 +2,7 @@
 import { onFrame, requestFrame, setScripted } from '/js/frame-motion.js?v=82a8ea89';
 import { createGlass } from '/js/glass-backdrop.js?v=0c6a49a2';
 import { createGlassContext } from '/js/glass-gpu.js?v=b76eb9ed';
-import { loadSamplingImage } from '/js/label-contrast.js?v=9bdf207c';
+import { loadSamplingImage } from '/js/label-contrast.js?v=1eb49398';
 
 /** The dashboard's glass surfaces, for the glass layer.
     @type {import('/js/glass-backdrop.js?v=0c6a49a2').GlassSite} */

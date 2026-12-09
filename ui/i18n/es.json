@@ -208,6 +208,8 @@
     "iconVariantDark": "Oscura",
     "showInDock": "Mostrar en el Dock",
     "dockFull": "Dock lleno ({max}/{max}). Quita primero una aplicación del Dock.",
+    "iconFaintLight": "Este icono apenas se ve en el mosaico Automático en el modo Claro.",
+    "iconFaintDark": "Este icono apenas se ve en el mosaico Automático en el modo Oscuro.",
     "badge": "Insignia",
     "healthCheck": "Comprobación de estado",
     "hcTargetRequired": "Rellena este campo o desactiva la comprobación de estado.",

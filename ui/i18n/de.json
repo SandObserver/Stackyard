@@ -205,6 +205,8 @@
     "iconVariantDark": "Dunkel",
     "showInDock": "Im Dock anzeigen",
     "dockFull": "Dock voll ({max}/{max}). Entferne zuerst eine App.",
+    "iconFaintLight": "Dieses Symbol ist auf der Kachel „Automatisch“ im Modus „Hell“ schwer zu erkennen.",
+    "iconFaintDark": "Dieses Symbol ist auf der Kachel „Automatisch“ im Modus „Dunkel“ schwer zu erkennen.",
     "badge": "Badge",
     "healthCheck": "Zustandsprüfung",
     "hcTargetRequired": "Fülle dieses Feld aus oder schalte die Zustandsprüfung aus.",
