@@ -65,6 +65,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Keep Save on screen in the phone editor in German, French and Spanish.
 
+- Make the Books card focus ring visible in Light mode.
+
 ## [1.26.0] - 2026-12-05
 
 ### Added
