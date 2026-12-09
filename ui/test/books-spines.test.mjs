@@ -45,3 +45,22 @@ test('a cover colour the parser cannot read keeps the light ink', () => {
   const ink = widgetFunctions(page, ['spineInk'], { toneForColor: () => null }).spineInk;
   assert.equal(ink('nonsense'), '#fff');
 });
+
+test('the card focus ring clears 3:1 on the light card and on light glass', () => {
+  const solid =
+    /\n\s*html\[data-theme="light"\] \.bk-link\.clickable:focus-visible \{ outline-color:(#[0-9A-F]{6}) \}/.exec(page);
+  const glass =
+    /html\[data-glass\]\[data-theme="light"\] \.bk-link\.clickable:focus-visible \{ outline-color:(#[0-9A-F]{6}) \}/.exec(
+      page,
+    );
+  assert.ok(solid, 'light theme sets the focus ring');
+  assert.ok(glass, 'light glass sets the focus ring');
+  for (const [ring, card] of [
+    [solid[1], '#FFFFFF'],
+    [glass[1], '#FFFFFF'],
+    [glass[1], '#E0E2E3'],
+  ]) {
+    const ratio = contrastRatio(lumOf(ring), lumOf(card));
+    assert.ok(ratio >= 3, `${ring} on ${card}: ${ratio.toFixed(2)}:1`);
+  }
+});
