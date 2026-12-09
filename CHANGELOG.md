@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Let a widget choose the preset colors of its color field.
 
+- Settings follows the Android system text size in Chrome and Edge.
+
 ### Changed
 
 - Settings saved by a later release stay usable when going back, unless the
