@@ -442,6 +442,6 @@ test('a phone folder fades its dim and blur on a layer under the dialog, never t
   );
   assert.match(
     css,
-    /@starting-style \{\s*html\[data-transparency="reduce"\] body\.is-mob \.folder-overlay-mobile\[open\]::before,/,
+    /@starting-style \{\s*html\[data-transparency="reduce"\] body\.is-mob \.folder-overlay-mobile\[open\]::before \{/,
   );
 });

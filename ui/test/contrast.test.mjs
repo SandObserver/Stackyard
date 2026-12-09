@@ -4,7 +4,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { toneForLuminances } from '../js/label-contrast.js';
-import { readInlined } from './css-source.mjs';
+import { readInlined, themed } from './css-source.mjs';
 
 /* WCAG contrast for the admin greys, computed from the stylesheets. A ratio
    measured by hand goes stale when the palette moves under it.
@@ -114,6 +114,7 @@ function resolver({ raised = false, light = false, extra = [] } = {}) {
     const ref = /^var\(\s*(--[\w-]+)\s*\)$/.exec(value);
     return ref ? resolve.raw(ref[1]) : value;
   };
+  resolve.light = light;
   return resolve;
 }
 
@@ -429,7 +430,7 @@ function filtered(light, selector, under, resolve) {
 
 /** [r, g, b, a] for a declared colour. `none` is a layer that paints nothing. */
 function rgbaOf(resolve, value) {
-  const v = value.trim();
+  const v = themed(value, resolve.light).trim();
   if (v === 'none' || v === 'transparent') return [0, 0, 0, 0];
   const ref = /^var\(\s*(--[\w-]+)\s*\)$/.exec(v);
   if (ref) return rgbaOf(resolve, resolve.raw(ref[1]));
@@ -481,12 +482,7 @@ const DASHBOARD_TEXT = [
   ['Spotlight external-link arrow', '.sra', SPOTLIGHT, 'wallpaper'],
   ['Spotlight selected external-link arrow', '.sra', [...SPOTLIGHT, '.sr.sel'], 'wallpaper'],
   ['phone Spotlight Cancel', 'body.is-mob #spot-cancel', PHONE_SPOTLIGHT, 'wallpaper'],
-  [
-    'phone Spotlight placeholder',
-    ['#spot #sin::placeholder', 'body.is-mob #spot #sin::placeholder'],
-    PHONE_FIELD,
-    'wallpaper',
-  ],
+  ['phone Spotlight placeholder', 'body.is-mob #spot #sin::placeholder', PHONE_FIELD, 'wallpaper'],
   ['phone Spotlight result name', '.srn', PHONE_SPOTLIGHT, 'wallpaper'],
   ['phone Spotlight result address', 'body.is-mob #sres .srh', PHONE_SPOTLIGHT, 'wallpaper'],
   ['phone Spotlight section header', 'body.is-mob #sres .sr-section', PHONE_SPOTLIGHT, 'wallpaper'],
@@ -714,8 +710,15 @@ function literalInks() {
   const found = new Set();
   for (const src of [admin, dashboard]) {
     for (const rule of rules(src)) {
-      if (!AT_REST(rule) || !LITERAL_INK.test(rule.body)) continue;
-      for (const s of rule.selectors) found.add(`${unthemed(s)} (${themeOf(s)})`);
+      if (!AT_REST(rule)) continue;
+      for (const light of [false, true]) {
+        const body = themed(rule.body, light);
+        if (!LITERAL_INK.test(body)) continue;
+        for (const s of rule.selectors) {
+          const theme = body === rule.body ? themeOf(s) : light ? 'light' : 'dark';
+          found.add(`${unthemed(s)} (${theme})`);
+        }
+      }
     }
   }
   return found;

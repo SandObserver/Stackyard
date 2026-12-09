@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { register } from 'node:module';
 import { fakeFetch, installDom, pageBody, settle } from './fake-dom.mjs';
-import { readInlined } from './css-source.mjs';
+import { readInlined, themed } from './css-source.mjs';
 
 register('./js-root-hooks.mjs', import.meta.url);
 
@@ -147,7 +147,8 @@ test('Cancel clears the minimum touch target on a phone', () => {
 
 test('Cancel carries the tint, not a plain white label', () => {
   const rule = css.match(/body\.is-mob #spot-cancel \{([^}]*)\}/);
-  assert.match(rule[1], /color:var\(--accent\)/);
+  assert.match(themed(rule[1], false), /color:var\(--accent\)/);
+  assert.match(themed(rule[1], true), /color:var\(--accent-strong\)/);
 });
 
 test('the field keeps the search-bar height and the body type scale', () => {
@@ -172,8 +173,8 @@ test('a scroll that lifts on a result or on Show More does not count as a tap', 
 
 test('no results is readable in both themes', () => {
   assert.doesNotMatch(js, /rgba\(255,255,255,\.35\)/);
-  assert.match(css, /\.sr-empty \{[^}]*color:rgba\(235,235,245,\.7\)/);
-  assert.match(css, /html\[data-theme="light"\] \.sr-empty \{ color:rgba\(60,60,67,\.85\) \}/);
+  assert.match(themed(css, false), /\.sr-empty \{[^}]*color:rgba\(235,235,245,\.7\)/);
+  assert.match(themed(css, true), /\.sr-empty \{[^}]*color:rgba\(60,60,67,\.85\)/);
 });
 
 test('desktop search opens from a key and does not fade', () => {
