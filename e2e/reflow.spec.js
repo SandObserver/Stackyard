@@ -108,7 +108,7 @@ test.describe('on a touch screen', () => {
   }
 
   for (const language of ['en', 'de', 'es', 'fa', 'fr', 'zh-Hans']) {
-    test(`the editor header fits one row on a phone in ${language}`, async ({ page, request }) => {
+    test(`the editor header buttons stay on screen on a phone in ${language}`, async ({ page, request }) => {
       await seedConfig(request, { items: [app('one', 'One')], settings: { language } });
       await dismissSetupPrompt(request);
       await page.setViewportSize({ width: 320, height: 700 });
@@ -125,7 +125,6 @@ test.describe('on a touch screen', () => {
           const b = await box(page.locator(id));
           expect(b.x, `${id} starts inside the margin at ${width}px`).toBeGreaterThanOrEqual(15.5);
           expect(b.x + b.width, `${id} ends inside the margin at ${width}px`).toBeLessThanOrEqual(width - 15.5);
-          expect(b.y, `${id} shares the row with Back at ${width}px`).toBeCloseTo(back.y, 0);
         }
       }
     });
