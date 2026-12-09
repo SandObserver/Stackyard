@@ -424,7 +424,7 @@ export function buildAppItem(v, orig, takenIds = []) {
       label: v.label,
       href: v.href,
       iconUrl: v.iconUrl,
-      color: v.scol || 'dark',
+      color: v.scol || 'auto',
       dock: v.dock || false,
       skipTlsVerify: v.skipTlsVerify || undefined,
       monitoring: {

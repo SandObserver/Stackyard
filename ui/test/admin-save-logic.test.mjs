@@ -80,10 +80,10 @@ test('buildAppItem saves a check that is off without a target', () => {
   assert.equal(item.monitoring.healthcheck.enabled, false);
 });
 
-test('buildAppItem preserves an existing id and defaults color to dark', () => {
+test('buildAppItem preserves an existing id and defaults color to auto', () => {
   const { item } = buildAppItem({ label: 'X', href: 'http://x', scol: '', spaths: [] }, { id: 'keep_me' });
   assert.equal(item.id, 'keep_me');
-  assert.equal(item.color, 'dark');
+  assert.equal(item.color, 'auto');
 });
 
 test('buildAppItem enables healthcheck and activity from their fields', () => {
