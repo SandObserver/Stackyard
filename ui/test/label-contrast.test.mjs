@@ -4,6 +4,8 @@ import { test } from 'node:test';
 
 import {
   addressNamesPicture,
+  apcaContrast,
+  apcaLuminance,
   applyBrightness,
   applyLabelTones,
   cellsForRect,
@@ -12,6 +14,7 @@ import {
   coverSourceRect,
   drawPlan,
   gridFromPixels,
+  iconFadesOn,
   pillInk,
   readStoredSample,
   relativeLuminance,
@@ -33,6 +36,40 @@ test('contrast ratio spans 1 to 21', () => {
   assert.ok(Math.abs(contrastRatio(1, 0) - 21) < 1e-9);
   assert.equal(contrastRatio(0.5, 0.5), 1);
   assert.equal(contrastRatio(1, 0), contrastRatio(0, 1));
+});
+
+test('APCA contrast matches the published anchors', () => {
+  const y = hex => apcaLuminance(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)));
+  assert.ok(Math.abs(apcaContrast(y('#000000'), y('#FFFFFF')) - 106.04) < 0.01);
+  assert.ok(Math.abs(apcaContrast(y('#FFFFFF'), y('#000000')) - 107.88) < 0.01);
+  assert.ok(Math.abs(apcaContrast(y('#888888'), y('#FFFFFF')) - 63.06) < 0.01);
+  assert.equal(apcaContrast(y('#F2F2F7'), y('#F2F2F7')), 0);
+});
+
+test('an icon fades when under a fifth of its pixels reach Lc 15 on the tile', () => {
+  const icon = (n, ...colours) => {
+    const px = new Uint8ClampedArray(n * 4);
+    colours.forEach(([c, share], k) => {
+      const from = k ? Math.round(n * colours.slice(0, k).reduce((s, [, w]) => s + w, 0)) : 0;
+      for (let i = from; i < from + Math.round(n * share); i++) px.set([...c, 255], i * 4);
+    });
+    return px;
+  };
+  const white = [255, 255, 255];
+  const black = [0, 0, 0];
+  const lightTile = [242, 242, 247];
+  const darkTile = [28, 28, 30];
+  assert.ok(iconFadesOn(icon(100, [white, 1]), lightTile));
+  assert.ok(!iconFadesOn(icon(100, [white, 1]), darkTile));
+  assert.ok(iconFadesOn(icon(100, [black, 1]), darkTile));
+  assert.ok(!iconFadesOn(icon(100, [black, 1]), lightTile));
+  assert.ok(
+    iconFadesOn(icon(100, [white, 0.9], [[255, 45, 85], 0.1]), lightTile),
+    'a small coloured mark is not enough',
+  );
+  assert.ok(!iconFadesOn(icon(100, [white, 0.7], [[255, 45, 85], 0.3]), lightTile));
+  assert.ok(!iconFadesOn(icon(100, [[52, 199, 89], 1]), lightTile), 'a brand green stays visible');
+  assert.ok(!iconFadesOn(new Uint8ClampedArray(400), lightTile), 'a fully transparent file is left alone');
 });
 
 test('a light background takes dark labels and a dark one takes light labels', () => {

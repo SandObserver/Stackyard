@@ -1,4 +1,4 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=a53d0c74';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=cbc80e9b';
 import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=98a82d49';
 import {
   clearsStoredSecret,
@@ -31,7 +31,7 @@ import {
   syncRequiredLegend,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=13bdfa41';
+} from '/js/admin-shared.js?v=94a4d2bf';
 import { activityAuth, activityHasAuth, POLL_MAX, POLL_MIN } from '/js/admin-save-logic.js?v=5e4746df';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BADGE_DEFAULT, MAX_LABELS } from '/js/badge-logic.js?v=89dda50d';
@@ -48,9 +48,11 @@ import {
   splitIconRef,
   throughServer,
 } from '/js/icons.js?v=76c29d43';
+import { iconFadesOn } from '/js/label-contrast.js?v=1eb49398';
 import { DOCK_MAX, ICON_MAX_BYTES, URL_MAX } from '/js/limits.js?v=ec76ba0c';
-import { createListbox } from '/js/listbox.js?v=875a7339';
-import { slideBlock } from '/js/modal.js?v=4adcf1be';
+import { createListbox } from '/js/listbox.js?v=d76b3fc2';
+import { slideBlock } from '/js/modal.js?v=d7c6e3d3';
+import { defaultTileColor, tileColor } from '/js/palette.js?v=8406ec36';
 import {
   el,
   focusFirst,
@@ -62,7 +64,7 @@ import {
   qi,
   q as qSel,
   tgt,
-} from '/js/utils.js?v=198f8609';
+} from '/js/utils.js?v=5ce332a7';
 
 export function buildFolderForm(body, item) {
   const children = folderChildren(item);
@@ -198,6 +200,7 @@ export function buildAppForm(body, item) {
       <div id="icon-variant-slot"></div>
       <div id="icon-color-slot"></div>
     </div>
+    <p class="grp-tip" id="icon-faint-tip" hidden></p>
 
     <div class="grp">
       <div class="row"><span class="rl">${t('app.showInDock')}</span>${tog('f-dock', !!item?.dock, t('app.showInDock'))}</div>
@@ -319,8 +322,10 @@ export function buildAppForm(body, item) {
       state.scol = v;
       const pv = el('ipv');
       if (pv) paintSolidTile(pv, state.scol);
+      syncFaintTip();
     },
   });
+  addDescribedBy(el('icon-col-style-btn'), 'icon-faint-tip');
   renderColorControl(el('static-color-slot'), {
     value: staticBadge.color || BADGE_DEFAULT,
     idPrefix: 'static-col',
@@ -334,6 +339,7 @@ export function buildAppForm(body, item) {
   renderKvRows(el('bhdr-rows'), state._bhdr, '…');
 
   wireIcon();
+  shownIcon = '';
   if (state.siurl) updPrev();
 
   setTogDisabled(el('f-dock'), dockBlocked, 'dock-full-tip');
@@ -955,6 +961,63 @@ function setInitialGlyph(p) {
   const s = document.createElement('span');
   s.textContent = initial(l);
   p.replaceChildren(s);
+  shownIcon = '';
+  syncFaintTip();
+}
+
+let shownIcon = '';
+/** @type {Map<string, Promise<Uint8ClampedArray|null>>} */
+const iconPixels = new Map();
+const PIXEL_SIZE = 48;
+
+/** @param {string} src */
+function readIconPixels(src) {
+  let done = iconPixels.get(src);
+  if (!done) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = src;
+    done = img.decode().then(
+      () => {
+        try {
+          const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+          if (!ctx) return null;
+          ctx.canvas.width = ctx.canvas.height = PIXEL_SIZE;
+          ctx.drawImage(img, 0, 0, PIXEL_SIZE, PIXEL_SIZE);
+          return ctx.getImageData(0, 0, PIXEL_SIZE, PIXEL_SIZE).data;
+        } catch {
+          return null;
+        }
+      },
+      () => null,
+    );
+    iconPixels.set(src, done);
+  }
+  return done;
+}
+
+/** @param {string} hex #RRGGBB @returns {[number, number, number]} */
+const rgbOfHex = hex => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+
+let faintRun = 0;
+function syncFaintTip() {
+  const tip = el('icon-faint-tip');
+  if (!tip) return;
+  const run = ++faintRun;
+  const show = (/** @type {string} */ key) => {
+    const text = key ? t(key) : '';
+    if (text && tip.hidden) ipSay(text);
+    tip.textContent = text;
+    tip.hidden = !text;
+  };
+  if (!shownIcon || (state.scol && state.scol !== 'auto')) return show('');
+  readIconPixels(shownIcon).then(data => {
+    if (run !== faintRun) return;
+    if (!data) return show('');
+    const fades = (/** @type {'light'|'dark'} */ theme) =>
+      iconFadesOn(data, rgbOfHex(state.scol ? tileColor(state.scol, theme) : defaultTileColor(theme)));
+    show(fades('light') ? 'app.iconFaintLight' : fades('dark') ? 'app.iconFaintDark' : '');
+  });
 }
 /* Several attempts are in flight at once and the half-typed ones finish last.
    The token stops a stale failure replacing a finished preview. */
@@ -984,6 +1047,11 @@ function updPrev(explicit) {
     } else {
       setInitialGlyph(p);
     }
+  };
+  img.onload = () => {
+    if (run !== prevRun) return;
+    shownIcon = img.src;
+    syncFaintTip();
   };
   img.src = fallbacks[0];
   p.replaceChildren(img);

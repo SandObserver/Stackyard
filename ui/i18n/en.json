@@ -205,6 +205,8 @@
     "iconVariantDark": "Dark",
     "showInDock": "Show in Dock",
     "dockFull": "Dock full ({max}/{max}). Remove an app first.",
+    "iconFaintLight": "This icon is hard to see on the Auto tile in Light mode.",
+    "iconFaintDark": "This icon is hard to see on the Auto tile in Dark mode.",
     "badge": "Badge",
     "healthCheck": "Health Check",
     "hcTargetRequired": "Fill this in, or turn off Health Check.",

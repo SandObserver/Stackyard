@@ -208,6 +208,8 @@
     "iconVariantDark": "Sombre",
     "showInDock": "Afficher dans le Dock",
     "dockFull": "Dock plein ({max}/{max}). Retirez d’abord une application.",
+    "iconFaintLight": "Cette icône est peu visible sur la tuile Automatique en mode Clair.",
+    "iconFaintDark": "Cette icône est peu visible sur la tuile Automatique en mode Sombre.",
     "badge": "Badge",
     "healthCheck": "Vérification de l’état",
     "hcTargetRequired": "Remplissez ce champ ou désactivez la vérification de l’état.",
