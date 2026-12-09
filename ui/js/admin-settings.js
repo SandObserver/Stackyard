@@ -18,7 +18,7 @@ import {
   labelsFromMode,
   labelsMode,
   planFieldSave,
-} from '/js/admin-save-logic.js?v=5e4746df';
+} from '/js/admin-save-logic.js?v=5ad04214';
 import {
   announce,
   apiGet,

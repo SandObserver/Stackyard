@@ -17,7 +17,7 @@ import {
   POLL_MIN,
   removeItem,
   snapshotItems,
-} from '/js/admin-save-logic.js?v=5e4746df';
+} from '/js/admin-save-logic.js?v=5ad04214';
 import {
   busyPress,
   clearFieldErrors,
@@ -276,7 +276,7 @@ export function openEditor(id) {
   const item = editing ? structuredClone(editing) : null;
   state.ctype = item?.system === 'settings' ? 'settings' : item?.type || 'app';
   state.siurl = item?.iconUrl || '';
-  state.scol = item ? item.color || 'dark' : 'auto';
+  state.scol = item?.color || 'auto';
   state._customUrl = item?.url || '';
   state._iframeOpts = item?.iframe ? { ...item.iframe } : {};
   state.fnums = [];

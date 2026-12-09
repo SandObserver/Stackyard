@@ -14,7 +14,7 @@ import {
   NOTE,
   parseErrorsAsSkipped,
   SKIP,
-} from '/js/import-foreign.js?v=6b20d7b2';
+} from '/js/import-foreign.js?v=4a2e5da5';
 import { CONFIG_MAX_BYTES } from '/js/limits.js?v=ec76ba0c';
 import { confirmModal, openModal } from '/js/modal.js?v=d7c6e3d3';
 import { el, isolate, setUserText, tgt } from '/js/utils.js?v=5ce332a7';
