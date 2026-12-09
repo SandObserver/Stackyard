@@ -1227,7 +1227,7 @@ body:not(.loaded):not(.load-stopped)::after{
   html:not(.is-mobile) .sec-hdr{flex-wrap:wrap}
   html:not(.is-mobile) .sec-title{flex:1 0 auto;max-width:100%}
 }
-@media (max-width:21.5em){
+@media (max-width:24.5em){
   html.is-mobile #dash-edit-view .sec-hdr-actions{flex-wrap:wrap;justify-content:flex-end;flex-shrink:1;min-width:0}
   html.is-mobile #dash-edit-view .sec-hdr-actions .btn{padding-inline:calc(var(--sp-10) + var(--pill-h) * var(--pill-curve))}
 }
