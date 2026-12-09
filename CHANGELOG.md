@@ -69,6 +69,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Make the Books card focus ring visible in Light mode.
 
+- Stop the app editor from turning apps without a saved colour Dark when they
+  are saved.
+
 ## [1.26.0] - 2026-12-05
 
 ### Added
