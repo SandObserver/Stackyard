@@ -1020,6 +1020,8 @@ html.is-mobile .sec-hdr-actions{margin-inline-start:auto}
 html.is-mobile #dash-edit-view > .sec-hdr{position:sticky;top:0;z-index:20;flex-wrap:nowrap;margin-block:calc(-1 * (var(--sp-16) + var(--safe-top))) calc(var(--sp-16) * -1);margin-inline:calc(-1 * max(var(--sp-16),var(--safe-left))) calc(-1 * max(var(--sp-16),var(--safe-right)));padding-block:calc(var(--safe-top) + var(--sp-10)) calc(var(--sp-10) + var(--sp-16));padding-inline:max(var(--sp-16),var(--safe-left)) max(var(--sp-16),var(--safe-right));background:var(--pane);mask-image:linear-gradient(#000 calc(100% - var(--sp-16)),transparent)}
 html.is-mobile #dash-edit-view > #ev-title{margin-block:var(--sp-6) var(--sp-20)}
 html.is-mobile .sec-hdr-actions .btn{--pill-h:44px;min-height:var(--pill-h);padding-inline:calc(18px + var(--pill-h) * var(--pill-curve))}
+html.is-mobile .ev-back{width:44px;padding:0}
+html.is-mobile .ev-back span{display:none}
 html.is-mobile .m-back{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;position:relative;background:var(--glass-control);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-control-shadow);color:var(--tx);text-decoration:none;flex-shrink:0}
 html.is-mobile .m-back:active{opacity:var(--press-dim)}
 /* Under 16px, iOS zooms the page on focus and does not zoom back. */
@@ -1224,6 +1226,10 @@ body:not(.loaded):not(.load-stopped)::after{
 @media (max-width:30em){
   html:not(.is-mobile) .sec-hdr{flex-wrap:wrap}
   html:not(.is-mobile) .sec-title{flex:1 0 auto;max-width:100%}
+}
+@media (max-width:24.5em){
+  html.is-mobile #dash-edit-view .sec-hdr-actions{flex-wrap:wrap;justify-content:flex-end;flex-shrink:1;min-width:0}
+  html.is-mobile #dash-edit-view .sec-hdr-actions .btn{padding-inline:calc(var(--sp-10) + var(--pill-h) * var(--pill-curve))}
 }
 @media (max-width:19em){
   .adm{overflow-wrap:break-word}

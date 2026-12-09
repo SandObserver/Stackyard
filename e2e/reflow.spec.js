@@ -108,6 +108,29 @@ test.describe('on a touch screen', () => {
   }
 
   for (const language of ['en', 'de', 'es', 'fa', 'fr', 'zh-Hans']) {
+    test(`the editor header buttons stay on screen on a phone in ${language}`, async ({ page, request }) => {
+      await seedConfig(request, { items: [app('one', 'One')], settings: { language } });
+      await dismissSetupPrompt(request);
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.goto('/admin/#dashboard');
+      await expect(page.locator('html')).toHaveClass(/\bis-mobile\b/);
+      await page.locator('#al [data-act="edit"]').first().click();
+      await page.locator('#ev-delete').waitFor({ state: 'visible' });
+      await animationsDone(page);
+      for (const width of [320, 360, 375]) {
+        await page.setViewportSize({ width, height: 700 });
+        const back = await box(page.locator('#ev-back'));
+        expect(back.width, 'Back is a round arrow').toBeCloseTo(back.height, 0);
+        for (const id of ['#ev-back', '#ev-delete', '#ev-save']) {
+          const b = await box(page.locator(id));
+          expect(b.x, `${id} starts inside the margin at ${width}px`).toBeGreaterThanOrEqual(15.5);
+          expect(b.x + b.width, `${id} ends inside the margin at ${width}px`).toBeLessThanOrEqual(width - 15.5);
+        }
+      }
+    });
+  }
+
+  for (const language of ['en', 'de', 'es', 'fa', 'fr', 'zh-Hans']) {
     test(`the colour label and its circles share one row at 393px in ${language}`, async ({ page, request }) => {
       await seedConfig(request, { items: [app('one', 'One')], settings: { language } });
       await dismissSetupPrompt(request);
