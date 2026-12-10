@@ -72,6 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stop the app editor from turning apps without a saved colour Dark when they
   are saved.
 
+- Keep Delete and Save on one row in the phone editor on the narrowest phones.
+
 ## [1.26.0] - 2026-12-05
 
 ### Added
