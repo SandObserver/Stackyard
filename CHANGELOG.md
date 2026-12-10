@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Show a note in the app editor when the icon is hard to see on the Auto tile.
 
+- Keep the open Settings section in the address, so a reload or a copied link
+  opens it.
+
 ### Changed
 
 - Settings saved by a later release stay usable when going back, unless the
@@ -43,6 +46,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Match the phone tab bar's movement, stretch and magnified icons to iOS.
 
 - Play a shorter motion on the picked tab bar icon.
+
+- Show the loading spinner after 1 second instead of 0.6 seconds.
+
+- Use a sharper and smaller demo wallpaper.
 
 ### Fixed
 
