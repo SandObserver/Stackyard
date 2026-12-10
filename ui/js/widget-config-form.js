@@ -13,9 +13,9 @@ import {
   REQ_MARKS_CHANGED,
   reveal,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=94a4d2bf';
-import { createListbox } from '/js/listbox.js?v=d76b3fc2';
-import { renderColorControl } from '/js/admin-color-control.js?v=cbc80e9b';
+} from '/js/admin-shared.js?v=07e2c50a';
+import { createListbox } from '/js/listbox.js?v=0c9cb89a';
+import { renderColorControl } from '/js/admin-color-control.js?v=aadb0d26';
 import {
   seedCarried,
   applyOptionSet,

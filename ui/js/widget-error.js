@@ -6,7 +6,7 @@
    codes, and it is not translated. */
 
 import { parseMarkup, raw } from '/js/html.js?v=48f9dc21';
-import { ICONS, symbol } from '/js/icon-set.js?v=6f7482eb';
+import { ICONS, symbol } from '/js/icon-set.js?v=2ca5a7da';
 
 /* kind -> [glyph, catalog key, English] */
 const COPY = {

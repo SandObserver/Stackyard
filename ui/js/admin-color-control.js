@@ -1,9 +1,9 @@
-import { PE_SVG, initInlineEdit, showFieldError, clearFieldError, reveal } from '/js/admin-shared.js?v=94a4d2bf';
+import { PE_SVG, initInlineEdit, showFieldError, clearFieldError, reveal } from '/js/admin-shared.js?v=07e2c50a';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { qa, q } from '/js/utils.js?v=5ce332a7';
-import { iconSvg } from '/js/icon-set.js?v=6f7482eb';
-import { createListbox } from '/js/listbox.js?v=d76b3fc2';
+import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
+import { createListbox } from '/js/listbox.js?v=0c9cb89a';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { HUE_NAMES, ROLE_NAMES, TILE_KEYWORDS, pageTheme, tileColor } from '/js/palette.js?v=8406ec36';
 

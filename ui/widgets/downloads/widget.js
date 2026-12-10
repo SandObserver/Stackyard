@@ -1,7 +1,7 @@
 import {
   poll, getConfig, loadStrings, wt, wtCount, formatNumber, formatList, localiseDigits, formatByteRate, formatDuration, linkTo, errorState, readingTime, fitText, placeholder, readerHourCycle,
-} from '/js/widget-toolbox.js?v=65bbdf10';
-import { ensureSprite } from '/js/icon-set.js?v=6f7482eb';
+} from '/js/widget-toolbox.js?v=add559db';
+import { ensureSprite } from '/js/icon-set.js?v=2ca5a7da';
 import { variations, finishedToday, hoursMinutes, leftover, lidOpen, finishParts } from './belt-logic.js';
 
 const SVG = 'http://www.w3.org/2000/svg';

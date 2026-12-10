@@ -1,14 +1,14 @@
 import { restorePage } from '/js/dashboard-logic.js?v=1098482c';
-import { PAGE_STORE } from '/js/dashboard-pager.js?v=03803c43';
+import { PAGE_STORE } from '/js/dashboard-pager.js?v=3da9050b';
 import { tryBuild } from '/js/dashboard-screens.js?v=79b0c104';
 import { onLayoutChange } from '/js/layout.js?v=6680c0bf';
-import { buildMobile } from '/js/ui.js?v=78facd7e';
+import { buildMobile } from '/js/ui.js?v=e78b011e';
 import { el, loadImagesNow, storeGet } from '/js/utils.js?v=5ce332a7';
 
 /** @param {{
       dash: import('/js/dashboard-state.js?v=51013727').DashboardState,
-      grid: import('/js/dashboard-grid.js?v=d8dfd1d6').DesktopGrid,
-      pager: import('/js/dashboard-pager.js?v=03803c43').Pager,
+      grid: import('/js/dashboard-grid.js?v=d0504ed6').DesktopGrid,
+      pager: import('/js/dashboard-pager.js?v=3da9050b').Pager,
       wallpaper: import('/js/dashboard-wallpaper.js?v=d2260da0').Wallpaper,
     }} deps */
 export function createLayout({ dash, grid, pager, wallpaper }) {

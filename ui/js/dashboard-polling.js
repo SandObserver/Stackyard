@@ -1,5 +1,5 @@
 import { restoreAction } from '/js/dashboard-logic.js?v=1098482c';
-import { overlayOpen } from '/js/dashboard-pager.js?v=03803c43';
+import { overlayOpen } from '/js/dashboard-pager.js?v=3da9050b';
 import { liftVeil, showApiDown } from '/js/dashboard-screens.js?v=79b0c104';
 import { repeatJittered } from '/js/jitter.js?v=087a1fcf';
 import { el } from '/js/utils.js?v=5ce332a7';

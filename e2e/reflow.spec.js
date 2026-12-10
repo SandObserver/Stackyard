@@ -121,6 +121,13 @@ test.describe('on a touch screen', () => {
         await page.setViewportSize({ width, height: 700 });
         const back = await box(page.locator('#ev-back'));
         expect(back.width, 'Back is a round arrow').toBeCloseTo(back.height, 0);
+        const del = await box(page.locator('#ev-delete'));
+        if (width === 320) {
+          expect(del.width, 'Delete is a round trash icon at 320px').toBeCloseTo(del.height, 0);
+          await expect(page.locator('#ev-delete')).toHaveAccessibleName(/\S/);
+        } else expect(del.width, `Delete shows its label at ${width}px`).toBeGreaterThan(del.height);
+        const top = (await box(page.locator('#ev-save'))).y;
+        expect(del.y, `Delete and Save share one row at ${width}px`).toBeCloseTo(top, 0);
         for (const id of ['#ev-back', '#ev-delete', '#ev-save']) {
           const b = await box(page.locator(id));
           expect(b.x, `${id} starts inside the margin at ${width}px`).toBeGreaterThanOrEqual(15.5);

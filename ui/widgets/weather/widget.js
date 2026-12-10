@@ -1,5 +1,5 @@
-import { poll, fetchData, getConfig, rollText, linkTo, loadStrings, wt, formatNumber, errorState, setCardAppearance, placeholder, sinceLabel, readingTime, whileOnScreen, stepAnimations, fitText, html, raw, setHtml } from '/js/widget-toolbox.js?v=65bbdf10';
-import { ensureSprite } from '/js/icon-set.js?v=6f7482eb';
+import { poll, fetchData, getConfig, rollText, linkTo, loadStrings, wt, formatNumber, errorState, setCardAppearance, placeholder, sinceLabel, readingTime, whileOnScreen, stepAnimations, fitText, html, raw, setHtml } from '/js/widget-toolbox.js?v=add559db';
+import { ensureSprite } from '/js/icon-set.js?v=2ca5a7da';
 await loadStrings();
 document.getElementById('widget').setAttribute('aria-label', wt('widget.label', 'Weather'));
 const TICK_MS=600000;

@@ -364,6 +364,7 @@ export const ICONS = {
   check: { shapes: [line('M5 13l4 4 10-10')] },
   plus: { shapes: [line('M12 5v14M5 12h14')] },
   close: { shapes: [line('M6 6l12 12M18 6 6 18')] },
+  trash: free(line('M4 5h16M9 5V3h6v2'), frame(6, 9, 12, 12), detail(9, 12, 2, 6, 1), detail(13, 12, 2, 6, 1)),
   link: { shapes: [line('M9 17H7a5 5 0 0 1 0-10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8')] },
   menu: { shapes: [bar(4, 7, 16, 'ink'), bar(4, 11, 16, 'ink'), bar(4, 15, 16, 'ink')] },
   warning: {
