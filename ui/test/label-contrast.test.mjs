@@ -389,7 +389,7 @@ test('only uploads and Unsplash photos count as addresses that name one picture'
   const no = [
     '/icons/wallpaper/wallpaper.jpg',
     '/icons/wallpaper/wallpaper-mf3k2a1b-0a1b2c3d.jpg/x',
-    '/demo-wallpaper.jpg',
+    '/demo-wallpaper.avif',
     'http://other.lan/icons/wallpaper/wallpaper-mf3k2a1b-0a1b2c3d.jpg',
     'https://example.com/daily.jpg',
     'http://images.unsplash.com/photo-1',

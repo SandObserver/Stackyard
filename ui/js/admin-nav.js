@@ -65,7 +65,12 @@ export function initNav() {
     if (titled) titleSettingsPage();
     if (picked) scrollSettingsTop();
   }
-  links.forEach(l => l.addEventListener('click', e => show(l.dataset.sec, true, e, l)));
+  links.forEach(l =>
+    l.addEventListener('click', e => {
+      show(l.dataset.sec, true, e, l);
+      if (shown && location.hash !== `#${shown}`) history.replaceState(history.state, '', `#${shown}`);
+    }),
+  );
   addEventListener('hashchange', () => show(location.hash.slice(1), true));
   show(location.hash.slice(1) || storeGet(STORE));
   initGlideSelect();

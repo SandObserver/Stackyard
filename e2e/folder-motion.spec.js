@@ -72,7 +72,7 @@ test.describe('on a phone', () => {
         items: [{ id: 'box', type: 'folder', label: 'Box', children: ['f1'] }, app('f1', 'F1')],
         settings: {
           background: live
-            ? { type: 'url', url: '/demo-wallpaper.jpg', brightness: 1, fit: 'fill' }
+            ? { type: 'url', url: '/demo-wallpaper.avif', brightness: 1, fit: 'fill' }
             : { type: 'color', color: '#000000' },
         },
       });

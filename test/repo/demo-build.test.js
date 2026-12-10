@@ -11,6 +11,7 @@ const {
   routePages,
   redirectRules,
   injectScript,
+  addPreconnect,
   restampWidgets,
   copyLicences,
 } = require('../../scripts/demo/build');
@@ -187,6 +188,12 @@ test('the replay script loads before anything else in the page', () => {
   assert.ok(out.indexOf('replay.1.js') < out.indexOf('/js/a.js'));
   assert.ok(out.startsWith('<!doctype html><html lang="en"><head><script src="/demo-replay/replay.1.js"></script>'));
   assert.throws(() => injectScript('<p>no head</p>', '/x.js'));
+});
+
+test('the icon CDN connection opens from the page head', () => {
+  const out = addPreconnect('<html><head><title>x</title></head><body></body></html>', 'https://cdn.jsdelivr.net');
+  assert.match(out, /<link rel="preconnect" href="https:\/\/cdn\.jsdelivr\.net"><\/head>/);
+  assert.throws(() => addPreconnect('<p>no head</p>', 'https://cdn.jsdelivr.net'));
 });
 
 test('every write route of the API is found, with its parameters', () => {

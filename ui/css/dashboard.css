@@ -128,7 +128,7 @@
       border:2px solid var(--label-quaternary);
       border-top-color:var(--label-secondary);
       opacity:0;
-      animation:boot-wait 1s linear infinite, boot-show .3s ease .6s forwards;
+      animation:boot-wait 1s linear infinite, boot-show .3s ease 1s forwards;
     }
     body.ready::before { animation:none; opacity:0; }
     body.api-down::before { animation:none; opacity:0; }
@@ -1162,7 +1162,7 @@
 /* Reduced motion: neutralize slides, springs, and lift transforms. */
 @media (prefers-reduced-motion: reduce) {
   /* A ring that does not turn says nothing, so it becomes a resting dot. */
-  body::before { animation:boot-show .3s ease .6s forwards; animation-duration:.3s !important; border-color:var(--label-secondary); }
+  body::before { animation:boot-show .3s ease 1s forwards; animation-duration:.3s !important; border-color:var(--label-secondary); }
   #pages { transition: none !important; }
   .icon:hover .iwrap, .folder-icon-link:hover .iwrap, .di:hover .dwrap,
   .icon:active .iwrap, .folder-icon-link:active .iwrap, .di:active .dwrap,

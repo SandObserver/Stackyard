@@ -68,7 +68,7 @@ test('demo config has the expected showcase shape', () => {
   assert.equal(types.widget, 6);
   assert.equal(types.app, 24);
   assert.equal(types.folder, 2);
-  assert.equal(demo.settings.background.url, '/demo-wallpaper.jpg');
+  assert.equal(demo.settings.background.url, '/demo-wallpaper.avif');
   assert.equal(demo.settings.background.brightness, 0.4);
   assert.equal(demo.items.filter(i => i.dock).length, 4);
   assert.equal(demo.settings.auth.enabled, false);
@@ -122,7 +122,7 @@ test('a brand-colored tile carries a white icon', () => {
 
 test('loadConfig serves the bundled demo config in demo mode', () => {
   const cfg = loadConfig();
-  assert.equal(cfg.settings.background.url, '/demo-wallpaper.jpg');
+  assert.equal(cfg.settings.background.url, '/demo-wallpaper.avif');
   assert.ok(cfg.items.some(i => i.id === 'w-stats'));
 });
 

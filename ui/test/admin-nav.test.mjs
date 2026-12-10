@@ -205,3 +205,14 @@ test('both tips are translated everywhere', () => {
     }
   }
 });
+
+test('a picked section goes into the address, so a reload or a copied link opens it', async () => {
+  const { dom } = await openSettings();
+  const doc = dom.document;
+  assert.equal(location.hash, '', 'opening Settings leaves the address alone');
+  history.pushState({ step: 1 }, '');
+  doc.querySelector('.nl[data-sec="general"]').click();
+  assert.equal(location.hash, '#general');
+  assert.deepEqual(history.state, { step: 1 }, 'an open editor step keeps its history entry');
+  assert.equal(history.length, 2, 'switching sections adds no Back step');
+});

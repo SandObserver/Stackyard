@@ -880,8 +880,9 @@ export function installDom(opts = {}) {
       steps.push(state);
       step++;
     },
-    replaceState(state) {
+    replaceState(state, _title, next) {
       steps[step] = state;
+      if (typeof next === 'string' && next.startsWith('#')) loc.hash = next;
     },
     back() {
       if (step === 0) return;
