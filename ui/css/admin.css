@@ -1231,6 +1231,12 @@ body:not(.loaded):not(.load-stopped)::after{
   html.is-mobile #dash-edit-view .sec-hdr-actions{flex-wrap:wrap;justify-content:flex-end;flex-shrink:1;min-width:0}
   html.is-mobile #dash-edit-view .sec-hdr-actions .btn{padding-inline:calc(var(--sp-10) + var(--pill-h) * var(--pill-curve))}
 }
+#ev-delete .sy-icon{display:none}
+@media (max-width:21.25em){
+  html.is-mobile #dash-edit-view #ev-delete{width:var(--pill-h);padding:0;display:inline-grid;place-items:center;border-radius:50%}
+  html.is-mobile #ev-delete .sy-icon{display:block}
+  html.is-mobile #ev-delete .ev-del-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 @media (max-width:19em){
   .adm{overflow-wrap:break-word}
   .sec-title,html.is-mobile .sec-title{font-size:min(var(--fs-large-title),14vw)}

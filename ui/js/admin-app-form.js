@@ -1,4 +1,4 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=cbc80e9b';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=aadb0d26';
 import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=98a82d49';
 import {
   clearsStoredSecret,
@@ -31,7 +31,7 @@ import {
   syncRequiredLegend,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=94a4d2bf';
+} from '/js/admin-shared.js?v=07e2c50a';
 import { activityAuth, activityHasAuth, POLL_MAX, POLL_MIN } from '/js/admin-save-logic.js?v=5ad04214';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BADGE_DEFAULT, MAX_LABELS } from '/js/badge-logic.js?v=89dda50d';
@@ -39,7 +39,7 @@ import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=eb6cc81c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
-import { iconSvg } from '/js/icon-set.js?v=6f7482eb';
+import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
 import {
   cdnIconRef,
   iconChain,
@@ -50,7 +50,7 @@ import {
 } from '/js/icons.js?v=76c29d43';
 import { iconFadesOn } from '/js/label-contrast.js?v=1eb49398';
 import { DOCK_MAX, ICON_MAX_BYTES, URL_MAX } from '/js/limits.js?v=ec76ba0c';
-import { createListbox } from '/js/listbox.js?v=d76b3fc2';
+import { createListbox } from '/js/listbox.js?v=0c9cb89a';
 import { slideBlock } from '/js/modal.js?v=d7c6e3d3';
 import { defaultTileColor, tileColor } from '/js/palette.js?v=8406ec36';
 import {

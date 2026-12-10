@@ -1,6 +1,6 @@
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { mk } from '/js/utils.js?v=5ce332a7';
-import { errorState } from '/js/widget-error.js?v=094313d9';
+import { errorState } from '/js/widget-error.js?v=377ac147';
 
 /* Live widget mounts, so a rebuild can switch off what it is about to discard.
    mountScaledWidget starts an observer, a reload timer and touch listeners that

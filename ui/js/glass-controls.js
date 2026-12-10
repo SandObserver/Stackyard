@@ -1,9 +1,9 @@
 // @ts-check
-import { GlassBar, segmented, tabBar } from '/js/glass-bar.js?v=16ffa954';
+import { GlassBar, segmented, tabBar } from '/js/glass-bar.js?v=6d5d0da3';
 import { cancelAll, releasePointer } from '/js/glass-control-base.js?v=0325b5ab';
 import { lensSupported } from '/js/glass-gpu.js?v=b76eb9ed';
 import { wantsPlain, wantsSolid } from '/js/glass-prefs.js?v=b53a71ac';
-import { GlassSlider } from '/js/glass-slider.js?v=5fa07331';
+import { GlassSlider } from '/js/glass-slider.js?v=659aacc7';
 import { GlassSwitch } from '/js/glass-switch.js?v=f3dc2cd5';
 import { watchRangeSteps } from '/js/range-step.js?v=fc3204d4';
 
