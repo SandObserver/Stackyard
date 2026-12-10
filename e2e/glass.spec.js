@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { seedConfig, dismissSetupPrompt, app } = require('./helpers');
 
-const WALLPAPER = { type: 'url', url: '/demo-wallpaper.jpg', brightness: 1, fit: 'fill' };
+const WALLPAPER = { type: 'url', url: '/demo-wallpaper.avif', brightness: 1, fit: 'fill' };
 
 test.beforeEach(async ({ request }) => {
   await seedConfig(request, { items: [], settings: { background: { ...WALLPAPER } } });
@@ -216,7 +216,7 @@ const WHITE_PNG = Buffer.from(
 
 test('a Clear card has its final veil in the frame the wallpaper appears', async ({ page, request }) => {
   await seedConfig(request, { items: [dns], settings: { background: { ...WALLPAPER } } });
-  await page.route('**/demo-wallpaper.jpg', route => route.fulfill({ contentType: 'image/png', body: WHITE_PNG }));
+  await page.route('**/demo-wallpaper.avif', route => route.fulfill({ contentType: 'image/png', body: WHITE_PNG }));
   await page.emulateMedia({ colorScheme: 'light' });
   await page.addInitScript(() => {
     localStorage.setItem('sy-style', 'clear');

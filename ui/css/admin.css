@@ -1197,10 +1197,10 @@ body:not(.loaded):not(.load-stopped)::after{
   border:2px solid var(--label-quaternary);
   border-top-color:var(--label-secondary);
   opacity:0;
-  animation:boot-wait 1s linear infinite,boot-show .3s ease .6s forwards;
+  animation:boot-wait 1s linear infinite,boot-show .3s ease 1s forwards;
 }
 @media (prefers-reduced-motion: reduce){
-  body:not(.loaded):not(.load-stopped)::after{animation:boot-show .3s ease .6s forwards;animation-duration:.3s!important}
+  body:not(.loaded):not(.load-stopped)::after{animation:boot-show .3s ease 1s forwards;animation-duration:.3s!important}
 }
 
 @media (prefers-reduced-motion: reduce){

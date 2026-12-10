@@ -163,11 +163,11 @@ test('reduced motion keeps every keyframe fade at its own duration', () => {
     admin,
     /\.swapping > :not\(\.add-new-card\)\{animation-name:swap-in;animation-duration:var\(--t-reveal\)!important\}/,
   );
-  assert.match(admin, /::after\{animation:boot-show \.3s ease \.6s forwards;animation-duration:\.3s!important\}/);
+  assert.match(admin, /::after\{animation:boot-show \.3s ease 1s forwards;animation-duration:\.3s!important\}/);
   const motion = dashboard.slice(dashboard.indexOf('@media (prefers-reduced-motion'));
   assert.match(
     motion,
-    /body::before \{ animation:boot-show \.3s ease \.6s forwards; animation-duration:\.3s !important;/,
+    /body::before \{ animation:boot-show \.3s ease 1s forwards; animation-duration:\.3s !important;/,
   );
 });
 
@@ -353,7 +353,7 @@ const bootRule = dashCss.slice(dashCss.indexOf('body::before {'), dashCss.indexO
 test('the indicator is held back so a fast boot stays clean', () => {
   const delay = bootRule.match(/boot-show [\d.]+s ease ([\d.]+)s/);
   assert.ok(delay, 'the reveal is not delayed');
-  assert.ok(Number(delay[1]) >= 0.4, `revealed after ${delay[1]}s, which a normal boot would show`);
+  assert.ok(Number(delay[1]) >= 1, `revealed after ${delay[1]}s, which a normal boot would show`);
 });
 
 /* The catalogue is loaded by the boot this covers, so there is no sentence to

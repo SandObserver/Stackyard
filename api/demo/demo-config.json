@@ -3,7 +3,7 @@
   "settings": {
     "background": {
       "type": "url",
-      "url": "/demo-wallpaper.jpg",
+      "url": "/demo-wallpaper.avif",
       "brightness": 0.4
     },
     "auth": {

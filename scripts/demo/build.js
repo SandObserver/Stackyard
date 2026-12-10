@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 
 const CHUNK_FRAMES = 60;
 const MAX_HEADER_RULES = 100;
+const ICON_CDN = 'https://cdn.jsdelivr.net';
 const MISSING = [503, JSON.stringify({ error: 'Not available in the live demo.', kind: 'blocked' })];
 const OUTBOUND_ROUTES = ['POST /api/widget-options/:id'];
 
@@ -198,6 +199,13 @@ function injectScript(html, src) {
   return out;
 }
 
+/** @param {string} html @param {string} origin */
+function addPreconnect(html, origin) {
+  const out = html.replace(/<\/head>/i, m => `<link rel="preconnect" href="${origin}">${m}`);
+  if (out === html) throw new Error('page has no </head>');
+  return out;
+}
+
 /** @param {string} out */
 function copyLicences(out, root = path.join(__dirname, '../..')) {
   for (const name of ['LICENSE', 'NOTICE']) fs.copyFileSync(path.join(root, name), path.join(out, `${name}.txt`));
@@ -246,6 +254,10 @@ function build(webroot, recording, out) {
     const file = path.join(out, f);
     fs.writeFileSync(file, injectScript(fs.readFileSync(file, 'utf8'), `/demo-replay/${scriptName}`));
   }
+  for (const f of ['/index.html', '/admin/index.html']) {
+    const file = path.join(out, f);
+    fs.writeFileSync(file, addPreconnect(fs.readFileSync(file, 'utf8'), ICON_CDN));
+  }
 
   const replayHeaders = demoHeaders(recording.headers.files['/index.html']);
   replayHeaders['cache-control'] = 'public, max-age=31536000, immutable';
@@ -276,6 +288,7 @@ module.exports = {
   routePages,
   redirectRules,
   injectScript,
+  addPreconnect,
   restampWidgets,
   copyLicences,
   build,

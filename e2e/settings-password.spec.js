@@ -116,5 +116,5 @@ test('a first password asks for the setup code, and a wrong code keeps the dialo
   expect(await page.evaluate(() => /** @type {any} */ (window).submitted), 'a password manager sees no submit').toBe(
     NEW,
   );
-  await expect(page).toHaveURL(/\/admin\/$/);
+  await expect(page).toHaveURL(/\/admin\/(#general)?$/);
 });
