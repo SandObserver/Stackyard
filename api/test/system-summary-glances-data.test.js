@@ -28,9 +28,34 @@ const PLUGINS = {
   uptime: '7 days, 20:30:06',
 };
 
+/* Field names from the Glances 5 API documentation (docs/api/restful.rst at v5.0.0). */
+const V5_PLUGINS = {
+  cpu: { _levels: {}, cpucore: 16, total: 12.5, iowait: 3.5, idle: 84 },
+  mem: { _levels: {}, percent: 61.5, total: 16000000000 },
+  fs: {
+    _key: 'mnt_point',
+    _levels: {},
+    data: [
+      { mnt_point: '/', percent: 30, size: 512 * 1024 ** 3, device_name: '/dev/sda1' },
+      { mnt_point: '/mnt/data', percent: 80, size: 2048 * 1024 ** 3, device_name: '/dev/sdb1' },
+    ],
+    free_space: false,
+  },
+  sensors: {
+    _key: 'label',
+    _levels: {},
+    data: [
+      { label: 'Package id 0', value: 47, unit: 'C', type: 'temperature_core', warning: 0, critical: null },
+      { label: 'BAT BAT0', value: 80, unit: '%', type: 'battery', status: 'Not charging' },
+    ],
+  },
+  processcount: { _levels: {}, total: 412, running: 2 },
+  uptime: { _levels: {}, seconds: 678606 },
+};
+
 let stub;
 before(async () => {
-  stub = await glancesStub(PLUGINS);
+  stub = await glancesStub(PLUGINS, { 5: V5_PLUGINS });
 });
 after(() => stub.close());
 
@@ -87,13 +112,60 @@ test('version 4 is used when it answers, and only probed once per URL', async ()
   const { ctx, urls } = ctxFor('v4-host');
   await dataFn(ctx);
   const first = urls();
-  assert.ok(
-    first.every(u => u.includes('/api/4/')),
-    'a host answering v4 should never be asked for v3',
-  );
+  assert.equal(first.filter(u => u.includes('/api/5/')).length, 1, 'v5 is probed once');
+  assert.equal(first.filter(u => u.includes('/api/3/')).length, 0, 'a host answering v4 is never asked for v3');
   await dataFn(ctx);
-  const second = urls().length - first.length;
-  assert.equal(first.length, second + 1, 'only the first poll pays for the probe');
+  const second = urls().slice(first.length);
+  assert.ok(
+    second.every(u => u.includes('/api/4/')),
+    'the remembered version skips the failed probe',
+  );
+  assert.equal(first.length, second.length + 2, 'only the first poll pays for the probe');
+});
+
+test('a version 5 host maps every slot type to the same shape', async () => {
+  const { ctx, urls } = ctxFor(
+    'v5-host',
+    {
+      slots: [
+        { type: 'disk', primary: '/', secondary: '/mnt/data' },
+        { type: 'temp', sensor: 'Package id 0' },
+        { type: 'procs' },
+      ],
+    },
+    { serves: [5] },
+  );
+  const r = await dataFn(ctx);
+  assert.ok(
+    urls().every(u => u.includes('/api/5/')),
+    'a host answering v5 is never asked for v4',
+  );
+  assert.equal(r.cpu, 12.5);
+  assert.equal(r.ram, 61.5);
+  assert.equal(r.iowait, 3.5);
+  assert.equal(r.procs, 412);
+  assert.equal(r.uptime, 678606);
+  assert.deepEqual(r.temps, { 'Package id 0': 47 });
+  assert.deepEqual(r.disks, [
+    { mount: '/', usedPct: 30, totalGb: 512 },
+    { mount: '/mnt/data', usedPct: 80, totalGb: 2048 },
+  ]);
+});
+
+test('the version 5 sensor picker offers the temperature sensors and nothing else', async () => {
+  const { ctx } = ctxFor('v5-sensors', {}, { serves: [5], endpoint: 'sensors' });
+  const r = await dataFn(ctx);
+  assert.deepEqual(r.options, [{ value: 'Package id 0', label: 'Package id 0' }]);
+});
+
+test('a host upgraded from version 4 to version 5 is probed again', async () => {
+  const { ctx } = ctxFor('upgraded-5', { slots: [{ type: 'cpu' }] });
+  assert.equal((await dataFn(ctx)).uptime, 678606);
+  stub.url('upgraded-5', { serves: [5] });
+  let r;
+  for (let poll = 0; poll < 2 && !r; poll++) r = await dataFn(ctx).catch(() => null);
+  assert.equal(r?.cpu, 12.5, 'the second poll after the upgrade reads data');
+  assert.equal(r?.uptime, 678606);
 });
 
 test('a version 3 host is found by falling back, then remembered', async () => {

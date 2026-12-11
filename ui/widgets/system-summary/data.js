@@ -198,10 +198,10 @@ async function speedtestTrackerV1(ctx, base, token) {
   };
 }
 
-/* Glances serves the same fields under /api/4 and /api/3, and offers no way to
-   ask which it speaks. One probe per host settles it, shared by every call in
-   the poll and remembered until a plugin answers 404. */
-const API_VERSIONS = [4, 3];
+/* Glances serves one API version and offers no way to ask which. One probe per
+   host settles it, shared by every call in the poll and remembered until a
+   plugin answers 404. */
+const API_VERSIONS = [5, 4, 3];
 const _apiVersion = new Map();
 
 function glancesAuth(config) {
@@ -234,7 +234,7 @@ function glancesVersion(ctx, base, headers) {
   );
 }
 
-async function glancesGet(ctx, plugin) {
+async function glancesFetch(ctx, plugin) {
   const { config, fetchJSON, normalizeBase } = ctx;
   if (!config.glancesUrl) ctx.fail('Enter the Glances URL first.', { kind: ctx.KIND.INVALID });
   const base = normalizeBase(config.glancesUrl);
@@ -245,12 +245,21 @@ async function glancesGet(ctx, plugin) {
   if (r.status === 404 && _apiVersion.get(base) === probe) _apiVersion.delete(base);
   if (r.status === 401) ctx.fail('Glances returned 401, check the username and password', { kind: ctx.KIND.AUTH });
   if (r.status >= 400) ctx.fail('Glances HTTP ' + r.status);
-  return r.data;
+  return { data: r.data, version };
 }
 
-/* "7 days, 20:30:06" and "1:27:01" are both what the uptime plugin returns. */
-function glancesUptime(text) {
-  const m = /^(?:(\d+)\s+days?,\s*)?(\d+):(\d\d):(\d\d)$/.exec(String(text || '').trim());
+const glancesGet = async (ctx, plugin) => (await glancesFetch(ctx, plugin)).data;
+
+/* Version 5 wraps list plugins in an object under `data`. */
+function glancesList(reply) {
+  if (Array.isArray(reply)) return reply;
+  return Array.isArray(reply?.data) ? reply.data : [];
+}
+
+/* Version 5 reports `{ seconds }`. Older versions report "7 days, 20:30:06" or "1:27:01". */
+function glancesUptime(reply) {
+  if (typeof reply?.seconds === 'number') return Math.round(reply.seconds);
+  const m = /^(?:(\d+)\s+days?,\s*)?(\d+):(\d\d):(\d\d)$/.exec(String(reply || '').trim());
   if (!m) return null;
   return Number(m[1] || 0) * 86400 + Number(m[2]) * 3600 + Number(m[3]) * 60 + Number(m[4]);
 }
@@ -268,7 +277,7 @@ function defaultTemp(temps) {
 
 function glancesTemps(sensors) {
   const out = {};
-  for (const s of Array.isArray(sensors) ? sensors : []) {
+  for (const s of glancesList(sensors)) {
     if (!s || typeof s.label !== 'string' || typeof s.value !== 'number') continue;
     if (s.unit && s.unit !== 'C') continue;
     out[s.label] = s.value;
@@ -292,7 +301,7 @@ async function systemSummaryGlances(ctx) {
   const uptime = glancesUptime(await glancesGet(ctx, 'uptime'));
 
   const byMount = {};
-  for (const e of Array.isArray(fs) ? fs : []) {
+  for (const e of glancesList(fs)) {
     if (e && typeof e.mnt_point === 'string') byMount[e.mnt_point] = e;
   }
   const mounts = new Set();
@@ -894,8 +903,7 @@ const chosenInterface = ctx => ctx.config.network?.interface || '';
 /* ── Glances ─────────────────────────────────────────────────────────────── */
 
 async function glancesInterfaces(ctx) {
-  const list = await glancesGet(ctx, 'network');
-  const options = (Array.isArray(list) ? list : [])
+  const options = glancesList(await glancesGet(ctx, 'network'))
     .filter(e => e?.interface_name)
     .map(e => ({ value: e.interface_name, label: e.alias || e.interface_name }));
   return { options };
@@ -904,10 +912,16 @@ async function glancesInterfaces(ctx) {
 async function glancesThroughput(ctx) {
   const name = chosenInterface(ctx);
   if (!name) ctx.fail('Choose a network interface first.', { kind: ctx.KIND.INVALID });
-  const list = await glancesGet(ctx, 'network');
-  const e = (Array.isArray(list) ? list : []).find(x => x?.interface_name === name);
+  const { data, version } = await glancesFetch(ctx, 'network');
+  const e = glancesList(data).find(x => x?.interface_name === name);
   if (!e) ctx.fail(`Glances is not reporting the ${name} interface.`, { kind: ctx.KIND.INVALID });
-  /* Version 4 reports the rate. Version 3 reports the bytes in the window and its length. */
+  /* Version 5 reports the rate in `bytes_*`. Version 4 reports it in `*_rate_per_sec`
+     and the bytes since the last update in `bytes_*`. Version 3 reports the bytes in
+     the window and its length. */
+  if (version === 5) {
+    const rate = v => (typeof v === 'number' ? Math.round(v) : 0);
+    return { rx: rate(e.bytes_recv), tx: rate(e.bytes_sent) };
+  }
   const perSec = (rate, bytes) => {
     if (typeof rate === 'number') return Math.round(rate);
     const window = Number(e.time_since_update);

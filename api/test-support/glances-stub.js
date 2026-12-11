@@ -1,8 +1,9 @@
 const { fakeUpstream } = require('./app');
 
 /* A local Glances answering `/<host>/api/<version>/<plugin>` with JSON, as
-   Glances does. Each host path sets which API versions it serves. */
-async function glancesStub(plugins) {
+   Glances does. Each host path sets which API versions it serves. `byVersion`
+   replaces the plugins for one version. */
+async function glancesStub(plugins, byVersion = {}) {
   const hosts = new Map();
   const {
     url: origin,
@@ -11,7 +12,8 @@ async function glancesStub(plugins) {
   } = await fakeUpstream((req, res) => {
     const m = /^\/([\w-]+)\/api\/(\d)\/(\w+)$/.exec(req.url);
     const host = m && hosts.get(m[1]);
-    if (!host || !host.serves.includes(Number(m[2])) || !(m[3] in plugins)) {
+    const served = (m && byVersion[m[2]]) || plugins;
+    if (!host || !host.serves.includes(Number(m[2])) || !(m[3] in served)) {
       res.writeHead(404, { 'Content-Type': 'text/html' });
       return res.end('<h1>Not Found</h1>');
     }
@@ -20,7 +22,7 @@ async function glancesStub(plugins) {
       return res.end('Unauthorized');
     }
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify(plugins[m[3]]));
+    res.end(JSON.stringify(served[m[3]]));
   });
   return {
     get urls() {
