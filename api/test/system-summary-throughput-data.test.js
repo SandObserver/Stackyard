@@ -82,18 +82,72 @@ const V3_NET = [
   },
 ];
 
+/* Glances 5 shape from its docs/api/restful.rst at v5.0.0: the list sits under
+   `data`, and `bytes_recv` and `bytes_sent` are bytes per second. */
+const V5_NET = {
+  _key: 'interface_name',
+  _levels: {},
+  data: [
+    {
+      bytes_recv: 2048.4,
+      bytes_recv_cumul: 5387203181,
+      bytes_sent: 55.6,
+      bytes_sent_cumul: 1210990665,
+      bytes_speed_rate_per_sec: 0,
+      dropped_in: 0,
+      dropped_out: 0,
+      errors_in: 0,
+      errors_out: 0,
+      hidden: false,
+      interface_name: 'eth0',
+      is_up: true,
+    },
+    {
+      bytes_recv: 0,
+      bytes_recv_cumul: 2816,
+      bytes_sent: 0,
+      bytes_sent_cumul: 25236,
+      bytes_speed_rate_per_sec: 0,
+      dropped_in: 0,
+      dropped_out: 0,
+      errors_in: 0,
+      errors_out: 0,
+      hidden: false,
+      interface_name: 'tailscale0',
+      is_up: true,
+    },
+  ],
+  time_since_update: 1.53,
+};
+
+let v5;
 let v4;
 let v3;
 before(async () => {
+  v5 = await glancesStub({ network: V5_NET, uptime: { seconds: 1662116 } });
   v4 = await glancesStub({ network: V4_NET, uptime: '19 days, 5:41:56' });
   v3 = await glancesStub({ network: V3_NET, uptime: '19 days, 5:41:56' });
 });
-afterAll(() => Promise.all([v4.close(), v3.close()]));
+afterAll(() => Promise.all([v5.close(), v4.close(), v3.close()]));
 
 const glancesConfig = (glancesUrl, network = { interface: 'eth0' }) => ({
   statProvider: 'glances',
   glancesUrl,
   network,
+});
+
+test('a Glances 5 rate is read from its bytes fields', async () => {
+  const ctx = runtimeCtx(glancesConfig(v5.url('v5-rate', { serves: [5] })), 'throughput');
+  assert.deepEqual(await dataFn(ctx), { rx: 2048, tx: 56 });
+});
+
+test('the Glances 5 interface list is offered by name', async () => {
+  const ctx = runtimeCtx(glancesConfig(v5.url('v5-list', { serves: [5] }), {}), 'interfaces');
+  const r = await dataFn(ctx);
+  assert.deepEqual(r.options, [
+    { value: 'eth0', label: 'eth0' },
+    { value: 'tailscale0', label: 'tailscale0' },
+  ]);
 });
 
 test('a Glances 4 rate is taken as given', async () => {
