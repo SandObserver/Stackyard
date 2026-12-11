@@ -81,6 +81,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Keep Delete and Save on one row in the phone editor on the narrowest phones.
 
+- Read System Summary stats from Glances 5.
+
 ## [1.26.0] - 2026-12-05
 
 ### Added
