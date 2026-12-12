@@ -311,7 +311,12 @@ test('app plates keep their colour, in Clear too', () => {
   assert.match(dash, /\.plate, \.folder-mini-bg \{[^}]*forced-color-adjust:\s*none/);
   assert.match(
     dash,
-    /:root\[data-clear\] \.plate\.plate-clear \{[^}]*background-color:\s*var\(--tc, var\(--sy-gray\)\)/,
+    /:root\[data-clear\] \.plate\.plate-clear,[^{]*\{[^}]*background-color:\s*var\(--tc, var\(--sy-gray\)\)/,
+  );
+  assert.match(
+    dash,
+    /:root\[data-clear\] :is\(\.plate, \.folder-mini-bg\):has\(> \.fb, > \.folder-mini-fb\) \{[^}]*forced-color-adjust:\s*auto/,
+    'a Clear letter keeps white ink, so its plate takes the system colours',
   );
 });
 

@@ -103,6 +103,53 @@ test.describe('forced colors', () => {
     expect((await styleOf(plate, ['background-color']))['background-color']).toBe('rgb(74, 46, 107)');
   });
 
+  test('a Clear letter tile takes the system colours', async ({ page, request }) => {
+    await seedConfig(request, { items: [{ ...app('alpha', 'Alpha'), color: '#FFD600' }] });
+    await dismissSetupPrompt(request);
+    await page.addInitScript(() => localStorage.setItem('sy-style', 'clear'));
+    await page.goto('/');
+    const plate = page.locator('.icon .plate:has(> .fb)').first();
+    await plate.waitFor({ state: 'visible' });
+    const system = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('div'));
+      probe.style.cssText = 'forced-color-adjust:none;background-color:Canvas;color:LinkText';
+      const cs = getComputedStyle(probe);
+      const out = { canvas: cs.backgroundColor, link: cs.color };
+      probe.remove();
+      return out;
+    });
+    expect((await styleOf(plate, ['background-color']))['background-color']).toBe(system.canvas);
+    expect((await styleOf(plate.locator('.fb'), ['color']))['color']).toBe(system.link);
+  });
+
+  test('a Clear Dock tile with an icon keeps its colour', async ({ page, request }) => {
+    await seedConfig(request, { items: [{ ...app('alpha', 'Alpha'), color: '#4A2E6B', dock: true }] });
+    await dismissSetupPrompt(request);
+    await page.addInitScript(() => localStorage.setItem('sy-style', 'clear'));
+    await page.goto('/');
+    const plate = page.locator('#dock .plate').first();
+    await plate.waitFor({ state: 'visible' });
+    await plate.evaluate(el => el.querySelector(':scope > .fb')?.remove());
+    expect((await styleOf(plate, ['background-color']))['background-color']).toBe('rgb(74, 46, 107)');
+  });
+
+  test('a Settings slider focus ring takes the system highlight', async ({ page, request }) => {
+    await seedConfig(request, { items: [app('alpha', 'Alpha')] });
+    await page.goto('/admin/#appearance');
+    await page.locator('body.authed').waitFor({ state: 'attached' });
+    const slider = page.locator('#bg-br');
+    await slider.scrollIntoViewIfNeeded();
+    await slider.focus();
+    const highlight = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('div'));
+      probe.style.cssText = 'forced-color-adjust:none;color:Highlight';
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    });
+    expect((await styleOf(slider, ['outline-color']))['outline-color']).toBe(highlight);
+  });
+
   test.describe('on a phone', () => {
     test.use({ viewport: { width: 393, height: 695 }, hasTouch: true, isMobile: true });
 

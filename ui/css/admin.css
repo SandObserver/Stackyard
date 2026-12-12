@@ -362,6 +362,7 @@ html[data-transparency="reduce"] .row-dd-list{background:var(--bg-outer)}
   .adm-range::-webkit-slider-thumb,.hsb-range::-webkit-slider-thumb{background:CanvasText;border:2px solid Canvas}
   .adm-range::-moz-range-thumb,.hsb-range::-moz-range-thumb{background:CanvasText;border:2px solid Canvas}
   .adm-range,.hsb-range{forced-color-adjust:none;border:0}
+  .adm-range:focus-visible,.hsb-range:focus-visible{outline-color:Highlight}
   .adm-range{background-color:transparent;background-image:linear-gradient(var(--slider-dir),Highlight var(--range-tip),GrayText var(--range-tip))}
   .glass-marks::after{--range-mark:CanvasText}
 }
@@ -692,6 +693,10 @@ html[data-transparency="reduce"] .adm-range:active::-moz-range-thumb,html[data-t
   .segr-opt:has(input:checked) span{color:HighlightText}
   .chip.on{background:Highlight;color:HighlightText}
   .ipr.kb-active{outline:2px solid Highlight;outline-offset:-2px}
+  .adm-range:active::-webkit-slider-thumb,.hsb-range:active::-webkit-slider-thumb,
+  html[data-transparency="reduce"] .adm-range:active::-webkit-slider-thumb,html[data-transparency="reduce"] .hsb-range:active::-webkit-slider-thumb{background-color:CanvasText}
+  .adm-range:active::-moz-range-thumb,.hsb-range:active::-moz-range-thumb,
+  html[data-transparency="reduce"] .adm-range:active::-moz-range-thumb,html[data-transparency="reduce"] .hsb-range:active::-moz-range-thumb{background-color:CanvasText}
 }
 
 a:focus-visible,button:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
