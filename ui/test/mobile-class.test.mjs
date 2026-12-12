@@ -20,6 +20,7 @@ for (const [w, h] of [
   [1440, 900],
   [500, 900],
   [800, 600],
+  [320, 256],
 ])
   for (const [sw, sh] of [
     [w, h],
@@ -70,4 +71,17 @@ test('admin loads the preload script before its stylesheets', () => {
   assert.ok(script > -1, 'admin/index.html does not load mobile-class.js');
   assert.ok(script < stylesheet);
   assert.ok(!/mobile-class\.js[^>]*\b(defer|async|type="module")/.test(adminHtml));
+});
+
+test('a short window too narrow for the sidebar gets the phone layout', async () => {
+  const { isMobileLayout } = await import('../js/layout.js');
+  const layoutOf = v => {
+    const win = windowOf(v);
+    Object.assign(globalThis, { window: win });
+    for (const k of ['screen', 'navigator'])
+      Object.defineProperty(globalThis, k, { value: win[k], configurable: true, writable: true });
+    return isMobileLayout();
+  };
+  assert.equal(layoutOf({ w: 320, h: 256, sw: 320, sh: 256, ua: 'Mozilla/5.0 (Macintosh)' }), true, '400% zoom');
+  assert.equal(layoutOf({ w: 844, h: 390, sw: 844, sh: 390, ua: 'Mozilla/5.0 (iPhone)' }), false, 'a phone sideways');
 });

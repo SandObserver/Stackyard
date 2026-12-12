@@ -5,7 +5,7 @@ export const MOBILE_QUERY = '(max-width:768px)';
 const PORTRAIT_QUERY = '(orientation:portrait)';
 const PHONE_UA = /iPhone|iPod|Android/i;
 const PHONE_ONLY_UA = /iPhone|iPod|Android.*Mobile/i;
-const SHORT_QUERY = '(orientation:landscape) and (max-height:500px)';
+const SHORT_QUERY = '(orientation:landscape) and (max-height:500px) and (min-width:600px)';
 const REGULAR_QUERY = '(min-width:600px)';
 const REGULAR_SCREEN = 600;
 
