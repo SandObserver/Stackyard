@@ -340,6 +340,7 @@ export function buildAppForm(body, item) {
 
   wireIcon();
   shownIcon = '';
+  faintRun++;
   if (state.siurl) updPrev();
 
   setTogDisabled(el('f-dock'), dockBlocked, 'dock-full-tip');
@@ -1012,7 +1013,7 @@ function syncFaintTip() {
   };
   if (!shownIcon || (state.scol && state.scol !== 'auto')) return show('');
   readIconPixels(shownIcon).then(data => {
-    if (run !== faintRun) return;
+    if (run !== faintRun || !tip.isConnected) return;
     if (!data) return show('');
     const fades = (/** @type {'light'|'dark'} */ theme) =>
       iconFadesOn(data, rgbOfHex(state.scol ? tileColor(state.scol, theme) : defaultTileColor(theme)));

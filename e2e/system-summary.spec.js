@@ -206,9 +206,9 @@ test.describe('the spoken summary', () => {
     await seedConfig(request, { items: [{ ...item, widgetConfig: { ...item.widgetConfig, network: net } }] });
     await dismissSetupPrompt(request);
   };
-  /** @param {import('@playwright/test').Page} page @param {object} speed @param {boolean} [statsFail] */
-  const replies = async (page, speed, statsFail = false) => {
-    await stub(page, statsFail, /** @type {any} */ ({ ...stats, uptime: 90_000 }));
+  /** @param {import('@playwright/test').Page} page @param {object} speed */
+  const replies = async (page, speed) => {
+    await stub(page, false, /** @type {any} */ ({ ...stats, uptime: 90_000 }));
     await page.route(/\/api\/widget-data\/ss-spoken.*endpoint=speed/, r =>
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(speed) }),
     );
@@ -237,12 +237,43 @@ test.describe('the spoken summary', () => {
   });
 
   test('speeds never replace the failure line', async ({ page, request }) => {
-    await seed(request, network);
-    await replies(page, { download: 468, upload: 40 }, true);
+    test.setTimeout(60_000);
+    const item = widget('ss-spoken', 'medium');
+    await seedConfig(request, {
+      items: [{ ...item, widgetConfig: { ...item.widgetConfig, refresh: '5', network } }],
+    });
+    await dismissSetupPrompt(request);
+    await stub(page, false, /** @type {any} */ ({ ...stats, uptime: 90_000 }));
+    let statsReplies = 0;
+    await page.route(/\/api\/widget-data\/ss-spoken.*endpoint=system/, r =>
+      statsReplies++ === 0
+        ? r.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ ...stats, uptime: 90_000 }),
+          })
+        : r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"stub"}' }),
+    );
+    let release = () => {};
+    const held = new Promise(r => {
+      release = r;
+    });
+    await page.route(/\/api\/widget-data\/ss-spoken.*endpoint=speed/, async r => {
+      await held;
+      await r.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ download: 468, upload: 40 }),
+      });
+    });
     await page.goto('/');
     const frame = page.frameLocator('iframe[src*="ss-spoken"]');
+    const sum = frame.locator('#sr-sum');
+    await expect(sum).toContainText('CPU 50%');
+    await expect(sum).not.toContainText('CPU', { timeout: 30_000 });
+    await expect(sum).not.toBeEmpty();
+    release();
     await expect(frame.locator('#net-dn')).toHaveText('468 Mbps');
-    await expect(frame.locator('#sr-sum')).not.toBeEmpty();
-    await expect(frame.locator('#sr-sum')).not.toContainText('Download');
+    expect(await sum.textContent()).not.toContain('Download');
   });
 });

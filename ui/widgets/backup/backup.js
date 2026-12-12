@@ -43,11 +43,13 @@ const STATUS_EN={healthy:'healthy',warning:'warning',error:'failed',missed:'miss
 const LANG = new URLSearchParams(location.search).get('lang') || 'en';
 const HOUR_CYCLE = readerHourCycle(navigator.language);
 
+/* Round it. Midnights across a clock change are 23 or 25 hours apart. */
+const daysAhead = (ms, now) => Math.round((new Date(ms).setHours(0,0,0,0) - new Date(now).setHours(0,0,0,0)) / 86400000);
+
 function clockTime(v) {
   const d=parseDate(v);
   if(!d) return '—';
-  const day = ms => new Date(ms).setHours(0,0,0,0);
-  const days = (day(d.getTime()) - day(Date.now())) / 86400000;
+  const days = daysAhead(d.getTime(), Date.now());
   /** @type {Intl.DateTimeFormatOptions} */
   const opts = days < 1 ? { hour:'numeric', minute:'2-digit', hourCycle:HOUR_CYCLE }
     : days < 7 ? { weekday:'short' }

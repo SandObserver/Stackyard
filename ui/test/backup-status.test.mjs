@@ -153,3 +153,26 @@ test('a Backup card back takes its fill and error ink from the theme', () => {
   assert.match(markup, /html\[data-theme="light"\] \.card-back\.err \{ color: #1C1C1E; \}/);
   assert.doesNotMatch(script, /back\.style\.(background|color)\s*=\s*'(rgba\(255|#fff)/);
 });
+
+test('a pause ending tomorrow counts as a day ahead across a clock change', () => {
+  const daysAhead = new Function(`${lift(/const daysAhead = [^\n]*/)}; return daysAhead;`)();
+  const zone = process.env.TZ;
+  try {
+    for (const [tz, spring, fall] of [
+      ['Europe/Berlin', '2026-03-29', '2026-10-25'],
+      ['America/Toronto', '2026-03-08', '2026-11-01'],
+    ]) {
+      process.env.TZ = tz;
+      for (const date of [spring, fall]) {
+        const now = new Date(`${date}T10:00:00`).getTime();
+        const next = new Date(now);
+        next.setDate(next.getDate() + 1);
+        assert.equal(daysAhead(next.getTime(), now), 1, `${tz} ${date}`);
+        assert.equal(daysAhead(now + 3600000, now), 0, `${tz} ${date} later today`);
+      }
+    }
+  } finally {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  }
+});
