@@ -1330,7 +1330,14 @@ body.is-mob .spot-field:focus-within { outline:2px solid var(--accent); outline-
   .badge { forced-color-adjust:none; border:1px solid CanvasText; }
   /* Keep. White glyphs vanish on a Canvas plate. */
   .plate, .folder-mini-bg { forced-color-adjust:none; }
-  :root[data-clear] .plate.plate-clear { background-color:var(--tc, var(--sy-gray)); background-image:none; }
+  :root[data-clear] .plate.plate-clear,
+  :root[data-clear] :is(#dock, .folder-icon-grid, .dyn-fold-wrap) .plate.plate-clear {
+    background-color:var(--tc, var(--sy-gray)); background-image:none;
+  }
+  /* Clear ink is white whatever the plate colour. */
+  :root[data-clear] :is(.plate, .folder-mini-bg):has(> .fb, > .folder-mini-fb) {
+    forced-color-adjust:auto; outline:1px solid CanvasText; outline-offset:-1px;
+  }
   :root .folder-overlay-mobile .dyn-box-mob.glass-surface::after { background:Canvas; }
   .sr.sel { outline:2px solid Highlight; outline-offset:-2px; }
 }
