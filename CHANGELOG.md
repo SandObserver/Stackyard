@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Let a widget choose the preset colors of its color field.
 
-- Settings follows the Android system text size in Chrome and Edge.
+- Follow the Android system text size in Settings in Chrome and Edge.
 
 - Show a note in the app editor when the icon is hard to see on the Auto tile.
 
@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Settings saved by a later release stay usable when going back, unless the
+- Keep settings saved by a later release usable when going back, unless the
   later release marks its format change as one older versions cannot read.
 
 - Match the Dock, search pill and folder glass to iOS, with the glass slider
@@ -80,14 +80,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Make the Books card focus ring visible in Light mode.
 
-- Stop the app editor from turning apps without a saved colour Dark when they
+- Stop the app editor from turning apps without a saved color Dark when they
   are saved.
 
 - Keep Delete and Save on one row in the phone editor on the narrowest phones.
 
 - Read System Summary stats from Glances 5.
 
-- Settings fits a short desktop window at 400% zoom without sideways scrolling.
+- Fit Settings in a short desktop window at 400% zoom without sideways
+  scrolling.
 
 ## [1.26.0] - 2026-12-05
 
