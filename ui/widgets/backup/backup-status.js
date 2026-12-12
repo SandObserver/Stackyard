@@ -157,6 +157,17 @@ function backrestDeriveStatus(summary) {
   return 'warning';
 }
 
+/** When a Backrest plan's pause ends, or null when it is not paused.
+    @param {string} planId @param {any} runtime GetRuntimeState reply @param {number} now
+    @returns {number|null} */
+function backrestPausedUntil(planId, runtime, now) {
+  const pauses = runtime?.pausedPlansUntilMs;
+  if (!pauses || typeof pauses !== 'object' || !Object.hasOwn(pauses, planId)) return null;
+  const until = plausibleMs(pauses[planId]);
+  const at = plausibleMs(runtime.serverTimeMs) ?? now;
+  return until && until > at ? until : null;
+}
+
 module.exports = {
   dupList,
   dupCore,
@@ -177,4 +188,5 @@ module.exports = {
   epochMs,
   backrestLatest,
   backrestDeriveStatus,
+  backrestPausedUntil,
 };

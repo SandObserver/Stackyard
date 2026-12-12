@@ -24,7 +24,7 @@ function oldNeedsDark(hex) {
 }
 
 test('the four status colours keep the ink they had', () => {
-  assert.deepEqual(Object.keys(NAMED).sort(), ['blue', 'green', 'red', 'yellow']);
+  assert.deepEqual(Object.keys(NAMED).sort(), ['blue', 'gray', 'green', 'red', 'yellow']);
   for (const [name, hex] of Object.entries(NAMED)) {
     assert.equal(statusInk(hex), oldNeedsDark(hex) ? '#1c1c1e' : '#fff', name);
   }

@@ -1,9 +1,9 @@
-import { poll, fetchData, getConfig, openUrl, linkTo, html, setHtml, loadStrings, wt, errorState, errorLine, formatList, relativeTime, cssZoom, whileOnScreen, twoTap, toneForColor, failureName } from '/js/widget-toolbox.js?v=add559db';
+import { poll, fetchData, getConfig, openUrl, linkTo, html, setHtml, loadStrings, wt, errorState, errorLine, formatList, relativeTime, cssZoom, whileOnScreen, twoTap, toneForColor, failureName, readerHourCycle } from '/js/widget-toolbox.js?v=add559db';
 await loadStrings();
 document.getElementById('widget').setAttribute('aria-label', wt('ui.backupStatus', 'Backup status'));
 const size = new URLSearchParams(location.search).get('size') || 'small';
 
-const NAMED = { green:'#30D158', yellow:'#FFD600', red:'#FF4245', blue:'#0091FF' };
+const NAMED = { green:'#30D158', yellow:'#FFD600', red:'#FF4245', blue:'#0091FF', gray:'#8E8E93' };
 
 const IDLE_TINT = 'rgba(100,100,110,0.28)', EMPTY_TINT = 'rgba(100,100,110,0.14)';
 
@@ -13,6 +13,7 @@ function statusColor(s) {
   if(s==='healthy') return NAMED.green;
   if(s==='warning') return NAMED.yellow;
   if(s==='running') return NAMED.blue;
+  if(s==='paused') return NAMED.gray;
   if(s==='error'||s==='missed') return NAMED.red;
   return null;
 }
@@ -36,8 +37,24 @@ function relTime(v) {
   return d ? relativeTime(d.getTime()) : '—';
 }
 
-const STATUS_KEY={healthy:'ui.status.healthy',warning:'ui.status.warning',error:'ui.status.error',missed:'ui.status.missed'};
-const STATUS_EN={healthy:'healthy',warning:'warning',error:'failed',missed:'missed'};
+const STATUS_KEY={healthy:'ui.status.healthy',warning:'ui.status.warning',error:'ui.status.error',missed:'ui.status.missed',paused:'ui.status.paused'};
+const STATUS_EN={healthy:'healthy',warning:'warning',error:'failed',missed:'missed',paused:'paused'};
+
+const LANG = new URLSearchParams(location.search).get('lang') || 'en';
+const HOUR_CYCLE = readerHourCycle(navigator.language);
+
+function clockTime(v) {
+  const d=parseDate(v);
+  if(!d) return '—';
+  const day = ms => new Date(ms).setHours(0,0,0,0);
+  const days = (day(d.getTime()) - day(Date.now())) / 86400000;
+  /** @type {Intl.DateTimeFormatOptions} */
+  const opts = days < 1 ? { hour:'numeric', minute:'2-digit', hourCycle:HOUR_CYCLE }
+    : days < 7 ? { weekday:'short' }
+    : { month:'short', day:'numeric' };
+  try { return new Intl.DateTimeFormat(LANG, opts).format(d); }
+  catch { return new Intl.DateTimeFormat('en', opts).format(d); }
+}
 
 /* ── Seeded LCG ── */
 function mkRng(seed) {
@@ -511,23 +528,25 @@ function paintTimes(idx, job) {
   const front = document.getElementById(`front-${idx}`);
   const bmeta = document.getElementById(`back-meta-${idx}`);
   const running = job.status==='running';
+  const paused = job.status==='paused';
   const last = running ? '' : relTime(job.lastFinished);
-  const next = (!running && job.nextRun) ? relTime(job.nextRun) : '';
+  const next = (!running && !paused && job.nextRun) ? relTime(job.nextRun) : '';
+  const until = paused ? clockTime(job.pausedUntil) : '';
   if(bmeta) {
     if(running){
       if(!bmeta.querySelector('.sync-icon')) setHtml(bmeta, html`<span class="sync-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8A5.5 5.5 0 1 1 8 2.5a5.5 5.5 0 0 1 4 1.73"/><path d="M13.5 2.5v2.5H11"/></svg></span>${wt('ui.runningNow','Running…')}<br>&nbsp;`);
     } else {
       const failed = job.status==='error' || job.status==='missed';
-      const first = failed ? wt(STATUS_KEY[job.status],STATUS_EN[job.status]) : wt('ui.lastAt','Last {when}',{when:last});
-      setHtml(bmeta, next
-        ? html`${first}<br>${wt('ui.nextAt','Next {when}',{when:next})}`
-        : html`${first}`);
+      const first = (failed || paused) ? wt(STATUS_KEY[job.status],STATUS_EN[job.status]) : wt('ui.lastAt','Last {when}',{when:last});
+      const second = paused ? wt('ui.untilAt','Until {when}',{when:until}) : next ? wt('ui.nextAt','Next {when}',{when:next}) : '';
+      setHtml(bmeta, second ? html`${first}<br>${second}` : html`${first}`);
     }
   }
   /* Screen-reader summary on the visible face — status is otherwise colour-only */
   front.setAttribute('role','img');
   const status=running?wt('ui.running','running'):STATUS_KEY[job.status]?wt(STATUS_KEY[job.status],STATUS_EN[job.status]):wt('ui.unknown','unknown');
   const parts=[wt('ui.summary','{name}: {status}',{name:job.name||wt('widget.label','Backup'),status})];
+  if(until) parts.push(wt('ui.pausedAria','paused until {when}',{when:until}));
   if(last) parts.push(wt('ui.lastAria','last run {when}',{when:last}));
   if(next) parts.push(wt('ui.nextAria','next run {when}',{when:next}));
   front.setAttribute('aria-label', formatList(parts,'plain'));

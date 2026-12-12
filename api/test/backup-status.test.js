@@ -214,3 +214,16 @@ test('plausibleMs and epochMs accept only dates this century', () => {
   assert.equal(b.epochMs(''), null);
   assert.equal(b.epochMs(1e17), null);
 });
+
+test('backrestPausedUntil returns the end of an active pause only', () => {
+  const now = 1800000000000;
+  const runtime = { pausedPlansUntilMs: { photos: String(now + 3600000) }, serverTimeMs: String(now) };
+  assert.equal(b.backrestPausedUntil('photos', runtime, 0), now + 3600000);
+  assert.equal(b.backrestPausedUntil('music', runtime, now), null);
+  assert.equal(b.backrestPausedUntil('photos', { ...runtime, serverTimeMs: String(now + 7200000) }, now), null);
+  assert.equal(b.backrestPausedUntil('photos', { pausedPlansUntilMs: runtime.pausedPlansUntilMs }, now), now + 3600000);
+  assert.equal(b.backrestPausedUntil('photos', { pausedPlansUntilMs: { photos: '1e20' } }, now), null);
+  assert.equal(b.backrestPausedUntil('constructor', runtime, now), null);
+  assert.equal(b.backrestPausedUntil('photos', null, now), null);
+  assert.equal(b.backrestPausedUntil('photos', {}, now), null);
+});
