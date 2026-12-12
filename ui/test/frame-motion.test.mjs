@@ -6,8 +6,10 @@ const frames = [];
 globalThis.requestAnimationFrame = fn => frames.push(fn);
 globalThis.matchMedia = () => ({ matches: false });
 const attrs = new Set();
+const announced = [];
 globalThis.document = {
   documentElement: { toggleAttribute: (name, on) => (on ? attrs.add(name) : attrs.delete(name)) },
+  defaultView: { dispatchEvent: e => announced.push(e.type) },
 };
 
 const { animate, cubicBezier, easing, everyFrame, glide, onFrame, rubber, setScripted, isScripted, Spring, stopGlide } =
@@ -99,6 +101,14 @@ test('scripted motion is marked on the root for the CSS that hands it over', () 
   assert.ok(attrs.has('data-glass-live'));
   setScripted(false);
   assert.ok(!attrs.has('data-glass-live'));
+});
+
+test('a change of glass is announced, so the labels are toned for it again', () => {
+  announced.length = 0;
+  setScripted(true);
+  setScripted(true);
+  setScripted(false);
+  assert.deepEqual(announced, ['sy:glass', 'sy:glass']);
 });
 
 test('a spring settles on its target and goes idle', () => {

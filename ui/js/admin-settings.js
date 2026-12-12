@@ -1,4 +1,4 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=aadb0d26';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=bedb2792';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=98a82d49';
 import {
   BLOCK,
@@ -40,7 +40,7 @@ import {
 } from '/js/admin-shared.js?v=07e2c50a';
 import { syncConnectionRows } from '/js/admin-general-views.js?v=7098a585';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { BACKDROP } from '/js/background.js?v=38e20431';
+import { BACKDROP } from '/js/background.js?v=13f6cd81';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import {
   ALLOWED_HOSTS_MAX,
@@ -50,10 +50,10 @@ import {
   parseHostList,
 } from '/js/host-names.js?v=98bf44d7';
 import { t } from '/js/i18n.js?v=82ba9da2';
-import { confirmText, promptModal } from '/js/modal.js?v=d7c6e3d3';
+import { confirmText, promptModal } from '/js/modal.js?v=4acdb52a';
 import { contextWords, passwordMeter, passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
-import { setRevealed } from '/js/password-reveal.js?v=b1671859';
-import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=5ce332a7';
+import { setRevealed } from '/js/password-reveal.js?v=52a1f9a3';
+import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=d577b1b9';
 
 /* Mirrors the server's rule: auth cannot be switched on with no password. */
 let _passwordSet = false;

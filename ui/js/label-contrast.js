@@ -545,10 +545,9 @@ export function pillInk(colors, base, brightness = 1, saturation = 1) {
 /** @type {Backdrop} */
 let lastBg = { grid: null, tone: null };
 
-/** The amount of a computed backdrop-filter's saturate(), 1 when it has none.
-    @param {Element} el @returns {number} */
-function backdropSaturation(el) {
-  const m = /saturate\(([\d.]+)(%?)\)/.exec(getComputedStyle(el).backdropFilter || '');
+/** @param {Element} el @param {'brightness'|'saturate'} fn @returns {number} */
+function backdropAmount(el, fn) {
+  const m = new RegExp(`${fn}\\(([\\d.]+)(%?)\\)`).exec(getComputedStyle(el).backdropFilter || '');
   return m ? Number(m[1]) / (m[2] ? 100 : 1) : 1;
 }
 
@@ -682,8 +681,8 @@ function applyPillInk(pill, colors, vw, vh) {
   const { tone, shade } = pillInk(
     cells.map(i => colors[i]),
     rgbaOfComputed(st.getPropertyValue('--glass-pill-veil')) ?? [0, 0, 0, 0],
-    Number.parseFloat(st.getPropertyValue('--glass-brighten')) || 1,
-    backdropSaturation(pill),
+    backdropAmount(pill, 'brightness'),
+    backdropAmount(pill, 'saturate'),
   );
   pill.setAttribute('data-tone', tone);
   if (shade) pill.style.setProperty('--pill-shade', shade);

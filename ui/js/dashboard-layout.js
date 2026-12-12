@@ -1,15 +1,15 @@
 import { restorePage } from '/js/dashboard-logic.js?v=1098482c';
-import { PAGE_STORE } from '/js/dashboard-pager.js?v=3da9050b';
+import { PAGE_STORE } from '/js/dashboard-pager.js?v=f62ba678';
 import { tryBuild } from '/js/dashboard-screens.js?v=79b0c104';
 import { onLayoutChange } from '/js/layout.js?v=6680c0bf';
-import { buildMobile } from '/js/ui.js?v=e78b011e';
-import { el, loadImagesNow, storeGet } from '/js/utils.js?v=5ce332a7';
+import { buildMobile } from '/js/ui.js?v=42b702b2';
+import { el, loadImagesNow, storeGet } from '/js/utils.js?v=d577b1b9';
 
 /** @param {{
       dash: import('/js/dashboard-state.js?v=51013727').DashboardState,
-      grid: import('/js/dashboard-grid.js?v=d0504ed6').DesktopGrid,
-      pager: import('/js/dashboard-pager.js?v=3da9050b').Pager,
-      wallpaper: import('/js/dashboard-wallpaper.js?v=d2260da0').Wallpaper,
+      grid: import('/js/dashboard-grid.js?v=0b67c649').DesktopGrid,
+      pager: import('/js/dashboard-pager.js?v=f62ba678').Pager,
+      wallpaper: import('/js/dashboard-wallpaper.js?v=35434a7b').Wallpaper,
     }} deps */
 export function createLayout({ dash, grid, pager, wallpaper }) {
   const { goTo } = pager;

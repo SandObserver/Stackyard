@@ -1,7 +1,7 @@
-import { apiGet } from '/js/admin-shared.js?v=07e2c50a';
+import { apiGet } from '/js/admin-shared.js?v=d7bbe063';
 import { html, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
-import { el } from '/js/utils.js?v=5ce332a7';
+import { el } from '/js/utils.js?v=d577b1b9';
 
 /* The arc turns once, as on the docs site, when the logo is pointed at or
    tapped. Never on its own. */

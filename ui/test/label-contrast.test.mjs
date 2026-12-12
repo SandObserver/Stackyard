@@ -398,3 +398,44 @@ test('only uploads and Unsplash photos count as addresses that name one picture'
   for (const u of yes) assert.ok(addressNamesPicture(u, here), u);
   for (const u of no) assert.ok(!addressNamesPicture(u, here), u);
 });
+
+test('the search pill text is picked for the brightness its glass draws', () => {
+  const props = new Map();
+  const pill = {
+    id: 'mob-search-pill',
+    closest: () => null,
+    getBoundingClientRect: () => ({ left: 150, top: 700, right: 240, bottom: 730 }),
+    setAttribute: () => {},
+    removeAttribute: () => {},
+    style: { setProperty: (k, v) => props.set(k, v), removeProperty: k => props.delete(k) },
+  };
+  const root = { querySelectorAll: sel => (sel.includes('#mob-search-pill') ? [pill] : []) };
+  const was = {
+    document: globalThis.document,
+    window: globalThis.window,
+    getComputedStyle: globalThis.getComputedStyle,
+  };
+  let filter = '';
+  globalThis.document = { documentElement: { dataset: {} } };
+  globalThis.window = { innerWidth: 390, innerHeight: 844 };
+  globalThis.getComputedStyle = () => ({ backdropFilter: filter, getPropertyValue: () => '' });
+  const shadeFor = (grey, f) => {
+    filter = f;
+    const colors = Array.from({ length: 32 * 18 }, () => [grey, grey, grey]);
+    applyLabelTones({ grid: colors.map(c => relativeLuminance(...c)), colors, tone: 'light' }, root);
+    return props.get('--pill-shade') ?? null;
+  };
+  try {
+    const grey = Array.from({ length: 256 }, (_, v) => v).find(
+      v => pillInk([[v, v, v]], [0, 0, 0, 0], 1.034).shade !== pillInk([[v, v, v]], [0, 0, 0, 0]).shade,
+    );
+    assert.ok(grey !== undefined, 'no wallpaper tells the two glasses apart');
+    assert.equal(shadeFor(grey, 'blur(20px) saturate(1.8)'), pillInk([[grey, grey, grey]], [0, 0, 0, 0], 1, 1.8).shade);
+    assert.equal(
+      shadeFor(grey, 'brightness(1.034) blur(20px) saturate(1.8)'),
+      pillInk([[grey, grey, grey]], [0, 0, 0, 0], 1.034, 1.8).shade,
+    );
+  } finally {
+    Object.assign(globalThis, was);
+  }
+});
