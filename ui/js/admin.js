@@ -8,12 +8,12 @@ import {
   wireListButtons,
 } from '/js/admin-editor.js?v=c75d3e02';
 import { initList, render, wireFilter } from '/js/admin-list.js?v=f500bc64';
-import { initGeneralViews } from '/js/admin-general-views.js?v=e6913ba2';
+import { initGeneralViews } from '/js/admin-general-views.js?v=7098a585';
 import { createListWrites } from '/js/admin-list-writes.js?v=b428a28c';
-import { animateNavIcons, initNav } from '/js/admin-nav.js?v=21f84b3b';
-import { createPageLoad } from '/js/admin-page-load.js?v=0eb76cb7';
-import { settingsDirty } from '/js/admin-settings.js?v=45799477';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=7a84ee03';
+import { animateNavIcons, initNav } from '/js/admin-nav.js?v=1cfabb69';
+import { createPageLoad } from '/js/admin-page-load.js?v=67e9c952';
+import { settingsDirty } from '/js/admin-settings.js?v=9ff78f5d';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=ce2677b5';
 import { setReauthHandler } from '/js/admin-shared.js?v=07e2c50a';
 import { wireTransfer } from '/js/admin-transfer.js?v=dc75fe83';
 import { recoveryShown } from '/js/config-recovery.js?v=d0d4e744';

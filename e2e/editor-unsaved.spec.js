@@ -115,3 +115,20 @@ test('on a phone, Back, Delete and Save stay on screen at the end of a long form
   await expect(page.locator('#ev-save')).toBeInViewport();
   await expect(page.locator('#ev-title')).not.toBeInViewport();
 });
+
+test('a section picked while the editor is open stays after the editor closes', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('admin_sec', 'dashboard'));
+  await page.goto('/admin/');
+  await expect(page.locator('body.authed')).toBeAttached();
+  await rowByName(page, 'Alpha').getByRole('button', { name: /^Edit/ }).click();
+  await expect(page.locator('#dash-edit-view')).toBeVisible();
+  const tab = name => page.locator(`.nl[data-sec="${name}"]:visible, .mtab[data-sec="${name}"]:visible`).first();
+  await tab('appearance').click();
+  await expect(page.locator('#sec-appearance')).toBeVisible();
+  await tab('dashboard').click();
+  await page.locator('#ev-back').click();
+  await expect(page.locator('#dash-edit-view')).toBeHidden();
+  await expect(page).toHaveURL(/#dashboard$/);
+  await expect(page.locator('#sec-dashboard')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('admin_sec'))).toBe('dashboard');
+});

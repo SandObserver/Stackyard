@@ -7,7 +7,7 @@ import {
 } from '/js/admin-app-form.js?v=216af5a4';
 import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=f500bc64';
 import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=21f84b3b';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=1cfabb69';
 import {
   applyEdit,
   buildAppItem,
