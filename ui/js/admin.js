@@ -20,7 +20,7 @@ import { recoveryShown } from '/js/config-recovery.js?v=9b0fd0c7';
 import { initFluidHover } from '/js/fluid-hover.js?v=eb6cc81c';
 import { syncGlideSelect } from '/js/glide-select.js?v=0c57b286';
 import { ensureSprite } from '/js/icon-set.js?v=2ca5a7da';
-import { isMobileLayout, onLayoutChange } from '/js/layout.js?v=6680c0bf';
+import { isMobileLayout, onLayoutChange } from '/js/layout.js?v=df2efedd';
 import { el } from '/js/utils.js?v=d577b1b9';
 import { initGlassControls } from '/js/glass-controls.js?v=d4d54755';
 

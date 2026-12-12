@@ -1,10 +1,10 @@
-import { LANG_STORE, boot } from '/js/dashboard-boot.js?v=9b92e254';
+import { LANG_STORE, boot } from '/js/dashboard-boot.js?v=0a921084';
 import { startGlass } from '/js/dashboard-glass.js?v=9579f113';
 import { showBuildFailed, liftVeil } from '/js/dashboard-screens.js?v=79b0c104';
 import { createDashboardState } from '/js/dashboard-state.js?v=51013727';
 import { initI18n, isSupported } from '/js/i18n.js?v=82ba9da2';
 import { ensureSprite } from '/js/icon-set.js?v=2ca5a7da';
-import { isMobileLayout } from '/js/layout.js?v=6680c0bf';
+import { isMobileLayout } from '/js/layout.js?v=df2efedd';
 import { watchGlass, watchTransparency } from '/js/theme.js?v=b090388a';
 import { storeGet } from '/js/utils.js?v=d577b1b9';
 
