@@ -43,3 +43,13 @@ test('the web-files check lets the licences through, and nothing else in text', 
     .filter(f => f.endsWith('.txt'));
   for (const f of texts) assert.match(path.basename(f), /^OFL-.+\.txt$/, `${f} would stop the demo upload`);
 });
+
+test('the web-files check lets every file type the image serves through', () => {
+  const check = wf.jobs.upload.steps.find(s => s.name === 'Check the site holds web files only');
+  const types = check.run.match(/-regex '\.\*\\\.\\\((.+?)\\\)\$'/)?.[1].split('\\|');
+  assert.ok(types, 'the extension list is gone');
+  const served = execFileSync('git', ['ls-files', 'ui', ':!ui/test'], { cwd: root, encoding: 'utf8' })
+    .split('\n')
+    .filter(f => f && !f.endsWith('.txt'));
+  for (const f of served) assert.ok(types.includes(path.extname(f).slice(1)), `${f} would stop the demo upload`);
+});

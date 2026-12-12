@@ -185,7 +185,7 @@ jobs:
           set -euo pipefail
           bad=$(find upload/site \( -type l -o -name '.*' -o -name node_modules -o -name 'package*.json' \
             -o -name 'wrangler.*' -o -name '_worker.js' -o \( -type f \
-            ! -regex '.*\.\(html\|js\|css\|json\|png\|jpg\|jpeg\|webp\|svg\|ico\|woff2\)$' \
+            ! -regex '.*\.\(html\|js\|css\|json\|png\|jpg\|jpeg\|webp\|avif\|svg\|ico\|woff2\)$' \
             ! -name _headers ! -name _redirects ! -name 'OFL-*.txt' \
             ! -name LICENSE.txt ! -name NOTICE.txt \) \) -print)
           if [ -n "$bad" ]; then
