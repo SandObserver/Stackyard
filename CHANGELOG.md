@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep the open Settings section in the address, so a reload or a copied link
   opens it.
 
+- Show paused Backrest plans on the Backup card, with when the pause ends.
+
 ### Changed
 
 - Settings saved by a later release stay usable when going back, unless the
