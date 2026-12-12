@@ -6,7 +6,7 @@ import {
   openFolderPicker,
   placeEditTitle,
   wireListButtons,
-} from '/js/admin-editor.js?v=fbdcfca0';
+} from '/js/admin-editor.js?v=c75d3e02';
 import { initList, render, wireFilter } from '/js/admin-list.js?v=f500bc64';
 import { initGeneralViews } from '/js/admin-general-views.js?v=e6913ba2';
 import { createListWrites } from '/js/admin-list-writes.js?v=b428a28c';
