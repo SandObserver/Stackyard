@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=216af5a4';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=f500bc64';
+} from '/js/admin-app-form.js?v=3779a899';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=2581911b';
 import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=1cfabb69';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=b0ea62e2';
 import {
   applyEdit,
   buildAppItem,
