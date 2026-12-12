@@ -51,6 +51,18 @@ test('the empty dashboard welcome scrolls when it does not fit', async ({ page, 
     .toBeLessThanOrEqual(121);
 });
 
+test('Settings fits at 400% zoom of a landscape window', async ({ page, request }) => {
+  await seedConfig(request, { items: [app('one', 'One')] });
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.goto('/admin/#general');
+  await page.locator('body.authed').waitFor({ state: 'attached' });
+  await expect(page.locator('.sb')).toBeHidden();
+  const section = await box(page.locator('#sec-general'));
+  expect(section.width, 'the section has the width of the window').toBeGreaterThanOrEqual(288);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(wide, 'the page does not scroll sideways').toBeLessThanOrEqual(320);
+});
+
 test.describe('on a touch screen', () => {
   test.use({ hasTouch: true });
 

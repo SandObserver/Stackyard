@@ -9,7 +9,7 @@
     const mm = q => window.matchMedia(q).matches;
     const regular = mm('(min-width:600px)') && Math.min(screen.width, screen.height) >= 600;
     const mobile =
-      !mm('(orientation:landscape) and (max-height:500px)') &&
+      !mm('(orientation:landscape) and (max-height:500px) and (min-width:600px)') &&
       !regular &&
       (mm('(max-width:768px)') ||
         (mm('(orientation:portrait)') && /iPhone|iPod|Android/i.test(navigator.userAgent || '')));
