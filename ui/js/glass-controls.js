@@ -1,10 +1,10 @@
 // @ts-check
-import { GlassBar, segmented, tabBar } from '/js/glass-bar.js?v=6d5d0da3';
-import { cancelAll, releasePointer } from '/js/glass-control-base.js?v=0325b5ab';
+import { GlassBar, segmented, tabBar } from '/js/glass-bar.js?v=bde42674';
+import { cancelAll, releasePointer } from '/js/glass-control-base.js?v=79f67ff0';
 import { lensSupported } from '/js/glass-gpu.js?v=b76eb9ed';
 import { wantsPlain, wantsSolid } from '/js/glass-prefs.js?v=b53a71ac';
-import { GlassSlider } from '/js/glass-slider.js?v=659aacc7';
-import { GlassSwitch } from '/js/glass-switch.js?v=f3dc2cd5';
+import { GlassSlider } from '/js/glass-slider.js?v=90c0258d';
+import { GlassSwitch } from '/js/glass-switch.js?v=9d4a5d67';
 import { watchRangeSteps } from '/js/range-step.js?v=fc3204d4';
 
 /** Glass needs WebGL2 and none of the settings that ask for plain controls. */

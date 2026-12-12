@@ -1,4 +1,4 @@
-import { magnet } from '/js/frame-motion.js?v=82a8ea89';
+import { magnet } from '/js/frame-motion.js?v=0f77b7c2';
 
 /* Never write the choice to the config: it is per device. admin-theme.js
    repeats this decision before first paint. */

@@ -48,8 +48,10 @@ export const isScripted = () => scripted;
 /** Also sets data-glass-live on the root, which turns those CSS transitions off.
     @param {boolean} on */
 export const setScripted = on => {
+  if (on === scripted) return;
   scripted = on;
   document.documentElement.toggleAttribute('data-glass-live', on);
+  document.defaultView?.dispatchEvent(new Event('sy:glass'));
 };
 
 /** Runs after every animation has stepped, once per frame.
