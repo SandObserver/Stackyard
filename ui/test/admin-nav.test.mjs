@@ -210,9 +210,20 @@ test('a picked section goes into the address, so a reload or a copied link opens
   const { dom } = await openSettings();
   const doc = dom.document;
   assert.equal(location.hash, '', 'opening Settings leaves the address alone');
-  history.pushState({ step: 1 }, '');
   doc.querySelector('.nl[data-sec="general"]').click();
   assert.equal(location.hash, '#general');
-  assert.deepEqual(history.state, { step: 1 }, 'an open editor step keeps its history entry');
+  assert.equal(history.length, 1, 'switching sections adds no Back step');
+});
+
+test('a section picked over a Back step goes into the address once the step is gone', async () => {
+  const { dom } = await openSettings({ hash: '#general' });
+  const doc = dom.document;
+  history.pushState({ step: 1 }, '');
+  doc.querySelector('.nl[data-sec="appearance"]').click();
+  assert.equal(location.hash, '#general', 'the step entry keeps the address of the entry below it');
+  assert.deepEqual(history.state, { step: 1 }, 'an open step keeps its history entry');
+  history.back();
+  await new Promise(r => setTimeout(r));
+  assert.equal(location.hash, '#appearance');
   assert.equal(history.length, 2, 'switching sections adds no Back step');
 });

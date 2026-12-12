@@ -65,12 +65,24 @@ export function initNav() {
     if (titled) titleSettingsPage();
     if (picked) scrollSettingsTop();
   }
+  /* Never write the hash on a Back step entry. Dropping the step then crosses a
+     fragment change, and the hashchange shows the section below the step. */
+  let unwritten = false;
+  function writeHash() {
+    if (history.state !== null) return;
+    unwritten = false;
+    if (shown && location.hash !== `#${shown}`) history.replaceState(null, '', `#${shown}`);
+  }
   links.forEach(l =>
     l.addEventListener('click', e => {
       show(l.dataset.sec, true, e, l);
-      if (shown && location.hash !== `#${shown}`) history.replaceState(history.state, '', `#${shown}`);
+      unwritten = true;
+      writeHash();
     }),
   );
+  addEventListener('popstate', () => {
+    if (unwritten) writeHash();
+  });
   addEventListener('hashchange', () => show(location.hash.slice(1), true));
   show(location.hash.slice(1) || storeGet(STORE));
   initGlideSelect();
