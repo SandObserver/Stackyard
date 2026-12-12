@@ -43,14 +43,45 @@ test('a file with no version is copied as version 1', () => {
   assert.equal(fs.readFileSync(path.join(DIR, 'apps.json.bak-schema-1'), 'utf8'), old);
 });
 
-test('an existing copy is never replaced', () => {
+test('a second upgrade keeps its own copy and moves the earlier one aside', () => {
   reset();
   const cfg = fresh();
-  const copy = path.join(DIR, `apps.json.bak-schema-${cfg.SCHEMA_VERSION - 1}`);
-  fs.writeFileSync(copy, 'first upgrade');
-  fs.writeFileSync(CFG, file({ _schemaVersion: cfg.SCHEMA_VERSION - 1 }));
+  const name = `apps.json.bak-schema-${cfg.SCHEMA_VERSION - 1}`;
+  fs.writeFileSync(path.join(DIR, name), 'first upgrade');
+  const second = file({ _schemaVersion: cfg.SCHEMA_VERSION - 1, _rev: 9 });
+  fs.writeFileSync(CFG, second);
   cfg.loadConfig();
-  assert.equal(fs.readFileSync(copy, 'utf8'), 'first upgrade');
+  assert.equal(fs.readFileSync(path.join(DIR, name), 'utf8'), second);
+  const earlier = fs.readdirSync(DIR).filter(n => n.startsWith(`${name}.`));
+  assert.equal(earlier.length, 1);
+  assert.equal(fs.readFileSync(path.join(DIR, earlier[0]), 'utf8'), 'first upgrade');
+  assert.equal(fs.statSync(path.join(DIR, earlier[0])).mode & 0o777, 0o600);
+});
+
+test('a copy that already holds the file is not copied again', () => {
+  reset();
+  const cfg = fresh();
+  const name = `apps.json.bak-schema-${cfg.SCHEMA_VERSION - 1}`;
+  const old = file({ _schemaVersion: cfg.SCHEMA_VERSION - 1 });
+  fs.writeFileSync(path.join(DIR, name), old);
+  fs.writeFileSync(CFG, old);
+  cfg.loadConfig();
+  assert.deepEqual(
+    fs.readdirSync(DIR).filter(n => n.startsWith(name)),
+    [name],
+  );
+});
+
+test('a copy cut short by a crash is replaced by a whole one and kept aside', () => {
+  reset();
+  const cfg = fresh();
+  const name = `apps.json.bak-schema-${cfg.SCHEMA_VERSION - 1}`;
+  fs.writeFileSync(path.join(DIR, name), '');
+  const old = file({ _schemaVersion: cfg.SCHEMA_VERSION - 1 });
+  fs.writeFileSync(CFG, old);
+  cfg.loadConfig();
+  assert.equal(fs.readFileSync(path.join(DIR, name), 'utf8'), old);
+  assert.equal(fs.readdirSync(DIR).filter(n => n.startsWith(`${name}.`)).length, 1);
 });
 
 test('a file at this version is not copied and a read does not rewrite it', () => {

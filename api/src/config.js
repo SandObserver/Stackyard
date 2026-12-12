@@ -336,18 +336,31 @@ function _ownFormatCopy() {
   return fs.existsSync(path.join(path.dirname(CONFIG_PATH), name)) ? name : undefined;
 }
 
-/* Written with wx. A later save must not replace the copy from before the upgrade. */
+/* Never lose a copy. Each one is the only record of the settings before its
+   upgrade. The newest keeps the plain name, which the older version offers. */
 function _keepFormatCopy(raw, version) {
   const target = path.join(path.dirname(CONFIG_PATH), `${FORMAT_COPY}${version}`);
   try {
-    fs.writeFileSync(target, raw, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
-    log.info('kept the settings file from before the format change', { backup: path.basename(target) });
+    /** @type {string | null} */
+    let held = null;
+    try {
+      held = fs.readFileSync(target, 'utf8');
+    } catch (e) {
+      if (e.code !== 'ENOENT') throw e;
+    }
+    if (held === raw) return;
+    let aside;
+    if (held !== null) {
+      aside = `${target}.${new Date().toISOString().replace(/[:.]/g, '-')}`;
+      writeFileAtomic(aside, held, { mode: 0o600, noReplace: true });
+    }
+    writeFileAtomic(target, raw, { mode: 0o600 });
+    log.info('kept the settings file from before the format change', {
+      backup: path.basename(target),
+      ...(aside ? { earlier: path.basename(aside) } : {}),
+    });
   } catch (e) {
-    if (e.code !== 'EEXIST')
-      log.warn('could not keep the settings file from before the format change', {
-        path: target,
-        error: e.message,
-      });
+    log.warn('could not keep the settings file from before the format change', { path: target, error: e.message });
   }
 }
 
