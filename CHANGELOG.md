@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Show fewer preset colors in every color picker, with the rest under Custom.
 
-- Add a soft glow to the top and bottom edges of the Dock in Clear.
+- Add a soft glow to the top and bottom edges of the Dock.
 
 - Show solid surfaces across the dashboard when the system asks for increased
   contrast.
