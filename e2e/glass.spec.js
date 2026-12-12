@@ -222,10 +222,11 @@ test('a Clear card has its final veil in the frame the wallpaper appears', async
     localStorage.setItem('sy-style', 'clear');
     new MutationObserver((_, watch) => {
       if (!document.documentElement?.style.getPropertyValue('--bg-image')) return;
+      if (!document.body?.classList.contains('ready')) return;
       const card = /** @type {HTMLElement|null} */ (document.querySelector('.widget[data-clears]'));
       /** @type {any} */ (window).veilAtShow = card?.style.getPropertyValue('--clear-veil') ?? null;
       watch.disconnect();
-    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['style'] });
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   });
   await page.goto('/');
   await expect(page.locator('body.ready')).toHaveCount(1);
