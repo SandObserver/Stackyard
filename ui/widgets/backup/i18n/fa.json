@@ -56,11 +56,14 @@
   "ui.runningNow": "در حال اجرا…",
   "ui.lastAt": "آخرین اجرا {when}",
   "ui.nextAt": "اجرای بعدی {when}",
+  "ui.untilAt": "تا {when}",
   "ui.lastAria": "آخرین اجرا {when}",
   "ui.nextAria": "اجرای بعدی {when}",
+  "ui.pausedAria": "مکث تا {when}",
   "ui.summary": "{name}: {status}",
   "ui.status.healthy": "سالم",
   "ui.status.warning": "هشدار",
   "ui.status.error": "ناموفق",
-  "ui.status.missed": "اجرا نشده"
+  "ui.status.missed": "اجرا نشده",
+  "ui.status.paused": "مکث"
 }

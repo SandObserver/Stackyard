@@ -18,6 +18,7 @@ const {
   epochMs,
   backrestLatest,
   backrestDeriveStatus,
+  backrestPausedUntil,
 } = require('./backup-status');
 
 const BACKUP_MS = 10000; /* backup providers respond more slowly than a normal data fetch */
@@ -275,6 +276,20 @@ async function backrestSummary(url, user, pass, ctx) {
   return plans.filter(p => p && typeof p === 'object' && isStr(p.id) && p.id !== '');
 }
 
+async function backrestRuntime(url, user, pass, ctx) {
+  try {
+    const r = await ctx.fetchJSON(ctx.normalizeBase(url) + '/v1.Backrest/GetRuntimeState', {
+      method: 'POST',
+      headers: backrestHeaders(user, pass),
+      body: '{}',
+      timeout: BACKUP_MS,
+    });
+    return r.status === 200 && r.data && typeof r.data === 'object' ? r.data : null;
+  } catch {
+    return null;
+  }
+}
+
 async function backrestPlans(row, ctx) {
   const url = (row.backrestUrl || '').trim();
   if (!url) ctx.fail('Backrest URL required', { kind: ctx.KIND.INVALID });
@@ -519,7 +534,10 @@ async function slots(config, ctx) {
   const backrestDone = Promise.all(
     Object.values(backrestGroups).map(async ({ url, user, pass, slots: gs }) => {
       try {
-        const plans = await backrestSummary(url, user, pass, ctx);
+        const [plans, runtime] = await Promise.all([
+          backrestSummary(url, user, pass, ctx),
+          backrestRuntime(url, user, pass, ctx),
+        ]);
         gs.forEach(({ i, jobId, customName }) => {
           const p = plans.find(pl => pl.id === jobId);
           if (!p) {
@@ -528,10 +546,14 @@ async function slots(config, ctx) {
           }
           const next = plausibleMs(p.nextBackupTimeMs);
           const finished = backrestLatest(p)?.finishedMs;
+          const status = backrestDeriveStatus(p);
+          const pausedUntil =
+            status === 'running' || status === 'error' ? null : backrestPausedUntil(p.id, runtime, Date.now());
           result[i] = {
             id: p.id,
             name: customName || p.id,
-            status: backrestDeriveStatus(p),
+            status: pausedUntil ? 'paused' : status,
+            ...(pausedUntil ? { pausedUntil: new Date(pausedUntil).toISOString() } : {}),
             lastFinished: finished ? new Date(finished).toISOString() : null,
             nextRun: next ? new Date(next).toISOString() : null,
             link: ctx.serviceLink(list[i].backrestHref, list[i].backrestUrl, `/#/plan/${encodeURIComponent(p.id)}`),

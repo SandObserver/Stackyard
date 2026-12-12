@@ -820,6 +820,72 @@ test('a Backrest slot shows its plan with last and next run and a plan link', as
   assert.deepEqual(withoutCodes(out[1]), { error: KIND.INVALID });
 });
 
+const pausedFor = ms => ({
+  status: 200,
+  data: { pausedPlansUntilMs: { photos: String(Date.now() + ms) }, serverTimeMs: String(Date.now()) },
+});
+
+test('a paused Backrest plan reads as paused with the end of the pause', async () => {
+  const { ctx, calls } = ctxFor(
+    {
+      slots: [
+        {
+          provider: 'backrest',
+          backrestUrl: 'http://br-paused:9898',
+          backrestUser: 'u',
+          backrestPass: 'p',
+          jobId: 'photos',
+        },
+      ],
+    },
+    'slots',
+    { '/v1.Backrest/GetSummaryDashboard': BACKREST_SUMMARY, '/v1.Backrest/GetRuntimeState': pausedFor(3600000) },
+  );
+  const out = await dataFn(ctx);
+  assert.equal(out[0].status, 'paused');
+  assert.ok(Math.abs(Date.parse(out[0].pausedUntil) - Date.now() - 3600000) < 5000);
+  const runtimeCall = calls.find(c => c.url.endsWith('/v1.Backrest/GetRuntimeState'));
+  assert.equal(runtimeCall.opts.method, 'POST');
+  assert.match(runtimeCall.opts.headers.Authorization, /^Basic /);
+});
+
+test('a failed or running Backrest plan keeps its status while paused', async () => {
+  const failed = {
+    ...BACKREST_SUMMARY.data.planSummaries[0],
+    recentBackups: { status: ['STATUS_ERROR'], timestampMs: ['1800000000000'], durationMs: ['60000'] },
+  };
+  const running = { ...failed, recentBackups: { ...failed.recentBackups, status: ['STATUS_INPROGRESS'] } };
+  for (const [plan, status] of [
+    [failed, 'error'],
+    [running, 'running'],
+  ]) {
+    const { ctx } = ctxFor(
+      { slots: [{ provider: 'backrest', backrestUrl: `http://br-${status}:9898`, jobId: 'photos' }] },
+      'slots',
+      {
+        '/v1.Backrest/GetSummaryDashboard': { status: 200, data: { planSummaries: [plan] } },
+        '/v1.Backrest/GetRuntimeState': pausedFor(3600000),
+      },
+    );
+    const out = await dataFn(ctx);
+    assert.equal(out[0].status, status);
+    assert.equal('pausedUntil' in out[0], false);
+  }
+});
+
+test('a Backrest without runtime state or with a lapsed pause reads as before', async () => {
+  for (const runtime of [{ status: 404, data: null }, pausedFor(-60000), () => Promise.reject(new Error('reset'))]) {
+    const { ctx } = ctxFor(
+      { slots: [{ provider: 'backrest', backrestUrl: 'http://br-old:9898', jobId: 'photos' }] },
+      'slots',
+      { '/v1.Backrest/GetSummaryDashboard': BACKREST_SUMMARY, '/v1.Backrest/GetRuntimeState': runtime },
+    );
+    const out = await dataFn(ctx);
+    assert.equal(out[0].status, 'healthy');
+    assert.equal('pausedUntil' in out[0], false);
+  }
+});
+
 test('a Backrest login refused marks its cards as an auth failure', async () => {
   const { ctx } = ctxFor(
     { slots: [{ provider: 'backrest', backrestUrl: 'http://br-401:9898', jobId: 'photos' }] },

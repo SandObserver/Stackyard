@@ -56,11 +56,14 @@
   "ui.runningNow": "Läuft…",
   "ui.lastAt": "Zuletzt {when}",
   "ui.nextAt": "Nächster {when}",
+  "ui.untilAt": "Bis {when}",
   "ui.lastAria": "letzter Lauf {when}",
   "ui.nextAria": "nächster Lauf {when}",
+  "ui.pausedAria": "pausiert bis {when}",
   "ui.summary": "{name}: {status}",
   "ui.status.healthy": "in Ordnung",
   "ui.status.warning": "Warnung",
   "ui.status.error": "fehlgeschlagen",
-  "ui.status.missed": "verpasst"
+  "ui.status.missed": "verpasst",
+  "ui.status.paused": "pausiert"
 }
