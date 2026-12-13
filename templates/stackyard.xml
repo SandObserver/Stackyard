@@ -24,179 +24,88 @@
   <DonateText>If Stackyard is useful to you, you can buy me a coffee.</DonateText>
   <DonateLink>https://buymeacoffee.com/sandobserver</DonateLink>
   <Changes>
-### 1.26.0 - 2026-12-05
+### 1.27.0 - 2026-12-12
 
 ### Added
 
-- Add a Warnings logging level.
+- Keep a copy of the settings file from before a format change, as
+  `apps.json.bak-schema-&lt;version&gt;`.
 
-- Add a Glass setting under Appearance that sets glass from Clear to Tinted.
+- Let a widget choose the preset colors of its color field.
 
-- Add the Clear style for icons and widgets, under Appearance &gt; Icons &amp; Widgets.
+- Follow the Android system text size in Settings in Chrome and Edge.
 
-- Add a Test button for the Docker Socket connection.
+- Show a note in the app editor when the icon is hard to see on the Auto tile.
 
-- Sign in to Navidrome in Now Playing with an API key (Navidrome 0.65.0 and
-  later).
+- Keep the open Settings section in the address, so a reload or a copied link
+  opens it.
+
+- Show paused Backrest plans on the Backup card, with when the pause ends.
 
 ### Changed
 
-- Save settings in a new file format. Version 1.25.0 and earlier cannot read it,
-  so back up `/data/apps.json` before upgrading to keep a way back.
+- Keep settings saved by a later release usable when going back, unless the
+  later release marks its format change as one older versions cannot read.
 
-- Log only errors at the Errors level. A saved Errors level becomes Warnings.
+- Match the Dock, search pill and folder glass to iOS, with the glass slider
+  changing only blur.
 
-- Log only errors with `LOG_LEVEL=error`. Use `LOG_LEVEL=warn` to keep warnings.
+- Slide Settings screens in and out on a phone.
 
-- Settings asks before Back discards unsaved edits to an app, widget or folder.
+- Show fewer preset colors in every color picker, with the rest under Custom.
 
-- On phones, Back, Delete and Save stay pinned above the item editor while the
-  form scrolls.
+- Add a soft glow to the top and bottom edges of the Dock.
 
-- The setup code field offers one-time code autofill and capital letters on
-  phones.
+- Show solid surfaces across the dashboard when the system asks for increased
+  contrast.
 
-- Settings fields show the Done key, and number and address fields open the
-  matching keyboard.
+- Match the glass edges, corners and rim light of the Dock, search pill and
+  folders more closely to iOS.
 
-- The delete confirmation puts the first focus on Cancel.
+- Show truer wallpaper colors through Clear icons and widgets.
 
-- Make toggles and sliders show a glass lens while pressed, and snap sliders to
-  their marks.
+- Match the phone tab bar's movement, stretch and magnified icons to iOS.
 
-- Match the open folder on phones to iOS in size, page width and text tone.
+- Play a shorter motion on the picked tab bar icon.
 
-- Make the folder page dots one control that turns a page on a tap at either
-  side.
+- Show the loading spinner after 1 second instead of 0.6 seconds.
 
-- Group the Appearance settings into Display, Home Screen, Wallpaper and
-  Accessibility.
-
-- Save wallpaper changes as they are made, without a Save button.
-
-- Load the dashboard's scripts in parallel, so it appears sooner on slow
-  devices.
-
-- Stop the weather icon's clouds and fog from drifting, which cuts an open
-  dashboard's CPU and GPU use.
-
-- Reuse the wallpaper's label colours on later visits, so the dashboard loads
-  faster on slow devices.
-
-- Send each page's code as one file, so the dashboard, Settings and widgets load
-  faster on slow devices.
-
-- Run nginx and the API with a small built-in starter instead of supervisord,
-  which makes the image 45 MB smaller and uses less memory.
-
-- Open dashboards share one round of app status checks instead of each checking
-  every app.
-
-- Move the weather icon's rain, snow and storm animations 20 times a second
-  instead of every frame, which cuts an open dashboard's CPU and GPU use while
-  they show.
-
-- Group General settings into Monitoring, Connections and Diagnostics.
-
-- Open Docker Socket and Proxmox settings on their own screens.
-
-- Replace Hide Healthy Badge with Show Healthy Badge.
-
-- Refresh the install screenshots.
+- Use a sharper and smaller demo wallpaper.
 
 ### Fixed
 
-- Name the credentials to enter again after restoring a backup on a new install.
+- Keep app icons visible in forced colors.
 
-- Phone folders fade their blur in and out instead of popping it.
+- Draw Settings sliders with a thin track in forced colors.
 
-- The status bar on an installed iPhone app keeps its colour when a folder or
-  the first-run prompt opens.
+- Make the phone Settings tab bar and open folders opaque in forced colors.
 
-- A long press on a widget on a touch screen no longer selects text or opens the
-  service.
+- Read the System Summary network row to screen readers.
 
-- Up Next shows the start of an episode name written in another script.
+- Keep the phone Search label readable on mid-tone wallpapers.
 
-- The GitHub pull-request label shows every filter.
+- Make surfaces fully solid with Reduce Transparency on.
 
-- The installed iPhone app no longer leaves an empty band above the Search pill.
+- Match the phone folder open and close motion to iOS.
 
-- Backup shows the start of a slot name written in another script than the
-  dashboard language.
+- Make the whole column of a Dashboard Switch key respond to hover, clicks and
+  taps.
 
-- Choosing the widget type that is already selected no longer resets the widget
-  size.
+- Make the Dashboard Switch keyboard focus ring readable in Light.
 
-- A double-click on a Settings menu option no longer acts on the control under
-  the menu.
+- Keep Save on screen in the phone editor in German, French and Spanish.
 
-- Latin names and addresses in a right-to-left language no longer lose their
-  start or show their characters out of order in Settings.
+- Make the Books card focus ring visible in Light mode.
 
-- A failed dashboard load in Settings shows a translated message instead of
-  string keys.
+- Stop the app editor from turning apps without a saved color Dark when they
+  are saved.
 
-- The Connections map no longer animates its marker on low-density screens,
-  where the pulse is too small to see.
+- Keep Delete and Save on one row in the phone editor on the narrowest phones.
 
-- The VPN glow uses less CPU on devices without graphics acceleration.
+- Read System Summary stats from Glances 5.
 
-- System Summary shows the Processes label next to a five-digit count.
-
-- System Summary in Persian uses the Persian percent sign.
-
-- Downloads never shows 100% for a download that is still running.
-
-- The first-run password prompt stays above the keyboard on a phone, and Return
-  moves to the next field.
-
-- The status bar on an iPhone matches the light dashboard background.
-
-- A double tap on a widget no longer zooms the page, and a tap no longer flashes
-  grey.
-
-- A long press on a Search result or Cancel no longer opens a link preview.
-
-- The phone Search pill no longer jumps when pages are swiped quickly.
-
-- Settings dialogs and the sign-in screen stay above the iPhone keyboard.
-
-- The browser Back button and the edge swipe in the item editor return to the
-  list instead of leaving Settings.
-
-- Small controls in Settings have full-size tap areas on touch screens.
-
-- The status bar of a Home Screen install no longer changes colour when the
-  sign-in screen opens.
-
-- Screen readers announce an error in a Settings prompt.
-
-- Password managers can update the saved password after it changes in Settings.
-
-- Settings menus stay clear of the notch and the home indicator in a Home Screen
-  install.
-
-- At 200% zoom the item editor title no longer breaks inside words.
-
-- Colour swatches that match their card's colour are now visible.
-
-- Close an open list when another list opens.
-
-- Labels keep readable contrast when the wallpaper fails to load after a
-  previous visit.
-
-- Show the Docker Socket setting when Health Checks are off.
-
-- Count today's visitors in the Plausible service of the Connections widget.
-
-- Name the site ID as well as the API key when Plausible rejects the Connections
-  request.
-
-- Show the Link URL label once as optional in Now Playing and Books settings.
-
-- Turn a choice that does not fit beside its label on a phone into a menu, so
-  the label is not cut off.
+- Fit Settings in a short desktop window at 400% zoom without sideways
+  scrolling.
   </Changes>
   <Config Name="WebUI Port" Target="80" Default="8700" Mode="tcp" Description="Port the dashboard is reached on." Type="Port" Display="always" Required="true" Mask="false">8700</Config>
   <Config Name="Config Storage" Target="/data" Default="/mnt/user/appdata/stackyard/data" Mode="rw" Description="Dashboard configuration. Keep this, or every setting is lost on update." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/stackyard/data</Config>
