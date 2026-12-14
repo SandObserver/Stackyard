@@ -3,7 +3,7 @@ import { desktopCols, desktopPages } from '/js/dashboard-logic.js?v=1098482c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { currentLang, t } from '/js/i18n.js?v=82ba9da2';
 import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=ec76ba0c';
-import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=42b702b2';
+import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=8406f411';
 import {
   mkWrap as _mkWrap,
   el,

@@ -452,6 +452,9 @@ function harness({ webgl = true, accept = () => true, tokens = {}, site = DASHBO
     resize: () => {
       for (const fn of winListeners.resize ?? []) fn();
     },
+    scroll: () => {
+      for (const fn of winListeners.scroll ?? []) fn();
+    },
     tick: () => frames.fn?.(),
     get scripted() {
       return scripted;
@@ -793,11 +796,34 @@ test('the folder layer holds memory only while a folder is open', async () => {
   const ov = Object.assign(new FakeEl(), { isConnected: true });
   const panel = new FakeEl();
   ov.append(panel);
-  h.glass.openFolder(ov, panel);
-  assert.deepEqual(folderLayer.sizes.at(-1), [400, 800, 0, 0]);
+  h.glass.openFolder(ov, panel, { left: 30, top: 40, width: 100, height: 50 });
+  h.tick();
+  assert.deepEqual(folderLayer.sizes.at(-1), [100, 50, 30, 40], 'the canvas covers only the panel');
   panel.isConnected = false;
   h.tick();
   assert.deepEqual(folderLayer.sizes.at(-1), [0, 0, 0, 0]);
+});
+
+test('the panel glass is drawn once at rest, inside the panel, so it moves with it', async () => {
+  const h = harness();
+  await live(h);
+  h.runIdle();
+  const folderLayer = h.renderers[1];
+  const ov = Object.assign(new FakeEl(), { isConnected: true });
+  const panel = new FakeEl();
+  ov.append(panel);
+  const rest = { left: 30, top: 40, width: 100, height: 50 };
+  const canvas = h.glass.openFolder(ov, panel, rest);
+  assert.equal(canvas, folderLayer.canvas);
+  assert.equal(canvas.parentElement, panel, 'a canvas outside the panel trails it while it moves');
+  h.tick();
+  h.tick();
+  h.tick();
+  assert.equal(folderLayer.draws.length, 1, 'a redraw every frame overloads the GPU while the folder moves');
+  assert.deepEqual(folderLayer.draws[0], [{ rect: rest, radius: 20, alpha: 1 }]);
+  h.scroll();
+  h.tick();
+  assert.equal(folderLayer.draws.length, 2, 'a scrolled panel shows the wallpaper behind its new place');
 });
 
 test('a phone folder keeps its CSS glass and no folder layer is made', async () => {

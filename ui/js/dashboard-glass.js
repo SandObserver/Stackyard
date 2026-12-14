@@ -1,11 +1,11 @@
 // @ts-check
 import { onFrame, requestFrame, setScripted } from '/js/frame-motion.js?v=0f77b7c2';
-import { createGlass } from '/js/glass-backdrop.js?v=53487b85';
+import { createGlass } from '/js/glass-backdrop.js?v=f23253a3';
 import { createGlassContext } from '/js/glass-gpu.js?v=b76eb9ed';
 import { loadSamplingImage } from '/js/label-contrast.js?v=4c71668c';
 
 /** The dashboard's glass surfaces, for the glass layer.
-    @type {import('/js/glass-backdrop.js?v=53487b85').GlassSite} */
+    @type {import('/js/glass-backdrop.js?v=f23253a3').GlassSite} */
 export const DASHBOARD_GLASS = {
   /* Keep in step with the rim list in dashboard.css. */
   surfaces:
@@ -68,5 +68,6 @@ export function startGlass() {
 
 /** @param {HTMLImageElement|null} img decoded @param {string} size as --bg-size */
 export const glassWallpaper = (img, size) => glass?.setWallpaper(img, size);
-/** @param {HTMLElement} ov @param {HTMLElement} el */
-export const openFolderGlass = (ov, el) => glass?.openFolder(ov, el);
+/** @param {HTMLElement} ov @param {HTMLElement} el @param {DOMRect} rest the panel's rect at rest
+    @returns {HTMLCanvasElement|null} the panel's glass canvas */
+export const openFolderGlass = (ov, el, rest) => glass?.openFolder(ov, el, rest) ?? null;

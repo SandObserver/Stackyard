@@ -166,7 +166,10 @@ test('reduced motion keeps only the fade', () => {
    stops being inert. Only the picture shrinks away. */
 test('a closing folder takes no input and shrinks from where it is', () => {
   assert.match(motion, /const now = opening\.map\(folderNow\);/, 'an interrupted open would jump');
-  assert.match(ui, /function folderNow\(tr\) \{\s*const cs = getComputedStyle\(tr\.el\);/);
+  assert.match(
+    ui,
+    /function folderNow\(tr\) \{\s*if \(tr\.now\) return tr\.now\(\);\s*const cs = getComputedStyle\(tr\.el\);/,
+  );
   assert.match(
     css,
     /:is\(\.folder-overlay, \.folder-overlay-mobile\):not\(\[open\]\) \* \{ pointer-events:none !important \}/,
@@ -174,10 +177,10 @@ test('a closing folder takes no input and shrinks from where it is', () => {
   assert.match(css, /\.folder-overlay-mobile:not\(\[open\]\) \{ display:block \}/);
   assert.match(
     css,
-    /:is\(\.folder-overlay, \.folder-overlay-mobile\):not\(\[open\]\) \{\s*background:none !important; backdrop-filter:none !important;/,
+    /:is\(\.folder-overlay, \.folder-overlay-mobile\):not\(\[open\], \[data-closing\]\) \{\s*background:none !important; backdrop-filter:none !important;/,
     'a fading blur darkens the top edge of the screen',
   );
-  assert.match(motion, /stop = playFolder\(\s*parts\.flatMap/, 'only the panel animates the close');
+  assert.match(motion, /stop = playFolder\(\s*opening\.map\(/, 'only the panel animates the close');
 });
 
 test('a closing folder does not block the home pager', async () => {
@@ -244,7 +247,7 @@ function fakeDom(rects = {}) {
       this.children = [];
       this.parent = null;
       this.dataset = {};
-      this.style = { setProperty: (k, v) => (this.style[k] = v) };
+      this.style = { setProperty: (k, v) => (this.style[k] = v), removeProperty: k => delete this.style[k] };
       this.open = false;
     }
     get isConnected() {
@@ -286,7 +289,9 @@ function fakeDom(rects = {}) {
       return rects[this.className] ?? { left: 0, top: 0, width: 100, height: 100 };
     }
     animate(keyframes) {
-      const a = { el: this, keyframes, cancel() {}, finished: new Promise(() => {}) };
+      const a = { el: this, keyframes, cancel() {}, pause() {}, play() {} };
+      a.finished = new Promise((resolve, reject) => Object.assign(a, { resolve, reject }));
+      a.finished.catch(() => {});
       animations.push(a);
       return a;
     }
@@ -316,6 +321,8 @@ test('closing folders for a rebuild removes the folder at once, with no shrink',
     addEventListener() {},
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     getComputedStyle: () => ({ opacity: '1', transform: 'none' }),
+    requestAnimationFrame: () => 0,
+    cancelAnimationFrame() {},
     ResizeObserver: class {
       observe() {}
       disconnect() {}
@@ -344,6 +351,123 @@ test('closing folders for a rebuild removes the folder at once, with no shrink',
   closeFolders();
 });
 
+test('a desktop folder grows its blur instead of fading, and holds the pressed tile until it has closed', async () => {
+  const { doc, animations } = fakeDom();
+  register('./js-root-hooks.mjs', import.meta.url);
+  const pressed = 'matrix(0.92, 0, 0, 0.92, 0, 0)';
+  Object.assign(globalThis, {
+    window: globalThis,
+    document: doc,
+    addEventListener() {},
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    getComputedStyle: el => ({
+      opacity: '1',
+      transform: el?.className === 'dyn-folder-box' ? pressed : 'none',
+      filter: el?.className === 'dyn-folder-box' ? 'brightness(0.88)' : 'none',
+      backdropFilter: 'blur(24px) brightness(1)',
+      backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    }),
+    requestAnimationFrame: () => 0,
+    cancelAnimationFrame() {},
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+  });
+  const { initUI, openFolderDesktop, closeFolders } = await import('../js/ui.js');
+  initUI({ items: [], S: {}, BEL: new Map(), bupd() {}, breg() {}, bunreg() {} });
+  const tile = doc.createElement('button');
+  tile.className = 'icon';
+  const box = tile.appendChild(doc.createElement('div'));
+  box.className = 'dyn-folder-box';
+  doc.body.appendChild(tile);
+
+  openFolderDesktop({ id: 'f', children: [] }, tile);
+  const folder = doc.body.children.find(c => c.tag === 'dialog');
+  const own = animations.filter(a => a.el === folder);
+  assert.ok(!own.some(a => a.keyframes.some(k => 'opacity' in k)), 'Safari draws no blur on a fading dialog');
+  const scrim = own.find(a => a.keyframes[0].backdropFilter);
+  assert.deepEqual(
+    scrim?.keyframes.map(k => [k.backdropFilter, k.backgroundColor]),
+    [
+      ['blur(0px) brightness(1)', 'rgba(0, 0, 0, 0)'],
+      ['blur(24px) brightness(1)', 'rgba(0, 0, 0, 0.45)'],
+    ],
+  );
+  assert.equal(box.style.transform, pressed, 'the tile springs back under the growing panel');
+  assert.equal(box.style.transition, 'none');
+
+  folder.close();
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(folder.dataset.closing, '', 'the closing dialog loses its blur at once');
+  assert.equal(box.style.transform, pressed, 'the tile lets go before the panel has shrunk into it');
+
+  openFolderDesktop({ id: 'f', children: [] }, tile);
+  closeFolders();
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(box.style.transform, pressed, 'a folder still shrinking lost its hold on the tile');
+});
+
+test('a click anywhere outside the desktop panel closes the folder, beside the title too', async () => {
+  const { doc } = fakeDom();
+  register('./js-root-hooks.mjs', import.meta.url);
+  Object.assign(globalThis, {
+    window: globalThis,
+    document: doc,
+    addEventListener() {},
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    getComputedStyle: () => ({ opacity: '1', transform: 'none' }),
+    requestAnimationFrame: () => 0,
+    cancelAnimationFrame() {},
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+  });
+  const { initUI, openFolderDesktop, closeFolders } = await import('../js/ui.js');
+  initUI({ items: [], S: {}, BEL: new Map(), bupd() {}, breg() {}, bunreg() {} });
+  openFolderDesktop({ id: 'f', children: [] }, undefined);
+  const folder = doc.body.children.find(c => c.tag === 'dialog');
+  const outer = folder.querySelector('.folder-outer');
+  const panel = folder.querySelector('.folder-box-desktop glass-surface');
+  folder.onclick({ target: panel.children[0] });
+  assert.equal(folder.open, true, 'a click inside the panel closed it');
+  folder.onclick({ target: outer });
+  assert.equal(folder.open, false, 'the band beside the title takes the click and does nothing');
+  closeFolders();
+});
+
+test('a closing folder is removed when a newer folder cancels one of its tracks', async () => {
+  const { doc, animations } = fakeDom();
+  register('./js-root-hooks.mjs', import.meta.url);
+  Object.assign(globalThis, {
+    window: globalThis,
+    document: doc,
+    addEventListener() {},
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    getComputedStyle: () => ({ opacity: '1', transform: 'none' }),
+    requestAnimationFrame: () => 0,
+    cancelAnimationFrame() {},
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+  });
+  const { initUI, openFolderDesktop } = await import('../js/ui.js');
+  initUI({ items: [], S: {}, BEL: new Map(), bupd() {}, breg() {}, bunreg() {} });
+  openFolderDesktop({ id: 'f', children: [] }, undefined);
+  const folder = doc.body.children.find(c => c.tag === 'dialog');
+  const opened = animations.length;
+  folder.close();
+  await new Promise(r => setTimeout(r, 0));
+  const closing = animations.slice(opened);
+  assert.ok(closing.length > 1);
+  closing[0].reject(new DOMException('cancelled', 'AbortError'));
+  for (const a of closing.slice(1)) a.resolve();
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(folder.isConnected, false, 'an invisible folder is left over the dashboard');
+});
+
 /* The zoom moves the box that holds the title and the panel. The panel can be
    wider or narrower than that box. The tile button fills its grid cell, so the
    panel lands on the folder glass inside it. */
@@ -367,6 +491,8 @@ test('a desktop folder zooms its panel exactly onto the folder glass', async () 
       addEventListener() {},
       matchMedia: () => ({ matches: false, addEventListener() {} }),
       getComputedStyle: () => ({ opacity: '1', transform: 'none' }),
+      requestAnimationFrame: () => 0,
+      cancelAnimationFrame() {},
       ResizeObserver: class {
         observe() {}
         disconnect() {}
@@ -379,9 +505,9 @@ test('a desktop folder zooms its panel exactly onto the folder glass', async () 
     tile.appendChild(doc.createElement('div')).className = 'dyn-folder-box';
     doc.body.appendChild(tile);
     openFolderDesktop({ id: 'f', children: [] }, tile);
-    const zoom = animations.find(a => a.el.className === 'folder-outer');
+    const zoom = animations.find(a => a.el.className === 'folder-outer' && a.keyframes[0].transform);
     assert.ok(zoom, 'the folder did not zoom');
-    const [x, y, s] = zoom.keyframes.transform[0].match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/g).map(Number);
+    const [x, y, s] = zoom.keyframes[0].transform.match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/g).map(Number);
     const outer = { left: 420, top: 200 };
     const left = outer.left + x + (panelRect.left - outer.left) * s;
     const top = outer.top + y + (panelRect.top - outer.top) * s;
@@ -420,10 +546,10 @@ test('a phone folder has its own status-bar strip, so the status bar keeps its t
 /* Safari draws no backdrop blur below opacity 1. A backdrop-filter on the
    dialog hides its status-bar strip from iOS. */
 test('a phone folder fades its dim and blur on a layer under the dialog, never the overlay opacity', () => {
-  assert.match(motion, /const faded = phone \? parts : \[ov\];/);
+  assert.match(motion, /const faded = parts;/);
   assert.match(overlay, /shrink = folderMotion\(ov, \[titleEl, box\], tile, box, true\);/);
-  assert.match(motion, /\.\.\.faded\.map\(node => \(\{\s*el: node,\s*prop: \/\*\* @type \{const\} \*\/ \('opacity'\)/);
-  assert.match(motion, /from: now\[faded\.length \+ i\]/);
+  assert.match(motion, /\.\.\.faded\.map\(fade\)/);
+  assert.match(motion, /from: now\[i\]/);
   assert.match(
     css,
     /body\.is-mob \.folder-overlay-mobile \{ background:none !important; backdrop-filter:none !important \}/,

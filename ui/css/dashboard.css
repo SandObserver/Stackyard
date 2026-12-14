@@ -656,6 +656,7 @@
     .glass-canvas, .glass-folder-canvas {
       position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none;
     }
+    .glass-folder-canvas { position:absolute; z-index:-1; border-radius:inherit }
     html:is(.wall-in, .wall-swap) .glass-canvas { animation:wall-in .4s ease-out }
     .di {
       display:flex;
@@ -1026,7 +1027,7 @@
     .folder-overlay-mobile:not([open]) { display:block }
     :is(.folder-overlay, .folder-overlay-mobile):not([open]),
     :is(.folder-overlay, .folder-overlay-mobile):not([open]) * { pointer-events:none !important }
-    :is(.folder-overlay, .folder-overlay-mobile):not([open]) {
+    :is(.folder-overlay, .folder-overlay-mobile):not([open], [data-closing]) {
       background:none !important; backdrop-filter:none !important;
     }
     /* ui/js/glass-backdrop.js and ui/js/label-contrast.js read these. Keep the names. */
@@ -1087,6 +1088,7 @@
       background:var(--folder-scrim);
     }
     .folder-outer {
+      will-change:transform;
       display:flex; flex-direction:column; align-items:center;
       gap:var(--sp-16); width:min-content; max-width:calc(100vw - 32px);
       margin-block:auto;
