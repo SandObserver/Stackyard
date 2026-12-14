@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Clicking beside a desktop folder's title closes the folder.
 
+- Pressing a desktop folder tile no longer shows a second outline around it in
+  Safari.
+
 ## [1.27.0] - 2026-12-12
 
 ### Added
