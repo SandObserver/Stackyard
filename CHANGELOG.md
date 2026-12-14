@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Desktop folders open and close smoothly in Chrome, without a trailing grey
+  panel.
+
+- The desktop folder no longer jumps by a pixel when it finishes opening.
+
+- Safari no longer shows a smudge around a folder tile as the folder opens.
+
+- The desktop folder's background blur grows and fades with the folder instead
+  of popping.
+
+- Clicking beside a desktop folder's title closes the folder.
+
 ## [1.27.0] - 2026-12-12
 
 ### Added
