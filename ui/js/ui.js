@@ -38,7 +38,7 @@ import {
   WIDEST_PHONE,
 } from '/js/mobile-metrics.js?v=ae661544';
 import { animate, easing, glide, isScripted, requestFrame, stopGlide } from '/js/frame-motion.js?v=0f77b7c2';
-import { openFolderGlass } from '/js/dashboard-glass.js?v=9579f113';
+import { openFolderGlass } from '/js/dashboard-glass.js?v=942edbc1';
 import {
   dotStep,
   fingerSpeed,
@@ -394,14 +394,44 @@ export function swipePager(target, strip, o) {
   return feed;
 }
 
-/** @typedef {{ el: HTMLElement, prop: 'opacity'|'transform', from: number[], to: number[],
-      duration: number, delay: number, easing: string }} FolderTrack */
+/** @typedef {{ el: HTMLElement, prop: 'opacity'|'transform'|'scrim', from: number[], to: number[],
+      duration: number, delay: number, easing: string,
+      css?: (v: number[]) => Record<string, string>, now?: () => number[] }} FolderTrack */
 
 /** Opacity as [value], a transform as [x, y, scale]. @param {string} prop @param {number[]} v */
 const folderCss = (prop, v) => (prop === 'opacity' ? String(v[0]) : `translate(${v[0]}px, ${v[1]}px) scale(${v[2]})`);
 
+/** @param {FolderTrack} tr @param {number[]} v @returns {Record<string, string>} */
+const folderStyle = (tr, v) => tr.css?.(v) ?? { [tr.prop]: folderCss(tr.prop, v) };
+
+/** @param {FolderTrack} tr @param {number[]|null} v null clears it */
+function setFolderStyle(tr, v) {
+  const style = folderStyle(tr, v ?? tr.to);
+  for (const key of Object.keys(style)) Reflect.set(tr.el.style, key, v ? style[key] : '');
+}
+
+/** The desktop scrim, its blur and dim from none at [0] to the overlay's own at [1].
+    @param {HTMLElement} ov @returns {Pick<FolderTrack, 'css'|'now'>} */
+function scrimOf(ov) {
+  const cs = getComputedStyle(ov);
+  const blur = Number.parseFloat(/blur\(([\d.]+)px\)/.exec(cs.backdropFilter ?? '')?.[1] ?? '0');
+  const dim = Number.parseFloat(/brightness\(([\d.]+)\)/.exec(cs.backdropFilter ?? '')?.[1] ?? '1');
+  const [r = 0, g = 0, b = 0, a = 1] = ((cs.backgroundColor ?? '').match(/[\d.]+/g) ?? []).map(Number);
+  return {
+    css: ([k]) => ({
+      backdropFilter: `blur(${blur * k}px) brightness(${1 + (dim - 1) * k})`,
+      backgroundColor: `rgba(${r}, ${g}, ${b}, ${a * k})`,
+    }),
+    now: () => {
+      const m = (getComputedStyle(ov).backgroundColor ?? '').match(/[\d.]+/g)?.map(Number) ?? [];
+      return [a ? (m[3] ?? 1) / a : 1];
+    },
+  };
+}
+
 /** Where a track's element is now. @param {FolderTrack} tr */
 function folderNow(tr) {
+  if (tr.now) return tr.now();
   const cs = getComputedStyle(tr.el);
   if (tr.prop === 'opacity') return [Number(cs.opacity)];
   const m = cs.transform === 'none' ? new DOMMatrixReadOnly() : new DOMMatrixReadOnly(cs.transform);
@@ -446,13 +476,15 @@ function holdScrim(ov) {
 /** @param {FolderTrack[]} tracks @param {boolean} hold keep the end state
     @param {() => void} [done] @param {HTMLElement} [scrim] the phone overlay: its
     scrim and the tracks start together, after the first frame
+    @param {boolean} [composited] run on the compositor even while the glass is scripted,
+    from the first frame on screen
     @returns {() => void} stops them */
-function playFolder(tracks, hold, done, scrim) {
-  if (!scrim) return runFolder(tracks, hold, done);
+function playFolder(tracks, hold, done, scrim, composited = false) {
+  if (!scrim) return runFolder(tracks, hold, done, undefined, composited);
   const held = holdScrim(scrim);
-  for (const tr of tracks) tr.el.style.setProperty(tr.prop, folderCss(tr.prop, tr.from));
+  for (const tr of tracks) setFolderStyle(tr, tr.from);
   let stop = afterPaint(() => {
-    if (!isScripted()) for (const tr of tracks) tr.el.style.removeProperty(tr.prop);
+    if (!isScripted()) for (const tr of tracks) setFolderStyle(tr, null);
     stop = runFolder(tracks, hold, done, held);
   });
   return () => {
@@ -462,21 +494,35 @@ function playFolder(tracks, hold, done, scrim) {
 }
 
 /** @param {FolderTrack[]} tracks @param {boolean} hold @param {() => void} [done]
-    @param {Scrim} [scrim] @returns {() => void} */
-function runFolder(tracks, hold, done, scrim) {
-  if (!isScripted()) {
+    @param {Scrim} [scrim] @param {boolean} [composited] @returns {() => void} */
+function runFolder(tracks, hold, done, scrim, composited = false) {
+  if (composited || !isScripted()) {
     const runs = tracks.map(tr =>
-      tr.el.animate(
-        { [tr.prop]: [folderCss(tr.prop, tr.from), folderCss(tr.prop, tr.to)] },
-        { duration: tr.duration, delay: tr.delay, easing: tr.easing, fill: hold ? 'both' : 'backwards' },
-      ),
+      tr.el.animate([folderStyle(tr, tr.from), folderStyle(tr, tr.to)], {
+        duration: tr.duration,
+        delay: tr.delay,
+        easing: tr.easing,
+        fill: hold ? 'both' : 'backwards',
+      }),
     );
+    let wait = () => {};
+    if (composited) {
+      for (const a of runs) a.pause();
+      wait = afterPaint(() => {
+        for (const a of runs) a.play();
+      });
+    }
     scrim?.play();
-    Promise.all(runs.map(a => a.finished)).then(
-      () => done?.(),
-      () => {},
-    );
-    return () => runs.forEach(a => a.cancel());
+    let stopped = false;
+    /* A folder opened during this close cancels the shared glass canvas's track. Finish anyway. */
+    Promise.allSettled(runs.map(a => a.finished)).then(() => {
+      if (!stopped) done?.();
+    });
+    return () => {
+      stopped = true;
+      wait();
+      for (const a of runs) a.cancel();
+    };
   }
   const eases = tracks.map(tr => easing(tr.easing));
   const total = Math.max(...tracks.map(tr => tr.delay + tr.duration));
@@ -485,12 +531,9 @@ function runFolder(tracks, hold, done, scrim) {
     tracks.forEach((tr, i) => {
       const local = tr.duration ? Math.min(1, Math.max(0, (ms - tr.delay) / tr.duration)) : 1;
       const k = eases[i](local);
-      tr.el.style.setProperty(
-        tr.prop,
-        folderCss(
-          tr.prop,
-          tr.from.map((a, j) => a + (tr.to[j] - a) * k),
-        ),
+      setFolderStyle(
+        tr,
+        tr.from.map((a, j) => a + (tr.to[j] - a) * k),
       );
     });
   apply(0);
@@ -502,7 +545,7 @@ function runFolder(tracks, hold, done, scrim) {
       apply(p * total);
     },
     () => {
-      if (!hold) for (const tr of tracks) tr.el.style.removeProperty(tr.prop);
+      if (!hold) for (const tr of tracks) setFolderStyle(tr, null);
       done?.();
     },
   );
@@ -532,6 +575,10 @@ function folderMotion(ov, parts, tile, panel, phone = false) {
   /** The phone title fades in place. @param {HTMLElement} p */
   const inPlace = p => phone && p !== panel;
   const shut = parts.map(p => (inPlace(p) ? [0, 0, 1] : intoTile(p)));
+  const glass = phone ? null : openFolderGlass(ov, panel, panel.getBoundingClientRect());
+  const grows = shut.some(s => s[2] < 0.999);
+  /* Keep. The reused canvas otherwise stays at the last close's opacity 0. */
+  for (const a of glass?.getAnimations() ?? []) a.cancel();
   /** @param {string} prop @param {boolean} open @param {HTMLElement} node */
   const timing = (prop, open, node) =>
     still
@@ -547,18 +594,15 @@ function folderMotion(ov, parts, tile, panel, phone = false) {
           : phone
             ? { duration: open ? 400 : 345, delay: open ? 20 : 0, easing: EASE_SPRING }
             : { duration: open ? 300 : 250, delay: 0, easing: EASE_IOS };
-  /* Keep the phone overlay at opacity 1. Safari draws no backdrop blur below
-     opacity 1. */
-  const faded = phone ? parts : [ov];
+  /* Never fade an overlay. Safari draws no backdrop blur below opacity 1. */
+  const faded = parts;
+  const release = phone ? () => {} : holdTile(tile);
+  const scrim = phone ? null : scrimOf(ov);
+  /** @param {HTMLElement} node @returns {FolderTrack} */
+  const fade = node => ({ el: node, prop: 'opacity', from: [0], to: [1], ...timing('opacity', true, node) });
   /** @type {FolderTrack[]} */
   const opening = [
-    ...faded.map(node => ({
-      el: node,
-      prop: /** @type {const} */ ('opacity'),
-      from: [0],
-      to: [1],
-      ...timing('opacity', true, node),
-    })),
+    ...faded.map(fade),
     ...parts.map((part, i) => ({
       el: part,
       prop: /** @type {const} */ ('transform'),
@@ -566,41 +610,79 @@ function folderMotion(ov, parts, tile, panel, phone = false) {
       to: [0, 0, 1],
       ...timing('transform', true, part),
     })),
+    ...(glass && grows ? [{ ...fade(glass), ...timing('transform', true, glass) }] : []),
+    ...(scrim
+      ? [
+          {
+            el: ov,
+            prop: /** @type {const} */ ('scrim'),
+            from: [0],
+            to: [1],
+            ...timing('transform', true, ov),
+            ...scrim,
+          },
+        ]
+      : []),
   ];
-  const scrim = phone && !still ? ov : undefined;
-  let stop = playFolder(opening, false, undefined, scrim);
-  openFolderGlass(ov, panel);
+  /** @param {FolderTrack} tr */
+  const glides = tr => tr.prop !== 'opacity' || tr.el === glass;
+  const phoneScrim = phone && !still ? ov : undefined;
+  let stop = playFolder(opening, false, undefined, phoneScrim, !phone);
   return () => {
-    if (!ov.isConnected) return;
+    if (!ov.isConnected) {
+      release();
+      return;
+    }
     if (ov.contains(document.activeElement)) /** @type {HTMLElement} */ (document.activeElement).blur();
+    /* Set before reading the scrim. close() has dropped [open], so the scrim reads as none. */
+    if (!phone) ov.dataset.closing = '';
     const now = opening.map(folderNow);
     stop();
-    if (scrim && now[parts.indexOf(panel)][0] === 0) {
+    if (phoneScrim && now[parts.indexOf(panel)][0] === 0) {
       ov.remove();
       return;
     }
-    ov.style.opacity = '1';
+    if (phone) ov.style.opacity = '1';
     stop = playFolder(
-      parts.flatMap((part, i) => [
-        {
-          el: part,
-          prop: /** @type {const} */ ('transform'),
-          from: now[faded.length + i],
-          to: shut[i],
-          ...timing('transform', false, part),
-        },
-        {
-          el: part,
-          prop: /** @type {const} */ ('opacity'),
-          from: now[phone ? i : 0],
-          to: [0],
-          ...timing('opacity', false, part),
-        },
-      ]),
+      opening.map((tr, i) => ({
+        ...tr,
+        from: now[i],
+        to: tr.prop === 'transform' ? shut[parts.indexOf(tr.el)] : [0],
+        ...timing(glides(tr) ? 'transform' : 'opacity', false, tr.el),
+      })),
       true,
-      () => ov.remove(),
-      scrim,
+      () => {
+        ov.remove();
+        release();
+      },
+      phoneScrim,
+      !phone,
     );
+  };
+}
+
+/** @type {WeakMap<HTMLElement, number>} */
+const tileHolds = new WeakMap();
+
+/** @param {Element|undefined} tile @returns {() => void} */
+function holdTile(tile) {
+  if (!tile || !('style' in tile)) return () => {};
+  const node = /** @type {HTMLElement} */ (tile);
+  const holds = tileHolds.get(node) ?? 0;
+  if (!holds) {
+    const { transform, filter } = getComputedStyle(node);
+    node.style.transition = 'none';
+    node.style.transform = transform;
+    node.style.filter = filter;
+  }
+  tileHolds.set(node, holds + 1);
+  let held = true;
+  return () => {
+    if (!held) return;
+    held = false;
+    const left = (tileHolds.get(node) ?? 1) - 1;
+    tileHolds.set(node, left);
+    if (!left) for (const p of ['transition', 'transform', 'filter']) node.style.removeProperty(p);
   };
 }
 
@@ -676,10 +758,8 @@ export function openFolderDesktop(folder, tile) {
     shrink();
     if (folderOverlay === ov) folderOverlay = null;
   });
-  /* The overlay is the scrim, so a click reported against it is a click
-     outside the folder. */
   ov.onclick = e => {
-    if (e.target === ov) closeDesk();
+    if (!box.contains(/** @type {Node} */ (e.target))) closeDesk();
   };
   outer.append(title, box);
   ov.appendChild(outer);

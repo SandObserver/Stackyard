@@ -507,7 +507,15 @@ export class FakeElement extends FakeEventTarget {
     this.dispatchEvent({ type: 'click', bubbles: true, detail: 1 });
   }
   animate() {
-    return { cancel() {}, finish() {}, onfinish: null, oncancel: null, finished: Promise.resolve() };
+    return {
+      cancel() {},
+      finish() {},
+      pause() {},
+      play() {},
+      onfinish: null,
+      oncancel: null,
+      finished: Promise.resolve(),
+    };
   }
   get content() {
     return this.tagName === 'TEMPLATE' ? this : undefined;
