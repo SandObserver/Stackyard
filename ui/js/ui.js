@@ -37,7 +37,15 @@ import {
   dockFit,
   WIDEST_PHONE,
 } from '/js/mobile-metrics.js?v=ae661544';
-import { animate, easing, glide, isScripted, requestFrame, stopGlide } from '/js/frame-motion.js?v=0f77b7c2';
+import {
+  animate,
+  easing,
+  everyFrame,
+  glide,
+  isScripted,
+  requestFrame,
+  stopGlide,
+} from '/js/frame-motion.js?v=0f77b7c2';
 import { openFolderGlass } from '/js/dashboard-glass.js?v=942edbc1';
 import {
   dotStep,
@@ -163,6 +171,85 @@ export function mkFolderGlyph(folder, size) {
   return wrap;
 }
 
+const PRESS_EASE = easing('ease-out');
+const RELEASE_EASE = easing('cubic-bezier(.23,1,.32,1)');
+
+/** Steps a GPU-glass tile's hover and press in the glass frame.
+    @param {HTMLElement} trigger @param {HTMLElement} target */
+export function glassPress(trigger, target) {
+  let scale = 1;
+  let dim = 1;
+  let hover = false;
+  let down = false;
+  /** @type {AbortController|null} */
+  let held = null;
+  const write = () => {
+    const st = target.style;
+    if (scale === 1) st.removeProperty('--press-transform');
+    else st.setProperty('--press-transform', `scale(${scale})`);
+    if (dim === 1) st.removeProperty('--press-filter');
+    else st.setProperty('--press-filter', `brightness(${dim})`);
+  };
+  let stop = () => {};
+  const go = () => {
+    stop();
+    if (!isScripted()) {
+      scale = 1;
+      dim = 1;
+      write();
+      return;
+    }
+    const [s0, d0] = [scale, dim];
+    const s1 = down ? 0.92 : hover ? 1.03 : 1;
+    const d1 = down ? 0.88 : 1;
+    if (s0 === s1 && d0 === d1) return;
+    const scaleEase = down ? PRESS_EASE : RELEASE_EASE;
+    const ms = down ? 100 : 200;
+    let elapsed = 0;
+    stop = everyFrame(dt => {
+      elapsed += dt * 1000;
+      const p = Math.min(1, elapsed / ms);
+      scale = p === 1 ? s1 : s0 + (s1 - s0) * scaleEase(p);
+      dim = p === 1 ? d1 : d0 + (d1 - d0) * PRESS_EASE(p);
+      write();
+      return p < 1;
+    });
+  };
+  const release = () => {
+    held?.abort();
+    held = null;
+    if (!down) return;
+    down = false;
+    go();
+  };
+  const press = () => {
+    if (down) return;
+    down = true;
+    held = new AbortController();
+    for (const type of ['pointerup', 'pointercancel', 'blur'])
+      window.addEventListener(type, release, { signal: held.signal });
+    go();
+  };
+  trigger.addEventListener('pointerenter', e => {
+    hover = e.pointerType === 'mouse';
+    go();
+  });
+  trigger.addEventListener('pointerleave', () => {
+    hover = false;
+    go();
+  });
+  trigger.addEventListener('pointerdown', e => {
+    if (e.button === 0) press();
+  });
+  trigger.addEventListener('keydown', e => {
+    if (e.key === ' ' && !e.repeat) press();
+  });
+  trigger.addEventListener('keyup', e => {
+    if (e.key === ' ') release();
+  });
+  trigger.addEventListener('blur', release);
+}
+
 export function mkFolder(item) {
   const showLabel = S().showLabels?.desktop !== false;
   const iw = showLabel ? 72 : 78;
@@ -192,6 +279,7 @@ export function mkFolder(item) {
       wrap.appendChild(cell);
     });
   box.appendChild(wrap);
+  glassPress(a, box);
   const fb_ = mk('div');
   fb_.className = 'badge';
   box.appendChild(fb_);
