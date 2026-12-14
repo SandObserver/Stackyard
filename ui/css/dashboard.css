@@ -328,6 +328,8 @@
     .di.settled .dwrap,
     .dyn-mob-icon.settled > .plate, .dyn-dock-icon.settled > .plate, .dyn-fold-anchor.settled > .plate { transform:none; filter:none; transition:none }
     :is(#pages, .dyn-strip).dragging :is(.plate, .dyn-box, .dyn-folder-box) { transform:none; filter:none }
+    /* Keep transition:none. glassPress in ui/js/ui.js steps the press; a CSS transition leaves the GPU glass behind the tile. */
+    html[data-glass-live] .icon .dyn-folder-box { transform:var(--press-transform, none); filter:var(--press-filter, none); transition:none }
 
     /* ── Icon label ── */
     .ilabel {
@@ -1566,3 +1568,5 @@ html[data-transparency="reduce"] body.is-mob .folder-overlay-mobile[open]::befor
 
 /* Registered, so a transition can animate it. */
 @property --pill-inset { syntax:'<length>'; inherits:true; initial-value:0px }
+@property --press-transform { syntax:'*'; inherits:false }
+@property --press-filter { syntax:'*'; inherits:false }
