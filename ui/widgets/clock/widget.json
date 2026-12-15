@@ -21,7 +21,8 @@
     },
     "captain": {
       "label": "view.captain.label",
-      "src": "captain.html"
+      "src": "captain.html",
+      "edge": false
     }
   },
   "fields": [

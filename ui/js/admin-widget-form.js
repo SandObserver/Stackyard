@@ -7,7 +7,7 @@ import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=ec76ba0c';
 import { createListbox } from '/js/listbox.js?v=0088d250';
 import { focusFirst, q, qa, qi } from '/js/utils.js?v=d577b1b9';
-import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=ab77c69e';
+import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=0ccb66a8';
 
 const SIZES_WITH_ICONS = new Set(['small', 'medium', 'large', 'xlarge']);
 

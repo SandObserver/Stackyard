@@ -276,6 +276,7 @@ function validateManifest(name, m) {
   if (m.card !== undefined && !VALID_CARDS.has(m.card)) errs.push(`unknown card "${m.card}"`);
   if (m.appearance !== undefined && m.appearance !== 'dark') errs.push(`unknown appearance "${m.appearance}"`);
   if (m.clear !== undefined && typeof m.clear !== 'boolean') errs.push('"clear" must be true or false');
+  if (m.edge !== undefined && typeof m.edge !== 'boolean') errs.push('"edge" must be true or false');
   /* Optional. A widget that declares none keeps the size icon. */
   if (m.glyph !== undefined && !VALID_GLYPHS.has(m.glyph)) errs.push(`unknown glyph "${m.glyph}"`);
 
@@ -314,6 +315,7 @@ function validateManifest(name, m) {
         if (v.card !== undefined && !VALID_CARDS.has(v.card)) errs.push(`view "${vk}" has unknown card "${v.card}"`);
         if (v.clear !== undefined && typeof v.clear !== 'boolean')
           errs.push(`view "${vk}" "clear" must be true or false`);
+        if (v.edge !== undefined && typeof v.edge !== 'boolean') errs.push(`view "${vk}" "edge" must be true or false`);
         if (v.sizes !== undefined) {
           if (!Array.isArray(v.sizes) || !v.sizes.length) errs.push(`view "${vk}" "sizes" must be a non-empty array`);
           else if (Array.isArray(m.sizes)) {

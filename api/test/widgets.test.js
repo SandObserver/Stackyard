@@ -340,6 +340,14 @@ test('a manifest may turn its card to glass in Clear mode, at either level', () 
   assert.match(widgets.validateManifest('w', withView(1)).errors.join(), /"clear" must be true or false/);
 });
 
+test('a manifest may drop its card edge, at either level', () => {
+  assert.deepEqual(widgets.validateManifest('w', { ...base, edge: false }).errors, []);
+  assert.match(widgets.validateManifest('w', { ...base, edge: 'no' }).errors.join(), /"edge" must be true or false/);
+  const withView = e => ({ ...base, views: { a: { src: 'a.html', edge: e } } });
+  assert.deepEqual(widgets.validateManifest('w', withView(false)).errors, []);
+  assert.match(widgets.validateManifest('w', withView(0)).errors.join(), /"edge" must be true or false/);
+});
+
 test('a manifest may pin a dark appearance and nothing else', () => {
   assert.deepEqual(widgets.validateManifest('w', { ...base, appearance: 'dark', card: 'graphite' }).errors, []);
   assert.match(widgets.validateManifest('w', { ...base, appearance: 'light' }).errors.join(), /unknown appearance/);

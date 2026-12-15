@@ -259,6 +259,10 @@
       backdrop-filter: var(--glass-blur);
     }
     @media not (prefers-contrast: more) {
+      :is(.widget, .mob-widget-card)[data-edgeless] { border-color:transparent; background-clip:padding-box; }
+      :is(.widget, .mob-widget-card)[data-edgeless]::after { box-shadow:none; }
+    }
+    @media not (prefers-contrast: more) {
       html[data-clear]:not([data-transparency="reduce"]) :is(.widget, .mob-widget-card)[data-clears] {
         background: var(--clear-veil, transparent); border-color: transparent;
         backdrop-filter: var(--clear-glass-blur);

@@ -7,7 +7,7 @@ const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
 const BX = 22, BY = 22, BW = 262, BR = 18;
 const LEAD_H = 40, TIME_SIZE = 90, DATE_SIZE = 25, LEAD_SIZE = 24, LEAD_MIN = 22;
-const CX = (BX + 18 + 306 - BX) / 2;
+const MW = BW - 18, MX = (306 - MW) / 2, CX = 153;
 
 let _timezone = '', _showDate = true, _tickId = null;
 let _lib = null, _dateYear = null, _dateParts = null, _wt = null, _zoneTime = null, _two = null, _nextMinute = null;
@@ -40,7 +40,7 @@ function measureSlots(sample) {
     colon: textWidth('time', size, ':') * 1.05,
   });
   let m = at(TIME_SIZE);
-  const max = BW - 18 - 36, total = m.adv * 4 + m.colon;
+  const max = MW - 36, total = m.adv * 4 + m.colon;
   if (total > max) m = at(_lib.fitSize(total, TIME_SIZE, max));
   return m;
 }
@@ -56,7 +56,7 @@ function balloons(ink, leadW, bottom) {
   const shapes = [
     ['polygon', { points: `${BX + 14},${ty - 8} ${BX + 18},${ty + 8} -8,${ty + 30}` }],
     ['rect', { x: BX, y: BY, width: leadW, height: _leadH, rx: BR }],
-    ['rect', { x: BX + 18, y: BY + _leadH - 8, width: BW - 18, height: bottom - (BY + _leadH - 8), rx: BR }],
+    ['rect', { x: MX, y: BY + _leadH - 8, width: MW, height: bottom - (BY + _leadH - 8), rx: BR }],
   ];
   for (const [tag, a] of shapes) el(tag, { ...a, class: 'outline' }, g);
   for (const [tag, a] of shapes) el(tag, { ...a, class: 'bubble' }, g);
