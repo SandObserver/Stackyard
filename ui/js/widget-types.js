@@ -45,6 +45,13 @@ export function cardClears(item, reg) {
   return (found.view?.clear ?? found.entry.clear) === true;
 }
 
+/** False when the item's view paints to the card's edge and the card draws no edge of its own. */
+export function cardEdge(item, reg) {
+  const found = entryAndView(item, reg);
+  if (!found) return true;
+  return (found.view?.edge ?? found.entry.edge) !== false;
+}
+
 export function showIfMatches(cond, current) {
   if (Array.isArray(cond.in)) return cond.in.map(String).includes(String(current));
   if (typeof current === 'boolean') return current === !!cond.equals;

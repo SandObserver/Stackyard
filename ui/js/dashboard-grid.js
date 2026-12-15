@@ -3,7 +3,7 @@ import { desktopCols, desktopPages } from '/js/dashboard-logic.js?v=1098482c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { currentLang, t } from '/js/i18n.js?v=82ba9da2';
 import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=ec76ba0c';
-import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=43ce6207';
+import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=3ee40586';
 import {
   mkWrap as _mkWrap,
   el,
@@ -16,6 +16,7 @@ import {
 import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=9e6cf3cb';
 import {
   cardClears,
+  cardEdge,
   cardPreset,
   fixedAppearance,
   uniqueTitle,
@@ -24,7 +25,7 @@ import {
   WIDGET_HEIGHTS,
   WIDGET_ROWS,
   widgetSrc,
-} from '/js/widget-types.js?v=6bbfef06';
+} from '/js/widget-types.js?v=cc8184ea';
 
 /* A widget tile's corner, at design size. WIDGET_DESIGN's small is 170 square
    against the reference's 165, so this is its 28 unchanged. */
@@ -149,6 +150,7 @@ export function createDesktopGrid({ dash, badges, goTo }) {
     const preset = cardPreset(item, widgetReg);
     if (preset) card.dataset.card = preset;
     if (cardClears(item, widgetReg)) card.dataset.clears = '';
+    if (!cardEdge(item, widgetReg)) card.dataset.edgeless = '';
     if (fixedAppearance(item, widgetReg)) card.dataset.appearance = 'dark';
     const design = WIDGET_DESIGN[sz] || WIDGET_DESIGN.medium;
     if (rows >= 2) {

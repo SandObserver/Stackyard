@@ -2,12 +2,13 @@ import { iconChain } from '/js/icons.js?v=76c29d43';
 import {
   widgetSrc,
   cardClears,
+  cardEdge,
   cardPreset,
   fixedAppearance,
   overlayHref,
   uniqueTitle,
   WIDGET_DESIGN,
-} from '/js/widget-types.js?v=6bbfef06';
+} from '/js/widget-types.js?v=cc8184ea';
 import {
   mk,
   inertAllBut,
@@ -1299,6 +1300,7 @@ export function buildMobile() {
     const preset = cardPreset(item, _state.widgetReg);
     if (preset) card.dataset.card = preset;
     if (cardClears(item, _state.widgetReg)) card.dataset.clears = '';
+    if (!cardEdge(item, _state.widgetReg)) card.dataset.edgeless = '';
     if (fixedAppearance(item, _state.widgetReg)) card.dataset.appearance = 'dark';
     /* Same aspect as desktop, so the widget renders identically. */
     card.style.cssText =

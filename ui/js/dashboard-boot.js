@@ -1,9 +1,9 @@
 import { firstViewWait } from '/js/background.js?v=13f6cd81';
 import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=9b0fd0c7';
 import { createBadges } from '/js/dashboard-badges.js?v=9095e7cc';
-import { createDesktopGrid } from '/js/dashboard-grid.js?v=fbfff52e';
-import { wirePageInput, wireTileSettle } from '/js/dashboard-input.js?v=d7784159';
-import { createLayout } from '/js/dashboard-layout.js?v=33c16a82';
+import { createDesktopGrid } from '/js/dashboard-grid.js?v=048dadc8';
+import { wirePageInput, wireTileSettle } from '/js/dashboard-input.js?v=15f7e125';
+import { createLayout } from '/js/dashboard-layout.js?v=5e6230b9';
 import { configChanged, withKnownSizes } from '/js/dashboard-logic.js?v=1098482c';
 import { createPager } from '/js/dashboard-pager.js?v=f62ba678';
 import { createPolling } from '/js/dashboard-polling.js?v=674a27df';
@@ -16,11 +16,11 @@ import { currentLang, initI18n, isSupported } from '/js/i18n.js?v=82ba9da2';
 import { iconChain, loadLocalIcons } from '/js/icons.js?v=76c29d43';
 import { sanitizeItemLinks } from '/js/link-url.js?v=0bffa1dd';
 import { initSpotlight } from '/js/spotlight.js?v=1b7c5ee0';
-import { initUI, mkFolderGlyph, openFolderDesktop, openFolderMobile } from '/js/ui.js?v=43ce6207';
+import { initUI, mkFolderGlyph, openFolderDesktop, openFolderMobile } from '/js/ui.js?v=3ee40586';
 import { storeGet, storeSet, within } from '/js/utils.js?v=d577b1b9';
 import { startWakeLock } from '/js/wake-lock.js?v=6b9591cf';
 import { saveBootHint } from '/js/wallpaper-cache.js?v=a5e4abc0';
-import { WIDGET_COLS } from '/js/widget-types.js?v=6bbfef06';
+import { WIDGET_COLS } from '/js/widget-types.js?v=cc8184ea';
 
 export const LANG_STORE = 'dash_lang';
 
