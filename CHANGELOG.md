@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pressing a desktop folder tile no longer shows a second outline around it in
   Safari.
 
+- Captain clock no longer shows a light border around its picture.
+
+- Captain clock centres its time and date on the widget.
+
 ## [1.27.0] - 2026-12-12
 
 ### Added
