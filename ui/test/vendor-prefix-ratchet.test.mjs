@@ -24,7 +24,7 @@ const ALLOWED = new Set([
   '-webkit-appearance' /* required inside ::-webkit-slider-thumb */,
   '-webkit-slider-thumb' /* pseudo-element, no standard equivalent */,
   '-moz-range-thumb' /* the Firefox counterpart */,
-  '-webkit-user-select' /* WebKit only dropped the prefix at 17 */,
+  '-webkit-user-select' /* Safari before 27.3 and iOS Safari ignore the unprefixed form */,
 ]);
 
 /* Named so a reintroduction is reported as a regression rather than only as an
@@ -104,6 +104,22 @@ test('-webkit-box appears only alongside line clamping', () => {
         /-webkit-line-clamp/,
         `display:-webkit-box without -webkit-line-clamp in ${path.relative(uiDir, f)}: that is the old flexbox spec, not the clamp idiom`,
       );
+    }
+  }
+});
+
+test('every user-select has its -webkit- form in the same rule', () => {
+  for (const f of styleFiles(uiDir)) {
+    if (!/\.(css|html)$/.test(f)) continue;
+    const src = fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const block of src.split(/[{}]/)) {
+      for (const m of block.matchAll(/(?<!-webkit-)user-select\s*:\s*([a-z]+)/g)) {
+        assert.match(
+          block,
+          new RegExp(`-webkit-user-select\\s*:\\s*${m[1]}\\b`),
+          `user-select:${m[1]} without -webkit-user-select:${m[1]} in ${path.relative(uiDir, f)}`,
+        );
+      }
     }
   }
 });
