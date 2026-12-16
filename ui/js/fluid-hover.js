@@ -7,9 +7,6 @@ const FINE = '(hover: hover) and (pointer: fine)';
 
 /* Container element → { hover, kb, bound }. */
 const states = new WeakMap();
-/* Containers holding a live pill, so a resize can reposition them. Weakly
-   held: the admin rebuilds these lists on every render, and a strong set kept
-   every detached one alive until the window happened to be resized. */
 const live = new Set();
 
 function dropDetached() {
@@ -43,9 +40,6 @@ function stateFor(container) {
 
 function refresh(container, snap = false) {
   const s = stateFor(container);
-  /* Whichever moved last. The pointer holding it meant a keyboard cursor in a
-     hovered list had no highlight at all, because the row's own background is
-     suppressed while the pill is on, and Enter then acted on an invisible row. */
   const target = s.hover || s.kb;
   if (target && target.isConnected && selectable(target)) {
     const pill = ensurePill(container, 'fh-hl');

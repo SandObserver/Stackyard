@@ -8,7 +8,7 @@ import { errorState as _errorState, errorCopyFor, errorGlyphFor } from '/js/widg
 import { formatNumber, numberSymbols, setNumberLanguage } from '/js/format-number.js?v=263fa390';
 
 export { esc, html, parseMarkup, raw, setHtml };
-export { toneForColor } from '/js/label-contrast.js?v=4c71668c';
+export { toneForColor } from '/js/label-contrast.js?v=c9de6ce5';
 
 /* Escaping cannot make a CSS value safe. `red; background-image: url(...)`
    survives esc() and still parses as a second declaration. Assign the result
@@ -625,7 +625,6 @@ export function columns(opts = {}) {
   const radius = opts.radius != null ? opts.radius : 3;
   const color = colorOrFallback(opts.color, '#0a84ff');
   const el = document.createElement('div');
-  el.className = 'tb-cols';
   const half = (opts.gap != null ? opts.gap : 3) / 2;
   el.style.cssText = `display:flex;align-items:stretch;height:100%;margin:0 -${half}px`;
   /** @type {HTMLElement[]} */
@@ -796,10 +795,6 @@ export function readerHourCycle(locale) {
   }
 }
 
-/** @param {number} ts @returns {string} */
-/* Digit shape follows the interface language. Re-exported here so a widget takes it
-   from the toolbox rather than reaching for toLocaleString, which is the same
-   thing until someone passes it a language. */
 export {
   formatNumber,
   formatList,
@@ -810,6 +805,7 @@ export {
   formatDuration,
 } from '/js/format-number.js?v=263fa390';
 
+/** @param {number} ts @returns {string} */
 export function sinceLabel(ts) {
   if (!ts) return '';
   const s = Math.max(0, Math.round((Date.now() - ts) / 1000));

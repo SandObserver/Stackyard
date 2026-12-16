@@ -485,6 +485,7 @@ export class FakeElement extends FakeEventTarget {
     if (this.ownerDocument?.activeElement === this) this.ownerDocument.activeElement = this.ownerDocument.body;
   }
   select() {}
+  setSelectionRange() {}
   get open() {
     return this.attrs.has('open');
   }
@@ -607,6 +608,11 @@ class FakeHTMLButtonElement extends FakeHTMLElement {}
 class FakeHTMLDialogElement extends FakeHTMLElement {}
 class FakeHTMLIFrameElement extends FakeHTMLElement {}
 class FakeHTMLCanvasElement extends FakeHTMLElement {
+  getContext() {
+    return null;
+  }
+}
+class FakeOffscreenCanvas extends FakeEventTarget {
   getContext() {
     return null;
   }
@@ -973,6 +979,7 @@ export function installDom(opts = {}) {
   put(saved, 'HTMLDialogElement', FakeHTMLDialogElement);
   put(saved, 'HTMLIFrameElement', FakeHTMLIFrameElement);
   put(saved, 'HTMLCanvasElement', FakeHTMLCanvasElement);
+  put(saved, 'OffscreenCanvas', FakeOffscreenCanvas);
   put(saved, 'SVGElement', FakeSVGElement);
   put(saved, 'SVGSVGElement', FakeSVGSVGElement);
   if (opts.fetch !== undefined) put(saved, 'fetch', opts.fetch);

@@ -17,8 +17,9 @@ const vvListeners = {};
 globalThis.visualViewport = {
   offsetTop: 0,
   height: 500,
-  addEventListener: (name, fn) => {
+  addEventListener: (name, fn, opts) => {
     vvListeners[name] = fn;
+    opts?.signal?.addEventListener('abort', () => delete vvListeners[name]);
   },
   removeEventListener: name => {
     delete vvListeners[name];

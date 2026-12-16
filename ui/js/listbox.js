@@ -7,10 +7,10 @@
    which exposes a strip of page canvas and misplaces the menu. */
 
 import { nextActiveIndex, singleChoice } from '/js/admin-logic.js?v=d1020cad';
-import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=eb6cc81c';
+import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=69494d88';
 import { formatList } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
-import { qa } from '/js/utils.js?v=d577b1b9';
+import { qa } from '/js/utils.js?v=1e31d050';
 import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
 
 const CHEV = iconSvg('chevrons', 22, 'solid', 'dd-chev');

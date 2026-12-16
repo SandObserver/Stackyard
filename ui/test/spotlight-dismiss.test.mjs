@@ -62,6 +62,7 @@ class FakeEl extends EventTarget {
     globalThis.document.activeElement = this;
   }
   blur() {}
+  setSelectionRange() {}
   get isConnected() {
     return true;
   }
@@ -117,7 +118,7 @@ test('a close event that lands after Search reopened leaves focus in the field',
 });
 
 test('a folder result draws its icon grid at the size of the result box', () => {
-  assert.match(js, /if \(isFolder && folderGlyph\) \{[\s\S]*?folderGlyph\(app, MOB\(\) \? 64 : 44\)/);
+  assert.match(js, /if \(isFolder && folderGlyph\) \{[\s\S]*?folderGlyph\(app, isMob\(\) \? 64 : 44\)/);
 });
 
 test('Cancel sits beside the field, not inside the pill', () => {
@@ -134,7 +135,7 @@ test("Cancel is shown on desktop; on a phone the field's x closes an empty searc
   const rule = css.match(/\n {4}#spot-cancel \{([^}]*)\}/);
   assert.ok(rule, 'the Cancel rule is gone');
   assert.doesNotMatch(rule[1], /display:none/, 'Cancel is hidden on desktop');
-  assert.match(js, /clearBtn\.hidden = !query && !MOB\(\);/, 'the x must stay shown on a phone');
+  assert.match(js, /clearBtn\.hidden = !query && !isMob\(\);/, 'the x must stay shown on a phone');
   assert.match(js, /if \(!inp\.value\) \{\s*close\(\);/, 'the x no longer closes an empty search');
 });
 

@@ -19,9 +19,7 @@
     if (typeof hint.lang === 'string') savedLang = hint.lang;
     if (typeof hint.lang === 'string' && hint.lang !== 'en') root.classList.add('lang-pending');
   } catch {}
-  /* A backend that accepts the connection and never answers would otherwise
-     leave the boot veil up forever. Generous: this only has to beat a hang.
-     dashboard.js takes it from window. */
+  /* Without it a backend that never answers leaves the boot veil up forever. */
   const timeoutMs = 15000;
   /** @type {any} */ (window).__bootTimeoutMs = timeoutMs;
   /* dashboard-boot.js reads window.__early once and clears it. */

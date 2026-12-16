@@ -25,12 +25,7 @@ export const BASE_CELL_H = 116.8;
 const MIN_ROWS = 6;
 const MIN_COLS = 4;
 
-/* How many cells fit the measured box, keeping a cell near its design size.
-
-   This is the grid-template equivalent of repeat(auto-fill, minmax()): the cell
-   stays put and the count follows the box. Scaling a fixed count instead is what
-   stretched four columns across a tablet and squeezed six into a phone.
-
+/** How many cells fit the measured box. The cell keeps its design size; the count follows the box.
    @param {{ gridW: number, gridH: number, sc: number, vw?: number, labels?: boolean, tallest?: number }} o
    @returns {{ cols: number, rows: number }} */
 export function gridCellCount({ gridW, gridH, sc, vw = 0, labels = true, tallest = MIN_ROWS }) {
@@ -57,14 +52,8 @@ export function dockFit({ iconSz, sc }) {
   return Math.min(1, iconSz / Math.round(DOCK_ICON * sc));
 }
 
-/* One column width for the whole home grid.
-
-   A card sized by width alone keeps its full width when its rows are too short,
-   loses its aspect, and the scaled iframe is then drawn taller than the card and
-   clipped. Narrowing every column by the same amount keeps a card's width
-   proportional to its column span, so two small widgets still measure the same
-   as one medium.
-
+/** One column width for the whole home grid. A card sized by width alone
+   clips its scaled iframe when its rows are too short.
    @param {{ gridW: number, rowH: number, gap: number, cols: number,
              footprints: { design: [number, number], span: [number, number] }[] }} o
    @returns {number} */

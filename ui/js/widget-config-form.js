@@ -1,7 +1,7 @@
 /* Renders a widget's declared `fields` into a config form and reads the values
    back. Each builder returns { el, get, control, liveValue }. */
 
-import { t } from '/js/i18n.js?v=82ba9da2';
+import { t } from '/js/i18n.js?v=b85e8a06';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import {
   addDescribedBy,
@@ -13,9 +13,9 @@ import {
   REQ_MARKS_CHANGED,
   reveal,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=5fb7b894';
-import { createListbox } from '/js/listbox.js?v=ae5a4631';
-import { renderColorControl } from '/js/admin-color-control.js?v=1bce18f1';
+} from '/js/admin-shared.js?v=882a781c';
+import { createListbox } from '/js/listbox.js?v=0ff3ac72';
+import { renderColorControl } from '/js/admin-color-control.js?v=5e066b7d';
 import {
   seedCarried,
   applyOptionSet,
@@ -25,11 +25,11 @@ import {
   isPlainField,
 } from '/js/admin-logic.js?v=d1020cad';
 import { optionsErrorAdvice, TONE } from '/js/admin-error.js?v=30b3df5d';
-import { qi } from '/js/utils.js?v=d577b1b9';
+import { qi } from '/js/utils.js?v=1e31d050';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { SAVED_ROW } from '/js/saved-row.js?v=44039df6';
 import { visibleFieldFlags } from '/js/widget-types.js?v=8f176790';
-import { slideBlock, uniqueId } from '/js/modal.js?v=1d1d5ac8';
+import { slideBlock, uniqueId } from '/js/modal.js?v=2d3cbf9f';
 
 function _tag(field) {
   return field.optional ? html` <span class="opt-span">(${t('app.optional')})</span>` : REQ_MARK;

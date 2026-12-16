@@ -131,6 +131,7 @@ test('a running pick motion does not change the icon the lens draws', async () =
   const tab = /** @type {any} */ ({
     classList: { contains: () => true },
     querySelector: (/** @type {string} */ q) => (q === 'svg' ? svg : null),
+    getAnimations: () => [],
   });
   const rest = await ready([tab]);
   const made = images;

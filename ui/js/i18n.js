@@ -185,10 +185,7 @@ function translateDOM(root) {
   });
 }
 
-/* Plural rules are the locale's own. Persian and French both put zero in the
-   `one` category, so choosing on `count === 1` is wrong in two of the six
-   languages shipped, and wrong in a different way in any language with `few` or
-   `many`. */
+/* Never choose on `count === 1`. Persian and French put zero in `one`. */
 /** @type {Map<string, Intl.PluralRules>} */
 const pluralRules = new Map();
 

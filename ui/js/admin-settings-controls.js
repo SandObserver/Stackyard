@@ -1,4 +1,4 @@
-import { wirePasswordStrength } from '/js/admin-auth.js?v=1934a373';
+import { wirePasswordStrength } from '/js/admin-auth.js?v=aeafc75d';
 import {
   applyHealthChecks,
   isPastedLink,
@@ -10,7 +10,7 @@ import {
   wireProxmox,
   wireShuffle,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=44151cc8';
+} from '/js/admin-settings.js?v=a4f159a0';
 import {
   apiPost,
   apiUpload,
@@ -20,13 +20,13 @@ import {
   reveal,
   showFieldError,
   toast,
-} from '/js/admin-shared.js?v=5fb7b894';
+} from '/js/admin-shared.js?v=882a781c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
-import { LANGUAGES, t } from '/js/i18n.js?v=82ba9da2';
+import { LANGUAGES, t } from '/js/i18n.js?v=b85e8a06';
 import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=5f233b2c';
-import { createListbox } from '/js/listbox.js?v=ae5a4631';
+import { createListbox } from '/js/listbox.js?v=0ff3ac72';
 import { passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
-import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=52a1f9a3';
+import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=1c604d57';
 import {
   applyGlass,
   applyMode,
@@ -48,8 +48,8 @@ import {
   writeMode,
   writeReduceTransparency,
   writeStyle,
-} from '/js/theme.js?v=b090388a';
-import { el, inp, qa, setUserLine } from '/js/utils.js?v=d577b1b9';
+} from '/js/theme.js?v=6b659428';
+import { el, inp, qa, setUserLine } from '/js/utils.js?v=1e31d050';
 
 /* The pickers are built before the catalog loads, so each registers how to
    relabel itself. Without this their options read as raw keys. */

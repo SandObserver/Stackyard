@@ -1,12 +1,12 @@
 // @ts-check
-import { cssColor, sanitizeCssUrl } from '/js/utils.js?v=d577b1b9';
+import { cssColor, sanitizeCssUrl } from '/js/utils.js?v=1e31d050';
 import {
   loadWallpaper,
   saveBootHint,
   saveWallpaper,
   sizedWallpaperUrl,
   validCredit,
-} from '/js/wallpaper-cache.js?v=a943f932';
+} from '/js/wallpaper-cache.js?v=fe279172';
 
 export const BACKDROP = '#0d1117';
 

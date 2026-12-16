@@ -3,6 +3,7 @@
    the grid rebuilds on every resize. */
 
 import { formatList, formatNumber } from '/js/format-number.js?v=263fa390';
+import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
 import { EASE_IOS, EASE_OUT } from '/js/motion-curve.js?v=d3ff7fc5';
 
 const HOVER_IN_MS = 320;
@@ -85,7 +86,7 @@ function place(badge) {
     @returns {Animation|null} */
 function grow(p, badge, opening) {
   if (typeof p.animate !== 'function') return null;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = prefersReducedMotion();
   const b = badge.getBoundingClientRect();
   const r = p.getBoundingClientRect();
   const x = Math.round(b.left + b.width / 2 - r.left);
@@ -123,7 +124,7 @@ function open(badge, focus = false) {
     p.appendChild(line);
   }
   const was = openFor;
-  p.getAnimations?.().forEach(a => a.cancel());
+  p.getAnimations().forEach(a => a.cancel());
   /* A modal folder makes everything outside it inert, a top-layer popover too. */
   const host = badge.closest('dialog[open]') || document.body;
   const shown = p.matches(':popover-open');
@@ -201,7 +202,7 @@ function wireGlobals() {
     e => {
       if (p.parentElement !== e.target) return;
       closeBadgePopover();
-      p.getAnimations?.().forEach(a => a.cancel());
+      p.getAnimations().forEach(a => a.cancel());
       if (p.matches(':popover-open')) p.hidePopover();
       document.body.appendChild(p);
     },
