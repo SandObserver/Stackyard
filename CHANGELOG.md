@@ -38,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep an app listed once when it is dropped into a folder that was just
   removed.
 
+- Show the letter tile in Search when an app icon cannot be loaded.
+
 ## [1.27.0] - 2026-12-12
 
 ### Added
