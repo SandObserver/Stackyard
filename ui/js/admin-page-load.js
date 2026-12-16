@@ -1,5 +1,5 @@
 import { initAboutLogo, initVersion } from '/js/admin-about.js?v=1c569e9a';
-import { render } from '/js/admin-list.js?v=7151c855';
+import { render } from '/js/admin-list.js?v=40234015';
 import { titleSettingsPage } from '/js/admin-nav.js?v=47859ab4';
 import { loadSettings } from '/js/admin-settings.js?v=d93cf862';
 import { syncPickerLabels } from '/js/admin-settings-controls.js?v=4a4422ed';
