@@ -5,7 +5,7 @@ import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js
 import { behind, clamp, colour, css, dpr, isDark, over, pill, sized, unit } from '/js/glass-paint.js?v=800e4865';
 import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
 import { drawTabInks, pillPath, tabCells, tabInks } from '/js/glass-tabs.js?v=9a3d3cf0';
-import { syncGlideSelect } from '/js/glide-select.js?v=0c57b286';
+import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { holdIcons, playHeldPick } from '/js/icon-motion.js?v=e06f74ba';
 
 /** Pointer travel in px before a press becomes a drag. */

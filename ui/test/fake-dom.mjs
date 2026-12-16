@@ -716,6 +716,7 @@ export class FakeDocument extends FakeEventTarget {
     this.head = this.createElement('head');
     this.body = this.createElement('body');
     this.documentElement.append(this.head, this.body);
+    this.scrollingElement = this.documentElement;
     this.activeElement = this.body;
     this.title = '';
     this.hidden = false;

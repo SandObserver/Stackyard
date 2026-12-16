@@ -1,10 +1,6 @@
 // @ts-check
-/* Keep this module free of the DOM and of imports. Tests load it directly. */
+/* Keep this module free of the DOM and of imports. */
 
-/* Values typed into a widget's config form survive a re-render of that same
-   form, and nothing else. Opening the editor again is a new session, so the
-   saved config wins, or one widget's form would fill in from the last widget of
-   the same type that was open. */
 /** @param {{ q: string, type: string }} filter @returns {boolean} */
 export function filterActive(filter) {
   return !!(filter.q || filter.type !== 'all');
@@ -18,6 +14,8 @@ export function itemMatchesFilter(item, filter) {
   return hay.includes(filter.q.toLowerCase());
 }
 
+/* Typed values carry over only to a re-render of the same form in the same
+   editor session. Otherwise a form fills in from another widget. */
 export function carriesTypedValues(cached, wtype, session) {
   if (!cached || !cached.form) return false;
   return cached.type === wtype && cached.session === session;

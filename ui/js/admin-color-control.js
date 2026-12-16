@@ -1,9 +1,9 @@
-import { PE_SVG, initInlineEdit, showFieldError, clearFieldError, reveal } from '/js/admin-shared.js?v=829c3fe1';
+import { PE_SVG, initInlineEdit, showFieldError, clearFieldError, reveal } from '/js/admin-shared.js?v=5fb7b894';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { qa, q } from '/js/utils.js?v=d577b1b9';
 import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
-import { createListbox } from '/js/listbox.js?v=0088d250';
+import { createListbox } from '/js/listbox.js?v=ae5a4631';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { HUE_NAMES, ROLE_NAMES, TILE_KEYWORDS, pageTheme, tileColor } from '/js/palette.js?v=8406ec36';
 
@@ -75,8 +75,6 @@ function _lensEdges(k, hsv, frac, width, knob, rtl) {
         : _hsvToHex(hsv.h, 100, f * 100);
   return rtl ? [at(far), at(near)] : [at(near), at(far)];
 }
-/* Any CSS colour to lowercase #rrggbb, or null. Callers compare these strings,
-   so the case must stay stable. */
 const _HEX6 = /^#[0-9a-f]{6}$/i;
 /* An invalid assignment to fillStyle leaves the previous value, so a single
    read cannot tell "black" from "not a colour". Two seeds can: only an
@@ -91,6 +89,7 @@ function _cssParse(str) {
   const first = read('#000000');
   return first === read('#ffffff') ? first : null;
 }
+/* Returns lowercase #rrggbb or null. Callers compare the strings. */
 function _cssToHex(str) {
   const direct = String(str ?? '').trim();
   if (_HEX6.test(direct)) return direct.toLowerCase();

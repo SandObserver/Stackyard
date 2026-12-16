@@ -1,4 +1,4 @@
-import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
+import { folderChildren } from '/js/admin-logic.js?v=d1020cad';
 
 /* Only apps may live inside a folder. Widgets and folders stay at the top
    level. */
@@ -117,7 +117,6 @@ export function applyDrop(items, d) {
     }
   } else {
     leaveFolders(items, src.id);
-    if (!items.find(i => i.id === src.id)) items.push(src);
     const si2 = items.indexOf(src);
     if (si2 >= 0) items.splice(si2, 1);
     const anchor = d.indent ? items.find(i => i.id === d.targetFolderId) : items.find(i => i.id === d.targetId);

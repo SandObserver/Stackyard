@@ -1,5 +1,5 @@
-import { scrollSettingsTop } from '/js/admin-nav.js?v=47859ab4';
-import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=829c3fe1';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=82114d35';
+import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=5fb7b894';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { el, inp, qa } from '/js/utils.js?v=d577b1b9';
 
@@ -68,7 +68,7 @@ function closeView() {
 }
 
 /** @param {Element|null} row */
-export function revealGeneralRow(row) {
+function revealGeneralRow(row) {
   const name = /** @type {HTMLElement|null} */ (row?.closest('[data-gen-view]'))?.dataset.genView;
   if (name && name !== shown) {
     if (name === 'main') resetView();

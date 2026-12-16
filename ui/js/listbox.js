@@ -6,7 +6,7 @@
    Do not use popover. The top layer makes iOS collapse its browser toolbar,
    which exposes a strip of page canvas and misplaces the menu. */
 
-import { nextActiveIndex, singleChoice } from '/js/admin-logic.js?v=81fd47cf';
+import { nextActiveIndex, singleChoice } from '/js/admin-logic.js?v=d1020cad';
 import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=eb6cc81c';
 import { formatList } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
@@ -128,7 +128,9 @@ export function createListbox(
   } = /** @type {any} */ ({}),
 ) {
   let opts = options.slice();
-  let chosen = multiple ? new Set((Array.isArray(value) ? value : []).map(String)) : new Set(singleChoice(value, opts));
+  /** @param {unknown} v */
+  const choose = v => (multiple ? new Set((Array.isArray(v) ? v : []).map(String)) : new Set(singleChoice(v, opts)));
+  let chosen = choose(value);
 
   /* The list is not a descendant of its button, so the two are tied by id. */
   const listId = id ? `${id}-list` : `lb-${++seq}`;
@@ -483,13 +485,13 @@ export function createListbox(
     list,
     getValue,
     setValue(v) {
-      chosen = multiple ? new Set((Array.isArray(v) ? v : []).map(String)) : new Set(singleChoice(v, opts));
+      chosen = choose(v);
       paint();
     },
     setOptions(next, v) {
       opts = (next || []).slice();
       if (v !== undefined) {
-        chosen = multiple ? new Set((Array.isArray(v) ? v : []).map(String)) : new Set(singleChoice(v, opts));
+        chosen = choose(v);
       } else if (!multiple) {
         /* A refreshed list may no longer carry what was chosen. */
         const still = [...chosen].filter(c => opts.some(o => String(o.value) === c));

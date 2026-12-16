@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=c8432f2b';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=530c10ea';
-import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=47859ab4';
+} from '/js/admin-app-form.js?v=19d13b55';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=1b5b58bb';
+import { folderChildren } from '/js/admin-logic.js?v=d1020cad';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=82114d35';
 import {
   applyEdit,
   buildAppItem,
@@ -17,7 +17,7 @@ import {
   POLL_MIN,
   removeItem,
   snapshotItems,
-} from '/js/admin-save-logic.js?v=6c9875a0';
+} from '/js/admin-save-logic.js?v=60c7bd4e';
 import {
   busyPress,
   clearFieldErrors,
@@ -31,9 +31,9 @@ import {
   showFieldError,
   swapContent,
   toast,
-} from '/js/admin-shared.js?v=829c3fe1';
+} from '/js/admin-shared.js?v=5fb7b894';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=0462b63b';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=8fa15cbb';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
@@ -41,7 +41,7 @@ import { t } from '/js/i18n.js?v=82ba9da2';
 import { animateIcon } from '/js/icon-motion.js?v=e06f74ba';
 import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
 import { clampName } from '/js/limits.js?v=5f233b2c';
-import { confirmText, openModal as openDialog } from '/js/modal.js?v=4acdb52a';
+import { confirmText, openModal as openDialog } from '/js/modal.js?v=1d1d5ac8';
 import { el, focusFirst, initial, inp, isolate, paintSolidTile, q, qa, setUserText } from '/js/utils.js?v=d577b1b9';
 
 /** @typedef {{ saveOrRevert: (before: any[], done?: string|false) => Promise<boolean> }} EditorPage */
@@ -296,16 +296,13 @@ export function openEditor(id) {
         min: l.min == null ? '' : String(l.min),
       };
     }
-  } else if (item?.monitoring?.activity?.extract) {
-    const ex = Array.isArray(item.monitoring.activity.extract)
-      ? item.monitoring.activity.extract
-      : [item.monitoring.activity.extract];
-    state.spaths = ex.map(e => (typeof e === 'string' ? e : e.path)).filter(Boolean);
-    state.slegacySum = state.spaths.length >= 2;
-  } else if (item?.badge?.extract) {
-    const ex = Array.isArray(item.badge.extract) ? item.badge.extract : [item.badge.extract];
-    state.spaths = ex.map(e => (typeof e === 'string' ? e : e.path)).filter(Boolean);
-    state.slegacySum = state.spaths.length >= 2;
+  } else {
+    const extract = item?.monitoring?.activity?.extract || item?.badge?.extract;
+    if (extract) {
+      const ex = Array.isArray(extract) ? extract : [extract];
+      state.spaths = ex.map(e => (typeof e === 'string' ? e : e.path)).filter(Boolean);
+      state.slegacySum = state.spaths.length >= 2;
+    }
   }
   /* The save reads a summed or single-path badge's style from the first label.
      Without this seed the stored style is lost. */
@@ -582,10 +579,8 @@ async function saveItem(orig) {
   try {
     const item = readItem(orig);
     if (!item) return;
-    /* By id, never by position. */
     const { before, replaced } = applyEdit(state.items, state.eid, item);
     const session = state._evSession;
-    /* The editor stays open on a failed write, with the form intact. */
     if (!(await _page.saveOrRevert(before))) {
       failedSave(el('ev-save'));
       return;

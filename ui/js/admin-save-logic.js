@@ -1,9 +1,9 @@
 // @ts-check
-import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
+import { folderChildren } from '/js/admin-logic.js?v=d1020cad';
 import { BADGE_DEFAULT, MAX_LABELS } from '/js/badge-logic.js?v=89dda50d';
-import { generalKeysIn, SERVER, TOP } from '/js/settings-schema.js?v=c05b39ff';
+import { generalKeysIn, SERVER, TOP } from '/js/settings-schema.js?v=8486d522';
 
-/* Keep this module free of the DOM. The DOM reads stay in doSave. */
+/* Keep this module free of the DOM. */
 
 export function cleanId(label, fallback = 'item') {
   return (
@@ -16,13 +16,9 @@ export function cleanId(label, fallback = 'item') {
 }
 
 export function randomSuffix() {
-  const c = globalThis.crypto;
-  if (c && typeof c.getRandomValues === 'function') {
-    const buf = new Uint32Array(2);
-    c.getRandomValues(buf);
-    return buf[0].toString(36) + buf[1].toString(36);
-  }
-  return Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 8);
+  const buf = new Uint32Array(2);
+  globalThis.crypto.getRandomValues(buf);
+  return buf[0].toString(36) + buf[1].toString(36);
 }
 
 /** A new item id. Every lookup takes the first match, so a duplicate makes the
@@ -386,23 +382,11 @@ function keptPoll(value) {
 
 /** @param {any} v @param {any} [orig] @param {Iterable<string>} [takenIds] */
 export function buildAppItem(v, orig, takenIds = []) {
-  /* A key, not a sentence. This module stays free of imports. */
   if (!v.label) return { errorKey: 'toast.nameRequired' };
   if (!v.href) return { errorKey: 'toast.urlRequired' };
   const poll = pollSeconds(v.actInt);
   if (v.actEn && poll == null) return { errorKey: 'toast.pollRange' };
   if (v.hcEn && !v.hcCon && !v.hcPing && !v.hcPve) return { errorKey: 'app.hcTargetRequired' };
-  const DEFCOL = '#0289ff';
-  /* One badges any count above zero, which is the default, so it is not stored. */
-  const custMin = Number.isFinite(v.custMin) && v.custMin > 1 ? Math.floor(v.custMin) : undefined;
-  const customObj =
-    (v.actColor && v.actColor !== DEFCOL) || v.custUnit || custMin
-      ? {
-          color: v.actColor && v.actColor !== DEFCOL ? v.actColor : undefined,
-          unit: v.custUnit || undefined,
-          min: custMin,
-        }
-      : undefined;
   const staticBadgeObj =
     v.staticEn && v.staticLabel
       ? { enabled: true, label: v.staticLabel.slice(0, 10), color: v.staticColor || 'blue' }
@@ -442,7 +426,7 @@ export function buildAppItem(v, orig, takenIds = []) {
           labels: combine ? undefined : labels,
           combine: combine || undefined,
           interval: v.actEn ? poll : keptPoll(v.actInt),
-          custom: combinedCustom || customObj,
+          custom: combinedCustom,
         },
         staticBadge: staticBadgeObj,
       },

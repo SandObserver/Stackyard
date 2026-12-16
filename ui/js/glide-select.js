@@ -1,9 +1,3 @@
-/* The selected-item pill in the settings navigation. It travels from the old
-   item to the new one instead of fading in place.
-
-   Not gated on a pointer: this is selection, not hover, so the phone tab bar
-   gets it too. */
-
 import { ensurePill, measurable, placePill } from '/js/moving-pill.js?v=afe204a3';
 
 const NAVS = [
@@ -49,16 +43,9 @@ export function syncGlideSelect(root = document, { snap = false } = {}) {
   }
 }
 
-/* Watch the navs rather than the window. A nav is laid out later than this
-   runs: the tab bar stays hidden until the page is marked authenticated, and
-   the two navs swap when the layout crosses the mobile breakpoint. Observing
-   the container catches every one of those without a caller having to know. */
+/* Observe the navs, not the window. A nav gets its size after this runs. */
 export function initGlideSelect(root = document) {
-  if (typeof ResizeObserver === 'function') {
-    const ro = new ResizeObserver(() => syncGlideSelect(root));
-    for (const cfg of NAVS) for (const nav of root.querySelectorAll(cfg.container)) ro.observe(nav);
-  } else {
-    addEventListener('resize', () => syncGlideSelect(root));
-  }
+  const ro = new ResizeObserver(() => syncGlideSelect(root));
+  for (const cfg of NAVS) for (const nav of root.querySelectorAll(cfg.container)) ro.observe(nav);
   syncGlideSelect(root);
 }
