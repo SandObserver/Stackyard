@@ -46,7 +46,6 @@ function shelvesOf(ctx) {
   }));
 }
 
-/* ───────────────────────── Audiobookshelf ───────────────────────── */
 async function absLibrary(ctx, base, hdr) {
   const r = await jget(ctx, base, '/api/libraries', hdr);
   const libs = (r.data && r.data.libraries) || [];
@@ -124,7 +123,6 @@ async function absLists(ctx) {
   return { options: out };
 }
 
-/* ───────────────────────────── Komga ───────────────────────────── */
 function komgaBook(b) {
   const md = b.metadata || {};
   const authors = Array.isArray(md.authors) ? md.authors : [];
@@ -185,7 +183,6 @@ async function komgaLists(ctx) {
   return { options: content.filter(l => l && l.id).map(l => ({ value: String(l.id), label: l.name || 'Read list' })) };
 }
 
-/* ───────────────────────────── Kavita ───────────────────────────── */
 async function kavitaToken(ctx, base, key) {
   const r = await jpost(ctx, base, `/api/Plugin/authenticate?apiKey=${enc(key)}&pluginName=Stackyard`, null, null);
   if (!(r.data && r.data.token)) ctx.fail('Kavita auth failed (check API key)', { kind: ctx.KIND.AUTH });

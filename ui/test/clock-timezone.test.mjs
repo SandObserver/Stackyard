@@ -93,6 +93,13 @@ async function boot(
       querySelectorAll: () => [],
       addEventListener() {},
       hidden: false,
+      fonts: { load: async () => {} },
+    },
+    IntersectionObserver: class {
+      observe() {}
+    },
+    MutationObserver: class {
+      observe() {}
     },
     addEventListener: (type, fn) => type === 'resize' && resizers.push(fn),
     fetch: async () => {

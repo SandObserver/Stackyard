@@ -1,11 +1,7 @@
 const NS  = 'http://www.w3.org/2000/svg';
 
 const _lang = new URLSearchParams(location.search).get('lang') || 'en';
-let _dateLong = null, _dateShort = null, _zoneTime = null;
-function _a11yLabel(now){
-  const hh=String(now.hours).padStart(2,'0'), mm=String(now.minutes).padStart(2,'0');
-  return `${hh}:${mm}, ${_dateLong(now.date)}`;
-}
+let _dateLong = null, _dateShort = null, _zoneTime = null, _clockLabel = null;
 
 let _reduceMotion = false, _theme = null;
 
@@ -160,7 +156,7 @@ function render(smoothSeconds){
     for(const node of _groups[key].ticks) node.setAttribute('transform', t);
   }
 
-  const label=_a11yLabel(now);
+  const label=_clockLabel(now, _dateLong(now.date));
   if(label!==_label){ _label=label; document.getElementById('widget').setAttribute('aria-label', label); }
   if(_showDate && _dateTexts.length){
     const d=_dateShort(now.date);
@@ -222,7 +218,6 @@ document.addEventListener('visibilitychange', ()=>{
 
 let _io=null;
 function watchVisibility(){
-  if(!('IntersectionObserver' in window)) return;
   _io=new IntersectionObserver(entries=>{
     for(const e of entries){
       _inView=e.isIntersecting;
@@ -239,14 +234,14 @@ addEventListener('resize', ()=>{
   _rzId=setTimeout(()=>{ if(_zoneBad || !_dateShort) return; const run=_running; stop(); buildShell(); render(!_reduceMotion); if(run) start(); }, 150);
 });
 
-if(typeof MutationObserver==='function') new MutationObserver(()=>{
+new MutationObserver(()=>{
   if(_zoneBad || !_dateShort || _mode===_dialMode()) return;
   _mode=_dialMode(); const run=_running; stop(); buildShell(); render(false); if(run) start();
 }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-glass']});
 async function boot(){
   const [toolbox, dates] = await Promise.all([
     import('/js/widget-toolbox.js?v=3391e56c'),
-    import('/js/clock-date.js?v=91a77e74'),
+    import('/js/clock-date.js?v=e9eb38ad'),
   ]);
   _theme=toolbox.theme;
   _mode=_dialMode();
@@ -264,6 +259,7 @@ async function boot(){
     if(_running){ stop(); start(); }
   });
   const { clockDateFormatter, clockDateParts, zoneTime } = dates;
+  _clockLabel = dates.clockLabel;
   _zoneTime = zoneTime(_timezone);
   _dateLong = clockDateFormatter(_lang, 'long', _timezone);
   _dateShort = clockDateParts(_lang, 'short', false, _timezone);

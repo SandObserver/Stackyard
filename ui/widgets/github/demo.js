@@ -23,7 +23,7 @@ function githubCalendar() {
     const r = rnd();
     const count = r < 0.45 ? 0 : Math.floor(rnd() * 14) + 1;
     total += count;
-    weeks[weeks.length - 1].contributionDays.push({ contributionCount: count, date: iso(day) });
+    weeks.at(-1).contributionDays.push({ contributionCount: count, date: iso(day) });
     day.setDate(day.getDate() + 1);
   }
   return { view: 'contributions', weeks, totalContributions: total };

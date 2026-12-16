@@ -22,12 +22,9 @@
   }
   .bk-cap { flex: none; padding-top: 6px; }
 
-  /* Mobile is detected by body height <= 200px, or an aspect ratio above 1.5 for
-     a medium slot. */
   .card-wrap {
     position: relative; border-radius: 10px; overflow: hidden;
     flex-shrink: 0;
-    /* Height always fills the widget (minus padding) */
     align-self: stretch;
   }
   .card-wrap.clickable { cursor: pointer; }
@@ -40,7 +37,6 @@
   html[data-theme="light"] .card-wrap.inactive :is(.card-front, .card-front-name-zone) { background: #F2F2F7; }
   html[data-theme="light"] .card-wrap.inactive .card-front-name { color: #8E8E93; }
 
-  /* Back card */
   .card-back {
     position: absolute; inset: 0; border-radius: 10px;
     transition: background 0.3s ease;
@@ -77,7 +73,6 @@
   .card-back-name.cut, .card-front-name.cut { display: block; white-space: nowrap; text-overflow: ellipsis; }
   .off .sync-icon { animation-play-state: paused; }
 
-  /* Front card */
   .card-front {
     position: absolute; inset: 0; border-radius: 10px;
     background: #FFFFFF;
@@ -134,6 +129,6 @@
 </head>
 <body>
 <div class="widget" id="widget" role="group" aria-label="Backup status"></div>
-<script type="module" src="backup.js?v=22c84546"></script>
+<script type="module" src="backup.js?v=e787551e"></script>
 </body>
 </html>

@@ -287,6 +287,7 @@ export async function mount({ theme = 'dark', onScreen = true, dpr = 2 } = {}) {
       fn(onScreen);
       return { stop() {} };
     },
+    widgetId: () => 'map',
   };
   const AsyncFunction = (async () => {}).constructor;
   await new AsyncFunction(worldName, ...toolboxNames, body)(world, ...toolboxNames.map(n => toolbox[n]));

@@ -21,7 +21,7 @@ const {
   backrestPausedUntil,
 } = require('./backup-status');
 
-const BACKUP_MS = 10000; /* backup providers respond more slowly than a normal data fetch */
+const BACKUP_MS = 10000;
 
 /* Cached per instance, not per widget: several slots can point at the same
    container. The password is kept alongside, so a changed password forces a

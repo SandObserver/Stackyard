@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { pageWithScripts } from './widget-source.mjs';
 
 const page = pageWithScripts(new URL('../widgets/weather/index.html', import.meta.url));
-const art = /\/\* ---- artwork[\s\S]*?\nfunction buildIcon\([\s\S]*?\n\}/.exec(page)?.[0];
+const art = /\nconst f=n=>[\s\S]*?\nfunction buildIcon\([\s\S]*?\n\}/.exec(page)?.[0];
 const { buildIcon, cloudPath, FIT, PC } = new Function(`${art}; return { buildIcon, cloudPath, FIT, PC };`)();
 
 const CONDITIONS = [

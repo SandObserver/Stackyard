@@ -115,6 +115,11 @@ export function twoDigits(lang) {
   return n => f.format(n);
 }
 
+/** @param {{ hours: number, minutes: number }} t @param {string} date @returns {string} */
+export function clockLabel(t, date) {
+  return `${String(t.hours).padStart(2, '0')}:${String(t.minutes).padStart(2, '0')}, ${date}`;
+}
+
 /** The zone and date setting from the widget config. A failed read gives the
     defaults.
     @param {() => Promise<any>} getConfig @returns {Promise<{ timeZone: string, showDate: boolean }>} */
