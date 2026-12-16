@@ -4,7 +4,7 @@
 
    Writes files. Run it on a branch, never on the default branch.
 
-   Usage: node scripts/release-prep.js <version> [--date YYYY-MM-DD] */
+   Usage: node scripts/release-prep.js <version> */
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -47,12 +47,10 @@ function dateTheSection(markdown, version, date) {
 
 function main(argv) {
   const version = argv[0];
-  const dateAt = argv.indexOf('--date');
-  const date = dateAt === -1 ? new Date().toISOString().slice(0, 10) : argv[dateAt + 1];
+  const date = new Date().toISOString().slice(0, 10);
 
   if (!version || !cl.parseTagName(version)) die(`"${version ?? ''}" is not a valid semantic version`);
   if (version.startsWith('v')) die('give the version without the leading v');
-  if (!cl.validDate(date)) die(`"${date}" is not a date in YYYY-MM-DD form`);
 
   const changed = dateTheSection(read('CHANGELOG.md'), version, date);
 

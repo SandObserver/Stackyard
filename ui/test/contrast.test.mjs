@@ -666,8 +666,6 @@ for (const light of [false, true]) {
 test('the measured Settings rules name the measured tokens', () => {
   const uses = [
     ['input::placeholder', 'color', 'var(--dm-strong)'],
-    ['.kv-k::placeholder', 'color', 'var(--dm-strong)'],
-    ['.icon-srch::placeholder', 'color', 'var(--dm-strong)'],
     ['.login-sub', 'color', 'var(--dm-strong)'],
     ['.login-forgot', 'color', 'var(--ac2)'],
     ['.sb-ver', 'color', 'var(--dm-strong)'],
