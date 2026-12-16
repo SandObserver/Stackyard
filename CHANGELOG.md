@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Captain clock centres its time and date on the widget.
 
+- Select the whole setup code with one tap in Safari.
+
 ## [1.27.0] - 2026-12-12
 
 ### Added
