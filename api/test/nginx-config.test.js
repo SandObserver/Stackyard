@@ -9,7 +9,7 @@ const read = f => fs.readFileSync(path.join(NGINX_DIR, f), 'utf8');
 
 const dashboard = read('dashboard.conf');
 const cspDefault = read('csp-default.conf');
-const INCLUDE = 'include /etc/nginx/http.d/csp-default.conf;';
+const INCLUDE = 'include /etc/nginx/stackyard/csp-default.conf;';
 
 /* The policy text, taken from the include rather than restated here. Restating
    it would mean this file becomes a tenth copy to keep in sync. */
@@ -52,7 +52,7 @@ test('the two exception policies stay distinct from the default', () => {
 });
 
 test('the include is used, and every use points at the same path', () => {
-  const uses = (dashboard.match(/include \/etc\/nginx\/http\.d\/csp-default\.conf;/g) || []).length;
+  const uses = (dashboard.match(/include \/etc\/nginx\/stackyard\/csp-default\.conf;/g) || []).length;
   assert.ok(uses >= 8, `expected the include at 8 or more sites, found ${uses}`);
 });
 
@@ -61,9 +61,20 @@ test('the Dockerfile ships every nginx config file', () => {
   for (const f of fs.readdirSync(NGINX_DIR).filter(name => name.endsWith('.conf'))) {
     assert.match(
       dockerfile,
-      new RegExp(`COPY nginx/${f.replace('.', '\\.')} `),
+      new RegExp(`^COPY .*\\bnginx/${f.replace('.', '\\.')} `, 'm'),
       `nginx/${f} is not copied into the image, so the include would fail at runtime`,
     );
+  }
+});
+
+/* Alpine's nginx.conf loads every http.d/*.conf at the http level. An include
+   file there sends its headers on every response. */
+test('only dashboard.conf goes into http.d', () => {
+  const dockerfile = fs.readFileSync(path.join(__dirname, '../../Dockerfile'), 'utf8');
+  const intoHttpD = dockerfile.split('\n').filter(l => /^COPY .*\/etc\/nginx\/http\.d\//.test(l));
+  assert.deepEqual(intoHttpD, ['COPY nginx/dashboard.conf /etc/nginx/http.d/dashboard.conf']);
+  for (const m of dashboard.matchAll(/include (\/etc\/nginx\/\S+);/g)) {
+    assert.ok(!m[1].startsWith('/etc/nginx/http.d/'), `${m[1]} sits in the http.d glob`);
   }
 });
 
@@ -370,8 +381,8 @@ test('every /api/ location answers an oversized body with the API error shape', 
   const block = locationBlock('@api_too_large');
   assert.match(block, /^\s*types \{ \}$/m);
   assert.match(block, /^\s*default_type application\/json;$/m);
-  assert.ok(block.includes('include /etc/nginx/http.d/security-headers.conf;'));
-  assert.ok(block.includes('include /etc/nginx/http.d/csp-api.conf;'));
+  assert.ok(block.includes('include /etc/nginx/stackyard/security-headers.conf;'));
+  assert.ok(block.includes('include /etc/nginx/stackyard/csp-api.conf;'));
   assert.ok(!block.includes(INCLUDE), 'the page policy is for pages');
   assert.match(block, /add_header Cache-Control "no-store" always;/);
   const ret = /^\s*return 413 '([^']+)';$/m.exec(block);
@@ -563,7 +574,7 @@ test('every /api/ location sends the locked-down API policy', () => {
   assert.equal(locations.length, 6, 'an /api/ location was added or removed; check it sends the API policy');
   for (const m of locations) {
     const block = dashboard.slice(m.index, dashboard.indexOf('\n    }', m.index));
-    assert.ok(block.includes('include /etc/nginx/http.d/csp-api.conf;'), `${m[1]} sends no API policy`);
+    assert.ok(block.includes('include /etc/nginx/stackyard/csp-api.conf;'), `${m[1]} sends no API policy`);
     assert.ok(!block.includes(INCLUDE), `${m[1]} also sends the page policy`);
   }
 });
@@ -724,7 +735,7 @@ test('every location that sets a header also sets the shared security headers', 
   assert.ok(blocks.length >= 15, `only ${blocks.length} location blocks found`);
   const missing = blocks
     .filter(b => /\badd_header\b|include \/etc\/nginx\/http\.d\/csp-/.test(b.body))
-    .filter(b => !b.body.includes('include /etc/nginx/http.d/security-headers.conf;'))
+    .filter(b => !b.body.includes('include /etc/nginx/stackyard/security-headers.conf;'))
     .map(b => b.name);
   assert.deepEqual(
     missing,

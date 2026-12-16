@@ -84,11 +84,10 @@ RUN echo "packages upgraded for ${APP_VERSION}" && \
     mkdir -p /data /icons && \
     chown -R node:node /data /icons
 
-# Alpine nginx reads from http.d/
 COPY nginx/dashboard.conf /etc/nginx/http.d/dashboard.conf
-COPY nginx/security-headers.conf /etc/nginx/http.d/security-headers.conf
-COPY nginx/csp-default.conf /etc/nginx/http.d/csp-default.conf
-COPY nginx/csp-api.conf /etc/nginx/http.d/csp-api.conf
+# Keep these out of http.d/. Alpine's nginx.conf loads every file there at the
+# http level, which sends their headers on every response.
+COPY nginx/security-headers.conf nginx/csp-default.conf nginx/csp-api.conf /etc/nginx/stackyard/
 
 COPY --from=assets /src/ui/ /usr/share/nginx/html/
 
