@@ -25,7 +25,6 @@ const { initUI, buildMobile, mkFolderGlyph, openFolderDesktop, openFolderMobile 
 const { createDesktopGrid } = await import('../js/dashboard-grid.js');
 const { initSpotlight } = await import('../js/spotlight.js');
 const { applyLabelTones } = await import('../js/label-contrast.js');
-const { iconChain } = await import('../js/icons.js');
 
 const apps = n =>
   Array.from({ length: n }, (_, i) => ({ id: `p${i}`, type: 'app', label: `P${i}`, href: `http://p${i}.local` }));
@@ -222,7 +221,6 @@ initSpotlight({
   isMob: () => false,
   typeToOpen: () => true,
   CB: createDashboardState().CB,
-  iconChain,
   openFolderDesktop,
   openFolderMobile,
   folderGlyph: mkFolderGlyph,

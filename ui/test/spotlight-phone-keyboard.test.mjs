@@ -47,7 +47,7 @@ const items = [
 ].map((label, i) => app('a' + i, label));
 let mob = true;
 const { CB } = createDashboardState();
-initSpotlight({ getItems: () => items, isMob: () => mob, typeToOpen: () => true, CB, iconChain: () => [] });
+initSpotlight({ getItems: () => items, isMob: () => mob, typeToOpen: () => true, CB });
 
 const input = doc.getElementById('sin');
 const res = doc.getElementById('sres');
