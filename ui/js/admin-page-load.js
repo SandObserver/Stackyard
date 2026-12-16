@@ -1,16 +1,22 @@
-import { initAboutLogo, initVersion } from '/js/admin-about.js?v=fc159a5e';
-import { render } from '/js/admin-list.js?v=12f8ffba';
-import { titleSettingsPage } from '/js/admin-nav.js?v=b0ea62e2';
-import { loadSettings } from '/js/admin-settings.js?v=75fa5db8';
-import { syncPickerLabels } from '/js/admin-settings-controls.js?v=3c7788fc';
-import { apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=d7bbe063';
+import { initAboutLogo, initVersion } from '/js/admin-about.js?v=1c569e9a';
+import { render } from '/js/admin-list.js?v=7151c855';
+import { titleSettingsPage } from '/js/admin-nav.js?v=47859ab4';
+import { loadSettings } from '/js/admin-settings.js?v=d93cf862';
+import { syncPickerLabels } from '/js/admin-settings-controls.js?v=4a4422ed';
+import { apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=829c3fe1';
 import { collapsedFolders, state } from '/js/admin-state.js?v=064b9b85';
-import { applyBackground, firstViewWait, rememberBackground, resolveBackground } from '/js/background.js?v=13f6cd81';
+import {
+  applyBackground,
+  firstViewWait,
+  rememberBackground,
+  resolveBackground,
+  showBackground,
+} from '/js/background.js?v=10063ade';
 import { html, setHtml } from '/js/html.js?v=48f9dc21';
 import { initI18n, t } from '/js/i18n.js?v=82ba9da2';
 import { loadLocalIcons } from '/js/icons.js?v=76c29d43';
 import { el, q, qa, within } from '/js/utils.js?v=d577b1b9';
-import { bootHintLang, saveBootHint } from '/js/wallpaper-cache.js?v=a5e4abc0';
+import { bootHintLang, saveBootHint, wallpaperSettings } from '/js/wallpaper-cache.js?v=a943f932';
 
 /** Load the config into the admin page, and show the wallpaper behind it.
     @param {{ writes: { loaded: (items: any[]) => void, drawn: () => void, syncDashSave: () => void } }} page */
@@ -22,7 +28,7 @@ export function createPageLoad({ writes }) {
   async function applyBg() {
     const call = ++bgCall;
     const root = document.documentElement;
-    const s = (state._settings && state._settings.background) || {};
+    const s = wallpaperSettings(state._settings);
     let bg = null;
     try {
       bg = await resolveBackground(s);
@@ -30,9 +36,10 @@ export function createPageLoad({ writes }) {
     if (call !== bgCall) return;
     if (bg || !bgShown) rememberBackground(s, bg);
     if (bg) {
-      applyBackground(root, bg);
+      const was = root.style.getPropertyValue('--bg-image');
+      if (was === bg.image) applyBackground(root, bg);
+      else showBackground(root, bg, { prev: bgShown && !!was, animate: document.body.classList.contains('loaded') });
       bgShown = true;
-      if (document.body.classList.contains('loaded')) root.classList.add('wall-in');
       return;
     }
     root.style.removeProperty('--boot-bg');

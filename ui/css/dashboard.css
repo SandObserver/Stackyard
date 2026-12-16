@@ -103,15 +103,6 @@
       transition:opacity .2s ease-out;
     }
     body.ready::after { opacity:0; }
-    html.wall-swap::after {
-      content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
-      background-image:var(--bg-prev-image,none);
-      background-size:var(--bg-prev-size,cover);
-      background-position:center; background-repeat:no-repeat;
-      filter:brightness(var(--bg-prev-brightness,1)); transform:translateZ(0);
-      animation:wall-out .4s ease-out forwards;
-    }
-    @keyframes wall-out { to { opacity:0 } }
     ::view-transition-old(root), ::view-transition-new(root) { animation-duration:.3s; animation-timing-function:ease }
 
     /* Something is happening. boot() waits on the API and then the catalogues,
@@ -1176,7 +1167,7 @@
   .icon:active .iwrap, .folder-icon-link:active .iwrap, .di:active .dwrap,
   .icon .dyn-folder-box, .dyn-mob-icon > .plate, .dyn-dock-icon > .plate, .dyn-mob-btn > .dyn-box, .dyn-fold-anchor > .plate,
   .dot.on { transform: none !important; }
-  html.wall-swap::after, html:is(.wall-in, .wall-swap) .glass-canvas { animation-duration:.4s !important; }
+  html:is(.wall-in, .wall-swap) .glass-canvas { animation-duration:.4s !important; }
   #mob-search-pill:active { scale:none; opacity:.7; }
 }
 

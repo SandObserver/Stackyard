@@ -17,8 +17,8 @@
   <script src="/js/admin-theme.js?v=ee179934"></script>
   <script src="/js/boot-hints.js?v=c37d60eb"></script>
   <script src="/js/page-zoom.js?v=01ccc9cf"></script>
-  <link rel="stylesheet" href="/css/tokens.css?v=e5787af1">
-  <link rel="stylesheet" href="/css/admin.css?v=fd4eec6c">
+  <link rel="stylesheet" href="/css/tokens.css?v=3670e5c3">
+  <link rel="stylesheet" href="/css/admin.css?v=27aa12ee">
   <link rel="stylesheet" href="/css/widget-config-form.css?v=223c09c6">
   <link rel="stylesheet" href="/css/config-recovery.css?v=e78fa39f">
 </head>
@@ -209,6 +209,7 @@
         <div id="bg-unsplash-fields">
           <div class="row ie-row" id="ie-apikey"><span class="rl" data-i18n="appearance.unsplashKey">API Key</span><span class="rv" id="ie-apikey-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
           <div class="row ie-row" id="ie-bgcol"><span class="rl" data-i18n="appearance.collectionId">Collection ID</span><span class="rv is-ph" id="ie-bgcol-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
+          <div class="row"><span class="rl" id="rl-bg-shuffle" data-i18n="appearance.todaysPhoto">Today's Photo</span><button class="row-btn shf" id="bg-shuffle" type="button" aria-describedby="rl-bg-shuffle"><span class="shf-l" data-i18n="appearance.shuffle">Shuffle</span><span class="shf-l shf-done" aria-hidden="true" data-i18n="appearance.shuffled">Shuffled</span><span class="shf-ico" aria-hidden="true"></span></button></div>
         </div>
         <div id="bg-url-fields" class="d-none">
           <div class="row">
@@ -237,6 +238,7 @@
         </div>
       </div>
       <p class="grp-tip" id="bgcol-hint" data-i18n="appearance.collectionTip">Leave Collection ID blank for random.</p>
+      <p class="grp-tip" id="bg-shuffle-hint" data-i18n="appearance.shuffleTip">Stackyard shows a new Unsplash photo each day. Shuffle shows another one now, on every screen.</p>
       <p class="grp-tip" id="bg-url-hint" data-i18n="appearance.imageTip">Uploaded and linked images are stored on this server and served from it.</p>
       <h2 class="grp-hdr" data-i18n="appearance.accessibility">Accessibility</h2>
       <div class="grp">
@@ -372,6 +374,8 @@
     </div>
   </div>
 </noscript>
-<script type="module" src="/js/admin.js?v=31034c86"></script>
+<script type="module" src="/js/admin.js?v=dbcf4c47"></script>
+
+<template id="shf-die"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="die"><rect x="4.5" y="4.5" width="15" height="15" rx="4"/><g fill="currentColor" stroke="none"><g class="f1"><circle cx="9" cy="9" r="1.5"/><circle cx="15" cy="15" r="1.5"/></g><g class="f2"><circle cx="8.6" cy="8.6" r="1.5"/><circle cx="15.4" cy="8.6" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8.6" cy="15.4" r="1.5"/><circle cx="15.4" cy="15.4" r="1.5"/></g><g class="f3"><circle cx="8.6" cy="8.6" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="15.4" cy="15.4" r="1.5"/></g><g class="f4"><circle cx="9" cy="8.2" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="9" cy="15.8" r="1.5"/><circle cx="15" cy="8.2" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="15" cy="15.8" r="1.5"/></g></g></g></svg></template>
 </body>
 </html>

@@ -1,5 +1,5 @@
-import { scrollSettingsTop } from '/js/admin-nav.js?v=b0ea62e2';
-import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=d7bbe063';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=47859ab4';
+import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=829c3fe1';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { el, inp, qa } from '/js/utils.js?v=d577b1b9';
 

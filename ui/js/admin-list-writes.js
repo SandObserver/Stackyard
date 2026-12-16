@@ -6,7 +6,7 @@ import {
   restoresSettings,
   revertingSaves,
   snapshotItems,
-} from '/js/admin-save-logic.js?v=5ad04214';
+} from '/js/admin-save-logic.js?v=6c9875a0';
 import {
   apiGet,
   apiPost,
@@ -18,7 +18,7 @@ import {
   ShownError,
   toast,
   withheldText,
-} from '/js/admin-shared.js?v=d7bbe063';
+} from '/js/admin-shared.js?v=829c3fe1';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { isolate } from '/js/utils.js?v=d577b1b9';

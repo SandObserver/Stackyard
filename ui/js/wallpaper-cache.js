@@ -9,7 +9,13 @@ const WALLPAPER_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** @param {any} bg the background settings @returns {string} */
 function wallpaperKey(bg) {
-  return `${bg?.type || ''}|${bg?.collection || ''}`;
+  return `${bg?.type || ''}|${bg?.collection || ''}|${bg?.pick || ''}`;
+}
+
+/** @param {any} settings @returns {any} */
+export function wallpaperSettings(settings) {
+  const pick = typeof settings?.wallpaperPick === 'string' ? settings.wallpaperPick : '';
+  return { ...(settings?.background || {}), pick };
 }
 
 /** @typedef {{ name: string, profile: string, site: string }} PhotoCredit */

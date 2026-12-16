@@ -11,7 +11,7 @@
    The filter and the collapsed folders are in admin-state.js, because the page
    reads and writes them too. */
 
-import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=89d34b85';
+import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=0870aeb0';
 import { listGroup } from '/js/admin-drag-logic.js?v=7033af1f';
 import {
   filterActive,
@@ -22,10 +22,10 @@ import {
   shownChildren,
   topLevelRows,
 } from '/js/admin-logic.js?v=81fd47cf';
-import { snapshotItems } from '/js/admin-save-logic.js?v=5ad04214';
-import { announce, paintIcon, toast } from '/js/admin-shared.js?v=d7bbe063';
+import { snapshotItems } from '/js/admin-save-logic.js?v=6c9875a0';
+import { announce, paintIcon, toast } from '/js/admin-shared.js?v=829c3fe1';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=47939d82';
+import { sizeLabel } from '/js/admin-widget-form.js?v=a475e99c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
