@@ -62,6 +62,7 @@ const WRITES = [
   ['/api/icons/upload', upload, MULTIPART],
   ['/api/wallpaper/upload', upload, MULTIPART],
   ['/api/wallpaper/fetch', JSON.stringify({ url: 'https://example.com/x.png' })],
+  ['/api/wallpaper/next', '{}'],
 ];
 
 for (const [route, body, contentType] of WRITES) {

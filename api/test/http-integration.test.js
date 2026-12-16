@@ -527,6 +527,7 @@ for (const [sent, stored] of [
 
 const SCHEMA_SAMPLES = {
   background: { type: 'unsplash', collection: 'abc', brightness: 0.5 },
+  wallpaperPick: '0a1b2c3d4e5f6789',
   showLabels: { desktop: false, ios: true },
   keepAwake: true,
   typeToSearch: false,

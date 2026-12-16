@@ -8,6 +8,10 @@ const { seedConfig, readConfig, dismissSetupPrompt, setInlineRow } = require('./
 const { BASE_URL } = require('./base-url');
 
 const WALLPAPER = { type: 'url', url: '/icons/wallpaper/none.png', brightness: 1, fit: 'fill' };
+const PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMQEREBAAB8AD2SgCfbAAAAAElFTkSuQmCC',
+  'base64',
+);
 
 test.beforeEach(async ({ request }) => {
   await seedConfig(request, { items: [], settings: { background: { ...WALLPAPER } } });
@@ -165,10 +169,6 @@ test('an upload that lands while a wallpaper save runs is saved after it', async
 
 test.describe('Unsplash key', () => {
   const UNSPLASH = { type: 'unsplash', brightness: 0.62, collection: '' };
-  const PIXEL = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMQEREBAAB8AD2SgCfbAAAAAElFTkSuQmCC',
-    'base64',
-  );
 
   test.beforeEach(async ({ page, request }) => {
     await seedConfig(request, { items: [], settings: { background: { ...UNSPLASH } } });
@@ -235,4 +235,64 @@ test('a pasted link that lands after a newer upload does not replace it', async 
   await page.waitForTimeout(500);
   await expect(page.locator('#ie-bgurl-v')).toContainText('uploaded.png');
   expect((await readConfig(request)).settings.background.url).toBe('/icons/wallpaper/uploaded.png');
+});
+
+test.describe('Shuffle', () => {
+  const photo = n => `https://images.unsplash.com/photo-${n}?ixid=x&w=2880&h=1800`;
+  let shown = 1;
+
+  test.beforeEach(async ({ page, request }) => {
+    shown = 1;
+    await seedConfig(request, { items: [], settings: { background: { type: 'unsplash', brightness: 1 } } });
+    await page.route('**/api/wallpaper', route => route.fulfill({ json: { url: photo(shown) } }));
+    await page.route('https://images.unsplash.com/**', route =>
+      route.fulfill({ body: PIXEL, contentType: 'image/png', headers: { 'Access-Control-Allow-Origin': '*' } }),
+    );
+    await page.goto('/admin/');
+    await page.locator('.nl[data-sec="appearance"]').click();
+    await page.locator('#bg-shuffle').waitFor({ state: 'visible' });
+  });
+
+  test('shows another photo and keeps its width', async ({ page }) => {
+    await page.route('**/api/wallpaper/next', route => {
+      shown = 2;
+      return route.fulfill({ json: { url: photo(2), credit: null, pick: 'ab12' } });
+    });
+    const btn = page.locator('#bg-shuffle');
+    const width = (await btn.boundingBox())?.width;
+    await btn.click();
+    await expect(btn).toHaveClass(/\bbusy\b/);
+    expect((await btn.boundingBox())?.width).toBe(width);
+    await expect(btn).toHaveClass(/\bdone\b/);
+    expect((await btn.boundingBox())?.width).toBe(width);
+    await expect(page.locator('html')).toHaveCSS('--bg-image', /photo-2/);
+    await expect(btn).not.toHaveClass(/\b(busy|done)\b/, { timeout: 4000 });
+  });
+
+  test('a tap while the die plays shuffles again at once', async ({ page }) => {
+    let calls = 0;
+    await page.route('**/api/wallpaper/next', route => {
+      calls += 1;
+      shown = calls + 1;
+      return route.fulfill({ json: { url: photo(shown), credit: null, pick: `ab${calls}` } });
+    });
+    const btn = page.locator('#bg-shuffle');
+    await btn.click();
+    await expect(btn).toHaveClass(/\bgo\b/);
+    await btn.click();
+    await expect.poll(() => calls).toBe(2);
+    await expect(page.locator('html')).toHaveCSS('--bg-image', /photo-3/);
+  });
+
+  test('says when the Unsplash key is over its hourly limit', async ({ page }) => {
+    await page.route('**/api/wallpaper/next', route =>
+      route.fulfill({
+        status: 429,
+        json: { error: 'x', kind: 'upstream', code: 'upstream.unsplash-limit' },
+      }),
+    );
+    await page.locator('#bg-shuffle').click();
+    await expect(page.locator('#toast')).toContainText('This Unsplash key has used up its hourly limit.');
+    await expect(page.locator('#bg-shuffle')).not.toHaveClass(/\bbusy\b/);
+  });
 });

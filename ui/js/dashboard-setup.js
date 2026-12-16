@@ -1,4 +1,4 @@
-import { setupErrorKey } from '/js/admin-error.js?v=98a82d49';
+import { setupErrorKey } from '/js/admin-error.js?v=30b3df5d';
 import { landingAfterSetup } from '/js/dashboard-logic.js?v=1098482c';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';

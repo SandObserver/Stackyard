@@ -253,7 +253,7 @@ const settleDecode = async src => {
 test('the wallpaper paints once decoded, and fades in only when it arrives late', async () => {
   const tokens = fs.readFileSync(new URL('../css/tokens.css', import.meta.url), 'utf8');
   assert.match(tokens, /html\.wall-in::before \{ animation:wall-in \.4s ease-out \}/);
-  assert.match(css, /html\.wall-swap::after \{[^}]*background-image:[^;]*var\(--bg-prev-image,none\)/);
+  assert.match(tokens, /html\.wall-swap::after \{[^}]*background-image:[^;]*var\(--bg-prev-image,none\)/);
   const html = doc.documentElement;
   const dash = createDashboardState();
   const wall = createWallpaper(dash);

@@ -734,6 +734,20 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible{outline:2px s
 .sv-btn.saved:disabled{color:var(--tx)}
 .sv-btn.saved .sv-k{stroke:var(--gn)}
 .sv-btn.failed .sv-x{stroke:var(--rd)}
+/* ── Shuffle wallpaper button ── */
+.shf{display:inline-grid;place-items:center}
+.shf > *{grid-area:1/1;transition:opacity var(--t)}
+.shf-done,.shf:is(.busy,.done) .shf-l:not(.shf-done){opacity:0}
+.shf.done .shf-done{opacity:1}
+.shf-ico{display:grid;opacity:0}
+.shf.busy .shf-ico{opacity:1}
+.shf:not(.go) .shf-ico *{animation-play-state:paused}
+.shf-ico .die{animation:shf-roll .9s cubic-bezier(.77,0,.175,1) both,shf-hop .9s cubic-bezier(.77,0,.175,1) both;transform-origin:12px 12px}
+.shf-ico .f1{animation:shf-f1 .9s step-end both}.shf-ico .f2{animation:shf-f2 .9s step-end both}.shf-ico .f3{animation:shf-f3 .9s step-end both}.shf-ico .f4{animation:shf-f4 .9s step-end both}
+@keyframes shf-roll{0%{rotate:0deg}22%{rotate:-90deg}50%{rotate:-180deg}100%{rotate:-270deg}}@keyframes shf-hop{0%,22%,50%,100%{translate:0 0}11%{translate:0 -2px}36%{translate:0 -1.5px}75%{translate:0 -1px}}
+@keyframes shf-f1{0%{opacity:1}11%,100%{opacity:0}}@keyframes shf-f2{0%{opacity:0}11%{opacity:1}36%,100%{opacity:0}}@keyframes shf-f3{0%,36%{opacity:0}36%{opacity:1}75%,100%{opacity:0}}@keyframes shf-f4{0%,75%{opacity:0}75%,100%{opacity:1}}
+@keyframes shf-in{from{opacity:0}}@keyframes shf-out{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.shf-ico .die{animation:none!important;rotate:none!important;translate:none!important}.shf-ico .f1{animation:shf-out .3s ease both!important}.shf-ico .f4{animation:shf-in .3s ease both!important}.shf-ico :is(.f2,.f3){animation:none!important;opacity:0}}
 .sm{--pill-h:28px;padding:5px calc(var(--sp-12) + var(--pill-h) * var(--pill-curve));font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline);min-height:var(--pill-h)}
 .sec-hdr-actions .btn{--pill-h:36px;min-height:var(--pill-h);padding:7px calc(var(--sp-16) + var(--pill-h) * var(--pill-curve));font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body);position:relative;background:var(--glass-control);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-control-shadow)}
 .sec-hdr-actions .btn.bp{color:var(--ac)}
@@ -1262,3 +1276,4 @@ body:not(.loaded):not(.load-stopped)::after{
   .row-status.end{text-align:start}
   .rnm,.rnm-txt,.rmt{white-space:normal;overflow-wrap:anywhere}
 }
+

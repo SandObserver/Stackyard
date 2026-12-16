@@ -144,14 +144,11 @@ test('a page turn drops will-change once the move is over, unless a drag holds i
 
 test('reduced motion keeps the wallpaper crossfade', () => {
   const motion = dashboard.slice(dashboard.indexOf('@media (prefers-reduced-motion'));
-  assert.match(
-    motion,
-    /html\.wall-swap::after, html:is\(\.wall-in, \.wall-swap\) \.glass-canvas \{ animation-duration:\.4s !important; \}/,
-  );
+  assert.match(motion, /html:is\(\.wall-in, \.wall-swap\) \.glass-canvas \{ animation-duration:\.4s !important; \}/);
   const block = tokens.slice(tokens.indexOf('@media (prefers-reduced-motion'));
   assert.match(
     block,
-    /html\.wall-in::before \{ animation-duration:\.4s !important; \}/,
+    /html\.wall-in::before, html\.wall-swap::after \{ animation-duration:\.4s !important; \}/,
     'Settings loses its wallpaper fade',
   );
 });

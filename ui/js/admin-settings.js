@@ -1,5 +1,5 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=bedb2792';
-import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=98a82d49';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=06f12ace';
+import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=30b3df5d';
 import {
   BLOCK,
   clearsStoredPassword,
@@ -18,7 +18,7 @@ import {
   labelsFromMode,
   labelsMode,
   planFieldSave,
-} from '/js/admin-save-logic.js?v=5ad04214';
+} from '/js/admin-save-logic.js?v=6c9875a0';
 import {
   announce,
   apiGet,
@@ -37,10 +37,10 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=d7bbe063';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=f323ba45';
+} from '/js/admin-shared.js?v=829c3fe1';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=debc733a';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { BACKDROP } from '/js/background.js?v=13f6cd81';
+import { BACKDROP } from '/js/background.js?v=10063ade';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import {
   ALLOWED_HOSTS_MAX,
@@ -558,6 +558,53 @@ export function wireUnsplashKey() {
   });
 }
 
+const SHUFFLE_PLAY_MS = 900;
+const SHUFFLED_MS = 1500;
+
+export function wireShuffle() {
+  const btn = /** @type {HTMLButtonElement|null} */ (el('bg-shuffle'));
+  const slot = btn?.querySelector('.shf-ico');
+  const die = /** @type {HTMLTemplateElement|null} */ (el('shf-die'));
+  if (!btn || !slot || !die) return;
+  /** @type {number[]} */
+  let timers = [];
+  const settle = () => {
+    for (const id of timers) clearTimeout(id);
+    timers = [];
+    btn.classList.remove('busy', 'go', 'done');
+  };
+  let loading = false;
+  btn.addEventListener('click', async () => {
+    if (loading) return;
+    settle();
+    slot.replaceChildren(die.content.cloneNode(true));
+    loading = true;
+    btn.setAttribute('aria-busy', 'true');
+    btn.classList.add('busy');
+    try {
+      const d = await configWrites.run(() => apiPost('/api/wallpaper/next', {}));
+      state._settings = { ...state._settings, wallpaperPick: d.pick };
+      await _page.applyBg();
+    } catch (e) {
+      settle();
+      toast(t('toast.shuffleFailed', { err: errorText(e) }), 'err', errorAction(e));
+      return;
+    } finally {
+      loading = false;
+      btn.removeAttribute('aria-busy');
+    }
+    btn.classList.add('go');
+    timers.push(
+      window.setTimeout(() => {
+        btn.classList.remove('busy', 'go');
+        btn.classList.add('done');
+        announce(t('appearance.shuffled'));
+        timers.push(window.setTimeout(settle, SHUFFLED_MS));
+      }, SHUFFLE_PLAY_MS),
+    );
+  });
+}
+
 export function showBgFields(type) {
   const host = el('bg-unsplash-fields')?.parentElement;
   swapContent(host, () => {
@@ -568,6 +615,7 @@ export function showBgFields(type) {
     const brRow = el('bg-brightness-row');
     if (brRow) brRow.classList.toggle('d-none', type === 'color');
     el('bgcol-hint')?.classList.toggle('d-none', type !== 'unsplash');
+    el('bg-shuffle-hint')?.classList.toggle('d-none', type !== 'unsplash');
     el('bg-url-hint')?.classList.toggle('d-none', type !== 'url');
   });
 }

@@ -89,6 +89,7 @@ for (const [route, max] of [
   ['/api/icons/upload', 20],
   ['/api/wallpaper/upload', 20],
   ['/api/wallpaper/fetch', 20],
+  ['/api/wallpaper/next', 30],
 ]) {
   test(`${route} is limited`, async () => {
     const limited = await burst('POST', route, max + 3);
