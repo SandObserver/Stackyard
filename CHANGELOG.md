@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add a Shuffle button that shows another Unsplash wallpaper photo on every
+  screen.
+
 ### Fixed
 
 - Desktop folders open and close smoothly in Chrome, without a trailing grey
