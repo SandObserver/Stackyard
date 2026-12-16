@@ -35,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Select the whole setup code with one tap in Safari.
 
+- Keep an app listed once when it is dropped into a folder that was just
+  removed.
+
 ## [1.27.0] - 2026-12-12
 
 ### Added
