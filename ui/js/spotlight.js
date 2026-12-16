@@ -3,7 +3,7 @@ import { SWIPE_LOCK_PX } from '/js/dashboard-logic.js?v=1098482c';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
-import { clr, el, initial, inp as inpById, mk, q, qa, setUserText } from '/js/utils.js?v=d577b1b9';
+import { clr, el, initial, inp as inpById, loadIcon, mk, q, qa, setUserText } from '/js/utils.js?v=d577b1b9';
 
 /* Attached to the window so a re-open can undo the previous one. */
 const _w = /** @type {any} */ (window);
@@ -22,16 +22,7 @@ const ACTIVATES_ON_SPACE = 'a[href], button, input, select, textarea, summary, [
 
 /* `isMob` is a function, not a flag: the window can cross the breakpoint while
    this module is loaded. */
-export function initSpotlight({
-  getItems,
-  isMob,
-  typeToOpen,
-  CB,
-  iconChain,
-  openFolderDesktop,
-  openFolderMobile,
-  folderGlyph,
-}) {
+export function initSpotlight({ getItems, isMob, typeToOpen, CB, openFolderDesktop, openFolderMobile, folderGlyph }) {
   const MOB = () => isMob();
   const ov = /** @type {HTMLDialogElement} */ (el('spot'));
   const inp = inpById('sin');
@@ -156,6 +147,12 @@ export function initSpotlight({
     a.onclick = () => doOpen(false);
 
     const ic = mk('div');
+    const showLetter = () => {
+      ic.replaceChildren();
+      ic.textContent = initial(app.label || app.id);
+      ic.style.color = '#fff';
+      ic.style.fontWeight = '600';
+    };
     ic.className = 'sri';
     ic.dir = 'ltr';
     ic.style.background = clr(app.system === 'settings' ? 'auto' : app.color);
@@ -170,24 +167,10 @@ export function initSpotlight({
     } else if (app.iconUrl) {
       const img = mk('img', { alt: '', loading: 'lazy' });
       img.setAttribute('aria-hidden', 'true');
-      const srcs = iconChain(app.iconUrl);
-      if (srcs.length) img.src = srcs[0];
-      let step = 0;
-      img.onerror = () => {
-        step++;
-        if (step < srcs.length) img.src = srcs[step];
-        else {
-          ic.replaceChildren();
-          ic.textContent = initial(app.label || app.id);
-          ic.style.color = '#fff';
-          ic.style.fontWeight = '600';
-        }
-      };
       ic.appendChild(img);
+      loadIcon(img, app.iconUrl, showLetter);
     } else {
-      ic.textContent = initial(app.label || app.id);
-      ic.style.color = '#fff';
-      ic.style.fontWeight = '600';
+      showLetter();
     }
 
     const tx = mk('div');

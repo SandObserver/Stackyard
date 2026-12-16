@@ -18,9 +18,10 @@ const items = [
   app('files', 'Filebrowser'),
   app('ha', 'Home Assistant'),
   { id: 'media', type: 'folder', label: 'Media Library', items: [] },
+  { ...app('quay', 'Quay'), iconUrl: 'https://quay.example.org/icon.png' },
 ];
 const { CB } = createDashboardState();
-initSpotlight({ getItems: () => items, isMob: () => true, typeToOpen: () => true, CB, iconChain: () => [] });
+initSpotlight({ getItems: () => items, isMob: () => true, typeToOpen: () => true, CB });
 
 const input = doc.getElementById('sin');
 const clear = doc.getElementById('spot-clear');
@@ -70,4 +71,14 @@ test('the x clears a query, then closes an empty search', () => {
   assert.equal(clear.getAttribute('aria-label'), 'common.close');
   fire(clear, 'click');
   assert.equal(spot.open, false);
+});
+
+test('a search icon the server refuses falls back to the letter', () => {
+  type('quay');
+  const ic = doc.querySelector('#sres .sri');
+  for (let img = ic.querySelector('img'); img; img = ic.querySelector('img')) {
+    Object.defineProperty(img, 'naturalWidth', { value: 0, configurable: true });
+    img.onload();
+  }
+  assert.equal(ic.textContent, 'Q');
 });

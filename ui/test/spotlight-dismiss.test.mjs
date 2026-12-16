@@ -102,7 +102,7 @@ test('a close event that lands after Search reopened leaves focus in the field',
   const { ov, inp, pill } = spotlightHarness();
   const { initSpotlight } = await import('../js/spotlight.js');
   const CB = {};
-  initSpotlight({ getItems: () => [], isMob: () => false, typeToOpen: () => true, CB, iconChain: () => [] });
+  initSpotlight({ getItems: () => [], isMob: () => false, typeToOpen: () => true, CB });
   CB.spotOpen('');
   CB.spotClose();
   CB.spotOpen('a');

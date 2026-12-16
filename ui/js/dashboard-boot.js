@@ -13,9 +13,9 @@ import { wireThemeChanges } from '/js/dashboard-theme.js?v=e5d70d5a';
 import { createWallpaper } from '/js/dashboard-wallpaper.js?v=7057b5ba';
 import { initFluidHover } from '/js/fluid-hover.js?v=eb6cc81c';
 import { currentLang, initI18n, isSupported } from '/js/i18n.js?v=82ba9da2';
-import { iconChain, loadLocalIcons } from '/js/icons.js?v=76c29d43';
+import { loadLocalIcons } from '/js/icons.js?v=76c29d43';
 import { sanitizeItemLinks } from '/js/link-url.js?v=0bffa1dd';
-import { initSpotlight } from '/js/spotlight.js?v=1b7c5ee0';
+import { initSpotlight } from '/js/spotlight.js?v=4b7ba923';
 import { initUI, mkFolderGlyph, openFolderDesktop, openFolderMobile } from '/js/ui.js?v=3ee40586';
 import { storeGet, storeSet, within } from '/js/utils.js?v=d577b1b9';
 import { startWakeLock } from '/js/wake-lock.js?v=6b9591cf';
@@ -146,7 +146,6 @@ export async function boot(dash) {
     isMob: () => dash.mob,
     typeToOpen: () => dash.S.typeToSearch !== false,
     CB,
-    iconChain,
     openFolderDesktop,
     openFolderMobile,
     folderGlyph: mkFolderGlyph,
