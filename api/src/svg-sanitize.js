@@ -97,9 +97,8 @@ function scrubCss(css) {
 const escText = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
-/* ── Tokenizer ─────────────────────────────────────────────────────────────
-   Lossy by design. What it does not understand is not reported, so it cannot
-   reach the output. */
+/* The tokenizer drops what it cannot parse. Dropped input must never reach the
+   output. */
 
 /** @param {string} src @param {number} i
     @returns {{ attrs:Array<{name:string,value:string}>, i:number, selfClose:boolean }} */
@@ -228,8 +227,6 @@ function tokenize(src) {
   }
   return out;
 }
-
-/* ── Serializer ───────────────────────────────────────────────────────────── */
 
 function keepAttr(name) {
   const lname = name.toLowerCase();

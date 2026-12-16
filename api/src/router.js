@@ -7,7 +7,7 @@ const setupCode = require('./setup-code');
 const log = require('./log');
 const { tryDecode } = require('./percent-decode');
 const { randomBytes } = require('node:crypto');
-const { LOOPBACK, proxied } = require('./front-proxy');
+const { viaOwnNginx, proxied } = require('./front-proxy');
 
 const SETUP_PATH = '/api/auth/setup-password';
 const PUBLIC_PATHS = new Set(['/health', '/api/auth/login', '/api/auth/check', '/api/csp-report', SETUP_PATH]);
@@ -160,7 +160,7 @@ const tagMatches = (header, etag) => {
 /* Buffered in memory before parsing, so this is a memory limit too. */
 const BODY_LIMIT = CONFIG_MAX_BYTES;
 /* Sign-in routes take bodies before any session check. Raising this lets
-   parallel requests exhaust the API's memory. The largest real body is ~20 KB. */
+   parallel requests exhaust the API's memory. */
 const AUTH_BODY_LIMIT = 32 * 1024;
 function readBody(req, max = BODY_LIMIT) {
   return readBodyCapped(req, max).then(b => b.toString('utf8'));
@@ -192,12 +192,11 @@ function readBodyCapped(req, max) {
    can set it. Do not parse a header chain: nginx has already resolved the real
    client from TRUSTED_PROXY. */
 function getIp(req) {
-  const peer = req.socket?.remoteAddress || '';
-  if (LOOPBACK.has(peer)) {
+  if (viaOwnNginx(req)) {
     const real = req.headers['x-real-ip'];
     if (typeof real === 'string' && real.trim()) return real.trim();
   }
-  return peer || 'unknown';
+  return req.socket?.remoteAddress || 'unknown';
 }
 /* Every browser sends Origin on a request that changes something, including a
    same-origin one. A write arriving without it did not come from a page on this
@@ -238,6 +237,7 @@ function checkOrigin(req, res) {
 
 module.exports = {
   requestIdOf,
+  VERSION,
   BODY_LIMIT,
   AUTH_BODY_LIMIT,
   _routeTable: () => routes.map(r => ({ method: r.m, path: r.p })),

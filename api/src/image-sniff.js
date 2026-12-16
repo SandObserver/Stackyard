@@ -1,7 +1,9 @@
 /* The submitted extension is not evidence. Identify the format by its bytes. */
 
+const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
 const SIGNATURES = [
-  { type: 'png', ext: '.png', mime: 'image/png', bytes: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] },
+  { type: 'png', ext: '.png', mime: 'image/png', bytes: PNG },
   { type: 'jpeg', ext: '.jpg', mime: 'image/jpeg', bytes: [0xff, 0xd8, 0xff] },
   { type: 'gif', ext: '.gif', mime: 'image/gif', bytes: [0x47, 0x49, 0x46, 0x38] },
 ];
@@ -21,7 +23,7 @@ function riffBrand(buf) {
 /** @param {Buffer} buf @returns {string|null} the brand after the ftyp box */
 function isoBrand(buf) {
   if (!startsWith(buf, [0x66, 0x74, 0x79, 0x70], 4)) return null;
-  const brand = buf.slice(8, 12).toString('latin1');
+  const brand = buf.subarray(8, 12).toString('latin1');
   return brand === 'avif' || brand === 'avis' ? 'avif' : null;
 }
 
@@ -35,4 +37,4 @@ function sniffImageType(buf) {
   return null;
 }
 
-module.exports = { sniffImageType };
+module.exports = { sniffImageType, startsWith, PNG };

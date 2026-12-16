@@ -17,7 +17,7 @@ import {
   folderRowZone,
   pastLiftSlop,
 } from '/js/admin-drag-logic.js?v=59e27002';
-import { DOCK_MAX } from '/js/limits.js?v=ec76ba0c';
+import { DOCK_MAX } from '/js/limits.js?v=5f233b2c';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { snapshotItems } from '/js/admin-save-logic.js?v=6c9875a0';
 import { qa } from '/js/utils.js?v=d577b1b9';

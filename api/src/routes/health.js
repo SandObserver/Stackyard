@@ -1,21 +1,13 @@
 const { on, json, getIp, readBody, checkOrigin } = require('../router');
 const { rateLimit } = require('../auth');
-const { KIND } = require('../api-error');
+const { KIND, errorBody } = require('../api-error');
 const failureLog = require('../failure-log');
 const LIMITS = require('../poll-limits');
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const path = require('node:path');
 const { loadConfig, configFileIsMount, CONFIG_PATH, ICONS_PATH } = require('../config');
-const {
-  pingUnchecked,
-  urlPolicyError,
-  pingErrorText,
-  errCode,
-  bareHost,
-  isDockerServiceName,
-  isPrivateAddress,
-} = require('../proxy');
+const { pingUnchecked, urlPolicyError, pingErrorText, errCode, bareHost, isDockerServiceName } = require('../proxy');
 const { PING_MS, BATCH_MS } = require('../timeouts');
 const backoff = require('../poll-backoff');
 const { latest } = require('../latest');
@@ -26,7 +18,6 @@ const proxmox = require('../proxmox');
 const { homepageLabels } = require('../docker-labels');
 const { dockerGet } = require('../docker-api');
 const { RETYPE_MESSAGE } = require('../secret-scope');
-const { errorBody } = require('../api-error');
 const SOCKET_PROXY_URL_DEFAULT = process.env.SOCKET_PROXY_URL || '';
 const CONTAINERS_KEEP_MS = 2 * 60 * 1000;
 const LABELS_MAX_BYTES = 16 * 1024 * 1024;
@@ -34,6 +25,9 @@ const LABELS_MAX_BYTES = 16 * 1024 * 1024;
    dashboard's 30 s health poll, or a tab shows a result older than one poll. */
 const HEALTH_FRESH_MS = 10_000;
 const HEALTH_HOLD_MS = 60_000;
+
+/** @param {string} name */
+const containerKey = name => name.toLowerCase().replace(/[\s_]+/g, '-');
 
 /** @param {any} item */
 function guestOf(item) {
@@ -81,7 +75,7 @@ async function fetchContainerHealth(socketUrl) {
     for (const c of r.data) {
       for (const name of c.Names || []) {
         const clean = name.replace(/^\//, '');
-        const norm = clean.toLowerCase().replace(/[\s_]+/g, '-');
+        const norm = containerKey(clean);
         const entry = {
           state: c.State,
           status: c.Status || '',
@@ -110,17 +104,13 @@ const WRONG_ADDRESS_CODES = new Set([
   'EPROTO',
 ]);
 
-/* The two address shapes fail for opposite reasons. A service name resolves
-   only for containers sharing a network. An IP reaches only what the proxy
-   published, and a proxy bound to the host's loopback is unreachable from
-   inside any container. These codes are the contract with the UI, which turns
-   them into advice. */
+/* The UI turns these codes into advice. Do not rename them. */
 const HINT = Object.freeze({ SHARED_NETWORK: 'shared-network', PUBLISH_PORT: 'publish-port' });
 
 /* A packet to a port bound on another namespace's loopback is dropped rather
    than refused, so this case arrives as a timeout. A literal address is never
    the one that is still starting up under a name. */
-const isLiteralAddress = host => isPrivateAddress(host) || /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':');
+const isLiteralAddress = host => /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':');
 
 function addressHint(host) {
   if (isDockerServiceName(host)) return HINT.SHARED_NETWORK;
@@ -361,7 +351,7 @@ async function checkAll(cfg) {
         const pinged = ping && !skipped ? pingUnchecked(ping, BATCH_MS, item.skipTlsVerify === true) : null;
         if (cName) {
           const containers = await containersReady;
-          const norm = cName.toLowerCase().replace(/[\s_]+/g, '-');
+          const norm = containerKey(cName);
           const c = containers[cName] || containers[norm];
           unhealthy = !c || c.unhealthy;
           detail.state = c?.state || 'unknown';

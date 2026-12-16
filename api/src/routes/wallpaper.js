@@ -7,7 +7,7 @@ const { loadConfig, loadConfigForUpdate, saveConfig, ICONS_PATH } = require('../
 const { fetchChecked, fetchUnchecked, SsrfBlockedError } = require('../proxy');
 const { rateLimit } = require('../auth');
 const { sniffImageType } = require('../image-sniff');
-const { parseMultipartFile } = require('../parse-multipart');
+const { multipartBoundary, parseMultipartFile } = require('../parse-multipart');
 const log = require('../log');
 const { fail, KIND, errorBody } = require('../api-error');
 const { writeFileAtomic, ICONS_WRITE_FAILURES } = require('../atomic-write');
@@ -239,14 +239,10 @@ on('POST', '/api/wallpaper/next', async (req, res) => {
 on('POST', '/api/wallpaper/upload', async (req, res) => {
   if (!mayWrite(req, res)) return;
   try {
-    const ct = req.headers['content-type'] || '';
-    if (!ct.includes('multipart/form-data'))
-      return json(res, 400, { error: 'multipart/form-data required', kind: KIND.INVALID });
-    const bMatch = ct.match(/boundary=(?:"([^"]+)"|([^\s;]+))/i);
-    if (!bMatch) return json(res, 400, { error: 'missing boundary', kind: KIND.INVALID });
-
+    const multipart = multipartBoundary(req.headers['content-type']);
+    if ('error' in multipart) return json(res, 400, { error: multipart.error, kind: KIND.INVALID });
     const buf = await readBodyCapped(req, UPLOAD_STREAM_MAX_BYTES);
-    const { filename, data, fileParts } = parseMultipartFile(buf, bMatch[1] || bMatch[2]);
+    const { filename, data, fileParts } = parseMultipartFile(buf, multipart.boundary);
     if (!filename || !data?.length) return json(res, 400, { error: 'no file found in upload', kind: KIND.INVALID });
     if (fileParts > 1) return json(res, 400, { error: 'only one file per upload', kind: KIND.INVALID });
     if (data.length > UPLOAD_MAX_BYTES)

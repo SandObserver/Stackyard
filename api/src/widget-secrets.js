@@ -177,7 +177,6 @@ function releaseHeldConfigs(cfg, held) {
 }
 
 function restoreWithheldConfig(newItem, oldItem) {
-  delete newItem[WITHHELD_FLAG];
   if (oldItem && oldItem.widgetConfig) {
     newItem.widgetConfig = structuredClone(oldItem.widgetConfig);
   }

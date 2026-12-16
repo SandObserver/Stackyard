@@ -25,7 +25,7 @@ log.setLevel(require('./config').storedLogLevel());
 require('./routes');
 require('./widget-data');
 
-const { dispatch } = require('./router');
+const { dispatch, VERSION } = require('./router');
 
 /* Loopback only. Any other bind exposes the API around nginx, and without the
    client address nginx resolves rate limiting counts every caller as one. */
@@ -45,13 +45,11 @@ applyInitialPassword().then(
 function onListening() {
   const { CONFIG_PATH, ICONS_PATH } = require('./config');
   const { getRegistry } = require('./widget-registry');
-  const pkg = require('../package.json');
-  const version = process.env.APP_VERSION || pkg.version;
   const widgets = Object.keys(getRegistry());
   const row = (label, value) => '  ' + label.padEnd(11) + value;
   const lines = [
     '',
-    `  Stackyard ${version} · Node ${process.version}`,
+    `  Stackyard ${VERSION} · Node ${process.version}`,
     row('Dashboard', `:${process.env.LISTEN_PORT || 80} in the container`),
     row('Config', CONFIG_PATH),
     row('Icons', ICONS_PATH),
@@ -60,7 +58,7 @@ function onListening() {
   log.print(lines.join('\n'));
 
   log.info('server ready', {
-    version,
+    version: VERSION,
     port: PORT,
     widgets: widgets.length,
     node: process.version,

@@ -78,7 +78,7 @@ function iconContent(filename, data) {
 const { ICON_MAX_BYTES } = require('../../../ui/js/limits.js');
 const ICON_STREAM_MAX_BYTES = Math.round(ICON_MAX_BYTES * 1.25);
 const { rateLimit } = require('../auth');
-const { parseMultipartFile } = require('../parse-multipart');
+const { multipartBoundary, parseMultipartFile } = require('../parse-multipart');
 
 const { searchIcons, lookupIcon, formatHint, fileUrl, rawFileUrl, SOURCE_IDS } = require('../icon-catalogs');
 
@@ -101,10 +101,6 @@ on('GET', '/api/icons/search', async (req, res) => {
   }
 });
 
-/* The catalogue's slug form. Anything else is refused rather than passed into a
-   CDN path. */
-/* The variant files an already-saved icon has, for the picker's light and dark
-   choice. */
 on('GET', '/api/icons/variants', async (req, res) => {
   const ref = (new URL(req.url, 'http://x').searchParams.get('ref') || '').trim();
   if (!ref) return json(res, 200, { variants: [] });
@@ -116,6 +112,7 @@ on('GET', '/api/icons/variants', async (req, res) => {
   }
 });
 
+/* Refuse any name that does not match. The name goes into a CDN path. */
 const CDN_NAME_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const CDN_ICON_MAX_BYTES = 512 * 1024;
 const CDN_CACHE_MAX = 300;
@@ -130,18 +127,13 @@ function cdnCachePut(key, entry) {
   remember(_cdnIcons, key, entry, CDN_CACHE_MAX);
 }
 
-/* Held in memory only. A restart refetches, so a changed upstream icon is never
-   served from a file nobody knows is there. */
-/* Fetches one file and caches what came back, hit or miss. Returns null when
-   the host was unwell rather than definite: caching that would keep the icon
+/* Returns null when the host failed. Do not cache that: the icon would stay
    missing for a day. */
 async function fetchIconFile(source, name, ext) {
   const key = `${source}:${ext}:${name}`;
   const cached = _cdnIcons.get(key);
   if (cached && Date.now() - cached.at < ICON_CACHE_TTL) return cached;
   let r = await fetchUnchecked(fileUrl(source, name, ext), { binary: true });
-  /* Past 50 MB, jsdelivr answers 403 for files it has not cached. The
-     repository still has them. */
   const mirror = r.status !== 200 ? rawFileUrl(source, name, ext) : '';
   if (mirror) r = await fetchUnchecked(mirror, { binary: true });
   if (r.status !== 200 && r.status !== 404) return null;
@@ -150,8 +142,7 @@ async function fetchIconFile(source, name, ext) {
   let entry;
   if (r.status === 404 || !body.length || body.length > CDN_ICON_MAX_BYTES) entry = { at: Date.now(), status: 404 };
   else if (ext === 'svg')
-    /* Served from this origin, where opening the URL directly runs whatever
-       the file contains. */
+    /* Must be sanitised. The file is served from this origin. */
     entry = {
       at: Date.now(),
       status: 200,
@@ -172,14 +163,11 @@ on('GET', '/api/icons/cdn', async (req, res) => {
   if (!CDN_NAME_RE.test(name) || (asked && asked !== 'svg' && asked !== 'png') || !SOURCE_IDS.includes(source))
     return json(res, 400, { error: 'Unknown icon', kind: KIND.INVALID });
 
-  /* Hundreds of entries are png only and hundreds have no png, so a fixed
-     order is a guaranteed 404 for one group or the other. */
   const hint = asked || formatHint(source === 'di' ? name : `${source}:${name}`) || 'svg';
   const order = asked ? [asked] : hint === 'png' ? ['png', 'svg'] : ['svg', 'png'];
   const exts = order.filter(ext => fileUrl(source, name, ext));
   if (!exts.length) return json(res, 404, { error: 'Icon not found', kind: KIND.INVALID });
 
-  /* A format already held is served without asking either host for the other. */
   for (const ext of exts) {
     const hit = _cdnIcons.get(`${source}:${ext}:${name}`);
     if (hit && Date.now() - hit.at < ICON_CACHE_TTL && hit.status === 200) return sendIcon(req, res, hit);
@@ -230,14 +218,10 @@ on('POST', '/api/icons/upload', async (req, res) => {
     const ip = getIp(req);
     const limited = rateLimit(ip, 'upload', 20, 3_600_000);
     if (limited) return json(res, 429, { error: limited, kind: KIND.BLOCKED, code: 'blocked.rate-limit' });
-    const ct = req.headers['content-type'] || '';
-    if (!ct.includes('multipart/form-data'))
-      return json(res, 400, { error: 'multipart/form-data required', kind: KIND.INVALID });
-    const bMatch = ct.match(/boundary=(?:"([^"]+)"|([^\s;]+))/i);
-    if (!bMatch) return json(res, 400, { error: 'missing boundary', kind: KIND.INVALID });
-    const boundary = bMatch[1] || bMatch[2];
+    const multipart = multipartBoundary(req.headers['content-type']);
+    if ('error' in multipart) return json(res, 400, { error: multipart.error, kind: KIND.INVALID });
     const buf = await readBodyCapped(req, ICON_STREAM_MAX_BYTES);
-    const { filename, data, fileParts } = parseMultipartFile(buf, boundary);
+    const { filename, data, fileParts } = parseMultipartFile(buf, multipart.boundary);
     if (!filename || !data?.length) return json(res, 400, { error: 'no file found in upload', kind: KIND.INVALID });
     if (fileParts > 1) return json(res, 400, { error: 'only one file per upload', kind: KIND.INVALID });
     if (!ICON_EXT_RE.test(filename))

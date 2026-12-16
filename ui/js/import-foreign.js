@@ -5,7 +5,7 @@
 
 import { buildAppItem, newItemId } from '/js/admin-save-logic.js?v=6c9875a0';
 import { isSafeLinkUrl } from '/js/link-url.js?v=0bffa1dd';
-import { clampName } from '/js/limits.js?v=ec76ba0c';
+import { clampName } from '/js/limits.js?v=5f233b2c';
 
 export const SKIP = Object.freeze({
   NO_LABEL: 'no-label',

@@ -298,6 +298,5 @@ module.exports = {
   frameDecoder,
   wrapSocket,
   rpcSession,
-  MESSAGE_LIMIT,
   OP,
 };

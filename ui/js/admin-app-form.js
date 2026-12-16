@@ -49,7 +49,7 @@ import {
   throughServer,
 } from '/js/icons.js?v=76c29d43';
 import { iconFadesOn } from '/js/label-contrast.js?v=4c71668c';
-import { DOCK_MAX, ICON_MAX_BYTES, URL_MAX } from '/js/limits.js?v=ec76ba0c';
+import { DOCK_MAX, ICON_MAX_BYTES, URL_MAX } from '/js/limits.js?v=5f233b2c';
 import { createListbox } from '/js/listbox.js?v=0088d250';
 import { slideBlock } from '/js/modal.js?v=4acdb52a';
 import { defaultTileColor, tileColor } from '/js/palette.js?v=8406ec36';

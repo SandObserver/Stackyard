@@ -23,7 +23,7 @@ import {
 } from '/js/admin-shared.js?v=829c3fe1';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { LANGUAGES, t } from '/js/i18n.js?v=82ba9da2';
-import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=ec76ba0c';
+import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=5f233b2c';
 import { createListbox } from '/js/listbox.js?v=0088d250';
 import { passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
 import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=52a1f9a3';

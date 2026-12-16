@@ -1,14 +1,9 @@
-/* The four icon catalogues, searched together and returned as one ranked list.
-   Each is fetched and cached on its own, so one unreachable catalogue never
-   empties the results. */
-
 const { fetchUnchecked } = require('./proxy');
 const log = require('./log');
 
 const CATALOG_TTL = 24 * 60 * 60 * 1000;
-/* A failed fetch is remembered this long. Without it every debounced keystroke
-   retries, and two of these listings come from api.github.com, whose 60 an hour
-   are shared with the update check. */
+/* Keep. Two listings use the GitHub API quota the update check shares. Without
+   this, every keystroke retries a failed fetch and spends it. */
 const RETRY_AFTER = 60 * 1000;
 const MAX_RESULTS = 24;
 
@@ -23,8 +18,7 @@ function norm(s) {
     .replace(/[^a-z0-9]/g, '');
 }
 
-/* simple-icons' own rules for turning a brand title into a filename. Its data
-   file overrides them for 14 entries and states nothing for the rest. */
+/* Must match simple-icons' rules for turning a title into a filename. */
 function simpleSlug(title) {
   return String(title)
     .toLowerCase()
@@ -43,13 +37,12 @@ function simpleSlug(title) {
 const SOURCES = [
   {
     id: 'di',
-    /* This catalogue's metadata names the services it covers, not the files it
-       holds, and is wrong about ten of them. The repository's file list is the
-       authority on what the picker may offer. */
+    /* The metadata does not match the files. The file list decides what the
+       picker offers. */
     files: 'https://api.github.com/repos/homarr-labs/dashboard-icons/git/trees/HEAD?recursive=1',
     listing: `${JSDELIVR}/homarr-labs/dashboard-icons/metadata.json`,
-    /* Past 50 MB, jsdelivr answers 403 for anything it has not already cached.
-       The repository is the second try, for the index and the files alike. */
+    /* jsdelivr can answer 403 for this repository. Keep the raw GitHub fallback
+       for the index and the files. */
     listingMirror: `${DI_RAW}/metadata.json`,
     parse(data) {
       if (!data || typeof data !== 'object' || Array.isArray(data)) return [];
@@ -59,7 +52,6 @@ const SOURCES = [
         aliases: Array.isArray(meta?.aliases) ? meta.aliases : [],
         light: meta?.colors?.light || '',
         dark: meta?.colors?.dark || '',
-        /* 683 of these entries are png only. */
         format: meta?.base === 'png' ? 'png' : 'svg',
       }));
     },
@@ -107,7 +99,6 @@ const SOURCES = [
   {
     id: 'lobe',
     listing: 'https://api.github.com/repos/lobehub/lobe-icons/git/trees/HEAD?recursive=1',
-    /* The GitHub API refuses a request with no User-Agent. */
     headers: { 'User-Agent': 'stackyard', Accept: 'application/vnd.github+json' },
     parse(data) {
       const tree = Array.isArray(data?.tree) ? data.tree : [];
@@ -120,9 +111,8 @@ const SOURCES = [
 ];
 
 const SOURCE_IDS = SOURCES.map(s => s.id);
-/* Catalogues that state their own files correctly: selfh.st is right about all
-   2894 of its entries, and the other two hold svg only. A second format is
-   never offered after theirs. */
+/* Catalogues whose declared format is always right. No second format is
+   offered for them. */
 const DECLARATION_IS_EXACT = new Set(['selfhst', 'simple', 'lobe']);
 
 /** @param {string} source @param {string} slug @param {string} ext */
@@ -139,8 +129,8 @@ function rawFileUrl(source, slug, ext) {
   return source === 'di' ? `${DI_RAW}/${ext}/${slug}.${ext}` : '';
 }
 
-/** A bare slug is dashboard-icons. Every configuration written before the other
-    three catalogues existed holds one, so this mapping cannot change. */
+/** A bare slug is dashboard-icons. Saved configurations depend on it. Do not
+    change it. */
 function refOf(source, slug) {
   return source === 'di' ? slug : `${source}:${slug}`;
 }
@@ -163,9 +153,8 @@ function parseFileTree(data) {
   const png = new Set();
   for (const e of tree) {
     const path = e?.path || '';
-    /* Concatenated, not sliced: a slice holds the whole path string alive. */
-    if (path.startsWith('svg/') && path.endsWith('.svg')) svg.add(''.concat(path.slice(4, -4)));
-    else if (path.startsWith('png/') && path.endsWith('.png')) png.add(''.concat(path.slice(4, -4)));
+    if (path.startsWith('svg/') && path.endsWith('.svg')) svg.add(path.slice(4, -4));
+    else if (path.startsWith('png/') && path.endsWith('.png')) png.add(path.slice(4, -4));
   }
   return { svg, png };
 }
@@ -184,8 +173,6 @@ function tooSoon(key) {
   return !!at && Date.now() - at < RETRY_AFTER;
 }
 
-/* One fetch at a time per thing fetched. A search and a lookup start together
-   and would otherwise pull the same multi-megabyte listing twice. */
 function once(key, work) {
   const running = _inflight.get(key);
   if (running) return running;
@@ -213,9 +200,7 @@ function entriesFor(src) {
     } catch (e) {
       log.warn('Icon catalogue could not be read', { source: src.id, reason: e.message });
       _failedAt.set(key, Date.now());
-      /* A stale copy beats dropping a whole catalogue over one failed refresh.
-         null, not an empty list: a catalogue that answered nothing and one that
-         holds no such icon mean different things to the caller. */
+      /* Return null, not []. The caller reads [] as "no such icon". */
       return hit ? hit.entries : null;
     }
   });
@@ -242,15 +227,11 @@ function filesFor(src) {
     } catch (e) {
       log.warn('Icon file list could not be read', { source: src.id, reason: e.message });
       _failedAt.set(key, Date.now());
-      /* Back to what the metadata claims: wrong for ten entries, which beats
-         no icons at all. */
       return hit ? hit.files : null;
     }
   });
 }
 
-/* Exact name, then exact alias, then prefix, then anywhere. Source order breaks
-   every tie, so a full name is never buried under a longer one. */
 function rank(entry, q) {
   if (norm(entry.name) === q || norm(entry.slug) === q) return 0;
   if (entry.aliases.some(a => norm(a) === q)) return 1;
@@ -260,9 +241,6 @@ function rank(entry, q) {
   return -1;
 }
 
-/* Built once per catalogue. formatHint runs before the icon cache is consulted
-   on every dashboard icon, and scanning 3268 entries with three normalisations
-   each blocks the API for the whole page. */
 function indexEntries(entries) {
   const byName = new Map();
   for (const e of entries) {
@@ -275,13 +253,8 @@ function indexEntries(entries) {
   return byName;
 }
 
-function findEntry(src, entries, slug) {
-  const index = _cache.get(src.id)?.index;
-  const target = norm(slug);
-  if (index) return index.get(target);
-  return entries.find(
-    e => norm(e.slug) === target || (e.light && norm(e.light) === target) || (e.dark && norm(e.dark) === target),
-  );
+function findEntry(src, slug) {
+  return _cache.get(src.id)?.index.get(norm(slug));
 }
 
 /** The format the file is really in, or '' when there is no such file.
@@ -300,10 +273,6 @@ function urlsFor(source, slug, format, exact) {
   return order.map(ext => fileUrl(source, slug, ext)).filter(Boolean);
 }
 
-/* A catalogue names the same file as both the base and one variant, so the
-   list is deduplicated by file: two buttons drawing one image is no choice.
-   Eight entries name a base file the repository does not hold and two name a
-   variant it does not, so the file list decides what is offered. */
 /** @param {string} source @param {any} entry
     @param {{svg: Set<string>, png: Set<string>} | null} [files] */
 function present(source, entry, files = null) {
@@ -321,8 +290,6 @@ function present(source, entry, files = null) {
     if (!format) continue;
     variants.push({ key, ref: refOf(source, slug), format, urls: urlsFor(source, slug, format, exact) });
   }
-  /* Reached when the file list is newer or older than the metadata and holds
-     none of the entry's files. */
   const shown = variants[0] || {
     ref: refOf(source, entry.slug),
     format: entry.format,
@@ -346,8 +313,7 @@ async function searchIcons(query) {
     Promise.all(SOURCES.map(entriesFor)),
     Promise.all(SOURCES.map(filesFor)),
   ]);
-  /* No catalogue answered at all. Reported, rather than returned as an empty
-     result, which reads as a definite "there is no such icon". */
+  /* Throw, not return []. An empty result reads as "no such icon". */
   if (lists.every(entries => entries === null)) throw new Error('no icon catalogue could be read');
   /** @type {{r: number, s: number, e: any}[]} */
   const hits = [];
@@ -359,9 +325,8 @@ async function searchIcons(query) {
   });
   hits.sort((a, b) => a.r - b.r || a.s - b.s || a.e.name.length - b.e.name.length);
 
-  /* One row per service. It comes from whichever catalogue holds the light and
-     dark files: 921 services have them in one catalogue and not in the one that
-     otherwise ranks first, and a variant choice nobody can see is no choice. */
+  /* One row per service. Prefer the catalogue that holds its light and dark
+     files. */
   const best = new Map();
   for (const h of hits) {
     const key = norm(h.e.name);
@@ -378,20 +343,19 @@ async function lookupIcon(ref) {
   const { source, slug } = parseRef(ref);
   const src = SOURCES.find(s => s.id === source);
   if (!src || !slug) return null;
-  const [entries, files] = await Promise.all([entriesFor(src), filesFor(src)]);
-  const entry = findEntry(src, entries || [], slug);
+  const [, files] = await Promise.all([entriesFor(src), filesFor(src)]);
+  const entry = findEntry(src, slug);
   return entry ? present(source, entry, files) : null;
 }
 
-/** The format of a saved reference, from what is already in memory. Never
-    fetches: the first icon on a cold dashboard would wait for a 1 MB listing,
-    and the caller tries both formats when this returns ''. */
+/** The format of a saved reference, from memory only. Never fetches. Returns ''
+    when the format is not known. */
 function formatHint(ref) {
   const { source, slug } = parseRef(ref);
   const src = SOURCES.find(s => s.id === source);
   const held = src && _cache.get(src.id);
   if (!held) return '';
-  const entry = findEntry(src, held.entries, slug);
+  const entry = findEntry(src, slug);
   if (!entry) return '';
   return formatOf(_files.get(src.id)?.files || null, slug, entry.format) || entry.format;
 }

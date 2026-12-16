@@ -1,11 +1,9 @@
-const { on, json } = require('../router');
+const { on, json, VERSION } = require('../router');
 const { fetchUnchecked } = require('../proxy');
 const { PING_MS } = require('../timeouts');
 const log = require('../log');
-const pkg = require('../../package.json');
 const { isNewer } = require('../semver');
 
-const CURRENT = process.env.APP_VERSION || pkg.version || '0.0.0';
 const REPO = 'SandObserver/stackyard';
 const CACHE_MS = 60 * 60 * 1000;
 
@@ -39,16 +37,9 @@ async function getLatest() {
 }
 
 on('GET', '/api/version', async (_, res) => {
-  /** @type {string | null} */
-  let latest = null;
-  let updateAvailable = false;
-  try {
-    latest = await getLatest();
-    if (latest) updateAvailable = isNewer(latest, CURRENT);
-  } catch {
-    /* installed version still returns below */
-  }
-  json(res, 200, { current: CURRENT, latest, updateAvailable });
+  const latest = await getLatest();
+  const updateAvailable = latest ? isNewer(latest, VERSION) : false;
+  json(res, 200, { current: VERSION, latest, updateAvailable });
 });
 
 module.exports = {

@@ -164,8 +164,6 @@ module.exports = {
   matches,
   retire,
   applyInitialPassword,
-  InitialPasswordError,
-  CODE_LEN,
   _reset: () => retire(),
   _current: () => _code,
 };

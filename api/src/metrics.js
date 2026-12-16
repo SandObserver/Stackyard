@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { setTimeout: sleep } = require('node:timers/promises');
 
 /* A kernel reporting fewer fields yields undefined. That becomes NaN and
    poisons every later result. */
@@ -27,11 +28,10 @@ function computeCpu(a, b) {
 
 async function cpuSample() {
   const a = readCpuStat();
-  await new Promise(r => setTimeout(r, 500));
+  await sleep(500);
   return computeCpu(a, readCpuStat());
 }
 
-/* The 4th field of /proc/loadavg is "runnable/total". */
 function procCount() {
   try {
     const f = fs.readFileSync('/proc/loadavg', 'utf8').trim().split(/\s+/);
@@ -42,7 +42,6 @@ function procCount() {
   }
 }
 
-/* The first field of /proc/uptime is seconds. */
 function uptimeSeconds() {
   try {
     const v = parseFloat(fs.readFileSync('/proc/uptime', 'utf8').split(/\s+/)[0]);
@@ -261,7 +260,7 @@ function tempSensors(root = SYS_CLASS) {
   if (!list.length) list = _zoneSensors(root);
   return _name(list)
     .map(({ id, label, chip, raw, file }) => ({ id, label, chip, raw, file }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'en', { numeric: true }));
+    .sort((a, b) => _natural(a.label, b.label));
 }
 
 function _cpuRank(s) {
@@ -281,7 +280,7 @@ function _cpuRank(s) {
 function cpuSensor(sensors) {
   let best = null;
   let bestRank = Infinity;
-  for (const s of [...sensors].sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))) {
+  for (const s of [...sensors].sort((a, b) => _natural(a.id, b.id))) {
     const rank = _cpuRank(s);
     if (rank !== null && rank < bestRank) {
       best = s;

@@ -18,4 +18,4 @@ function trustedProxyHttps(req) {
   return viaOwnNginx(req) && req.headers['x-stackyard-https'] === '1';
 }
 
-module.exports = { LOOPBACK, viaOwnNginx, proxied, trustedProxyHttps };
+module.exports = { viaOwnNginx, proxied, trustedProxyHttps };
