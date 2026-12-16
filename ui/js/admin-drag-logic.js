@@ -102,7 +102,7 @@ export function applyDrop(items, d) {
   if (kind === 'into-folder' && d.indent) {
     const tf = items.find(i => i.id === d.targetFolderId);
     if (!tf) {
-      items.push(src);
+      if (!items.includes(src)) items.push(src);
       return true;
     }
     leaveFolders(items, src.id);

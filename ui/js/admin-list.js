@@ -11,8 +11,8 @@
    The filter and the collapsed folders are in admin-state.js, because the page
    reads and writes them too. */
 
-import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=0870aeb0';
-import { listGroup } from '/js/admin-drag-logic.js?v=7033af1f';
+import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=c5f49e98';
+import { listGroup } from '/js/admin-drag-logic.js?v=59e27002';
 import {
   filterActive,
   folderChildren,

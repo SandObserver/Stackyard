@@ -6,12 +6,12 @@ import {
   openFolderPicker,
   placeEditTitle,
   wireListButtons,
-} from '/js/admin-editor.js?v=3f6b99d2';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=7151c855';
+} from '/js/admin-editor.js?v=bb506e31';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=40234015';
 import { initGeneralViews } from '/js/admin-general-views.js?v=debc733a';
 import { createListWrites } from '/js/admin-list-writes.js?v=e33277a8';
 import { animateNavIcons, initNav } from '/js/admin-nav.js?v=47859ab4';
-import { createPageLoad } from '/js/admin-page-load.js?v=ab99d787';
+import { createPageLoad } from '/js/admin-page-load.js?v=c3eb087b';
 import { settingsDirty } from '/js/admin-settings.js?v=d93cf862';
 import { initSettingsControls } from '/js/admin-settings-controls.js?v=4a4422ed';
 import { setReauthHandler } from '/js/admin-shared.js?v=829c3fe1';
