@@ -168,7 +168,7 @@ export function gridFromPixels(data, cols, rows, brightness = 1) {
     @param {number} cols @param {number} rows
     @param {number} brightness the wallpaper brightness the page renders at
     @returns {[number, number, number][]} */
-export function colorsFromPixels(data, cols, rows, brightness = 1) {
+function colorsFromPixels(data, cols, rows, brightness = 1) {
   /** @type {[number, number, number][]} */
   const out = [];
   for (let i = 0; i < cols * rows; i++) {

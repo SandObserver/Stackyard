@@ -1,9 +1,9 @@
 // @ts-check
-import { MAX_SCALE } from '/js/glass-gpu.js?v=b76eb9ed';
+import { MAX_SCALE } from '/js/glass-gpu.js?v=847eff86';
 
-/** @typedef {import('/js/glass-gpu.js?v=b76eb9ed').GlassLook} GlassLook */
-/** @typedef {import('/js/glass-gpu.js?v=b76eb9ed').GlassItem} GlassItem */
-/** @typedef {import('/js/glass-gpu.js?v=b76eb9ed').GlassRenderer|null} Renderer */
+/** @typedef {import('/js/glass-gpu.js?v=847eff86').GlassLook} GlassLook */
+/** @typedef {import('/js/glass-gpu.js?v=847eff86').GlassItem} GlassItem */
+/** @typedef {import('/js/glass-gpu.js?v=847eff86').GlassRenderer|null} Renderer */
 
 /** Frames with nothing moving before the layer stops measuring. */
 const STILL_FRAMES = 8;
@@ -41,9 +41,9 @@ export function unitColour(text) {
       doc: Document,
       win: Window & typeof globalThis,
       createRenderer: (canvas: HTMLCanvasElement, options?: { blur?: boolean }) => Renderer,
-      onFrame: typeof import('/js/frame-motion.js?v=0f77b7c2').onFrame,
-      requestFrame: typeof import('/js/frame-motion.js?v=0f77b7c2').requestFrame,
-      setScripted: typeof import('/js/frame-motion.js?v=0f77b7c2').setScripted,
+      onFrame: typeof import('/js/frame-motion.js?v=53045133').onFrame,
+      requestFrame: typeof import('/js/frame-motion.js?v=53045133').requestFrame,
+      setScripted: typeof import('/js/frame-motion.js?v=53045133').setScripted,
       corsCopy: (url: string) => Promise<HTMLImageElement|null>,
       log: (...args: unknown[]) => void,
       site: GlassSite,
@@ -75,7 +75,6 @@ export function unitColour(text) {
 export function createGlass(env) {
   const { doc, win, site } = env;
   const V = site.vars;
-  let canCheck = false;
   /** @type {MediaQueryList|null} */
   let forcedColors = null;
   const blocked = () => site.solid(doc) || !!forcedColors?.matches;
@@ -259,12 +258,7 @@ export function createGlass(env) {
 
   /** @param {Element} el */
   function visible(el) {
-    if (canCheck) return el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    if (css(el).visibility === 'hidden') return false;
-    for (let n = /** @type {Element|null} */ (el); n && n !== doc.body; n = n.parentElement) {
-      if (css(n).opacity === '0') return false;
-    }
-    return true;
+    return el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   }
 
   /** @param {Element} el @param {DOMRect} r */
@@ -505,7 +499,6 @@ export function createGlass(env) {
   }
 
   function start() {
-    canCheck = typeof win.Element.prototype.checkVisibility === 'function';
     forcedColors = win.matchMedia('(forced-colors: active)');
     base = makeLayer(site.canvas.base, false);
     if (!base) {

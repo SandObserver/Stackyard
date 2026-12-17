@@ -217,11 +217,28 @@ function compile(gl, vs, fs) {
 }
 
 /** @param {WebGL2RenderingContext} gl */
-function setUp(gl) {
-  const main = compile(gl, VS, FS);
+function unitQuad(gl) {
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  return quad;
+}
+
+/** Leaves the new texture bound. @param {WebGL2RenderingContext} gl */
+function linearTexture(gl) {
+  const t = /** @type {WebGLTexture} */ (gl.createTexture());
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+
+/** @param {WebGL2RenderingContext} gl */
+function setUp(gl) {
+  const main = compile(gl, VS, FS);
+  const quad = unitQuad(gl);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   return {
@@ -236,9 +253,8 @@ function setUp(gl) {
   };
 }
 
-/** Returns null without OffscreenCanvas, WebGL2 or a compiled shader. */
+/** Returns null without WebGL2 or a compiled shader. */
 export function createGlassContext() {
-  if (typeof OffscreenCanvas !== 'function') return null;
   const off = new OffscreenCanvas(1, 1);
   const gl = /** @type {WebGL2RenderingContext|null} */ (
     off.getContext('webgl2', { premultipliedAlpha: true, antialias: false, alpha: true, powerPreference: 'low-power' })
@@ -266,12 +282,7 @@ export function createGlassContext() {
 
   /** @param {number} w @param {number} h @param {TexImageSource|null} src */
   const texture = (w, h, src) => {
-    const t = /** @type {WebGLTexture} */ (gl.createTexture());
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const t = linearTexture(gl);
     if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     return t;
@@ -479,8 +490,8 @@ void main() {
   gl_Position = vec4(aPos * 2.0 - 1.0, 0.0, 1.0);
 }`;
 
-/** The rim bend grows as (1 - d / bevel) to this power. The tab bar's CSS bend uses it too. */
-export const RIM_CURVE = 1.6;
+/** The rim bend grows as (1 - d / bevel) to this power. */
+const RIM_CURVE = 1.6;
 
 const LENS_FS = `#version 300 es
 precision highp float;
@@ -656,9 +667,7 @@ function newSlot() {
   const prog = compile(gl, LENS_VS, LENS_FS);
   if (!prog) return null;
   gl.useProgram(prog.program);
-  const quad = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  unitQuad(gl);
   gl.enableVertexAttribArray(prog.aPos);
   gl.vertexAttribPointer(prog.aPos, 2, gl.FLOAT, false, 0, 0);
   gl.uniform1i(prog.u.uScene, 0);
@@ -747,12 +756,7 @@ export function lensPicture(s, owner, key, draw, premultiplied = false) {
     return have;
   }
   const gl = s.gl;
-  const t = /** @type {WebGLTexture} */ (gl.createTexture());
-  gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const t = linearTexture(gl);
   if (premultiplied) gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, draw());
   if (premultiplied) gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);

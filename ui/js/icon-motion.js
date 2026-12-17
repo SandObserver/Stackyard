@@ -2,6 +2,7 @@
 
 import { parseMarkup, raw } from '/js/html.js?v=48f9dc21';
 import { ICONS, symbol } from '/js/icon-set.js?v=2ca5a7da';
+import { EASE_OUT } from '/js/motion-curve.js?v=d3ff7fc5';
 
 const IN_OUT = 'cubic-bezier(.77,0,.175,1)';
 const CUBIC = 'cubic-bezier(.65,0,.35,1)';
@@ -248,7 +249,7 @@ export const MOTION = {
         [
           { translate: '-10px -4px', scale: '0.4', opacity: '0', offset: 0, easing: 'steps(1, end)' },
           { translate: '0px 0px', scale: '0.4', opacity: '0', offset: 0.01 },
-          { translate: '0px 0px', scale: '0.4', opacity: '0', offset: 0.58, easing: 'cubic-bezier(.23,1,.32,1)' },
+          { translate: '0px 0px', scale: '0.4', opacity: '0', offset: 0.58, easing: EASE_OUT },
           { translate: '0px 0px', scale: '1.15', opacity: '1', offset: 0.84, easing: 'ease-in-out' },
           { translate: '0px 0px', scale: '1', opacity: '1', offset: 1 },
         ],
@@ -349,7 +350,7 @@ export const MOTION = {
     back: [['bar', { width: ['14px', '6px'] }, { duration: 400, easing: IN_OUT }]],
   },
   run: trip('prompt', { translate: '0px 0px' }, { translate: '1px 0px' }, 300),
-  widget: trip('line', { translate: '0px 0px' }, { translate: '4px 0px' }, 400, 'cubic-bezier(.23,1,.32,1)'),
+  widget: trip('line', { translate: '0px 0px' }, { translate: '4px 0px' }, 400, EASE_OUT),
   create: {
     origin: { plus: ['view-box', '19px 5px'] },
     ...trip('plus', { scale: '1' }, { scale: '1.15' }, 300),
@@ -577,7 +578,7 @@ function playPick(svg, id) {
 /** @param {SVGSVGElement} svg @param {string} id @param {Element} [trigger] */
 export function animateIcon(svg, id, trigger = svg) {
   const m = MOTION[id];
-  if (!m || !ICONS[id] || typeof svg.animate !== 'function' || !inlineIcon(svg, id)) return;
+  if (!m || !ICONS[id] || !inlineIcon(svg, id)) return;
   for (const [part, [box, origin]] of Object.entries(m.origin || {})) {
     for (const el of svg.querySelectorAll(`[data-part="${part}"]`)) {
       const s = /** @type {SVGElement} */ (el).style;

@@ -6,8 +6,8 @@ import {
   rememberBackground,
   resolveBackground,
   showBackground,
-} from '/js/background.js?v=10063ade';
-import { glassWallpaper } from '/js/dashboard-glass.js?v=942edbc1';
+} from '/js/background.js?v=067038fb';
+import { glassWallpaper } from '/js/dashboard-glass.js?v=583f35ce';
 import {
   addressNamesPicture,
   applyLabelTones,
@@ -21,11 +21,11 @@ import {
   solidGrid,
   toneForColor,
   writeStoredSample,
-} from '/js/label-contrast.js?v=4c71668c';
+} from '/js/label-contrast.js?v=c9de6ce5';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { creditPlacement, showPhotoCredit } from '/js/photo-credit.js?v=e6e79571';
-import { el, storeGet, storeSet, titleWhenTruncated } from '/js/utils.js?v=d577b1b9';
-import { saveBootHint, wallpaperSettings } from '/js/wallpaper-cache.js?v=a943f932';
+import { el, storeGet, storeSet, titleWhenTruncated } from '/js/utils.js?v=1e31d050';
+import { saveBootHint, wallpaperSettings } from '/js/wallpaper-cache.js?v=fe279172';
 
 const CREDIT_EDGE = 20;
 const SAMPLE_STORE = 'sy-label-sample';

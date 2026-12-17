@@ -1,5 +1,5 @@
 import { html, setHtml } from '/js/html.js?v=48f9dc21';
-import { t } from '/js/i18n.js?v=82ba9da2';
+import { t } from '/js/i18n.js?v=b85e8a06';
 
 export function liftVeil() {
   document.body.classList.add('ready');
@@ -24,7 +24,6 @@ export function showApiDown() {
   const msg = showErrorScreen(
     html`<h2 class="api-error-title">${t('home.apiDownTitle')}</h2><p class="api-error-sub">${t('home.apiDownSub')}</p><button class="api-error-btn" type="button">${t('home.retry')}</button>`,
   );
-  /* Not an inline onclick. The page's CSP refuses those. */
   msg?.querySelector('.api-error-btn')?.addEventListener('click', () => location.reload());
 }
 

@@ -25,10 +25,10 @@ import {
   qa,
   setCentredText,
   setUserText,
-} from '/js/utils.js?v=d577b1b9';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=9e6cf3cb';
-import { t, currentLang } from '/js/i18n.js?v=82ba9da2';
-import { applyFolderTones } from '/js/label-contrast.js?v=4c71668c';
+} from '/js/utils.js?v=1e31d050';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=9abadc9d';
+import { t, currentLang } from '/js/i18n.js?v=b85e8a06';
+import { applyFolderTones } from '/js/label-contrast.js?v=c9de6ce5';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';
 import {
   BASE_VW,
@@ -37,7 +37,7 @@ import {
   gridCellCount,
   dockFit,
   WIDEST_PHONE,
-} from '/js/mobile-metrics.js?v=ae661544';
+} from '/js/mobile-metrics.js?v=13de62e0';
 import {
   animate,
   easing,
@@ -46,8 +46,8 @@ import {
   isScripted,
   requestFrame,
   stopGlide,
-} from '/js/frame-motion.js?v=0f77b7c2';
-import { openFolderGlass } from '/js/dashboard-glass.js?v=942edbc1';
+} from '/js/frame-motion.js?v=53045133';
+import { openFolderGlass } from '/js/dashboard-glass.js?v=583f35ce';
 import {
   dotStep,
   fingerSpeed,
@@ -58,11 +58,11 @@ import {
 } from '/js/dashboard-logic.js?v=1098482c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { EASE_IOS, EASE_OUT, EASE_SPRING } from '/js/motion-curve.js?v=d3ff7fc5';
+import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
 
 /* Matches the --pill-inset transition in dashboard.css. */
 const PILL_MS = 250;
 const pillEase = easing(EASE_IOS);
-const FADE_EASE = 'cubic-bezier(.23,1,.32,1)';
 
 let _state = null;
 export function initUI(state) {
@@ -173,7 +173,7 @@ export function mkFolderGlyph(folder, size) {
 }
 
 const PRESS_EASE = easing('ease-out');
-const RELEASE_EASE = easing('cubic-bezier(.23,1,.32,1)');
+const RELEASE_EASE = easing(EASE_OUT);
 
 /** Steps a GPU-glass tile's hover and press in the glass frame.
     @param {HTMLElement} trigger @param {HTMLElement} target */
@@ -646,7 +646,7 @@ function runFolder(tracks, hold, done, scrim, composited = false) {
     @param {boolean} [phone] the scrim fades in CSS
     @returns {() => void} */
 function folderMotion(ov, parts, tile, panel, phone = false) {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = prefersReducedMotion();
   /** @param {HTMLElement} p */
   const intoTile = p => {
     const from = !still && tile?.isConnected ? tile.getBoundingClientRect() : null;
@@ -678,8 +678,8 @@ function folderMotion(ov, parts, tile, panel, phone = false) {
           : { duration: 155, delay: 0, easing: 'cubic-bezier(.744,.949,.313,.528)' }
         : prop === 'opacity'
           ? open
-            ? { duration: 120, delay: 0, easing: FADE_EASE }
-            : { duration: 160, delay: phone ? 140 : 90, easing: FADE_EASE }
+            ? { duration: 120, delay: 0, easing: EASE_OUT }
+            : { duration: 160, delay: phone ? 140 : 90, easing: EASE_OUT }
           : phone
             ? { duration: open ? 400 : 345, delay: open ? 20 : 0, easing: EASE_SPRING }
             : { duration: open ? 300 : 250, delay: 0, easing: EASE_IOS };
@@ -990,7 +990,7 @@ export function openFolderMobile(folder, tile) {
   let pager = null;
   function gotoPage(n) {
     curPage = Math.max(0, Math.min(pages.length - 1, n));
-    strip.style.transform = strip.style.webkitTransform = `translateX(${-pageDir() * curPage * pageW}px)`;
+    strip.style.transform = `translateX(${-pageDir() * curPage * pageW}px)`;
     dotEls.forEach((d, j) => d.classList.toggle('on', j === curPage));
     if (pager) {
       pager.value = String(curPage + 1);
@@ -1138,10 +1138,6 @@ export function buildMobile() {
     '--gap': gap + 'px',
     '--pgh': vh + 'px',
   });
-  /* ── Mobile layout: single-pass grid bin-packing ──
-     Footprints in cells: icon/folder 1×1, small 2×2, medium 4×2, large 4×4,
-     xlarge 4×6. A footprint is a physical size, so it does not change with the
-     column count: a wider box gets more columns, not larger widgets. */
   const strip = el('pages');
   strip.replaceChildren();
 
@@ -1154,13 +1150,8 @@ export function buildMobile() {
     return { page: p, grid: g };
   }
 
-  /* Every size below comes from this box, so the safe-area insets reach the
-     layout as the space the stylesheet already reserved. Reading the insets
-     instead would take a value the platform has not reported yet.
-
-     Clear the width first. The grid is sized by --mgw, so a rebuild would
-     otherwise measure the width it was given last time rather than the space
-     it now has, and a reserve that grew would never be taken. */
+  /* Take every size from this box, never from the safe-area insets. Clear the
+     width first: the grid is sized by --mgw, so a rebuild would measure its old width. */
   css(document.body, { '--mgw': '' });
   const firstPage = mkPage();
   strip.appendChild(firstPage.page);
@@ -1181,10 +1172,6 @@ export function buildMobile() {
   css(document.body, { '--mcols': String(COLS), '--mrows': String(ROWS) });
   const rh = gridBox.height / ROWS;
   const rh2 = (gridBox.height - gap * (ROWS - 1)) / ROWS; /* exact row height incl. gaps */
-  /* One column width for the whole grid, narrow enough that every widget shape
-     present fits its rows. Fitting each card to its own cell instead would make
-     a card's width stop matching its column span, and two small widgets would
-     no longer measure the same as one medium. */
   const cw2 = gridColumnWidth({
     gridW: gridBox.width,
     rowH: rh2,
@@ -1294,9 +1281,7 @@ export function buildMobile() {
     const card = mk('div');
     const sz = item.widgetSize || DEFAULT_WIDGET_SIZE;
     const design = WIDGET_DESIGN[sz] || WIDGET_DESIGN.medium;
-    const wtype = item.widgetType || '';
     card.className = 'mob-widget-card';
-    if (wtype) card.dataset.wtype = wtype;
     const preset = cardPreset(item, _state.widgetReg);
     if (preset) card.dataset.card = preset;
     if (cardClears(item, _state.widgetReg)) card.dataset.clears = '';

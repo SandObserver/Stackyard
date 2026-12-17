@@ -80,14 +80,8 @@ export function behind(el) {
 
 /** @param {CanvasRenderingContext2D} g @param {number} x @param {number} y @param {number} w @param {number} h */
 export function pill(g, x, y, w, h) {
-  const r = Math.min(w, h) / 2;
   g.beginPath();
-  g.moveTo(x + r, y);
-  g.arcTo(x + w, y, x + w, y + h, r);
-  g.arcTo(x + w, y + h, x, y + h, r);
-  g.arcTo(x, y + h, x, y, r);
-  g.arcTo(x, y, x + w, y, r);
-  g.closePath();
+  g.roundRect(x, y, w, h, Math.min(w, h) / 2);
 }
 
 /** A 2D context for a w x h CSS px drawing at the device ratio.

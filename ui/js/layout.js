@@ -56,9 +56,6 @@ export function onLayoutChange(onChange, applied, home = false) {
     last = now;
     onChange(now);
   };
-  /* Every query, so a rotation is noticed as well as a resize. A media query
-     fires once when it flips, where a resize handler fires for every pixel and
-     for a phone keyboard opening. */
   const lists = [MOBILE_QUERY, PORTRAIT_QUERY, SHORT_QUERY, REGULAR_QUERY]
     .map(q => {
       try {

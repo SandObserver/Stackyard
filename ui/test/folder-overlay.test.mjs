@@ -157,7 +157,7 @@ test('a phone folder panel grows and shrinks on the iOS spring', async () => {
 
 test('reduced motion keeps only the fade', () => {
   assert.match(motion, /still\s*\? \{ duration: 150, delay: 0, easing: EASE_OUT \}/);
-  assert.match(motion, /prefers-reduced-motion: reduce/);
+  assert.match(motion, /const still = prefersReducedMotion\(\);/);
   assert.match(motion, /!still && tile\?\.isConnected/);
   assert.match(motion, /if \(!from\?\.width\) return \[0, 0, 1\];/);
 });
@@ -529,7 +529,7 @@ test('search opens a phone folder the same way a tap does', () => {
   assert.match(ui, /const isz = Math\.round\(Math\.min\(cw \* 0\.9, rh \* 0\.8, maxIsz\)\);\s*phoneGrid = true;/);
   assert.match(overlay, /if \(!phoneGrid\) return;/, 'search waits for the home grid, as a tap does');
   const spotlight = read('js/spotlight.js');
-  assert.match(spotlight, /if \(MOB\(\)\) openFolderMobile\(app\);/);
+  assert.match(spotlight, /if \(isMob\(\)\) openFolderMobile\(app\);/);
   assert.doesNotMatch(spotlight, /\b(393|430)\b/, 'search sizes the folder itself again');
 });
 
