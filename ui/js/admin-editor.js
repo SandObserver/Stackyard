@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=5b09ffed';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=5a0d0146';
+} from '/js/admin-app-form.js?v=400dea12';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=bdef82bd';
 import { folderChildren } from '/js/admin-logic.js?v=d1020cad';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=ec6d6523';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=37245601';
 import {
   applyEdit,
   buildAppItem,
@@ -31,9 +31,9 @@ import {
   showFieldError,
   swapContent,
   toast,
-} from '/js/admin-shared.js?v=882a781c';
+} from '/js/admin-shared.js?v=9d1c6011';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=bd277188';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=a1ba93a0';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
@@ -41,8 +41,8 @@ import { t } from '/js/i18n.js?v=b85e8a06';
 import { animateIcon } from '/js/icon-motion.js?v=08b569d4';
 import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
 import { clampName } from '/js/limits.js?v=5f233b2c';
-import { confirmText, openModal as openDialog } from '/js/modal.js?v=2d3cbf9f';
-import { el, focusFirst, initial, inp, isolate, paintSolidTile, q, qa, setUserText } from '/js/utils.js?v=1e31d050';
+import { actionSheet, openModal as openDialog } from '/js/modal.js?v=ff4836c0';
+import { el, focusFirst, initial, inp, isolate, paintSolidTile, q, qa, setUserText } from '/js/utils.js?v=2e77b757';
 
 /** @typedef {{ saveOrRevert: (before: any[], done?: string|false) => Promise<boolean> }} EditorPage */
 
@@ -96,13 +96,16 @@ async function mayLeave() {
   if (!editorDirty()) return true;
   _asking = true;
   try {
-    return await confirmText({
+    const choice = await actionSheet({
       title: t('confirm.discardTitle'),
-      confirmLabel: t('confirm.discard'),
-      cancelLabel: t('confirm.keepEditing'),
-      destructive: true,
-      irreversible: true,
+      cancelLabel: t('common.cancel'),
+      actions: [
+        { label: t('confirm.discard'), value: 'discard', destructive: true },
+        { label: t('confirm.saveChanges'), value: 'save' },
+      ],
     });
+    if (choice === 'save') await saveItem(state._evItem);
+    return choice === 'discard';
   } finally {
     _asking = false;
   }
@@ -150,14 +153,25 @@ export function initEditor(page) {
   );
 }
 
-/** On a phone the title sits below the edit view's header, which stays pinned
-    while the title scrolls away. @param {boolean} mobile */
-export function placeEditTitle(mobile) {
-  const hdr = q('#dash-edit-view > .sec-hdr');
-  const title = el('ev-title');
-  if (!hdr || !title) return;
-  if (mobile) hdr.after(title);
-  else hdr.querySelector('.sec-hdr-actions')?.before(title);
+/** On a phone each title sits below its header, which stays pinned while the
+    title scrolls away. @param {boolean} mobile */
+export function placeSectionTitles(mobile) {
+  for (const hdr of qa('.sec .sec-hdr')) {
+    const next = hdr.nextElementSibling;
+    const title = mobile
+      ? [...hdr.children].find(c => c.classList.contains('sec-title'))
+      : next?.classList.contains('sec-title')
+        ? next
+        : null;
+    if (!title) continue;
+    if (mobile) {
+      hdr.after(title);
+      continue;
+    }
+    const actions = [...hdr.children].find(c => c.classList.contains('sec-hdr-actions'));
+    if (actions) actions.before(title);
+    else hdr.append(title);
+  }
 }
 
 /** Wire the list header's Add and Reorder buttons. */
@@ -348,15 +362,13 @@ export function openEditor(id) {
 async function deleteItem(item) {
   if (!item) return;
   const isFolder = item.type === 'folder';
-  const ok = await confirmText({
+  const choice = await actionSheet({
     title: t('confirm.deleteTitle', { name: isolate(item.label || item.id) }),
     text: isFolder ? t('confirm.deleteFolder') : '',
-    confirmLabel: t('common.delete'),
     cancelLabel: t('common.cancel'),
-    destructive: true,
-    irreversible: true,
+    actions: [{ label: t('common.delete'), value: 'delete', destructive: true }],
   });
-  if (!ok) return;
+  if (choice !== 'delete') return;
   const before = snapshotItems(state.items);
   if (!removeItem(state.items, item.id)) {
     closeEditor(null);

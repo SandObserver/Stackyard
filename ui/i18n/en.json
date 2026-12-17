@@ -12,6 +12,7 @@
     "backToDashboard": "Back to dashboard",
     "navigation": "Settings navigation",
     "backToDashboardList": "Back to dashboard list",
+    "backToNamed": "Back to {name}",
     "pageTitle": "Stackyard Settings",
     "sectionTitle": "{section} · Stackyard Settings"
   },
@@ -23,7 +24,6 @@
     "export": "Export",
     "add": "+ Add",
     "addLabel": "Add",
-    "back": "Back",
     "cancel": "Cancel",
     "details": "Details",
     "delete": "Delete",
@@ -73,7 +73,7 @@
     "showSettingsAria": "Show Settings on dashboard",
     "dockNeedsShown": "Turn on Show Settings on dashboard to put it in the dock.",
     "importJson": "Import configuration JSON",
-    "importForeignFiles": "Import Homepage or Dashy YAML config",
+    "importForeignFiles": "Choose Files to import from Homepage or Dashy",
     "healthChecks": "Health Checks",
     "healthChecksTip": "Shows a badge on apps whose container, address or Proxmox guest is down.",
     "showHealthy": "Show Healthy Badge",
@@ -506,8 +506,8 @@
     "turnOff": "Turn Off",
     "changePasswordTitle": "Change Password?",
     "discardTitle": "Discard Changes?",
-    "discard": "Discard",
-    "keepEditing": "Keep Editing"
+    "discard": "Discard Changes",
+    "saveChanges": "Save Changes"
   },
   "list": {
     "matchCount_one": "{count} match",

@@ -44,8 +44,8 @@ test('the dashboard renders in the saved language', async ({ page, request }) =>
 });
 
 for (const [hint, message, retry] of [
-  [null, 'Failed to load dashboard config.', 'Try Again'],
-  ['de', 'Dashboard-Konfiguration konnte nicht geladen werden.', 'Erneut versuchen'],
+  [null, 'Could not load your settings.', 'Try Again'],
+  ['de', 'Deine Einstellungen konnten nicht geladen werden.', 'Erneut versuchen'],
 ]) {
   test(`a failed config load explains itself in ${hint ?? 'English'}`, async ({ page }) => {
     if (hint) await page.addInitScript(lang => localStorage.setItem('sy-boot', JSON.stringify({ lang })), hint);
@@ -56,7 +56,7 @@ for (const [hint, message, retry] of [
     );
     await page.goto('/admin/');
     await page.locator('.nl[data-sec="dashboard"]').click();
-    const fail = page.locator('#al .dash-load-fail');
+    const fail = page.locator('#sec-dashboard .load-fail');
     await expect(fail).toContainText(message);
     await expect(fail.getByRole('button', { name: retry })).toBeVisible();
     await expect(page.locator('#toast')).not.toContainText('toast.');

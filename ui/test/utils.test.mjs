@@ -9,7 +9,9 @@ import { installDom } from './fake-dom.mjs';
    here (rather than via --import) keeps it working under the test runner's
    per-file child processes. */
 register('./js-root-hooks.mjs', import.meta.url);
-const { clr, esc, initial, isolate, sanitizeCssUrl, setLiveText } = await import('../js/utils.js');
+const { clr, esc, initial, isolate, returnPath, sanitizeCssUrl, setLiveText, signInUrl } = await import(
+  '../js/utils.js'
+);
 const { safeAllow } = await import('../js/widget-frame.js');
 
 test('clr maps the sentinel color names to concrete hex', () => {
@@ -350,4 +352,25 @@ test('setLiveText drops a pending repeat when newer text arrives', async () => {
   setLiveText(node, 'Enter your password.');
   await new Promise(r => setTimeout(r, 60));
   assert.equal(node.textContent, 'Enter your password.');
+});
+
+test('signInUrl carries the current page to the sign-in page', () => {
+  const here = /** @type {Location} */ ({ pathname: '/', search: '?p=2', hash: '#x' });
+  assert.equal(signInUrl(here), '/admin/?next=%2F%3Fp%3D2%23x');
+});
+
+test('returnPath returns only a page on this origin outside Settings', () => {
+  const origin = 'http://nas.local:8080';
+  assert.equal(returnPath(`?next=${encodeURIComponent('/?p=2#x')}`, origin), '/?p=2#x');
+  assert.equal(returnPath('', origin), null);
+  for (const bad of [
+    '//evil.example/',
+    '/\\evil.example',
+    'https://evil.example/',
+    'javascript:alert(1)',
+    '/admin/',
+    '/admin',
+  ]) {
+    assert.equal(returnPath(`?next=${encodeURIComponent(bad)}`, origin), null, bad);
+  }
 });

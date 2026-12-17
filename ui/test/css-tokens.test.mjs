@@ -238,13 +238,13 @@ test('no class name states a colour', () => {
 test('every Save is the same button', () => {
   const html = read2('admin/index.html');
   const saves = [...html.matchAll(/<button[^>]*id="[\w-]*save"[^>]*>/g)].map(m => m[0]);
-  assert.ok(saves.length >= 3, `expected the Save buttons, found ${saves.length}`);
+  assert.ok(saves.length >= 2, `expected the Save buttons, found ${saves.length}`);
   for (const s of saves) assert.match(s, /class="btn bp /, `a Save is not the primary button: ${s}`);
 });
 
 /* [id, why it is a second primary in its view]. Adding one is a design
    decision, not a fix for this test. */
-const SECOND_PRIMARY = [['btn-add', 'the icon-only Add beside Save in the dashboard list']];
+const SECOND_PRIMARY = [];
 
 /* A view runs from one section header to the next header or the section end. */
 test('a Settings view has one primary action', () => {

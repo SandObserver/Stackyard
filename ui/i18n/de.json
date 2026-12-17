@@ -12,6 +12,7 @@
     "backToDashboard": "Zurück zum Dashboard",
     "navigation": "Einstellungsnavigation",
     "backToDashboardList": "Zurück zur Dashboard-Liste",
+    "backToNamed": "Zurück zu {name}",
     "pageTitle": "Stackyard-Einstellungen",
     "sectionTitle": "{section} · Stackyard-Einstellungen"
   },
@@ -23,7 +24,6 @@
     "export": "Exportieren",
     "add": "+ Hinzufügen",
     "addLabel": "Hinzufügen",
-    "back": "Zurück",
     "cancel": "Abbrechen",
     "details": "Details",
     "delete": "Löschen",
@@ -73,7 +73,7 @@
     "showSettingsAria": "Einstellungen im Dashboard anzeigen",
     "dockNeedsShown": "Aktiviere „Einstellungen im Dashboard anzeigen“, um sie ins Dock zu legen.",
     "importJson": "Konfigurations-JSON importieren",
-    "importForeignFiles": "Homepage- oder Dashy-YAML-Konfiguration importieren",
+    "importForeignFiles": "Dateien wählen, um aus Homepage oder Dashy zu importieren",
     "healthChecks": "Zustandsprüfungen",
     "healthChecksTip": "Zeigt ein Badge an Apps, deren Container, Adresse oder Proxmox-Gast nicht läuft.",
     "showHealthy": "„In Ordnung“-Badge anzeigen",
@@ -506,8 +506,8 @@
     "turnOff": "Ausschalten",
     "changePasswordTitle": "Passwort ändern?",
     "discardTitle": "Änderungen verwerfen?",
-    "discard": "Verwerfen",
-    "keepEditing": "Weiter bearbeiten"
+    "discard": "Änderungen verwerfen",
+    "saveChanges": "Änderungen speichern"
   },
   "list": {
     "matchCount_one": "{count} Treffer",

@@ -32,7 +32,6 @@ const recorded = [];
 const writes = {
   loaded: items => recorded.push(['loaded', items.map(i => i.id)]),
   drawn: () => recorded.push(['drawn']),
-  syncDashSave: () => recorded.push(['sync']),
 };
 const page = createPageLoad({ writes });
 const picker = id => dom.document.getElementById(`${id}-list-value`);
@@ -47,7 +46,7 @@ test('saved settings reach the pickers in the loaded language', async () => {
 });
 
 test('the load records the server list before the first draw and the drawn list after it', () => {
-  assert.deepEqual(recorded, [['loaded', ['a']], ['drawn'], ['sync']]);
+  assert.deepEqual(recorded, [['loaded', ['a']], ['drawn']]);
 });
 
 test('the language picker marks each language name with its language', () => {
@@ -61,8 +60,12 @@ test('a failed load says so and offers a retry that reloads the page', async () 
   fetch.routes['/api/config'] = { status: 500, body: { error: 'down', kind: 'internal' } };
   await page.loadOrShowFailure();
   await settle();
-  const retry = dom.document.querySelector('#al .retry-btn');
-  assert.ok(retry, 'no retry button');
+  for (const sec of ['general', 'appearance', 'dashboard', 'about']) {
+    assert.ok(dom.document.querySelector(`#sec-${sec} .load-fail .retry-btn`), `no retry button in ${sec}`);
+  }
+  assert.ok(dom.document.body.classList.contains('load-failed'));
+  assert.ok(dom.document.body.classList.contains('authed'), 'the phone tab bar stays hidden');
+  const retry = dom.document.querySelector('#sec-dashboard .retry-btn');
   assert.equal(retry.getAttribute('onclick'), null);
   const reloads = dom.location.reloads;
   retry.click();

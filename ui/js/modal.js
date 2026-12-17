@@ -3,7 +3,7 @@
 
 import { trackKeyboard } from '/js/keyboard-inset.js?v=04c6fe98';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
-import { plainInput, setLiveText } from '/js/utils.js?v=1e31d050';
+import { plainInput, setLiveText } from '/js/utils.js?v=2e77b757';
 
 let _seq = 0;
 export const uniqueId = prefix => `${prefix}-${++_seq}`;
@@ -196,6 +196,35 @@ export function confirmModal({ title, body, confirmLabel, cancelLabel, destructi
       m.close();
     });
     m.focus(irreversible ? cancel : go);
+  });
+}
+
+/** Choices that follow an action the person chose, such as leaving with
+    unsaved changes. A sheet from the bottom on a phone, a dialog elsewhere.
+    Destructive choices come first and Cancel last, with the first focus.
+
+    @param {{ title: string, text?: string, cancelLabel: string,
+              actions: { label: string, value: string, destructive?: boolean }[] }} opts
+    @returns {Promise<string|null>} the chosen value, or null for Cancel */
+export function actionSheet({ title, text, actions, cancelLabel }) {
+  return new Promise(resolve => {
+    /** @type {string|null} */
+    let answer = null;
+    const m = openModal({ title, className: 'action-sheet', onClose: () => resolve(answer) });
+    if (text) {
+      const p = document.createElement('p');
+      p.className = 'dlg-lead';
+      p.textContent = text;
+      m.body.appendChild(p);
+    }
+    const ordered = [...actions.filter(a => a.destructive), ...actions.filter(a => !a.destructive)];
+    for (const a of ordered) {
+      m.addAction(a.label, a.destructive ? 'bd-btn sm' : 'bg sm', () => {
+        answer = a.value;
+        m.close();
+      });
+    }
+    m.focus(m.addAction(cancelLabel, 'bg sm as-cancel', m.close));
   });
 }
 

@@ -263,9 +263,9 @@ test('every small control in Settings gets a 44pt tap area on a touch screen', (
   assert.match(block, /\.cc-swatch::before \{[^}]*inset:-5px;/, 'a 34pt swatch needs 5pt around it');
 });
 
-test('the phone edit view keeps Back, Delete and Save pinned above the form', () => {
-  assert.match(css, /html\.is-mobile #dash-edit-view > \.sec-hdr\{position:sticky;top:0;/);
-  assert.match(css, /html\.is-mobile #dash-edit-view > \.sec-hdr\{[^}]*mask-image:linear-gradient/);
+test('every phone view keeps its Back and actions pinned above the content', () => {
+  assert.match(css, /html\.is-mobile \.sec-hdr\{position:sticky;top:0;/);
+  assert.match(css, /html\.is-mobile \.sec-hdr\{[^}]*mask-image:linear-gradient/);
 });
 
 test('the sign-in screen keeps the Home Screen status bar steady', () => {
