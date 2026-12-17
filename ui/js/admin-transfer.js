@@ -1,6 +1,6 @@
-import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
-import { importCounts, restoresSettings } from '/js/admin-save-logic.js?v=6c9875a0';
-import { apiGet, errorAction, errorText, rowBusy, ShownError, toast } from '/js/admin-shared.js?v=829c3fe1';
+import { folderChildren } from '/js/admin-logic.js?v=d1020cad';
+import { importCounts, restoresSettings } from '/js/admin-save-logic.js?v=60c7bd4e';
+import { apiGet, errorAction, errorText, rowBusy, ShownError, toast } from '/js/admin-shared.js?v=5fb7b894';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { t } from '/js/i18n.js?v=82ba9da2';
@@ -14,9 +14,9 @@ import {
   NOTE,
   parseErrorsAsSkipped,
   SKIP,
-} from '/js/import-foreign.js?v=7359d8c9';
+} from '/js/import-foreign.js?v=f54cc689';
 import { CONFIG_MAX_BYTES } from '/js/limits.js?v=5f233b2c';
-import { confirmModal, openModal } from '/js/modal.js?v=4acdb52a';
+import { confirmModal, openModal } from '/js/modal.js?v=1d1d5ac8';
 import { el, isolate, setUserText, tgt } from '/js/utils.js?v=d577b1b9';
 import { parseYamlTolerant, YamlLiteError, YamlTooLargeError } from '/js/yaml-lite.js?v=39538b71';
 
@@ -25,8 +25,7 @@ import { parseYamlTolerant, YamlLiteError, YamlTooLargeError } from '/js/yaml-li
 /** @type {TransferPage} */
 let _page = { restoreBackup: async () => false, appendAndSave: async () => {} };
 
-/* Written out as literals, so a key can be traced from the catalog back to
-   here. */
+/* Keep each key a literal. The catalogue reachability test finds keys by their text. */
 const SKIP_TEXT = {
   [SKIP.NO_LABEL]: 'importForeign.skipNoLabel',
   [SKIP.NO_HREF]: 'importForeign.skipNoHref',
@@ -76,7 +75,7 @@ export function wireTransfer(page) {
       a.download = 'stackyard-config.json';
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
+      a.remove();
     } catch (e) {
       toast(t('toast.exportFailed', { err: errorText(e) }), 'err');
     } finally {
@@ -142,8 +141,6 @@ export function wireTransfer(page) {
       const items = [],
         skipped = [],
         notes = [];
-      /* With several files, one that cannot be used is listed as skipped and
-         the others still import. */
       const several = files.length > 1;
       /** @param {File} file @param {string} reason @param {string} toastText @param {string} [detail] */
       const refuse = (file, reason, toastText, detail = '') => {
@@ -153,8 +150,6 @@ export function wireTransfer(page) {
       for (const file of files) {
         let doc, parseErrors;
         try {
-          /* One unreadable line drops its own entry and no more. Refusing the
-             whole file cost the reader every other service in it. */
           ({ doc, errors: parseErrors } = parseYamlTolerant(await file.text()));
         } catch (err) {
           if (err instanceof YamlLiteError) {

@@ -58,9 +58,6 @@ export const SETTINGS = Object.freeze([
 ]);
 
 /** @param {'top' | 'server'} place @returns {string[]} */
-export const keysIn = place => SETTINGS.filter(s => s.place === place).map(s => s.key);
-
-/** @param {'top' | 'server'} place @returns {string[]} */
 export const generalKeysIn = place => SETTINGS.filter(s => s.place === place && s.general).map(s => s.key);
 
 /** @returns {string[]} the top-level keys a widget data function may read */

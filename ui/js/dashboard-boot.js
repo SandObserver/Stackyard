@@ -1,5 +1,5 @@
 import { firstViewWait } from '/js/background.js?v=10063ade';
-import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=9af1f4f9';
+import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=02d706f5';
 import { createBadges } from '/js/dashboard-badges.js?v=9095e7cc';
 import { createDesktopGrid } from '/js/dashboard-grid.js?v=5a195262';
 import { wirePageInput, wireTileSettle } from '/js/dashboard-input.js?v=868d5b1f';

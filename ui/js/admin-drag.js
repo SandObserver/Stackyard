@@ -1,14 +1,4 @@
 // @ts-check
-/* Reordering rows in the item list, by pointer and by touch.
-
-   It came out of admin.js because it is self-contained: seven helpers used by
-   nothing else, and the handlers only need the row, its item, and where the row
-   sits. What it cannot own is saving, so the caller injects that.
-
-   The arrangement itself is admin-drag-logic.js, which is pure and tested
-   directly. This module is the DOM half: what the pointer is doing, which edge
-   it is near, and which classes say so. */
-
 import {
   applyDrop,
   canDropInGroup,
@@ -16,10 +6,10 @@ import {
   edgeScrollSpeed,
   folderRowZone,
   pastLiftSlop,
-} from '/js/admin-drag-logic.js?v=59e27002';
+} from '/js/admin-drag-logic.js?v=57280bb2';
 import { DOCK_MAX } from '/js/limits.js?v=5f233b2c';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { snapshotItems } from '/js/admin-save-logic.js?v=6c9875a0';
+import { snapshotItems } from '/js/admin-save-logic.js?v=60c7bd4e';
 import { qa } from '/js/utils.js?v=d577b1b9';
 
 /** @type {(before: unknown) => void} */
@@ -103,10 +93,6 @@ function clearDragClasses(target) {
   });
 }
 
-/* At most one row shows a drop marker, so moving it is a two-row edit. Sweeping
-   every row instead runs a query and four class removals per row on every
-   pointer event, which is what made dragging a long list feel heavy. The sweep
-   is still used once a drag ends, where its cost does not repeat. */
 let _marked = null;
 
 function mark(row, cls) {
@@ -140,7 +126,7 @@ function scrollParent(el) {
     const oy = getComputedStyle(p).overflowY;
     if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight) return p;
   }
-  return document.scrollingElement || document.documentElement;
+  return document.scrollingElement;
 }
 function scrollByPx(scroller, dy) {
   if (scroller === document.scrollingElement) window.scrollBy(0, dy);
@@ -152,7 +138,7 @@ function scrollByPx(scroller, dy) {
 function wireTouchDrag(row, handle, { indent, folderId }) {
   handle.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse') return;
-    if (row.draggable === false) return; /* hidden while filtering */
+    if (row.draggable === false) return;
     e.preventDefault();
     if (_dragging) return;
     const srcId = row.dataset.itemId;
@@ -255,11 +241,9 @@ function wireTouchDrag(row, handle, { indent, folderId }) {
       place(lastX, lastY);
       autoscroll(lastY);
     };
+    const listening = new AbortController();
     const end = () => {
-      handle.removeEventListener('pointermove', move);
-      handle.removeEventListener('pointerup', up);
-      handle.removeEventListener('pointercancel', cancel);
-      document.removeEventListener('lostpointercapture', lost);
+      listening.abort();
       if (scrollTimer) cancelAnimationFrame(scrollTimer);
       scrollTimer = null;
       row.classList.remove('dragging');
@@ -304,10 +288,11 @@ function wireTouchDrag(row, handle, { indent, folderId }) {
     const lost = ev => {
       if (ev.pointerId === pointerId) cancel();
     };
-    handle.addEventListener('pointermove', move);
-    handle.addEventListener('pointerup', up);
-    handle.addEventListener('pointercancel', cancel);
-    document.addEventListener('lostpointercapture', lost);
+    const { signal } = listening;
+    handle.addEventListener('pointermove', move, { signal });
+    handle.addEventListener('pointerup', up, { signal });
+    handle.addEventListener('pointercancel', cancel, { signal });
+    document.addEventListener('lostpointercapture', lost, { signal });
   });
 }
 

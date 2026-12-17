@@ -4,7 +4,7 @@
 
 const DOCS = 'https://stackyard.sandobserver.com/docs/troubleshooting/';
 export const HELP_URL = `${DOCS}#stackyard-cannot-read-its-settings-file`;
-export const HOST_HELP_URL = `${DOCS}#stackyard-does-not-answer-on-this-address`;
+const HOST_HELP_URL = `${DOCS}#stackyard-does-not-answer-on-this-address`;
 export const PASSWORD_HELP_URL = `${DOCS}#no-password-works`;
 
 export const DAMAGE_CODES = Object.freeze({
@@ -17,11 +17,11 @@ export const DAMAGE_CODES = Object.freeze({
 const FILE_NAME = /^[^\u0000-\u001f\u007f/\\]{1,255}$/;
 
 export const HOST_BLOCKED_CODE = 'blocked.host';
-export const PASSWORD_DAMAGED_CODE = 'auth.password-damaged';
+const PASSWORD_DAMAGED_CODE = 'auth.password-damaged';
 
 /** The address an API error body refuses, or null when it refuses none.
     @param {unknown} body @returns {{ host: string, proxied: boolean } | null} */
-export function readHostBlock(body) {
+function readHostBlock(body) {
   if (!body || typeof body !== 'object') return null;
   const b = /** @type {Record<string, any>} */ (body);
   if (b.code !== HOST_BLOCKED_CODE) return null;

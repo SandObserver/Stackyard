@@ -11,8 +11,8 @@
    The filter and the collapsed folders are in admin-state.js, because the page
    reads and writes them too. */
 
-import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=8d29332d';
-import { listGroup } from '/js/admin-drag-logic.js?v=59e27002';
+import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=516e2cce';
+import { listGroup } from '/js/admin-drag-logic.js?v=57280bb2';
 import {
   filterActive,
   folderChildren,
@@ -21,11 +21,11 @@ import {
   reorderItems,
   shownChildren,
   topLevelRows,
-} from '/js/admin-logic.js?v=81fd47cf';
-import { snapshotItems } from '/js/admin-save-logic.js?v=6c9875a0';
-import { announce, paintIcon, toast } from '/js/admin-shared.js?v=829c3fe1';
+} from '/js/admin-logic.js?v=d1020cad';
+import { snapshotItems } from '/js/admin-save-logic.js?v=60c7bd4e';
+import { announce, paintIcon, toast } from '/js/admin-shared.js?v=5fb7b894';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=0462b63b';
+import { sizeLabel } from '/js/admin-widget-form.js?v=8fa15cbb';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
@@ -518,7 +518,7 @@ export function filterMatchCount() {
   return state.items.filter(it => itemMatchesFilter(it, filter)).length;
 }
 
-export function syncFilterUI() {
+function syncFilterUI() {
   const s = /** @type {HTMLInputElement} */ (el('al-search'));
   if (s) s.value = filter.q;
   qa('#al-filter .chip').forEach(c => {

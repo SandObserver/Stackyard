@@ -170,10 +170,21 @@ test('buildAppItem maps multiple extract paths to objects', () => {
 });
 
 test('buildAppItem builds custom and static badge objects only when meaningful', () => {
-  const none = buildAppItem({ label: 'A', href: 'http://x', actColor: '#0289ff', custUnit: '', spaths: [] }, null).item;
+  const none = buildAppItem({ label: 'A', href: 'http://x', spaths: [] }, null).item;
   assert.equal(none.monitoring.activity.custom, undefined);
+  const plain = buildAppItem(
+    { label: 'A', href: 'http://x', spaths: ['a', 'b'], actCombine: true, slabels: { a: {} } },
+    null,
+  ).item;
+  assert.equal(plain.monitoring.activity.custom, undefined);
   const custom = buildAppItem(
-    { label: 'A', href: 'http://x', actColor: '#ff0000', custUnit: 'GB', spaths: [] },
+    {
+      label: 'A',
+      href: 'http://x',
+      spaths: ['a', 'b'],
+      actCombine: true,
+      slabels: { a: { name: '', unit: 'GB', color: '#ff0000', min: '' } },
+    },
     null,
   ).item;
   assert.deepEqual(custom.monitoring.activity.custom, { color: '#ff0000', unit: 'GB', min: undefined });
@@ -476,13 +487,13 @@ test('a save treats a write that returns nothing as success', async () => {
 });
 
 test('buildAppItem stores a badge minimum only above one', () => {
-  const build = custMin =>
-    buildAppItem({ label: 'A', href: 'http://x', actColor: '#0289ff', custUnit: '', custMin, spaths: [] }, null).item
-      .monitoring.activity.custom;
-  assert.equal(build(Number.NaN), undefined, 'an empty field stores nothing');
-  assert.equal(build(1), undefined, 'one is the default and is not stored');
-  assert.equal(build(0), undefined);
-  assert.deepEqual(build(5), { color: undefined, unit: undefined, min: 5 });
+  const build = min =>
+    buildAppItem({ label: 'A', href: 'http://x', spaths: ['a', 'b'], actCombine: true, slabels: { a: { min } } }, null)
+      .item.monitoring.activity.custom;
+  assert.equal(build(''), undefined, 'an empty field stores nothing');
+  assert.equal(build('1'), undefined, 'one is the default and is not stored');
+  assert.equal(build('0'), undefined);
+  assert.deepEqual(build('5'), { color: undefined, unit: undefined, min: 5 });
 });
 
 test('serialWrites runs a write asked for during another after it, not alongside or instead', async () => {

@@ -1,4 +1,4 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=06f12ace';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=1bce18f1';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=30b3df5d';
 import {
   BLOCK,
@@ -9,7 +9,7 @@ import {
   settingsSaveBlocker,
   shouldWritePassword,
   wallpaperFileName,
-} from '/js/admin-logic.js?v=81fd47cf';
+} from '/js/admin-logic.js?v=d1020cad';
 import {
   advancedBase,
   applyGeneralFields,
@@ -18,7 +18,7 @@ import {
   labelsFromMode,
   labelsMode,
   planFieldSave,
-} from '/js/admin-save-logic.js?v=6c9875a0';
+} from '/js/admin-save-logic.js?v=60c7bd4e';
 import {
   announce,
   apiGet,
@@ -37,8 +37,8 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=829c3fe1';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=debc733a';
+} from '/js/admin-shared.js?v=5fb7b894';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=805cfdc8';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BACKDROP } from '/js/background.js?v=10063ade';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
@@ -50,7 +50,7 @@ import {
   parseHostList,
 } from '/js/host-names.js?v=98bf44d7';
 import { t } from '/js/i18n.js?v=82ba9da2';
-import { confirmText, promptModal } from '/js/modal.js?v=4acdb52a';
+import { confirmText, promptModal } from '/js/modal.js?v=1d1d5ac8';
 import { contextWords, passwordMeter, passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
 import { setRevealed } from '/js/password-reveal.js?v=52a1f9a3';
 import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=d577b1b9';
@@ -82,10 +82,6 @@ const _val = (...ids) => {
     if (node) return node.type === 'checkbox' ? String(node.checked) : node.value;
   }
   return '';
-};
-const _shown = id => {
-  const node = el(id);
-  return node && !node.classList.contains('is-ph') ? node.textContent : '';
 };
 
 /* Only what the header Save writes. The switches that save on change are left
@@ -323,7 +319,7 @@ export function loadSettings(c, page) {
     (Array.isArray(s.server?.allowedHosts) ? s.server.allowedHosts : []).join(', '),
     t('general.allowedHostsNone'),
   );
-  _sv('ie-pw-v', '', t('common.notSet')); /* set below after auth check */
+  _sv('ie-pw-v', '', t('common.notSet'));
   const _si = (id, v) => {
     const node = inp(id);
     if (node && v != null) node.value = v;
@@ -343,17 +339,13 @@ export function loadSettings(c, page) {
   renderBgColor(s.background?.color || BACKDROP);
   _sv('ie-bgurl-v', s.background?.url, t('common.notSet'));
 
-  const ipEl = inp('srv-ip');
-  if (ipEl) ipEl.value = s.server?.hostIp || '';
   const hcEnEl = inp('srv-hc-en');
-  const socketEl = inp('srv-socket');
   const showHealthyEl = inp('srv-show-healthy');
   if (hcEnEl) {
     hcEnEl.checked = s.server?.healthChecks !== false;
     applyHealthChecks(hcEnEl.checked, true);
   }
   if (showHealthyEl) showHealthyEl.checked = s.server?.hideHealthyBadge === false;
-  if (socketEl) socketEl.value = s.server?.socketProxyUrl || '';
   syncConnectionRows();
   el('srv-save').addEventListener(
     'click',
@@ -619,7 +611,7 @@ export function showBgFields(type) {
     el('bg-url-hint')?.classList.toggle('d-none', type !== 'url');
   });
 }
-/** @param {Event} [e] */
+
 /** @param {Element} node @param {(c: any) => void} apply @param {() => void} revert */
 function saveChange(node, apply, revert) {
   return configWrites.run(async () => {
@@ -642,13 +634,10 @@ function saveChange(node, apply, revert) {
   });
 }
 
-/** Save a switch's change, and put it back if the save fails and no later
-    click has moved it since.
-    @param {Event} e @param {(c: any) => void} apply */
+/** @param {Event} e @param {(c: any) => void} apply */
 function saveSwitchChange(e, apply) {
   const toggled = /** @type {HTMLInputElement} */ (e.target);
   const value = toggled.checked;
-  /* Assigning `checked` fires no event, so this does not loop. */
   return saveChange(toggled, apply, () => {
     if (toggled.checked === value) toggled.checked = !value;
   });
