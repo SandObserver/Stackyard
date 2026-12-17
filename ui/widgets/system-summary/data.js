@@ -51,7 +51,7 @@ function sensorOptions(ctx) {
 
 const LEGACY_ZONE = /^thermal_zone(\d+)$/;
 
-/* Must match tempKey in index.html. */
+/* Must match the local-source branch of tempKey in widget.js. */
 function tempKey(slot) {
   if (slot.localSensor) return slot.localSensor;
   return Number.isInteger(slot.thermalZone) ? slot.thermalZone : 0;
@@ -138,8 +138,6 @@ function demoSpeed({ wave, round }) {
   };
 }
 
-/* The provider lives in the nested network slot, so this branches directly
-   rather than through ctx.dispatchProvider, which reads a top-level field. */
 async function speed(ctx) {
   const { config, fetchJSON, normalizeBase } = ctx;
   const net = config.network;
@@ -632,8 +630,6 @@ async function systemSummaryUnraid(ctx) {
   };
 }
 
-/* ── Proxmox ─────────────────────────────────────────────────────────────── */
-
 /* Proxmox listens on HTTPS only, so a bare host gets https:// rather than the
    http:// normalizeBase would add. */
 function proxmoxAddress(raw) {
@@ -734,8 +730,6 @@ async function systemSummaryProxmox(ctx) {
     uptime: typeof status?.uptime === 'number' ? status.uptime : null,
   };
 }
-
-/* ── TrueNAS ─────────────────────────────────────────────────────────────── */
 
 /* Never send the key over http. TrueNAS revokes it. */
 function truenasAddress(raw) {
@@ -900,8 +894,6 @@ function interfaceOptions(ctx) {
 
 const chosenInterface = ctx => ctx.config.network?.interface || '';
 
-/* ── Glances ─────────────────────────────────────────────────────────────── */
-
 async function glancesInterfaces(ctx) {
   const options = glancesList(await glancesGet(ctx, 'network'))
     .filter(e => e?.interface_name)
@@ -932,8 +924,6 @@ async function glancesThroughput(ctx) {
     tx: perSec(e.bytes_sent_rate_per_sec, e.tx),
   };
 }
-
-/* ── Beszel ──────────────────────────────────────────────────────────────── */
 
 async function beszelInterfaces(ctx) {
   const base = beszelBase(ctx);
@@ -968,8 +958,6 @@ async function beszelThroughput(ctx) {
   const at = Date.parse(record?.created) || 0;
   return rateFromTotals(ctx, `beszel|${base}|${id}|${name}`, at, Number(row[3]) || 0, Number(row[2]) || 0);
 }
-
-/* ── Unraid ──────────────────────────────────────────────────────────────── */
 
 const UNRAID_NET = 'metrics { network { name bytesReceived bytesSent } }';
 

@@ -3,11 +3,7 @@ let _showDate = true;
 let _tickId   = null;
 
 const _lang = new URLSearchParams(location.search).get('lang') || 'en';
-let _dateLong = null, _dateShort = null, _zoneTime = null, _two = null, _nextMinute = null;
-function _a11yLabel(now, t){
-  const hh=String(t.hours).padStart(2,'0'), mm=String(t.minutes).padStart(2,'0');
-  return `${hh}:${mm}, ${_dateLong(now)}`;
-}
+let _dateLong = null, _dateShort = null, _zoneTime = null, _two = null, _nextMinute = null, _clockLabel = null;
 
 function layout() {
   const [hy, my] = _showDate ? [82, 116] : [88, 124];
@@ -27,7 +23,7 @@ function fitDate(el) {
 
 function tick() {
   const now = new Date(), t = _zoneTime(now);
-  document.getElementById('widget').setAttribute('aria-label', _a11yLabel(now, t));
+  document.getElementById('widget').setAttribute('aria-label', _clockLabel(t, _dateLong(now)));
   const hh = _two(t.hours), mm = _two(t.minutes);
   for (const k of ['hh', 'hh-over']) document.getElementById(k).textContent = hh;
   for (const k of ['mm', 'mm-clip']) document.getElementById(k).textContent = mm;
@@ -43,7 +39,7 @@ function tick() {
 async function boot() {
   const [toolbox, dates] = await Promise.all([
     import('/js/widget-toolbox.js?v=3391e56c'),
-    import('/js/clock-date.js?v=91a77e74'),
+    import('/js/clock-date.js?v=e9eb38ad'),
   ]);
   const settings = await dates.clockSettings(toolbox.getConfig);
   _timezone = settings.timeZone;
@@ -55,6 +51,7 @@ async function boot() {
   _dateShort = clockDateFormatter(_lang, 'short', _timezone);
   _two = dates.twoDigits(_lang);
   _nextMinute = dates.msToNextMinute;
+  _clockLabel = dates.clockLabel;
   layout();
   tick();
 }

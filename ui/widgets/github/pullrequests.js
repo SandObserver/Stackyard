@@ -20,11 +20,9 @@ function el(tag, cls, text) {
   return n;
 }
 
-const RTL_LETTER = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u;
 function line(cls, text) {
   const n = el('div', cls, text);
-  const first = String(text).match(/\p{L}/u);
-  n.dir = first && RTL_LETTER.test(first[0]) ? 'rtl' : 'ltr';
+  n.dir = 'auto';
   return n;
 }
 

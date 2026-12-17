@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { esc, raw, setHtml } from '../js/html.js';
+import { esc, html, raw, setHtml } from '../js/html.js';
 import * as worldMap from '../widgets/connections/world-map.js';
 import { pageWithScripts } from './widget-source.mjs';
 
@@ -100,6 +100,8 @@ async function mountVpn() {
     placeholder: () => '',
     whileOnScreen() {},
     softwareRendering: () => false,
+    html,
+    widgetId: () => 'test',
   };
   const AsyncFunction = (async () => {}).constructor;
   const run = new AsyncFunction(

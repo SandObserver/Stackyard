@@ -21,7 +21,7 @@ export function variations(items) {
   /** @type {{ tone: number, extra: number, end: string, ajar: boolean }[]} */
   const out = [];
   for (const it of items) {
-    const prev = out[out.length - 1];
+    const prev = out.at(-1);
     let tone = hash(it.name) % TONE_COUNT;
     if (prev && prev.tone === tone) tone = (tone + 1) % TONE_COUNT;
     let end = hash(it.name + 'e') % ENDS.length;

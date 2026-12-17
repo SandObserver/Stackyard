@@ -18,7 +18,7 @@ function statusColor(s) {
   return null;
 }
 
-let _cfg={}, _pollSec=60, _href='', _jobSlots=[], _hrefs=[], _links=[];
+let _cfg={}, _pollSec=60, _jobSlots=[], _hrefs=[], _links=[];
 const cardLink = idx => _links[idx] || _hrefs[idx] || '';
 
 function parseDate(v) {
@@ -58,7 +58,6 @@ function clockTime(v) {
   catch { return new Intl.DateTimeFormat('en', opts).format(d); }
 }
 
-/* ── Seeded LCG ── */
 function mkRng(seed) {
   let s=seed>>>0;
   return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/0x100000000; };
@@ -96,9 +95,8 @@ function pickHaiku(haikus, textW, usableW, H, top, rowStep, textH, textStep) {
     && lines.every(line => textW(line) + 7 <= usableW)) || null;
 }
 
-/* ── Canvas placeholder drawing ── */
 function drawPh(canvas, haikus, isFront, seed) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2); /* cap DPR at 2 */
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const W   = canvas.offsetWidth;
   const H   = canvas.offsetHeight;
   if (!W || !H) return;
@@ -143,30 +141,27 @@ function drawPh(canvas, haikus, isFront, seed) {
      it. Never use Math.random here. */
   const rng = mkRng(seed);
 
-  /* Colors */
   const dotC  = isFront ? 'rgba(0,0,0,0.08)'   : 'rgba(255,255,255,0.35)';
   const dashC = isFront ? 'rgba(0,0,0,0.06)'   : 'rgba(255,255,255,0.28)';
   const textC = isFront ? 'rgba(0,0,0,0.20)'   : 'rgba(255,255,255,0.50)';
 
-  const PAD    = 10;  /* horizontal padding matching card padding */
+  const PAD    = 10;
   const usableW = W - PAD * 2;
-  const ROW_H  = 3;   /* dash height px */
-  const GAP    = 5;   /* gap between rows */
+  const ROW_H  = 3;
+  const GAP    = 5;
   const STEP   = ROW_H + GAP;
-  const TEXT_H = 11;  /* font size for haiku lines */
+  const TEXT_H = 11;
   const TEXT_STEP = TEXT_H + GAP;
 
   ctx.font = `700 ${px(TEXT_H)}px -apple-system, BlinkMacSystemFont, system-ui, sans-serif`;
   const textW = line => ctx.measureText(line).width / k;
   const haiku = pickHaiku(haikus, textW, usableW, H, 2, STEP, TEXT_H, TEXT_STEP);
 
-  /* Build row plan */
   const plan = [];
   if (haiku && haiku.length > 0) {
     const haikuPx  = haiku.length * TEXT_STEP;
     const plainPx  = Math.max(0, H - haikuPx);
     const plainN   = Math.floor((plainPx + GAP) / STEP);
-    /* At least 3 rows above haiku, distribute evenly between gaps */
     const minTop   = Math.min(3, Math.max(1, Math.floor(plainN * 0.35)));
     const between  = Math.max(1, Math.floor((plainN - minTop) / Math.max(1, haiku.length)));
     const after    = Math.max(0, plainN - minTop - between * (haiku.length - 1));
@@ -182,8 +177,7 @@ function drawPh(canvas, haikus, isFront, seed) {
     for (let r=0; r<n; r++) plan.push({type:'plain'});
   }
 
-  /* Draw rows top to bottom */
-  let y = 2; /* top padding */
+  let y = 2;
   for (const entry of plan) {
     if (y > H) break;
 
@@ -191,11 +185,9 @@ function drawPh(canvas, haikus, isFront, seed) {
       const lineW = textW(entry.line);
       ctx.textBaseline = 'top';
       ctx.textAlign = 'left';
-      /* Small left dash */
       const ldW = Math.min(4 + Math.floor(rng() * 10), usableW - lineW - 3);
       ctx.fillStyle = dashC;
       bar(PAD, y + TEXT_H/2 - 1, ldW, 2, 1);
-      /* Text */
       ctx.fillStyle = textC;
       ctx.fillText(entry.line, px(PAD + ldW + 3), px(y));
       const rdX   = PAD + ldW + 3 + lineW + 3;
@@ -205,13 +197,11 @@ function drawPh(canvas, haikus, isFront, seed) {
       y += TEXT_STEP;
 
     } else {
-      /* Plain row: 1–4 dash segments with gaps */
       let x = PAD;
       const segs = 1 + Math.floor(rng() * 3);
       const budgetW = usableW / segs;
       for (let s=0; s<segs; s++) {
         const segW = Math.floor((0.3 + rng() * 0.6) * budgetW);
-        /* Occasionally replace a dash with dots */
         if (rng() < 0.18) {
           const dotSz = 2 + Math.floor(rng() * 2);
           const dotCount = 2 + Math.floor(rng() * 4);
@@ -225,7 +215,7 @@ function drawPh(canvas, haikus, isFront, seed) {
           ctx.fillStyle = dashC;
           bar(x, y, segW, ROW_H, 1.5);
         }
-        x += budgetW; /* advance by full budget slot — gap is implicit */
+        x += budgetW;
       }
       y += STEP;
     }
@@ -245,12 +235,11 @@ function observeDraw(canvas, haikus, isFront, seed) {
   ro.observe(canvas);
 }
 
-/* ── Mobile detection ── */
 const _mobileParam = new URLSearchParams(location.search).get('mobile') === '1';
 let _isMobile = _mobileParam;
 let _isMobileSquare = false;
 if (_isMobile) document.body.classList.add('is-mobile');
-const _canvases = {}; /* id → {front, back} */
+const _canvases = {};
 
 const CARD_COUNT = size==='small' ? 1 : 3;
 
@@ -261,7 +250,6 @@ function slotList() {
 }
 
 function assignHaikus(slots) {
-  /* Shuffle pool randomly — different every reload */
   const pool = HAIKUS.toSorted(() => Math.random()-0.5);
   if (size==='small') return slots.map(j => j ? pool : null);
   const activeIdxs = slots.map((j,i)=>j?i:-1).filter(i=>i>=0);
@@ -273,18 +261,14 @@ function assignHaikus(slots) {
 async function boot() {
   _cfg=(await getConfig().catch(()=>null))?.widgetConfig||{};
   const rawSlots = Array.isArray(_cfg.slots) ? _cfg.slots : [];
-  const count = size==='small' ? 1 : 3;
-  _jobSlots = Array.from({length: count}, (_,i) => rawSlots[i]?.jobId || null);
-  /* Per-slot click URL — each card opens its own instance's link */
-  _hrefs = Array.from({length: count}, (_,i) => {
+  _jobSlots = Array.from({length: CARD_COUNT}, (_,i) => rawSlots[i]?.jobId || null);
+  _hrefs = Array.from({length: CARD_COUNT}, (_,i) => {
     const sl = rawSlots[i]; if(!sl?.provider) return '';
     return ({ duplicati: sl.dupHref, kopia: sl.kopiaHref, pbs: sl.pbsHref, backrest: sl.backrestHref })[sl.provider] || '';
   });
-  /* pollSec from first configured slot */
   const firstSlot = rawSlots.find(s=>s?.provider);
   _pollSec = Math.max(10, parseInt(firstSlot?.dupPollSec || 60, 10));
   buildShell();
-  /* The gap shrinks to 5s while any slot reports running. */
   const w = document.getElementById('widget');
   whileOnScreen(w, v => w.classList.toggle('off', !v));
   const state = errorState({
@@ -293,7 +277,7 @@ async function boot() {
     caption: document.getElementById('bk-cap'),
   });
 
-  poll({ fetch: fetchJobs, interval: d => (d?.some(j=>j&&j.status==='running') ? 5 : _pollSec) * 1000,
+  poll({ fetch: () => fetchData('slots'), interval: d => (d?.some(j=>j&&j.status==='running') ? 5 : _pollSec) * 1000,
     render: d => { state.ok(); apply(d); },
     onError: ({ error, everOk, stale, since }) => {
       if (everOk && !stale) return;
@@ -328,7 +312,6 @@ function buildShell() {
   if (!_isMobile && bodyH > 160) {
     _isMobile = true;
     document.body.classList.add('is-mobile');
-    /* Apply mobile font sizes to any already-created elements */
   }
   _isMobileSquare = _isMobile && (bodyH >= bodyW * 0.75);
 
@@ -339,25 +322,20 @@ function buildShell() {
   let cardW, cardH;
   if (size === 'small') {
     if (isMobileSquare) {
-      /* Mobile small: square iframe — card at 55% width, height from aspect ratio */
       const w = Math.round(inner * 0.62);
       const h = Math.round(w / 0.68);
       cardW = w + 'px';
       cardH = Math.min(h, bodyH - PAD * 2) + 'px';
     } else if (isMobile) {
-      /* Mobile small in non-square slot — use aspect-ratio-derived width */
       const h = bodyH - PAD * 2;
       const w = Math.round(h * 0.68);
       cardW = Math.min(w, inner) + 'px';
       cardH = h + 'px';
     } else {
-      /* Desktop small: larger page */
       cardW = '80%';
       cardH = null;
     }
   } else {
-    /* On mobile the card height is 80% of the iframe height, the same ratio the
-       small widget uses. */
     if (isMobile) {
       const h = Math.round((bodyH - PAD * 2) * 0.9);
       const w = Math.round(h * 0.68);
@@ -393,7 +371,6 @@ function buildShell() {
       }
     }
 
-    /* ── Back card ── */
     const back = document.createElement('div');
     back.className = 'card-back'; back.id = `back-${idx}`;
 
@@ -420,7 +397,6 @@ function buildShell() {
     backZone.append(bmeta, bname);
     back.appendChild(backZone);
 
-    /* ── Front card ── */
     const front = document.createElement('div');
     front.className = 'card-front'; front.id = `front-${idx}`;
     front.style.setProperty('--status-color', isActive ? IDLE_TINT : EMPTY_TINT);
@@ -443,15 +419,10 @@ function buildShell() {
 
     _canvases[idx] = { front: frontCanvas, back: backCanvas, haiku, seed };
 
-    /* Draw when each canvas actually has its size (and redraw on real resize) */
     observeDraw(frontCanvas, haiku, true,  seed);
     observeDraw(backCanvas,  haiku, false, seed);
   });
 
-}
-
-async function fetchJobs() {
-  return fetchData('slots');
 }
 
 let _shownJobs=null;
@@ -513,7 +484,6 @@ function applyCard(idx, job) {
   back.style.color = color ? fg : '';
   front.style.setProperty('--status-color', color||IDLE_TINT);
 
-  /* Redraw back canvas with updated text color when status changes */
   const c = _canvases[idx];
   if (c && c.back.offsetWidth && c.back.offsetHeight) {
     drawPh(c.back, c.haiku, false, c.seed);
@@ -544,7 +514,6 @@ function paintTimes(idx, job) {
       setHtml(bmeta, second ? html`${first}<br>${second}` : html`${first}`);
     }
   }
-  /* Screen-reader summary on the visible face — status is otherwise colour-only */
   front.setAttribute('role','img');
   const status=running?wt('ui.running','running'):STATUS_KEY[job.status]?wt(STATUS_KEY[job.status],STATUS_EN[job.status]):wt('ui.unknown','unknown');
   const parts=[wt('ui.summary','{name}: {status}',{name:job.name||wt('widget.label','Backup'),status})];

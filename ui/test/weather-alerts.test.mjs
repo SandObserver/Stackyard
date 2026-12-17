@@ -8,9 +8,7 @@ const page = pageWithScripts(new URL('../widgets/weather/index.html', import.met
 const data = fs.readFileSync(new URL('../widgets/weather/data.js', import.meta.url), 'utf8');
 const dir = new URL('../widgets/weather/i18n/', import.meta.url);
 
-const section = /\/\* ---- UV and air quality alerts ---- \*\/[\s\S]*?\nfunction alertText\([\s\S]*?\n\}/.exec(
-  page,
-)?.[0];
+const section = /\nconst LEVEL_INK=[\s\S]*?\nfunction alertText\([\s\S]*?\n\}/.exec(page)?.[0];
 const wt = (key, fallback, vars = {}) => fallback.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
 const { BAND, LEVEL_INK, LEVEL_INK_DAY, validAlert, alertText } = new Function(
   'wt',

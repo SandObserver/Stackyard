@@ -85,7 +85,6 @@ const MAP_DEFAULT_COLOR = {
   umami: '#3CD3FE',
 };
 
-/* Conduit exposes Prometheus-style text, so the body must stay unparsed. */
 /* This string travels in a successful response, so the api-error sanitiser
    never sees it. A caught error's message names the host and port it failed to
    reach, so use it only when this file wrote it. */
@@ -141,7 +140,6 @@ const run = async function (ctx) {
   return mapView(ctx);
 };
 
-/* ── VPN view ── */
 async function vpnView(ctx) {
   const { config, fetchJSON } = ctx;
   const vpn = config.vpn || {};
@@ -243,7 +241,6 @@ async function vpnView(ctx) {
   return out;
 }
 
-/* ── Map view ── */
 async function mapView(ctx) {
   const { config, fetchJSON } = ctx;
   const wc = config || {};
@@ -263,6 +260,7 @@ async function mapView(ctx) {
            report itself as a network fault. */
         if (!base) ctx.fail('No URL configured', { kind: ctx.KIND.INVALID });
         if (s.type === 'conduit') {
+          /* Conduit serves Prometheus text. Keep raw: true. */
           const r = await fetchJSON(new URL('/metrics', base).href, { raw: true });
           if (r.status >= 400) ctx.fail('HTTP ' + r.status);
           Object.assign(o, { kind: 'regions' }, parseConduitText(r.data));

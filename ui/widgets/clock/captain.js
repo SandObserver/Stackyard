@@ -198,14 +198,13 @@ const FONT_SAMPLES = {
   zh: [['24px "Patrick Hand"', '0123456789:'], ['24px "ZCOOL KuaiLe"', '船长星期年月日']],
 };
 function loadFonts() {
-  if (!document.fonts) return Promise.resolve();
   const list = FONT_SAMPLES[_script] || [['24px "Patrick Hand"', 'Captain 0123456789:']];
   return Promise.all(list.map(([font, text]) => document.fonts.load(font, text).catch(() => {})));
 }
 
 async function boot() {
   const toolboxLoad = import('/js/widget-toolbox.js?v=3391e56c');
-  const datesLoad = import('/js/clock-date.js?v=91a77e74');
+  const datesLoad = import('/js/clock-date.js?v=e9eb38ad');
   const config = Promise.all([toolboxLoad, datesLoad]).then(([t, d]) => d.clockSettings(t.getConfig));
   const [toolbox, lib, dates] = await Promise.all([
     toolboxLoad,
