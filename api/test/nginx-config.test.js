@@ -96,7 +96,7 @@ test('every icon path tries the mounted volume, then the bundled copy', () => {
 
   assert.match(block('/icons/'), /^\s*include \/run\/stackyard\/icons-alias\.conf;$/m);
   assert.match(block('/icons/'), /try_files \$uri @icon_miss;/);
-  assert.match(block('@icon_miss'), /root \/usr\/share\/nginx\/html;/);
+  assert.doesNotMatch(block('@icon_miss'), /^\s*(root|alias) |include \/run\//m);
 
   const apple = '~ "^/apple-touch-icon(-[0-9]{2,4}x[0-9]{2,4})?(-precomposed)?\\.png$"';
   assert.match(block(apple), /^\s*include \/run\/stackyard\/icons-root\.conf;$/m);
@@ -113,7 +113,7 @@ test('every icon path tries the mounted volume, then the bundled copy', () => {
   for (const url of ['/apple-touch-icon.png.bak', '/apple-touch-icon-../x.png', '/x/apple-touch-icon.png']) {
     assert.doesNotMatch(url, pattern, url);
   }
-  assert.match(block('@apple_icon_miss'), /root \/usr\/share\/nginx\/html;/);
+  assert.doesNotMatch(block('@apple_icon_miss'), /^\s*(root|alias) /m);
   assert.match(block('@apple_icon_miss'), /try_files \/icons\/favicon\.png =404;/);
 });
 
@@ -144,7 +144,7 @@ test('/favicon.ico tries the mounted volume before the bundled file', () => {
   };
   assert.match(block('= /favicon.ico'), /^\s*include \/run\/stackyard\/icons-root\.conf;$/m);
   assert.match(block('= /favicon.ico'), /try_files \/favicon\.ico \/favicon\.png @favicon_miss;/);
-  assert.match(block('@favicon_miss'), /root \/usr\/share\/nginx\/html;/);
+  assert.doesNotMatch(block('@favicon_miss'), /^\s*(root|alias) /m);
   assert.match(block('@favicon_miss'), /try_files \/icons\/favicon\.ico \/favicon\.ico =404;/);
 });
 
@@ -173,14 +173,11 @@ test('widget pages restrict who may frame them', () => {
   assert.match(policyFor('^~ /widgets/'), /frame-ancestors 'self'/);
 });
 
-test('widgets still clear X-Frame-Options, so frame-ancestors is the only guard', () => {
+test('widgets send no X-Frame-Options, so frame-ancestors is the only guard', () => {
   const at = dashboard.indexOf('location ^~ /widgets/ {');
   const block = dashboard.slice(at, dashboard.indexOf('\n    }', at));
-  assert.match(
-    block,
-    /add_header X-Frame-Options "" always;/,
-    'if this stops being cleared, the dashboard cannot embed widgets',
-  );
+  assert.match(block, /add_header /, 'the server-level X-Frame-Options would reach widgets');
+  assert.doesNotMatch(block, /X-Frame-Options/, 'the dashboard cannot embed widgets');
 });
 
 test('admin refuses framing entirely, matching its X-Frame-Options DENY', () => {
@@ -481,37 +478,13 @@ test('the proxied Host keeps its port, or every write is refused', () => {
   }
 });
 
-/* Where request logs go.
-
-   Alpine's packaged nginx.conf sends the access log and the error log to files
-   under /var/log/nginx. Nothing in the container reads them, and nothing trims
-   them: no logrotate binary is installed and no cron runs. So request failures
-   an operator needs (413, upstream refused, permission problems) were invisible
-   in `docker logs`, while the files grew unbounded in the writable layer.
-
-   Both directives are valid in the server context, so this stays in a file the
-   repo owns rather than shipping our own nginx.conf. That also bounds it:
-   master and startup errors still follow the main context. */
-
-test('request errors reach the container log', () => {
-  const serverLevel = dashboard.slice(0, dashboard.indexOf('location'));
-  assert.match(
-    serverLevel,
-    /^\s*error_log stderr\b/m,
-    'without this, request failures are written to a file nobody reads',
-  );
-});
-
-test('the access log is off rather than written to an unrotated file', () => {
-  const serverLevel = dashboard.slice(0, dashboard.indexOf('location'));
-  assert.match(serverLevel, /^\s*access_log off;$/m);
-});
-
-/* The health check runs every few seconds forever, so it was given its own
-   access_log off long before the server-level one existed. */
-test('the health check is still excluded', () => {
-  const health = dashboard.slice(dashboard.indexOf('location = /health'));
-  assert.match(health.slice(0, health.indexOf('}')), /access_log off;/);
+/* The image build points nginx.conf's logs at stderr and turns the access log
+   off. A log file here is never read or rotated. */
+test('request logs follow the image nginx.conf', () => {
+  assert.doesNotMatch(dashboard, /^\s*(error_log|access_log) (?!off;|stderr\b)/m);
+  const dockerfile = fs.readFileSync(path.join(__dirname, '../../Dockerfile'), 'utf8');
+  assert.match(dockerfile, /error_log stderr warn;/);
+  assert.match(dockerfile, /access_log off;/);
 });
 
 /* A hashed URL may be cached for a year. A page that names those URLs must not
@@ -706,13 +679,9 @@ test('the shared security headers file sets nosniff, a referrer policy, an opene
   assert.ok(shared.includes(`add_header Permissions-Policy "${PERMISSIONS}" always;`));
 });
 
-test('the server level sends the same shared headers as the file', () => {
+test('the server level sends the shared headers', () => {
   const server = dashboard.slice(0, dashboard.search(/^\s*location /m));
-  for (const line of read('security-headers.conf')
-    .split('\n')
-    .filter(l => l.startsWith('add_header'))) {
-    assert.ok(server.includes(`    ${line}`), `the server level lacks: ${line}`);
-  }
+  assert.ok(server.includes('\n    include /etc/nginx/stackyard/security-headers.conf;\n'));
 });
 
 test('every page policy refuses plugins and outside form targets, and pins <base>', () => {

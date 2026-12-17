@@ -134,7 +134,7 @@ test('a long press on a phone tile shows no link preview', () => {
 });
 
 test('reduced motion drops the scale on every tile', () => {
-  const block = css.slice(css.indexOf('/* Reduced motion: neutralize'));
+  const block = css.slice(css.indexOf('\n@media (prefers-reduced-motion: reduce) {'));
   for (const sel of [
     '.icon .dyn-folder-box',
     '.dyn-mob-icon > .plate',

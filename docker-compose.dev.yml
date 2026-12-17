@@ -13,7 +13,6 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    privileged: false
     mem_limit: 384m
     mem_reservation: 96m
     memswap_limit: 384m
