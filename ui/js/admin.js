@@ -6,16 +6,16 @@ import {
   openFolderPicker,
   placeEditTitle,
   wireListButtons,
-} from '/js/admin-editor.js?v=bb506e31';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=40234015';
+} from '/js/admin-editor.js?v=f13ef5f1';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=530c10ea';
 import { initGeneralViews } from '/js/admin-general-views.js?v=debc733a';
 import { createListWrites } from '/js/admin-list-writes.js?v=e33277a8';
 import { animateNavIcons, initNav } from '/js/admin-nav.js?v=47859ab4';
-import { createPageLoad } from '/js/admin-page-load.js?v=c3eb087b';
+import { createPageLoad } from '/js/admin-page-load.js?v=6c72cebd';
 import { settingsDirty } from '/js/admin-settings.js?v=d93cf862';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=4a4422ed';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=9f3d9284';
 import { setReauthHandler } from '/js/admin-shared.js?v=829c3fe1';
-import { wireTransfer } from '/js/admin-transfer.js?v=4faca0d5';
+import { wireTransfer } from '/js/admin-transfer.js?v=5e2fbfea';
 import { recoveryShown } from '/js/config-recovery.js?v=9af1f4f9';
 import { initFluidHover } from '/js/fluid-hover.js?v=eb6cc81c';
 import { syncGlideSelect } from '/js/glide-select.js?v=0c57b286';

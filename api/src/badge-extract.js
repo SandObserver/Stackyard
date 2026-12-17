@@ -211,4 +211,4 @@ function computeBadgeValue(data, badge) {
   }, 0);
 }
 
-module.exports = { collectNumbers, extractPath, parsePath, computeBadgeValue, computeLabelValues, firstFiringLabel };
+module.exports = { collectNumbers, extractPath, computeBadgeValue, computeLabelValues, firstFiringLabel };

@@ -2,8 +2,8 @@ import { closeBadgePopover } from '/js/badge-popover.js?v=77bdc147';
 import { desktopCols, desktopPages } from '/js/dashboard-logic.js?v=1098482c';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { currentLang, t } from '/js/i18n.js?v=82ba9da2';
-import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=ec76ba0c';
-import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=3ee40586';
+import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=5f233b2c';
+import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=df80ed61';
 import {
   mkWrap as _mkWrap,
   el,
@@ -25,7 +25,7 @@ import {
   WIDGET_HEIGHTS,
   WIDGET_ROWS,
   widgetSrc,
-} from '/js/widget-types.js?v=cc8184ea';
+} from '/js/widget-types.js?v=8f176790';
 
 /* A widget tile's corner, at design size. WIDGET_DESIGN's small is 170 square
    against the reference's 165, so this is its 28 unchanged. */

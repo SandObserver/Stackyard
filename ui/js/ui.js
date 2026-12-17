@@ -8,7 +8,7 @@ import {
   overlayHref,
   uniqueTitle,
   WIDGET_DESIGN,
-} from '/js/widget-types.js?v=cc8184ea';
+} from '/js/widget-types.js?v=8f176790';
 import {
   mk,
   inertAllBut,
@@ -29,7 +29,7 @@ import {
 import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=9e6cf3cb';
 import { t, currentLang } from '/js/i18n.js?v=82ba9da2';
 import { applyFolderTones } from '/js/label-contrast.js?v=4c71668c';
-import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=ec76ba0c';
+import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';
 import {
   BASE_VW,
   mobileMetrics,

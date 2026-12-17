@@ -107,8 +107,6 @@ async function guestStates(conn) {
   return { guests: new Map(o.value.map(g => [g.vmid, { status: g.status }])) };
 }
 
-/* ── stored secret ─────────────────────────────────────────────────────── */
-
 /** @param {any} server */
 function scrubProxmox(server) {
   const p = server?.proxmox;
@@ -150,11 +148,9 @@ function preserveProxmox(server, prevServer, redirected) {
 
 module.exports = {
   connectionOf,
-  pveGet,
   listGuests,
   guestStates,
   scrubProxmox,
   preserveProxmox,
-  ProxmoxError,
   TEST_MS: PING_MS,
 };

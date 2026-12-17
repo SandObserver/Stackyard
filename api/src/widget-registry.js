@@ -1,15 +1,15 @@
 const fs = require('fs');
 const path = require('path');
 const log = require('./log');
+const { WIDGET_SIZES } = require('../../ui/js/limits.js');
 
 const WIDGETS_PATH = process.env.WIDGETS_PATH || '/usr/share/nginx/html/widgets';
 
 const MAX_PARAMS = 8;
 const PARAM_NAME = /^[A-Za-z][A-Za-z0-9_-]{0,31}$/;
-const VALID_SIZES = new Set(['small', 'medium', 'large', 'xlarge']);
+const VALID_SIZES = new Set(WIDGET_SIZES);
 const VALID_CARDS = new Set(['dark', 'graphite', 'light', 'translucent']);
-/* Mirrors GLYPH_NAMES in ui/js/widget-glyphs.js. The two cannot share a module
-   across the CJS/ESM split without a build step; a test compares them. */
+/* Must match GLYPH_NAMES in ui/js/widget-glyphs.js. A test compares them. */
 const VALID_GLYPHS = new Set([
   'clock',
   'weather',

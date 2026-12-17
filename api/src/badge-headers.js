@@ -194,7 +194,6 @@ module.exports = {
   loginOf,
   requestHeaders,
   requestParts,
-  scrubRows,
   wantsStoredSecret,
   scrubItemBadgeSecrets,
   preserveItemBadgeSecrets,

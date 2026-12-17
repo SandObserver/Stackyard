@@ -14,8 +14,8 @@ import {
   NOTE,
   parseErrorsAsSkipped,
   SKIP,
-} from '/js/import-foreign.js?v=673312e7';
-import { CONFIG_MAX_BYTES } from '/js/limits.js?v=ec76ba0c';
+} from '/js/import-foreign.js?v=7359d8c9';
+import { CONFIG_MAX_BYTES } from '/js/limits.js?v=5f233b2c';
 import { confirmModal, openModal } from '/js/modal.js?v=4acdb52a';
 import { el, isolate, setUserText, tgt } from '/js/utils.js?v=d577b1b9';
 import { parseYamlTolerant, YamlLiteError, YamlTooLargeError } from '/js/yaml-lite.js?v=39538b71';

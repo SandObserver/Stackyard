@@ -10,6 +10,7 @@ const { parseXml } = require('./parse-xml');
 const log = require('./log');
 const { parsePrometheus } = require('./parse-prometheus');
 const websocket = require('./websocket');
+const { NET_CODES, TLS_CODES } = require('./net-codes');
 
 /* Addresses that are never a legitimate outbound target. */
 /** @type {Array<[string, number, string]>} */
@@ -176,16 +177,6 @@ const SKIP_TLS_IGNORED_MESSAGE =
   'The certificate could not be verified. Allowing a self-signed certificate only applies to addresses on your own ' +
   'network, so it was not used here.';
 
-const TLS_ERROR_CODES = new Set([
-  'DEPTH_ZERO_SELF_SIGNED_CERT',
-  'SELF_SIGNED_CERT_IN_CHAIN',
-  'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
-  'UNABLE_TO_GET_ISSUER_CERT_LOCALLY',
-  'CERT_HAS_EXPIRED',
-  'CERT_NOT_YET_VALID',
-  'ERR_TLS_CERT_ALTNAME_INVALID',
-]);
-
 function rewriteUrl(raw) {
   try {
     const cfg = loadConfig(),
@@ -346,9 +337,7 @@ function fetchJSON(raw, opts = {}) {
     if (bodyBuf) hdrs['Content-Length'] = bodyBuf.length;
     const pin = opts.pinIp && opts.pinIp !== u.hostname ? opts.pinIp : null;
     if (pin) hdrs['Host'] = u.host;
-    /* http.request wants a bare IPv6 address. The bracketed form URL keeps fails
-       to resolve. Host header and SNI stay on the bracketed hostname. */
-    const connectHost = pin || u.hostname.replace(/^\[|\]$/g, '');
+    const connectHost = pin || bareHost(u.hostname);
     const guard = metadataGuard(connectHost, resolver.lookupWithin(opts.timeout || FETCH_MS));
     if (guard.refused) return reject(metadataError());
     const req = lib.request(
@@ -486,7 +475,7 @@ function openWebSocket(raw, opts = {}) {
       signal?.removeEventListener('abort', onAbort);
       fn(arg);
     };
-    const connectHost = pin || u.hostname.replace(/^\[|\]$/g, '');
+    const connectHost = pin || bareHost(u.hostname);
     const guard = metadataGuard(connectHost, resolver.lookupWithin(opts.timeout || FETCH_MS));
     if (guard.refused) return settle(reject, metadataError());
     const req = (secure ? https : http).request({
@@ -591,17 +580,13 @@ function pingErrorText(e) {
   return PING_ERRORS[errCode(e) ?? ''] || 'Could not reach the service.';
 }
 
-/* API codes. `code` reaches the browser, which translates it. Never send Node's
-   syscall name there. */
-const PING_CODES = require('./net-codes').NET_CODES;
-
 /** The API code for a TLS failure, or null for any other error.
     @param {unknown} e @param {boolean} skipIgnored @param {string} hostname @returns {string | null} */
 function tlsCode(e, skipIgnored, hostname) {
   const code = errCode(e) ?? '';
-  if (!TLS_ERROR_CODES.has(code)) return null;
+  if (!TLS_CODES.has(code)) return null;
   if (skipIgnored) return 'network.tls-ignored';
-  const mapped = PING_CODES[code] || 'network.tls-untrusted';
+  const mapped = NET_CODES[code] || 'network.tls-untrusted';
   return mapped === 'network.self-signed' && !isInternalHost(hostname) ? 'network.self-signed-public' : mapped;
 }
 
@@ -620,7 +605,7 @@ function pingCode(e, skipIgnored, hostname) {
   if (tls) return tls;
   const code = errCode(e) ?? '';
   if (code.startsWith('HPE_')) return 'network.not-http';
-  return PING_CODES[code] || 'network';
+  return NET_CODES[code] || 'network';
 }
 
 /** @param {string} error */
@@ -657,7 +642,7 @@ function pingUrl(raw, ms = PING_MS, skipTls, pinIp, lookup) {
     const port = u.port || (u.protocol === 'https:' ? 443 : 80);
     const { skip, ignored: skipIgnored } = resolveSkipTls(u.hostname, skipTls);
     const pin = pinIp && pinIp !== u.hostname ? pinIp : null;
-    const connectHost = pin || u.hostname.replace(/^\[|\]$/g, '');
+    const connectHost = pin || bareHost(u.hostname);
     const guard = metadataGuard(connectHost, lookup || resolver.lookupWithin(ms));
     if (guard.refused) return resolve({ ...PING_LINK_LOCAL });
     const opts = {
@@ -700,7 +685,7 @@ function pingUrl(raw, ms = PING_MS, skipTls, pinIp, lookup) {
         /* u.origin only. The authority can carry credentials and the path and
            query can carry an API key. */
         log.warn('ping failed', { url: u.origin, error: errMessage(e) });
-        const text = skipIgnored && TLS_ERROR_CODES.has(errCode(e) ?? '') ? SKIP_TLS_IGNORED_MESSAGE : pingErrorText(e);
+        const text = skipIgnored && TLS_CODES.has(errCode(e) ?? '') ? SKIP_TLS_IGNORED_MESSAGE : pingErrorText(e);
         dl.settle(resolve, {
           ok: false,
           status: 0,
@@ -720,13 +705,9 @@ function pingUrl(raw, ms = PING_MS, skipTls, pinIp, lookup) {
   });
 }
 
-/* ── The outbound boundary ──────────────────────────────────────────────────
-
-   The only supported ways out. Checked is for a URL that arrived in an HTTP
-   request. Unchecked is for one from saved config, which only an admin can
-   write, and for the Docker and Proxmox connection tests. Both refuse cloud
-   metadata addresses. Put any new rewrite step above the guard, so the URL
-   checked is the URL connected to. */
+/* Use fetchChecked for a URL from an HTTP request. Use fetchUnchecked only for a
+   URL from saved config or a connection test. Put any URL rewrite step above
+   the guard. The URL checked must be the URL connected to. */
 
 class SsrfBlockedError extends Error {
   constructor(message, reason) {
@@ -850,5 +831,5 @@ module.exports = {
   isBlockedIPv4,
   embeddedIPv4,
   BLOCKED_IPV4,
-  _internals: { fetchJSON, openWebSocket, jsonRpc, pingUrl, guardSsrf, withDeadline, PING_CODES },
+  _internals: { fetchJSON, openWebSocket, jsonRpc, pingUrl, guardSsrf, withDeadline, PING_CODES: NET_CODES },
 };

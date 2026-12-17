@@ -1,6 +1,7 @@
 const { SETTINGS, TOP } = require('../../ui/js/settings-schema.js');
+const { WIDGET_SIZES } = require('../../ui/js/limits.js');
 
-const VALID_WIDGET_SIZES = new Set(['small', 'medium', 'large', 'xlarge']);
+const VALID_WIDGET_SIZES = new Set(WIDGET_SIZES);
 const TEXT_FIELDS = ['label', 'href', 'url', 'iconUrl', 'color', 'widgetType'];
 
 const isPlainObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -64,7 +65,6 @@ function healthcheckWithoutTarget(item) {
 }
 
 module.exports = {
-  VALID_WIDGET_SIZES,
   badItemFields,
   takesReservedId,
   firstBadFolderChild,

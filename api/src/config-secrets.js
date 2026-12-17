@@ -93,7 +93,6 @@ function preserveAllSecrets(newCfg, oldCfg, held = {}) {
 
   if (Array.isArray(newCfg.items)) {
     const reg = getRegistry();
-    const scopedForWidgets = { ...newCfg, items: [] };
     /** @type {Map<any, any>} the saved item each widget may take secrets from, or null */
     const keepWidget = new Map();
     const tlsChanged = widgetTlsChanged(newCfg.settings?.server, oldCfg?.settings?.server);
@@ -128,10 +127,9 @@ function preserveAllSecrets(newCfg, oldCfg, held = {}) {
       keepWidget.set(item, aligned ? { ...prev, widgetConfig: aligned.config } : null);
       if (aligned ? aligned.dropped : mayHoldSecret(prev.widgetConfig, reg[prev.widgetType])) note(item);
     }
+    const newWidgets = firstById(newCfg.items, n => n.type === 'widget');
     /* preserveConfigSecrets matches oldCfg.items by id. Hide an item from it to
        stop its secret being refilled. */
-    scopedForWidgets.items = newCfg.items;
-    const newWidgets = firstById(newCfg.items, n => n.type === 'widget');
     const oldForWidgets = {
       ...oldCfg,
       items: oldItems.flatMap(o => {
@@ -141,7 +139,7 @@ function preserveAllSecrets(newCfg, oldCfg, held = {}) {
         return keep ? [keep] : [];
       }),
     };
-    preserveConfigSecrets(scopedForWidgets, oldForWidgets);
+    preserveConfigSecrets(newCfg, oldForWidgets);
 
     for (const item of newCfg.items) {
       if (item?.type !== 'app') continue;

@@ -4,8 +4,8 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=e7326ffa';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=40234015';
+} from '/js/admin-app-form.js?v=c8432f2b';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=530c10ea';
 import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
 import { scrollSettingsTop } from '/js/admin-nav.js?v=47859ab4';
 import {
@@ -33,14 +33,14 @@ import {
   toast,
 } from '/js/admin-shared.js?v=829c3fe1';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=a475e99c';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=0462b63b';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=82ba9da2';
 import { animateIcon } from '/js/icon-motion.js?v=e06f74ba';
 import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
-import { clampName } from '/js/limits.js?v=ec76ba0c';
+import { clampName } from '/js/limits.js?v=5f233b2c';
 import { confirmText, openModal as openDialog } from '/js/modal.js?v=4acdb52a';
 import { el, focusFirst, initial, inp, isolate, paintSolidTile, q, qa, setUserText } from '/js/utils.js?v=d577b1b9';
 

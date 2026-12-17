@@ -1,5 +1,5 @@
 // @ts-check
-import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=ec76ba0c';
+import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';
 
 /* Layout geometry, keyed by widget family size, never by widget. */
 export const WIDGET_HEIGHTS = { small: 150, medium: 150, large: 330, xlarge: 510 };

@@ -202,12 +202,7 @@ async function _derivedMatches(password, parsed, signal) {
     log.error('password verification failed', { error: e.message });
     return false;
   }
-  /* timingSafeEqual throws on a length mismatch. */
-  try {
-    return crypto.timingSafeEqual(parsed.key, derived);
-  } catch {
-    return false;
-  }
+  return crypto.timingSafeEqual(parsed.key, derived);
 }
 
 /** Must never throw. A damaged hash fails the login rather than taking the
@@ -321,8 +316,6 @@ function clearSessionCookie(res, secure) {
   res.setHeader('Set-Cookie', `ds=; HttpOnly;${flag} SameSite=Strict; Path=/; Max-Age=0`);
 }
 
-/* ── Fixed-window rate limiting ─────────────────────────────────────────────── */
-
 /* Count this hit against `key`, and say how much of the window is left if it is
    refused.
 
@@ -430,13 +423,12 @@ function passwordDamaged(cfg) {
 
 /* Keep the new secret. Without it, other devices stay signed in. */
 function storePassword(cfg, passwordHash) {
-  cfg.settings = cfg.settings || {};
-  cfg.settings.auth = cfg.settings.auth || {};
-  cfg.settings.auth.passwordHash = passwordHash;
-  cfg.settings.auth.secret = newSessionSecret();
-  delete cfg.settings.auth.revoked;
-  cfg.settings.auth.enabled = true;
-  cfg.settings.auth.setupPrompted = true;
+  const auth = _authBlock(cfg);
+  auth.passwordHash = passwordHash;
+  auth.secret = newSessionSecret();
+  delete auth.revoked;
+  auth.enabled = true;
+  auth.setupPrompted = true;
 }
 
 /* Protection off must leave no password and no secret behind. A stranded hash

@@ -11,6 +11,8 @@ export const ITEMS_MAX = 5000;
 
 export const DEFAULT_WIDGET_SIZE = 'medium';
 
+export const WIDGET_SIZES = Object.freeze(['small', 'medium', 'large', 'xlarge']);
+
 /** @param {string} name @returns {string} */
 export function clampName(name) {
   const s = String(name);

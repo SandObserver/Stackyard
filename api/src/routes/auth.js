@@ -438,15 +438,10 @@ on('POST', '/api/auth/toggle', async (req, res) => {
        must not be deleted on the strength of the old one. */
     if (!enabled && authActive(before) && cfg.settings.auth.passwordHash !== before.settings.auth.passwordHash)
       return json(res, 409, { error: 'The password changed.', kind: KIND.INVALID, code: 'invalid.password-changed' });
-    /* Auth on with no password stored locks the install: every login is refused
-       and setting a password is itself behind the gate. */
     if (enabled && !cfg.settings.auth.passwordHash) {
       return json(res, 400, { error: 'Set a password before turning authentication on.', kind: KIND.INVALID });
     }
-    cfg.settings.auth.enabled = !!enabled;
-    /* Turning protection off must discard the password and the secret. Keeping
-       the hash strands the install: setting a new password needs a session, and
-       no session can be obtained while auth is off. */
+    cfg.settings.auth.enabled = enabled;
     const cleared = !enabled && !!cfg.settings.auth.passwordHash;
     stripDisabledCredentials(cfg.settings.auth);
     if (enabled && !cfg.settings.auth.secret) cfg.settings.auth.secret = newSessionSecret();
@@ -455,7 +450,7 @@ on('POST', '/api/auth/toggle', async (req, res) => {
     saveConfig(cfg);
     if (hadPassword) setupCode.retire();
     const who = { ip: getIp(req), host: hostOf(req) };
-    log.audit('auth toggled', { enabled: !!enabled, ...who });
+    log.audit('auth toggled', { enabled, ...who });
     if (cleared) log.audit('password cleared', who);
     json(res, 200, { ok: true });
   } catch (e) {

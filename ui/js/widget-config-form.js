@@ -28,7 +28,7 @@ import { optionsErrorAdvice, TONE } from '/js/admin-error.js?v=30b3df5d';
 import { qi } from '/js/utils.js?v=d577b1b9';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { SAVED_ROW } from '/js/saved-row.js?v=44039df6';
-import { visibleFieldFlags } from '/js/widget-types.js?v=cc8184ea';
+import { visibleFieldFlags } from '/js/widget-types.js?v=8f176790';
 import { slideBlock } from '/js/modal.js?v=4acdb52a';
 
 /* A counter, not randomness. Six base-36 characters collide plausibly over a
