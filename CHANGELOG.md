@@ -12,6 +12,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add a Shuffle button that shows another Unsplash wallpaper photo on every
   screen.
 
+### Changed
+
+- Keep the Settings header with Back and Save pinned while scrolling on a phone.
+
+- Ask to discard, save or cancel in a sheet from the bottom on a phone when
+  leaving the editor with changes, and confirm Delete the same way.
+
+- Open lists that take several choices, such as a folder's apps, as their own
+  screen on a phone.
+
+- Return to the dashboard after signing in from it.
+
+- Name the editor's back button after the Dashboard list.
+
+### Removed
+
+- Remove the Dashboard list Save button. List changes save as they are made.
+
 ### Fixed
 
 - Desktop folders open and close smoothly in Chrome, without a trailing grey
@@ -42,6 +60,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Show GitHub pull request titles in every right-to-left script in the right
   direction.
+
+- Show a failed Settings load in every section with Try Again, and keep the
+  phone tab bar.
+
+- Start the spoken name of the Choose Files button with its visible text.
 
 ## [1.27.0] - 2026-12-12
 
