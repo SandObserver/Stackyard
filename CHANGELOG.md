@@ -40,6 +40,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Show the letter tile in Search when an app icon cannot be loaded.
 
+- Show GitHub pull request titles in every right-to-left script in the right
+  direction.
+
 ## [1.27.0] - 2026-12-12
 
 ### Added
