@@ -12,6 +12,7 @@
     "backToDashboard": "بازگشت به داشبورد",
     "navigation": "ناوبری تنظیمات",
     "backToDashboardList": "بازگشت به فهرست داشبوردها",
+    "backToNamed": "بازگشت به {name}",
     "pageTitle": "تنظیمات Stackyard",
     "sectionTitle": "{section} · تنظیمات Stackyard"
   },
@@ -23,7 +24,6 @@
     "export": "خروجی",
     "add": "+ افزودن",
     "addLabel": "افزودن",
-    "back": "بازگشت",
     "cancel": "لغو",
     "details": "جزئیات",
     "delete": "حذف",
@@ -73,7 +73,7 @@
     "showSettingsAria": "نمایش تنظیمات در داشبورد",
     "dockNeedsShown": "برای قرار دادن آن در داک، «نمایش تنظیمات در داشبورد» را روشن کنید.",
     "importJson": "وارد کردن JSON پیکربندی",
-    "importForeignFiles": "وارد کردن پیکربندی YAML مربوط به Homepage یا Dashy",
+    "importForeignFiles": "انتخاب فایل‌ها برای وارد کردن از Homepage یا Dashy",
     "healthChecks": "بررسی سلامت",
     "healthChecksTip": "روی برنامه‌هایی که کانتینر، آدرس یا مهمان Proxmox آن‌ها از کار افتاده، نشان می‌گذارد.",
     "showHealthy": "نمایش وضعیت سلامت",
@@ -506,8 +506,8 @@
     "turnOff": "خاموش کردن",
     "changePasswordTitle": "رمز عبور تغییر کند؟",
     "discardTitle": "تغییرات کنار گذاشته شود؟",
-    "discard": "کنار گذاشتن",
-    "keepEditing": "ادامه ویرایش"
+    "discard": "کنار گذاشتن تغییرات",
+    "saveChanges": "ذخیره تغییرات"
   },
   "list": {
     "matchCount_one": "{count} نتیجه",

@@ -376,3 +376,25 @@ export function renderEmptyState(items) {
   box.append(mark, title, sub, btn, hint);
   document.body.appendChild(box);
 }
+
+/** The sign-in page, with the current page as the place to return to.
+    @param {Location} [here] @returns {string} */
+export function signInUrl(here = location) {
+  return `/admin/?next=${encodeURIComponent(here.pathname + here.search + here.hash)}`;
+}
+
+/** The `next` page from a sign-in URL's query, or null when it is missing,
+    is not on this origin, or is the sign-in page itself.
+    @param {string} search @param {string} origin @returns {string|null} */
+export function returnPath(search, origin) {
+  const next = new URLSearchParams(search).get('next');
+  if (!next?.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return null;
+  let u;
+  try {
+    u = new URL(next, origin);
+  } catch {
+    return null;
+  }
+  if (u.origin !== origin || u.pathname.startsWith('/admin')) return null;
+  return u.pathname + u.search + u.hash;
+}

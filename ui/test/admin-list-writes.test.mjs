@@ -41,7 +41,6 @@ const { configWrites } = await import('../js/admin-save-logic.js');
 const { setReauthHandler } = await import('../js/admin-shared.js');
 const { createListWrites } = await import('../js/admin-list-writes.js');
 
-const saveButton = dom.document.getElementById('dash-save');
 const toastText = () => dom.document.getElementById('toast-msg').textContent;
 const app = id => ({ id, type: 'app', label: id, href: `http://${id}.local` });
 let renders = 0;
@@ -54,10 +53,9 @@ function loadedPage(items) {
   server.reply = {};
   delete server.status;
   state.items = structuredClone(items);
-  const writes = createListWrites({ render: () => renders++, saveButton });
+  const writes = createListWrites({ render: () => renders++ });
   writes.loaded(structuredClone(items));
   writes.drawn();
-  writes.syncDashSave();
   return writes;
 }
 
@@ -70,8 +68,6 @@ beforeEach(() => {
 test('a save sends the list, and records it as saved', async () => {
   const writes = loadedPage([app('a')]);
   state.items.push(app('b'));
-  writes.syncDashSave();
-  assert.equal(saveButton.disabled, false, 'an unsaved change leaves Save off');
   assert.equal(writes.unsaved(), true);
   assert.equal(await writes.save(), true);
   assert.deepEqual(
@@ -79,7 +75,6 @@ test('a save sends the list, and records it as saved', async () => {
     ['a', 'b'],
   );
   assert.equal(writes.unsaved(), false);
-  assert.equal(saveButton.disabled, true);
   assert.ok(renders > 0, 'the list is not redrawn after the write');
 });
 
@@ -178,7 +173,6 @@ test('an import appends to the server list and records what it saved', async () 
     ['a', 'imported'],
   );
   assert.equal(writes.unsaved(), false, 'the page would warn about changes already on the server');
-  assert.equal(saveButton.disabled, true);
 });
 
 test('an import keeps what another tab added, and refuses an id that is now taken', async () => {

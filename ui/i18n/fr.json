@@ -12,6 +12,7 @@
     "backToDashboard": "Retour au tableau de bord",
     "navigation": "Navigation des réglages",
     "backToDashboardList": "Retour à la liste des tableaux de bord",
+    "backToNamed": "Retour à {name}",
     "pageTitle": "Réglages de Stackyard",
     "sectionTitle": "{section} · Réglages de Stackyard"
   },
@@ -23,7 +24,6 @@
     "export": "Exporter",
     "add": "+ Ajouter",
     "addLabel": "Ajouter",
-    "back": "Retour",
     "cancel": "Annuler",
     "details": "Détails",
     "delete": "Supprimer",
@@ -73,7 +73,7 @@
     "showSettingsAria": "Afficher les Réglages sur le tableau de bord",
     "dockNeedsShown": "Activez « Afficher les Réglages sur le tableau de bord » pour les placer dans le Dock.",
     "importJson": "Importer le JSON de configuration",
-    "importForeignFiles": "Importer une configuration YAML Homepage ou Dashy",
+    "importForeignFiles": "Choisir des fichiers à importer depuis Homepage ou Dashy",
     "healthChecks": "Vérifications de l’état",
     "healthChecksTip": "Affiche un badge sur les apps dont le conteneur, l’adresse ou l’invité Proxmox ne répond pas.",
     "showHealthy": "Afficher le badge d’état sain",
@@ -514,8 +514,8 @@
     "turnOff": "Désactiver",
     "changePasswordTitle": "Modifier le mot de passe ?",
     "discardTitle": "Ignorer les modifications ?",
-    "discard": "Ignorer",
-    "keepEditing": "Continuer à modifier"
+    "discard": "Ignorer les modifications",
+    "saveChanges": "Enregistrer les modifications"
   },
   "list": {
     "matchCount_one": "{count} correspondance",

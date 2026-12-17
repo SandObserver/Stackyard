@@ -54,6 +54,27 @@ test('a multi-select picker stays open for a second pick', async ({ page }) => {
   await expect(list.locator('li[aria-selected="true"]')).toHaveCount(2);
 });
 
+test.describe('a multi-select picker on a phone', () => {
+  test.use({ viewport: { width: 393, height: 695 }, hasTouch: true, isMobile: true });
+
+  test('opens as its own screen, and Back returns to the editor with the picks', async ({ page }) => {
+    await page.goto('/admin/');
+    await page.locator('.mtab[data-sec="dashboard"]').click();
+    await page.locator('#btn-add').click();
+    await page.locator('.tile-opt[data-ctype="folder"]').click();
+    await page.locator('#folder-apps-row .row-dd-btn').click();
+    const screen = page.getByRole('dialog', { name: 'Add Apps' });
+    await expect(screen).toBeVisible();
+    await screen.locator('li[role="option"]').nth(0).click();
+    await screen.locator('li[role="option"]').nth(1).click();
+    await expect(screen.locator('li[aria-selected="true"]')).toHaveCount(2);
+    await screen.getByRole('button', { name: /^Back to/ }).click();
+    await expect(screen).toHaveCount(0);
+    await expect(page.locator('#folder-apps-row .row-dd-btn')).toContainText('2 selected');
+    await expect(page.locator('[inert]')).toHaveCount(0);
+  });
+});
+
 test('editing an app keeps its id and changes only what was edited', async ({ page, request }) => {
   await openDashboardList(page);
   await rowByName(page, 'Alpha').getByRole('button', { name: /edit/i }).click();
@@ -403,14 +424,38 @@ test('pressing Save twice on a new app adds it once', async ({ page, request }) 
   expect((await readConfig(request)).items.filter(i => i.label === 'Echo')).toHaveLength(1);
 });
 
-test('a failed config load shows the message and Retry in the Dashboard list', async ({ page }) => {
-  await page.route('**/api/config', route =>
+/** @param {import('@playwright/test').Page} page */
+const failConfigLoad = page =>
+  page.route('**/api/config', route =>
     route.request().method() === 'GET' ? route.fulfill({ status: 500, json: { error: 'x' } }) : route.continue(),
   );
+
+test('a failed config load shows the message and Try Again in every section, and hides the controls', async ({
+  page,
+}) => {
+  await failConfigLoad(page);
   await page.goto('/admin/');
-  await page.locator('.nl[data-sec="dashboard"]').click();
-  await expect(page.locator('.dash-load-fail')).toBeVisible();
-  await expect(page.locator('.dash-load-fail .retry-btn')).toBeVisible();
+  for (const sec of ['general', 'appearance', 'dashboard', 'about']) {
+    await page.locator(`.nl[data-sec="${sec}"]`).click();
+    const section = page.locator(`#sec-${sec}`);
+    await expect(section.locator('.load-fail')).toContainText('Could not load your settings.');
+    await expect(section.getByRole('button', { name: 'Try Again' })).toBeVisible();
+    await expect(section.locator('.sec-title').first()).toBeVisible();
+    await expect(section.locator('.sec-hdr-actions').first()).toBeHidden();
+  }
+  await expect(page.locator('#sec-general .grp').first()).toBeHidden();
+});
+
+test.describe('a failed config load on a phone', () => {
+  test.use({ viewport: { width: 393, height: 695 }, hasTouch: true, isMobile: true });
+
+  test('keeps the tab bar, so every section stays reachable', async ({ page }) => {
+    await failConfigLoad(page);
+    await page.goto('/admin/');
+    await expect(page.locator('.mtabbar')).toBeVisible();
+    await page.locator('.mtabbar [data-sec="dashboard"]').click();
+    await expect(page.locator('#sec-dashboard').getByRole('button', { name: 'Try Again' })).toBeVisible();
+  });
 });
 
 test('two quick switch changes in Settings both save', async ({ page, request }) => {

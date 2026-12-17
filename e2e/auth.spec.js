@@ -33,6 +33,15 @@ test('the sign-in screen signs in with a cookie scripts cannot read', async ({ p
   expect(await page.evaluate(() => document.cookie)).not.toContain('ds=');
 });
 
+test('signing in from the dashboard returns to the dashboard', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/admin\/\?next=%2F$/);
+  await page.locator('#login-pw').fill(PASSWORD);
+  await page.locator('#login-btn').click();
+  await expect(page).toHaveURL(/\/$/);
+  expect(new URL(page.url()).pathname).toBe('/');
+});
+
 test('a wrong password shows its message, and the right one still signs in', async ({ page }) => {
   await page.goto('/admin/');
   await page.locator('#login-pw').fill(`${PASSWORD}x`);
