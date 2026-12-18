@@ -50,7 +50,7 @@ test('no line under the shelf is under 10px', () => {
 
 test('the line under the shelf is hidden from readers, the books carry the same text', () => {
   assert.match(books, /<div class="foot" id="foot" aria-hidden="true">/);
-  assert.match(books, /el\.setAttribute\('aria-label',describe\(b\)\)/);
+  assert.match(books, /hit\.setAttribute\('aria-label',describe\(b\)\)/);
 });
 
 test('a shelf filled under two thirds starts at the edge and leans its last book', () => {

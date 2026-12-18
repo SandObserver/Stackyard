@@ -21,6 +21,8 @@
   .chain{transition:transform .14s ease;transform-box:fill-box;transform-origin:50% 60%}
   .kc:focus-visible .chain,.kc.cur .chain{transform:scale(1.07)}
   .kc:focus-visible .chain{filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+  .kc:active .nm{fill:#fff;font-weight:700}
+  .kc:active .chain{transform:scale(1.07);filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
   .key{transform-box:view-box}
   .kc.cur .key{
     animation-name:sway;animation-timing-function:cubic-bezier(.33,.68,.36,1);animation-fill-mode:both}
@@ -32,6 +34,8 @@
   html[data-theme="light"] .nm { fill:#3a3a3c }
   html[data-theme="light"] .kc:focus-visible .nm,html[data-theme="light"] .kc.cur .nm { fill:#000000 }
   html[data-theme="light"] .kc .focus { stroke:#0088FF }
+  html[data-theme="light"] .kc:active .nm { fill:#000000 }
+  html[data-theme="light"] .kc:active .chain { filter:drop-shadow(0 3px 4px rgba(0,0,0,0.175)) }
   html[data-glass][data-theme="light"] .kc .focus { stroke:#0040DD }
   html[data-theme="light"] .kc:focus-visible .chain { filter:drop-shadow(0 3px 4px rgba(0,0,0,0.175)) }
   @media (hover:hover) and (pointer:fine){

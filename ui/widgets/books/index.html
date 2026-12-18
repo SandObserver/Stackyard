@@ -20,7 +20,7 @@
   .head{flex:none;font-size:13px;font-weight:600;color:#8E8E93;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  .shelves{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;margin-top:6px}
+  .shelves{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;margin-top:6px;pointer-events:none}
   .size-large .shelves{margin-top:10px}
   .shelf-wrap{flex:1;display:flex;flex-direction:column;min-height:0}
   .shelf-lbl{flex:none;font-size:11px;font-weight:600;color:#8E8E93;margin-bottom:4px;
@@ -39,8 +39,11 @@
     background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.07));
     transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .2s}
   .bk::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:1px;background:currentColor;opacity:.18}
-  .bk:focus{outline:none}
-  .bk:focus-visible{outline:1.5px solid #0091FF;outline-offset:2px}
+  .bk{pointer-events:auto}
+  .bk-hit{position:absolute;inset:0;z-index:1;border-radius:inherit}
+  .bk-hit.clickable{cursor:pointer}
+  .bk-hit:focus{outline:none}
+  .bk:has(.bk-hit:focus-visible){outline:1.5px solid #0091FF;outline-offset:2px}
   .bk.up{transform:translateY(-4px);filter:brightness(1.06)}
   .books.pointing .bk:not(.up){filter:brightness(.82)}
   .bk.lean{transform-origin:left bottom;transform:rotate(-8deg);margin-inline-start:10px}
@@ -109,6 +112,6 @@
   <div class="wt-cap" id="cap" hidden></div>
   <span class="sr" id="sr" aria-live="polite"></span>
 </div>
-<script type="module" src="widget.js?v=1c815c5a"></script>
+<script type="module" src="widget.js?v=ee0fecd9"></script>
 </body>
 </html>

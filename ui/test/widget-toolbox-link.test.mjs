@@ -113,7 +113,8 @@ test('the Now Playing link holds no controls', () => {
 test('the Books link holds no spines and is not their container', () => {
   const src = widget('books/index.html');
   assert.match(src, /<div class="bk-link" id="bk-link"><\/div>/);
-  assert.match(src, /linkTo\(link,\(d&&d\.link\)\|\|href\)/);
+  assert.match(src, /shelfLink=\(d&&d\.link\)\|\|href;/);
+  assert.match(src, /linkTo\(link,shelfLink\)/);
   assert.doesNotMatch(src, /card\.setAttribute\('role',\s*'link'\)/);
 });
 
