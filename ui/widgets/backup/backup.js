@@ -5,7 +5,26 @@ const size = new URLSearchParams(location.search).get('size') || 'small';
 
 const NAMED = { green:'#30D158', yellow:'#FFD600', red:'#FF4245', blue:'#0091FF', gray:'#8E8E93' };
 
+const PROVIDER_NAMES = { duplicati:'Duplicati', kopia:'Kopia', pbs:'Proxmox Backup Server', backrest:'Backrest' };
+
 const IDLE_TINT = 'rgba(100,100,110,0.28)', EMPTY_TINT = 'rgba(100,100,110,0.14)';
+
+const MARK_PATHS = {
+  healthy: 'M2.2 6.4 4.8 9 9.8 3.4',
+  warning: 'M6 1.8v5M6 10.1v.1',
+  failed: 'M2.7 2.7l6.6 6.6M9.3 2.7 2.7 9.3',
+  paused: 'M4 2.5v7M8 2.5v7',
+  running: 'M10.2 6A4.2 4.2 0 1 1 6 1.8a4.2 4.2 0 0 1 3.2 1.4M10.2 1.6v2.2H8',
+};
+const markOf = s => (s === 'error' || s === 'missed' ? 'failed' : s);
+function paintMark(idx, kind, ink) {
+  const mark = document.getElementById(`mark-${idx}`);
+  if (!mark) return;
+  mark.style.color = ink || '';
+  const d = MARK_PATHS[kind];
+  mark.hidden = !d;
+  if (d) setHtml(mark, html`<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`);
+}
 
 const statusInk = color => (color && toneForColor(color) === 'dark' ? '#1c1c1e' : '#fff');
 
@@ -18,7 +37,7 @@ function statusColor(s) {
   return null;
 }
 
-let _cfg={}, _pollSec=60, _jobSlots=[], _hrefs=[], _links=[];
+let _cfg={}, _pollSec=60, _jobSlots=[], _hrefs=[], _links=[], _names=[];
 const cardLink = idx => _links[idx] || _hrefs[idx] || '';
 
 function parseDate(v) {
@@ -266,6 +285,10 @@ async function boot() {
     const sl = rawSlots[i]; if(!sl?.provider) return '';
     return ({ duplicati: sl.dupHref, kopia: sl.kopiaHref, pbs: sl.pbsHref, backrest: sl.backrestHref })[sl.provider] || '';
   });
+  _names = Array.from({length: CARD_COUNT}, (_,i) => {
+    const sl = rawSlots[i];
+    return sl?.customName || PROVIDER_NAMES[sl?.provider] || '';
+  });
   const firstSlot = rawSlots.find(s=>s?.provider);
   _pollSec = Math.max(10, parseInt(firstSlot?.dupPollSec || 60, 10));
   buildShell();
@@ -414,7 +437,12 @@ function buildShell() {
     frontZone.appendChild(fname);
     front.appendChild(frontZone);
 
-    wrap.append(back, front);
+    const mark = document.createElement('div');
+    mark.className = 'card-mark'; mark.id = `mark-${idx}`;
+    mark.setAttribute('aria-hidden', 'true');
+    mark.hidden = true;
+
+    wrap.append(back, front, mark);
     cards.appendChild(wrap);
 
     _canvases[idx] = { front: frontCanvas, back: backCanvas, haiku, seed };
@@ -489,6 +517,8 @@ function applyCard(idx, job) {
     drawPh(c.back, c.haiku, false, c.seed);
   }
 
+  if(job.name) _names[idx] = job.name;
+  paintMark(idx, markOf(job.status), fg);
   if(bname) fitName(bname, job.name||'—');
   if(fname) fitName(fname, job.name||'—');
 
@@ -534,6 +564,7 @@ function applyCardIdle(idx) {
   back.classList.remove('err'); back.classList.add('rest'); back.style.background=''; back.style.color='';
   front.removeAttribute('role'); front.removeAttribute('aria-label');
   front.style.setProperty('--status-color', configured ? IDLE_TINT : EMPTY_TINT);
+  paintMark(idx, '');
   if(bname) fitName(bname, name);
   if(fname) fitName(fname, name);
   if(bmeta) setHtml(bmeta, html`&nbsp;<br>&nbsp;`);
@@ -550,11 +581,13 @@ function applyCardError(idx, line, label = line) {
   const bname = document.getElementById(`back-name-${idx}`);
   const bmeta = document.getElementById(`back-meta-${idx}`);
   const fname = document.getElementById(`front-name-${idx}`);
+  const name = slotList()[idx] ? _names[idx] : '';
+  paintMark(idx, slotList()[idx] ? 'failed' : '');
   if(back){ back.classList.add('rest', 'err'); back.style.background=''; back.style.color=''; }
-  if(front){ front.setAttribute('role','img'); front.setAttribute('aria-label', label); front.style.removeProperty('--status-color'); }
+  if(front){ front.setAttribute('role','img'); front.setAttribute('aria-label', name ? wt('ui.summary','{name}: {status}',{name,status:label}) : label); front.style.removeProperty('--status-color'); }
   if(bname) fitName(bname, line);
   if(bmeta) setHtml(bmeta, html`&nbsp;<br>&nbsp;`);
-  if(fname) fname.textContent = '\u2014';
+  if(fname) fitName(fname, name || '\u2014');
 }
 
 boot();
