@@ -1,12 +1,12 @@
-import { LANG_STORE, boot } from '/js/dashboard-boot.js?v=8129f789';
-import { startGlass } from '/js/dashboard-glass.js?v=1dc84538';
-import { showBuildFailed, liftVeil } from '/js/dashboard-screens.js?v=a4a6e770';
-import { createDashboardState } from '/js/dashboard-state.js?v=51013727';
-import { initI18n, isSupported } from '/js/i18n.js?v=b85e8a06';
-import { ensureSprite } from '/js/icon-set.js?v=2ca5a7da';
-import { isMobileLayout } from '/js/layout.js?v=7d6c5dd2';
-import { watchGlass, watchTransparency } from '/js/theme.js?v=6b659428';
-import { storeGet } from '/js/utils.js?v=2e77b757';
+import { LANG_STORE, boot } from '/js/dashboard-boot.js?v=00000000';
+import { startGlass } from '/js/dashboard-glass.js?v=00000000';
+import { showBuildFailed, liftVeil } from '/js/dashboard-screens.js?v=00000000';
+import { createDashboardState } from '/js/dashboard-state.js?v=00000000';
+import { initI18n, isSupported } from '/js/i18n.js?v=00000000';
+import { ensureSprite } from '/js/icon-set.js?v=00000000';
+import { isMobileLayout } from '/js/layout.js?v=00000000';
+import { watchGlass, watchTransparency } from '/js/theme.js?v=00000000';
+import { storeGet } from '/js/utils.js?v=00000000';
 
 /** @type {any} */ (window).__bootStarted = true;
 

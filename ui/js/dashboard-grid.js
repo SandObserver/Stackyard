@@ -1,9 +1,9 @@
-import { closeBadgePopover } from '/js/badge-popover.js?v=7bc2776b';
-import { desktopCols, desktopPages } from '/js/dashboard-logic.js?v=1098482c';
-import { formatNumber } from '/js/format-number.js?v=263fa390';
-import { currentLang, t } from '/js/i18n.js?v=b85e8a06';
-import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=5f233b2c';
-import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=40405ac8';
+import { closeBadgePopover } from '/js/badge-popover.js?v=00000000';
+import { desktopCols, desktopPages, fitDots } from '/js/dashboard-logic.js?v=00000000';
+import { formatNumber } from '/js/format-number.js?v=00000000';
+import { currentLang, t } from '/js/i18n.js?v=00000000';
+import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=00000000';
+import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=00000000';
 import {
   mkWrap as _mkWrap,
   el,
@@ -12,20 +12,21 @@ import {
   mk,
   renderEmptyState,
   setCentredText,
-} from '/js/utils.js?v=2e77b757';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=abf3d286';
+} from '/js/utils.js?v=00000000';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=00000000';
 import {
   cardClears,
   cardEdge,
   cardPreset,
   fixedAppearance,
+  overlayHref,
   uniqueTitle,
   WIDGET_COLS,
   WIDGET_DESIGN,
   WIDGET_HEIGHTS,
   WIDGET_ROWS,
   widgetSrc,
-} from '/js/widget-types.js?v=8f176790';
+} from '/js/widget-types.js?v=00000000';
 
 /* A widget tile's corner, at design size. WIDGET_DESIGN's small is 170 square
    against the reference's 165, so this is its 28 unchanged. */
@@ -60,8 +61,8 @@ const inDock = i => i.type === 'app' && i.dock && !i.hidden;
 const hasDock = items => items.some(inDock);
 
 /** @param {{
-      dash: import('/js/dashboard-state.js?v=51013727').DashboardState,
-      badges: import('/js/dashboard-badges.js?v=8c59c95d').Badges,
+      dash: import('/js/dashboard-state.js?v=00000000').DashboardState,
+      badges: import('/js/dashboard-badges.js?v=00000000').Badges,
       goTo: (i: number) => void,
     }} deps */
 export function createDesktopGrid({ dash, badges, goTo }) {
@@ -158,6 +159,7 @@ export function createDesktopGrid({ dash, badges, goTo }) {
       title: widgetTitle(item),
       design,
       iframeOpts: item.iframe,
+      overlayHref: overlayHref(item, widgetReg),
     });
     cell.appendChild(card);
     return cell;
@@ -195,6 +197,7 @@ export function createDesktopGrid({ dash, badges, goTo }) {
     dots.style.cssText = '';
     dots.replaceChildren();
     pages.forEach((_, i) => dots.appendChild(mkDot(i, pages.length, 0, goTo)));
+    fitDots(/** @type {HTMLElement[]} */ ([...dots.children]), 0);
     dots.hidden = pages.length < 2;
     const dk = el('dock');
     dk.replaceChildren();

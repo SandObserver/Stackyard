@@ -52,7 +52,7 @@ function placeCredit() {
   credit.style.maxWidth = `${maxWidth}px`;
 }
 
-/** @param {import('/js/dashboard-state.js?v=51013727').DashboardState} dash */
+/** @param {import('/js/dashboard-state.js?v=41ad5eb2').DashboardState} dash */
 export function createWallpaper(dash) {
   /* A sampled wallpaper grid, or one tone for a solid colour. Null on both leaves
      the labels as they are. */

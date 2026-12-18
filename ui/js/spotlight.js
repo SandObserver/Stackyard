@@ -1,5 +1,5 @@
 import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=69494d88';
-import { SWIPE_LOCK_PX } from '/js/dashboard-logic.js?v=1098482c';
+import { SWIPE_LOCK_PX } from '/js/dashboard-logic.js?v=50623f7d';
 import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
 import { t } from '/js/i18n.js?v=b85e8a06';
 import { EASE_OUT } from '/js/motion-curve.js?v=d3ff7fc5';
