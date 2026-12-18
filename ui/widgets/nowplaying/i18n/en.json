@@ -31,6 +31,8 @@
   "ui.describePlayer": "{text} on {player}",
   "ui.describeProvider": "{text}, {provider}",
   "ui.describePaused": "{text} (paused)",
+  "ui.paused": "Paused",
+  "ui.pausedSubtitle": "Paused · {subtitle}",
   "ui.describeSessions_one": "{text}. {count} session playing",
   "ui.describeSessions_other": "{text}. {count} sessions playing",
   "ui.previous": "Previous item",

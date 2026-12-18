@@ -20,9 +20,9 @@ const OVERLAP = {
   minuteHourSecond: '#5f2123',
 };
 const DIAL = {
-  light: { bg:'#ffffff', fill:'#ffffff', date:'rgba(0,0,0,0.4)',  tick:'#ffffff', dot:'#1C1C1E' },
-  dark:  { bg:'#1c1c1e', fill:'#E5E5EA', date:'rgba(0,0,0,0.5)', tick:'#E5E5EA', dot:'#1C1C1E' },
-  clear: { bg:'transparent', fill:'#E5E5EA', date:'rgba(0,0,0,0.5)', tick:'#E5E5EA', dot:'#1C1C1E' },
+  light: { bg:'#ffffff', fill:'#ffffff', date:'rgba(0,0,0,0.6)',  tick:'#ffffff', dot:'#1C1C1E' },
+  dark:  { bg:'#1c1c1e', fill:'#E5E5EA', date:'rgba(0,0,0,0.6)', tick:'#E5E5EA', dot:'#1C1C1E' },
+  clear: { bg:'transparent', fill:'#E5E5EA', date:'rgba(0,0,0,0.6)', tick:'#E5E5EA', dot:'#1C1C1E' },
 };
 const _dialMode = () => (document.documentElement.getAttribute('data-glass') !== null ? 'clear' : _theme());
 
@@ -72,7 +72,7 @@ function buildShell(){
     if(!_showDate) return;
     const y=V-V*0.085;
     const line=dy=>{
-      const n=el('text',{ x:cx, y:y-dy, 'text-anchor':'middle', fill:dial.date });
+      const n=el('text',{ x:cx, y:y-dy, 'text-anchor':'middle', fill:dial.date, class:'date' });
       if(clip) n.setAttribute('clip-path', clip);
       return face.appendChild(n);
     };
@@ -181,8 +181,9 @@ function showDate(d){
   set('date', d.date, size);
   const widest=Math.max(_dateTexts[0].weekday.getComputedTextLength(), _dateTexts[0].date.getComputedTextLength());
   if(widest<=max) return;
-  set('weekday', d.weekday, size*max/widest);
-  set('date', d.date, size*max/widest);
+  const px=Math.max(DATE_MIN_PX*_vb/_faceSz, size*max/widest);
+  set('weekday', '', px);
+  set('date', d.date, px);
 }
 
 const SWEEP_MS=66;
