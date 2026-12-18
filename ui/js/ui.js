@@ -26,7 +26,7 @@ import {
   setCentredText,
   setUserText,
 } from '/js/utils.js?v=2e77b757';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=abf3d286';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=04822760';
 import { t, currentLang } from '/js/i18n.js?v=b85e8a06';
 import { applyFolderTones } from '/js/label-contrast.js?v=c9de6ce5';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';
@@ -50,16 +50,19 @@ import {
 import { openFolderGlass } from '/js/dashboard-glass.js?v=583f35ce';
 import {
   dotStep,
+  fitDots,
+  MAX_DOTS,
   fingerSpeed,
   rubberBand,
   settleMs,
   swipeSettle,
   SWIPE_LOCK_PX,
-} from '/js/dashboard-logic.js?v=1098482c';
+} from '/js/dashboard-logic.js?v=50623f7d';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { EASE_IOS, EASE_OUT, EASE_SPRING } from '/js/motion-curve.js?v=d3ff7fc5';
 import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
 
+const PILL_DOTS_MS = 3000;
 /* Matches the --pill-inset transition in dashboard.css. */
 const PILL_MS = 250;
 const pillEase = easing(EASE_IOS);
@@ -300,7 +303,8 @@ const SWIPE_CLICK_MS = 600;
 
 /** Runs `fn` on a tap or a click. A touch that moved the pager's lock
     distance is a swipe and runs nothing.
-    @param {HTMLElement} node @param {() => void} fn */
+    @param {HTMLElement} node @param {(x: number) => void} fn called with the
+      tap's horizontal position in the viewport */
 export function onTap(node, fn) {
   let x0 = 0,
     y0 = 0,
@@ -334,7 +338,7 @@ export function onTap(node, fn) {
       }
       e.preventDefault();
       e.stopPropagation();
-      fn();
+      fn(e.changedTouches[0]?.clientX ?? x0);
     },
     { passive: false },
   );
@@ -344,7 +348,7 @@ export function onTap(node, fn) {
       const fromSwipe = e.detail !== 0 && performance.now() - swipedAt < SWIPE_CLICK_MS;
       moved = false;
       swipedAt = Number.NEGATIVE_INFINITY;
-      if (!fromSwipe) fn();
+      if (!fromSwipe) fn(e.clientX);
     },
   );
 }
@@ -1365,7 +1369,7 @@ export function buildMobile() {
   const _pdotSz = Math.round(8 * sc),
     _pdotGap = Math.round(5 * sc),
     _pdotPad = Math.round(14 * sc);
-  const pillDotsW = pages.length * (_pdotSz + _pdotGap) - _pdotGap + _pdotPad * 2;
+  const pillDotsW = Math.min(pages.length, MAX_DOTS) * (_pdotSz + _pdotGap) - _pdotGap + _pdotPad * 2;
   const pill = el('mob-search-pill');
   pill.style.cssText = `position:fixed;left:50%;bottom:${dockGap + dockH + pillGap}px;transform:translateX(-50%);width:${pillSearchW}px;height:${pillH}px;display:${bare ? 'none' : 'flex'};z-index:500;`;
 
@@ -1378,8 +1382,20 @@ export function buildMobile() {
     pillNewDots.appendChild(d);
     return d;
   });
+  fitDots(pillDotEls, 0);
   pill.parentNode.replaceChild(pillNew, pill);
-  onTap(pillNew, () => {
+  onTap(pillNew, x => {
+    if (pillNew.classList.contains('paging') && pillDotEls.length > 1 && CB().goPage && CB().page) {
+      const centres = pillDotEls.map(d => {
+        const r = d.getBoundingClientRect();
+        return r.left + r.width / 2;
+      });
+      const cur = CB().page();
+      const next = dotStep(x, centres, cur, pillDotEls[cur].getBoundingClientRect().width / 2);
+      if (next !== cur) CB().goPage(next);
+      else pillBump(cur);
+      return;
+    }
     if (CB().spotOpen) CB().spotOpen('');
   });
 
@@ -1429,12 +1445,14 @@ export function buildMobile() {
     if (pillNewDots.children.length < 2) return;
     pillPaging(true);
     pillDotEls.forEach((d, i) => d.classList.toggle('on', i === newPg));
+    fitDots(pillDotEls, newPg);
     clearTimeout(_pillIdleTimer);
-    _pillIdleTimer = setTimeout(() => pillPaging(false), 1500);
+    _pillIdleTimer = setTimeout(() => pillPaging(false), PILL_DOTS_MS);
   }
   CB().mobPillBump = pillBump;
   CB().mobPillSync = newPg => {
-    Array.from(pillNewDots.children).forEach((d, i) => d.classList.toggle('on', i === newPg));
+    pillDotEls.forEach((d, i) => d.classList.toggle('on', i === newPg));
+    fitDots(pillDotEls, newPg);
   };
 
   document.removeEventListener('touchend', clearOnTouch);

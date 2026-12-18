@@ -338,3 +338,46 @@ test('Kavita list items of one series keep their volume apart', async () => {
     ['Night Shift, Volume 1', 'Night Shift, Volume 2', 'Mort'],
   );
 });
+
+test('each book links to its own page on the service', async () => {
+  const abs = await dataFn(
+    ctxFor({ ...ABS, absUrl: 'http://abs.lan:13378' }, url =>
+      url.endsWith('/api/libraries')
+        ? { status: 200, data: { libraries: [{ id: 'L', mediaType: 'book' }] } }
+        : { status: 200, data: { results: [{ ...item('One'), id: 'li 1' }, item('Two')] } },
+    ),
+  );
+  assert.deepEqual(
+    abs.shelves[0].books.map(b => b.link),
+    ['http://abs.lan:13378/item/li%201', ''],
+  );
+  assert.equal(abs.link, 'http://abs.lan:13378');
+
+  const komga = await dataFn(
+    ctxFor({ provider: 'komga', komgaUrl: 'http://komga.lan:25600', komgaKey: 'k' }, () => ({
+      status: 200,
+      data: { content: [{ id: '0A1', metadata: { title: 'One' } }] },
+    })),
+  );
+  assert.equal(komga.shelves[0].books[0].link, 'http://komga.lan:25600/book/0A1');
+
+  const kavita = await dataFn(
+    ctxFor({ provider: 'kavita', kavitaUrl: 'http://kavita.lan:5000', kavitaKey: 'k' }, url =>
+      url.includes('/authenticate')
+        ? { status: 200, data: { token: 't' } }
+        : { status: 200, data: [{ id: 7, libraryId: 2, name: 'One', pages: 10, pagesRead: 0 }] },
+    ),
+  );
+  assert.equal(kavita.shelves[0].books[0].link, 'http://kavita.lan:5000/library/2/series/7');
+});
+
+test('a Link URL with its own path keeps every book on that page', async () => {
+  const r = await dataFn(
+    ctxFor({ ...ABS, href: 'https://books.example/audiobookshelf/' }, url =>
+      url.endsWith('/api/libraries')
+        ? { status: 200, data: { libraries: [{ id: 'L', mediaType: 'book' }] } }
+        : { status: 200, data: { results: [{ ...item('One'), id: 'x' }] } },
+    ),
+  );
+  assert.equal(r.shelves[0].books[0].link, 'https://books.example/audiobookshelf/');
+});

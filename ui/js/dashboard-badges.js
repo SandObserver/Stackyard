@@ -12,7 +12,7 @@ import { t } from '/js/i18n.js?v=b85e8a06';
 import { EASE_OUT } from '/js/motion-curve.js?v=d3ff7fc5';
 import { pageTheme, paletteColor } from '/js/palette.js?v=8406ec36';
 
-/** @param {import('/js/dashboard-state.js?v=51013727').DashboardState} dash */
+/** @param {import('/js/dashboard-state.js?v=41ad5eb2').DashboardState} dash */
 export function createBadges(dash) {
   const badgeState = Object.create(null);
   let _badgeFails = 0,

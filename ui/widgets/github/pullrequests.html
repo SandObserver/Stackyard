@@ -38,6 +38,8 @@
 
   .clickable { cursor: pointer; border-radius: 8px; }
   .clickable:focus-visible { outline: 2px solid #0091FF; outline-offset: 4px; }
+  .pr.clickable:active { background: rgba(255,255,255,.08); box-shadow: 0 0 0 4px rgba(255,255,255,.08); }
+  html[data-theme="light"] .pr.clickable:active { background: rgba(60,60,67,.08); box-shadow: 0 0 0 4px rgba(60,60,67,.08); }
   .wt-inert .clickable, .clickable.wt-inert { pointer-events: auto; }
   .cap { justify-content: center; }
 
