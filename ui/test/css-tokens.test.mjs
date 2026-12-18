@@ -39,6 +39,7 @@ const RUNTIME = new Set([
   '--lw',
   '--br',
   '--gap',
+  '--col-gap',
   '--pad',
   '--gw',
   '--gh',

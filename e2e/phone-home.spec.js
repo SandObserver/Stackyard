@@ -61,6 +61,35 @@ test('a full Dock sits as far from the bottom as from the sides, with the page p
   expect(Math.abs(pill.x + pill.width / 2 - vp.width / 2)).toBeLessThanOrEqual(1);
 });
 
+test('small and medium widgets share a height, and icons line up with their edges', async ({ page, request }) => {
+  const widget = (id, widgetSize) => ({
+    id,
+    type: 'widget',
+    label: id,
+    widgetType: 'clock',
+    widgetSize,
+    widgetConfig: {},
+  });
+  await openHome(page, request, [
+    widget('s1', 'small'),
+    widget('s2', 'small'),
+    widget('m1', 'medium'),
+    ...['a1', 'a2', 'a3', 'a4'].map(id => app(id, id)),
+  ]);
+  const cards = page.locator('#pages .mob-widget-card');
+  await expect(cards).toHaveCount(3);
+  const [left, right, medium] = await Promise.all([0, 1, 2].map(i => rect(cards.nth(i))));
+  expect(Math.abs(left.height - medium.height), `${left.height} and ${medium.height}`).toBeLessThan(0.5);
+  expect(Math.abs(left.x - medium.x)).toBeLessThan(0.5);
+  expect(Math.abs(right.x + right.width - (medium.x + medium.width))).toBeLessThan(0.5);
+
+  const icons = page.locator('#pages .dyn-mob-icon > .plate');
+  const first = await rect(icons.first());
+  const last = await rect(icons.nth(3));
+  expect(Math.abs(first.x - medium.x), `icon at ${first.x}, card at ${medium.x}`).toBeLessThanOrEqual(1);
+  expect(Math.abs(last.x + last.width - (medium.x + medium.width))).toBeLessThanOrEqual(1);
+});
+
 test('a folder tile shows its press and opens on a tap', async ({ page, request }) => {
   await openHome(page, request, [box(), app('f1', 'F1'), app('f2', 'F2')]);
   const tile = folderTile(page);

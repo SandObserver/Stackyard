@@ -33,11 +33,12 @@ import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';
 import {
   BASE_VW,
   mobileMetrics,
+  COLUMN_GAP,
   gridColumnWidth,
   gridCellCount,
   dockFit,
   WIDEST_PHONE,
-} from '/js/mobile-metrics.js?v=13de62e0';
+} from '/js/mobile-metrics.js?v=d66b8af1';
 import {
   animate,
   easing,
@@ -861,7 +862,7 @@ export function openFolderDesktop(folder, tile) {
   shrink = folderMotion(ov, [outer], tile?.querySelector('.dyn-folder-box') ?? tile, box);
 }
 
-function mFolder(item, cw, rh, isz, sc) {
+function mFolder(item, labelW, rh, isz, sc) {
   const showLabel = S().showLabels?.ios === true;
   const eff = showLabel ? Math.round(isz * 0.85) : isz;
   const a = document.createElement('button');
@@ -895,7 +896,7 @@ function mFolder(item, cw, rh, isz, sc) {
   if (showLabel) {
     const l = mk('div');
     l.className = 'dyn-fold-label';
-    css(l, { '--lfs': Math.max(11, Math.round(12 * sc)) + 'px', '--lw': cw - 4 + 'px' });
+    css(l, { '--lfs': Math.max(11, Math.round(12 * sc)) + 'px', '--lw': labelW + 'px' });
     setCentredText(l, item.label || t('type.folder'));
     a.appendChild(l);
   }
@@ -1188,11 +1189,12 @@ export function buildMobile() {
       span: MOB_FOOTPRINT[sz] || MOB_FOOTPRINT.medium,
     })),
   });
-  const gridW = cw2 * COLS + gap * (COLS - 1);
-  const cw = gridW / COLS;
-  css(document.body, { '--mgw': Math.round(gridW) + 'px' });
+  const colGap = cw2 * COLUMN_GAP;
+  const gridW = cw2 * COLS + colGap * (COLS - 1);
+  const labelW = cw2 + colGap - gap;
+  css(document.body, { '--mgw': Math.round(gridW) + 'px', '--col-gap': colGap + 'px' });
   const maxIsz = Math.round(74 * sc);
-  const isz = Math.round(Math.min(cw * 0.9, rh * 0.8, maxIsz));
+  const isz = Math.round(Math.min(cw2, rh * 0.8, maxIsz));
   phoneGrid = true;
   const showLabel = S().showLabels?.ios === true;
   /* The reference draws a 66 icon and a 28 widget corner, so a widget's corner
@@ -1270,7 +1272,7 @@ export function buildMobile() {
     if (showLabel) {
       const l = mk('div');
       l.className = 'dyn-mob-label';
-      css(l, { '--lfs': Math.max(11, Math.round(12 * sc)) + 'px', '--lw': '100%' });
+      css(l, { '--lfs': Math.max(11, Math.round(12 * sc)) + 'px', '--lw': labelW + 'px' });
       setCentredText(l, item.label || item.id);
       a.appendChild(l);
     }
@@ -1306,7 +1308,7 @@ export function buildMobile() {
   }
 
   function makeIconEl(item) {
-    return item.type === 'folder' ? mFolder(item, cw, rh2, isz, sc) : mIcon(item);
+    return item.type === 'folder' ? mFolder(item, labelW, rh2, isz, sc) : mIcon(item);
   }
 
   pages.forEach((placements, i) => {
