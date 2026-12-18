@@ -526,7 +526,7 @@ test('a desktop folder zooms its panel exactly onto the folder glass', async () 
 
 test('search opens a phone folder the same way a tap does', () => {
   assert.match(ui, /export function openFolderMobile\(folder, tile\) \{/);
-  assert.match(ui, /const isz = Math\.round\(Math\.min\(cw \* 0\.9, rh \* 0\.8, maxIsz\)\);\s*phoneGrid = true;/);
+  assert.match(ui, /const isz = Math\.round\(Math\.min\(cw2, rh \* 0\.8, maxIsz\)\);\s*phoneGrid = true;/);
   assert.match(overlay, /if \(!phoneGrid\) return;/, 'search waits for the home grid, as a tap does');
   const spotlight = read('js/spotlight.js');
   assert.match(spotlight, /if \(isMob\(\)\) openFolderMobile\(app\);/);
