@@ -563,13 +563,13 @@
       align-items:center;
       gap:15px; padding:22px;
       isolation:isolate;
-      border-radius:38px;
+      border-radius:41.5px;
       background:var(--glass-clear);
       backdrop-filter:var(--glass-blur);
     }
     #dock.mdock {
       justify-content:center;
-      border:0; border-radius:calc(38px * var(--sc,1)); box-shadow:none;
+      border:0; border-radius:calc(41.5px * var(--sc,1)); box-shadow:none;
     }
     .glass-surface {
       background:var(--glass-clear);
