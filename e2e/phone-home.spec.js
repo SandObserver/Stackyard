@@ -61,6 +61,25 @@ test('a full Dock sits as far from the bottom as from the sides, with the page p
   expect(Math.abs(pill.x + pill.width / 2 - vp.width / 2)).toBeLessThanOrEqual(1);
 });
 
+test('every widget size has the same corner as an iPhone widget', async ({ page, request }) => {
+  const sizes = ['small', 'medium', 'large'];
+  await openHome(
+    page,
+    request,
+    sizes.map(widgetSize => ({
+      id: widgetSize,
+      type: 'widget',
+      label: widgetSize,
+      widgetType: 'clock',
+      widgetSize,
+      widgetConfig: {},
+    })),
+  );
+  const cards = page.locator('#pages .mob-widget-card');
+  await expect(cards).toHaveCount(sizes.length);
+  for (const card of await cards.all()) await expect(card).toHaveCSS('border-top-left-radius', '29px');
+});
+
 test('a folder tile shows its press and opens on a tap', async ({ page, request }) => {
   await openHome(page, request, [box(), app('f1', 'F1'), app('f2', 'F2')]);
   const tile = folderTile(page);

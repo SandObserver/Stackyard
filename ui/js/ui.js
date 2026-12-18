@@ -1195,9 +1195,8 @@ export function buildMobile() {
   const isz = Math.round(Math.min(cw * 0.9, rh * 0.8, maxIsz));
   phoneGrid = true;
   const showLabel = S().showLabels?.ios === true;
-  /* The reference draws a 66 icon and a 28 widget corner, so a widget's corner
-     is 0.424 of the icon it sits beside. */
-  const wBR = Math.round(isz * 0.424);
+  /* An iPhone widget's corner as a share of the icon beside it. */
+  const wBR = Math.round(isz * 0.392);
 
   const fp = it => (it.type !== 'widget' ? [1, 1] : MOB_FOOTPRINT[it.widgetSize] || MOB_FOOTPRINT[DEFAULT_WIDGET_SIZE]);
 
