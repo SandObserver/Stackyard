@@ -42,8 +42,28 @@ test('a date wider than the dial moves to two lines after the weekday', () => {
   assert.match(src, /if\(w<=max\) return;\n\s*set\('weekday', d\.weekday, size\);\n\s*set\('date', d\.date, size\);/);
 });
 
-test('two lines still wider than the dial are scaled down to fit', () => {
-  assert.match(src, /if\(widest<=max\) return;\n\s*set\('weekday', d\.weekday, size\*max\/widest\);/);
+test('two lines still wider than the dial drop the weekday and stay at 11px or more', () => {
+  assert.match(
+    src,
+    /const px=Math\.max\(DATE_MIN_PX\*_vb\/_faceSz, size\*max\/widest\);\n\s*set\('weekday', '', px\);/,
+  );
+});
+
+test('the date gets darker ink under Increase Contrast', () => {
+  assert.match(src, /@media \(prefers-contrast: more\) \{ \.face \.date \{ fill: #000; \} \}/);
+  assert.match(src, /fill:dial\.date, class:'date' \}/);
+});
+
+test('the date ink clears 4.5:1 on every plain dial', () => {
+  const lum = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const grey = ([r, g, b]) => 0.2126 * lum(r / 255) + 0.7152 * lum(g / 255) + 0.0722 * lum(b / 255);
+  const dials = [...src.matchAll(/fill:'#([0-9a-f]{6})', date:'rgba\(0,0,0,([\d.]+)\)'/gi)];
+  assert.equal(dials.length, 3);
+  for (const [, hex, alpha] of dials) {
+    const dial = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+    const ink = dial.map(v => v * (1 - Number(alpha)));
+    assert.ok((grey(dial) + 0.05) / (grey(ink) + 0.05) >= 4.5, `#${hex} with ${alpha}`);
+  }
 });
 
 /* Safari reorders right-to-left text across tspans. */
