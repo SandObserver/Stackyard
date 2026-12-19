@@ -86,6 +86,12 @@ test('the preload script repeats the module exactly', () => {
   for (const theme of ['light', 'dark']) assert.ok(preload.includes(`'${themeColor(theme)}'`));
 });
 
+test('both themes opt out of browser recolouring', () => {
+  const tokens = readFileSync(new URL('../css/tokens.css', import.meta.url), 'utf8');
+  assert.match(tokens, /:root \{ color-scheme:dark only;/);
+  assert.match(tokens, /html\[data-theme="light"\] \{ color-scheme:light only \}/);
+});
+
 test('each page names its own light chrome colour, matching its light background', () => {
   const dashboardCss = readFileSync(new URL('../css/dashboard.css', import.meta.url), 'utf8');
   const lightBase = /html\[data-theme="light"\] \{[^}]*--bg-base:\s*(#\w+)/.exec(dashboardCss)?.[1];
