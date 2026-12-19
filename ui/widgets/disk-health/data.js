@@ -182,9 +182,11 @@ function scrutinySpace(list) {
 }
 
 /* Scrutiny's device_status is a bit set: 1 is a failed SMART check, 2 a failed
-   Scrutiny threshold. Any set bit is a failed drive. */
+   Scrutiny threshold, 8 a pass by a user's override. Any other set bit is a
+   failed drive. */
+const SCRUTINY_PASSED_OVERRIDE = 8;
 function scrutinyFailed(status) {
-  return Number.isInteger(status) && status >= 0 ? status !== 0 : null;
+  return Number.isInteger(status) && status >= 0 ? (status & ~SCRUTINY_PASSED_OVERRIDE) !== 0 : null;
 }
 
 /* A pool's `healthy` flag becomes the per-bay status, in the codes the widget
