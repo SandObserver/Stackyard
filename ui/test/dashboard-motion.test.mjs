@@ -799,9 +799,9 @@ test('a widget frame takes reduced transparency from the dashboard and glass fro
     'a see-through default card under increased contrast keeps the solid page',
   );
   const backup = run({ fill: 'rgba(28, 28, 30, 0.85)', theme: 'light', fixedDark: true });
-  assert.equal(backup.scheme, 'dark', 'a dark-appearance widget on the light dashboard');
-  assert.equal(backup.frameScheme, 'dark', 'the frame element must match, or the browser paints it opaque');
-  assert.equal(run({ theme: 'light' }).frameScheme, 'light');
+  assert.equal(backup.scheme, 'dark only', 'a dark-appearance widget on the light dashboard');
+  assert.equal(backup.frameScheme, 'dark only', 'the frame element must match, or the browser paints it opaque');
+  assert.equal(run({ theme: 'light' }).frameScheme, 'light only');
   const forced = run({ fill: 'rgba(28, 28, 30, 0.85)', queries: ['forced-colors'] });
   assert.equal(forced.glass, false);
   assert.equal(forced.bg, '#1C1C1E');
