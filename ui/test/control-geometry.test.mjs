@@ -339,3 +339,9 @@ test("an alert's buttons are capsules", () => {
 test('the settings card keeps its place when a scrollbar appears', () => {
   assert.match(rule(admin, 'html'), /scrollbar-gutter:stable(;|$)/);
 });
+
+test('only the General Save starts disabled', () => {
+  const page = fs.readFileSync(new URL('../admin/index.html', import.meta.url), 'utf8');
+  assert.match(page, /id="srv-save" type="button" disabled>/, 'its fill flashes while Settings loads');
+  assert.match(page, /id="ev-save" type="button">/, 'nothing enables this button, so the editor could not save');
+});
