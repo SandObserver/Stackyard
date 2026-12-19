@@ -32,7 +32,7 @@ concurrency:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  WRANGLER_VERSION: 4.173.1
+  WRANGLER_VERSION: 4.176.0
 
 jobs:
   # Dev dependencies run here. Never give this job a token.
