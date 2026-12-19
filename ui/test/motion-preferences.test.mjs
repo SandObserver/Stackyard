@@ -376,3 +376,10 @@ test('reduced motion keeps the indicator but drops the spin', () => {
   assert.match(block, /boot-breathe [^;]*infinite/, 'a still ring looks stuck');
   assert.match(read('css/tokens.css'), /@keyframes boot-breathe \{ from \{ opacity:1 \} to \{ opacity:\.35 \} \}/);
 });
+
+test('the Save fill and its label change together', () => {
+  const base = admin.match(/\n\.btn\{[^}]*transition:([^;}]*)/);
+  assert.match(base[1], /^background /, 'the first duration of .sv-btn no longer belongs to the fill');
+  assert.match(admin, /\n\.sv-btn\{[^}]*transition-duration:0s,/, 'the label is unreadable while the fill fades');
+  assert.match(admin, /@media \(prefers-reduced-motion: reduce\)\{\.sv-btn\{transition-duration:0s\}/);
+});

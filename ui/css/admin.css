@@ -702,7 +702,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible{outline:2px s
 .dlg-box[aria-busy="true"] .bp{background:var(--btn-fill);color:var(--dm);opacity:1}
 .dlg-box[aria-busy="true"] .bg{opacity:1;color:var(--dm)}
 .dlg-box[aria-busy="true"] .inp{color:var(--dm)}
-.sv-btn{display:inline-grid;place-items:center}
+.sv-btn{display:inline-grid;place-items:center;transition-duration:0s,.15s,.2s}
 .sv-btn > *{grid-area:1/1}
 .sv-btn .sv-lbl{transition:opacity .15s ease}
 .sv-btn:is(.busy,.saved,.failed) .sv-lbl{opacity:0}
@@ -714,7 +714,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible{outline:2px s
 .sv-btn.busy .sv-c:nth-child(2){animation-delay:.15s}
 .sv-btn.busy .sv-c:nth-child(3){animation-delay:.3s}
 @keyframes sv-dot{0%,100%{opacity:.4}50%{opacity:1}}
-@media (prefers-reduced-motion: reduce){.sv-btn.busy .sv-c{animation:none;opacity:.7}}
+@media (prefers-reduced-motion: reduce){.sv-btn{transition-duration:0s}.sv-btn.busy .sv-c{animation:none;opacity:.7}}
 .sv-btn.saved:disabled{color:var(--tx)}
 .sv-btn.saved .sv-k{stroke:var(--gn)}
 .sv-btn.failed .sv-x{stroke:var(--rd)}
