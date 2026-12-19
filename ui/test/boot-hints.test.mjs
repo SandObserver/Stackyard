@@ -22,6 +22,7 @@ function boot(dataset) {
     },
     AbortSignal: { timeout: ms => ({ ms }) },
     Image: class {},
+    setTimeout() {},
   };
   vm.runInNewContext(src, context);
   return { sent, early: window.__early, timeoutMs: window.__bootTimeoutMs };

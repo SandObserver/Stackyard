@@ -1103,8 +1103,7 @@
     :is(#dock, #dots, #mob-search-pill, #spot, .folder-overlay, .folder-overlay-mobile) { touch-action:manipulation; }
 
 @media (prefers-reduced-motion: reduce) {
-  /* A ring that does not turn says nothing, so it becomes a resting dot. */
-  body::before { animation:boot-show .3s ease 1s forwards; animation-duration:.3s !important; border-color:var(--label-secondary); }
+  body::before { animation:boot-show .3s ease 1s forwards, boot-breathe 1.6s ease-in-out 1.3s infinite alternate; animation-duration:.3s, 1.6s !important; animation-iteration-count:1, infinite !important; border-color:var(--label-secondary); }
   #pages { transition: none !important; }
   .icon:hover .iwrap, .folder-icon-link:hover .iwrap, .di:hover .dwrap,
   .icon:active .iwrap, .folder-icon-link:active .iwrap, .di:active .dwrap,

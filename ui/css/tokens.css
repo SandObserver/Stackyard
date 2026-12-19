@@ -386,6 +386,7 @@ html.wall-swap::after {
 @keyframes wall-out { to { opacity:0 } }
 @keyframes boot-wait { to { transform:rotate(360deg) } }
 @keyframes boot-show { to { opacity:1 } }
+@keyframes boot-breathe { from { opacity:1 } to { opacity:.35 } }
 
 /* Forced colors replaces declared colours with the user's palette, but leaves
    background images and backdrop-filter alone. Without this the wallpaper and
