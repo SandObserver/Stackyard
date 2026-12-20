@@ -44,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Show "Paused" in Now Playing when playback is paused.
 
+- Fill the Save button in Settings when it can be used.
+
 ### Removed
 
 - Remove the Dashboard list Save button. List changes save as they are made.
@@ -102,6 +104,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   text.
 
 - Keep clock dates at a readable size.
+
+- Announce a slow start to screen readers.
+
+- Keep the loading ring moving gently under Reduce Motion.
+
+- Use a square, opaque Home Screen icon.
 
 ## [1.27.0] - 2026-12-12
 
