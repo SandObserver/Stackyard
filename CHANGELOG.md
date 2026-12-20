@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Name the editor's back button after the Dashboard list.
 
+- Match the Dock's corner shape to the iPhone's.
+
+- Match phone widget corners to the iPhone's.
+
 ### Removed
 
 - Remove the Dashboard list Save button. List changes save as they are made.
@@ -65,6 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   phone tab bar.
 
 - Start the spoken name of the Choose Files button with its visible text.
+
+- Bend the wallpaper correctly in the corners of glass surfaces.
 
 ## [1.27.0] - 2026-12-12
 
