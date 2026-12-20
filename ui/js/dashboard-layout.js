@@ -2,12 +2,12 @@ import { restorePage } from '/js/dashboard-logic.js?v=1098482c';
 import { PAGE_STORE } from '/js/dashboard-pager.js?v=d0ba48e4';
 import { tryBuild } from '/js/dashboard-screens.js?v=a4a6e770';
 import { onLayoutChange } from '/js/layout.js?v=7d6c5dd2';
-import { buildMobile } from '/js/ui.js?v=ad7ebbc2';
+import { buildMobile } from '/js/ui.js?v=40405ac8';
 import { el, loadImagesNow, storeGet } from '/js/utils.js?v=2e77b757';
 
 /** @param {{
       dash: import('/js/dashboard-state.js?v=51013727').DashboardState,
-      grid: import('/js/dashboard-grid.js?v=6ada33ba').DesktopGrid,
+      grid: import('/js/dashboard-grid.js?v=0576b61f').DesktopGrid,
       pager: import('/js/dashboard-pager.js?v=d0ba48e4').Pager,
       wallpaper: import('/js/dashboard-wallpaper.js?v=4141c17a').Wallpaper,
     }} deps */
