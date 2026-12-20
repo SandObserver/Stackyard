@@ -1,5 +1,5 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=0f82451e';
-import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=30b3df5d';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=67be4dbd';
+import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=f4addcd7';
 import {
   BLOCK,
   clearsStoredPassword,
@@ -9,7 +9,16 @@ import {
   settingsSaveBlocker,
   shouldWritePassword,
   wallpaperFileName,
-} from '/js/admin-logic.js?v=d1020cad';
+} from '/js/admin-logic.js?v=5b48f1a0';
+import {
+  checkLoginService,
+  hasConnectedAccounts,
+  loadLoginService,
+  loginServiceConfigured,
+  loginServiceEdit,
+  showLoginServiceError,
+  writeLoginService,
+} from '/js/admin-login-service.js?v=f7025050';
 import {
   advancedBase,
   applyGeneralFields,
@@ -18,7 +27,7 @@ import {
   labelsFromMode,
   labelsMode,
   planFieldSave,
-} from '/js/admin-save-logic.js?v=60c7bd4e';
+} from '/js/admin-save-logic.js?v=3f17f6b8';
 import {
   announce,
   apiGet,
@@ -37,8 +46,8 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=9d1c6011';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=bafe8def';
+} from '/js/admin-shared.js?v=dc684768';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=796c8761';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BACKDROP } from '/js/background.js?v=4672fdaf';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
@@ -101,6 +110,7 @@ const readServerForm = () =>
     _val('lang-sel'),
     _val('sec-en'),
     _val('sec-pw'),
+    loginServiceEdit(),
   ]);
 /* Keep the Unsplash key last. saveWallpaper replaces the last value. */
 const wallpaperFormValues = () => [
@@ -206,6 +216,8 @@ function syncSessionRows(now = false) {
   const canRevoke = on && _passwordSet;
   reveal(el('sec-revoke-wrap'), canRevoke, now);
   reveal(el('revoke-tip-wrap'), canRevoke, now);
+  reveal(el('ls-go-wrap'), canRevoke, now);
+  reveal(el('ls-tip-wrap'), canRevoke, now);
   syncHostOffer(now);
 }
 
@@ -387,6 +399,7 @@ export function loadSettings(c, page) {
   _srvBase = { form: readGeneralFields(), server: generalServerFields(s) };
   _bgBase = { form: readBackgroundFields(), server: { background: storedBackground(s) } };
   syncAuthFromServer().then(() => _srvTrack?.reset(false));
+  loadLoginService();
 }
 
 async function syncAuthFromServer() {
@@ -824,8 +837,14 @@ async function saveServer() {
     if (!probe.ok) socketWarning = t('toast.socketUrlUnverified', { reason });
   }
 
+  /* Without a stored password the page is out of reach, and an edit left on it
+     would block this save. */
+  const serviceOpen = enabled && _authEnabled && _passwordSet;
+  const service = serviceOpen ? checkLoginService() : { ok: true };
+  if (!service.ok) return;
+
   const write = (currentPassword, code) =>
-    configWrites.run(() => writeServer({ enabled, pw, currentPassword, code, allowedHosts }));
+    configWrites.run(() => writeServer({ enabled, serviceOpen, pw, currentPassword, code, allowedHosts }));
 
   /** @type {{ langChanged: boolean } | undefined} */
   let done;
@@ -835,14 +854,20 @@ async function saveServer() {
   /* Switching protection off deletes the stored password. Ask before anything
      is written. */
   const was = { enabled, wasEnabled: _authEnabled, passwordSet: _passwordSet };
-  if (needsCurrentPassword({ ...was, newPassword: pw })) {
+  if (service.ask || needsCurrentPassword({ ...was, newPassword: pw })) {
     const clearing = clearsStoredPassword(was);
     const answer = await promptModal({
-      title: t(clearing ? 'confirm.clearPasswordTitle' : 'confirm.changePasswordTitle'),
-      text: clearing ? t('confirm.clearPassword') : '',
+      title: service.ask?.title ?? t(clearing ? 'confirm.clearPasswordTitle' : 'confirm.changePasswordTitle'),
+      text: clearing
+        ? [t('confirm.clearPassword'), loginServiceConfigured() ? t('confirm.clearLoginService') : '']
+            .filter(Boolean)
+            .join(' ')
+        : [service.ask?.text, pw && hasConnectedAccounts() ? t('confirm.passwordKeepsAccounts') : '']
+            .filter(Boolean)
+            .join(' '),
       label: t('general.currentPassword'),
       password: true,
-      destructive: clearing,
+      destructive: clearing || !!service.ask?.destructive,
       confirmLabel: t(clearing ? 'confirm.turnOff' : 'common.save'),
       cancelLabel: t('common.cancel'),
       submit: async currentPassword => {
@@ -891,6 +916,7 @@ async function saveServer() {
   if (failure || !done) {
     const key = passwordRefusalKey(failure);
     failedSave(el('srv-save'));
+    if (showLoginServiceError(failure)) return;
     if (/** @type {any} */ (failure)?.protectionOff)
       toast(
         t('toast.protectionOffOthersNot', { err: staleText(failure) || errorText(failure) }),
@@ -900,6 +926,14 @@ async function saveServer() {
     else if (/** @type {any} */ (failure)?.passwordWritten)
       toast(
         t('toast.passwordSavedOthersNot', { err: staleText(failure) || errorText(failure) }),
+        'err',
+        errorAction(failure),
+      );
+    else if (/** @type {any} */ (failure)?.serviceWritten)
+      toast(
+        t('toast.serviceSavedOthersNot', {
+          err: (key && t(key)) || staleText(failure) || errorText(failure),
+        }),
         'err',
         errorAction(failure),
       );
@@ -916,7 +950,8 @@ async function saveServer() {
     return;
   }
   /* Read back from the server, never inferred from what was asked for. */
-  await syncAuthFromServer();
+  await Promise.all([syncAuthFromServer(), loadLoginService({ discard: !serviceOpen })]);
+  _srvTrack?.reset(false);
 }
 
 function clearNewPassword() {
@@ -932,10 +967,10 @@ function clearNewPassword() {
   }
 }
 
-/** @param {{ enabled: boolean, pw: string, currentPassword: string|undefined, code?: string,
+/** @param {{ enabled: boolean, serviceOpen: boolean, pw: string, currentPassword: string|undefined, code?: string,
               allowedHosts: string[] }} args
     @returns {Promise<{ langChanged: boolean }>} */
-async function writeServer({ enabled, pw, currentPassword, code, allowedHosts }) {
+async function writeServer({ enabled, serviceOpen, pw, currentPassword, code, allowedHosts }) {
   /* Before the password writes. A refused save must change nothing. */
   const form = readGeneralFields();
   const before = await apiGet('/api/config');
@@ -945,9 +980,12 @@ async function writeServer({ enabled, pw, currentPassword, code, allowedHosts })
     const list = planned.includes('allowedHosts') ? allowedHosts : before.settings?.server?.allowedHosts || [];
     if (!list.includes(here)) throw Object.assign(new Error('stale'), { status: 409 });
   }
+  let serviceWritten = false;
   let passwordWritten = false;
   let protectionOff = false;
   try {
+    /* First. The service can refuse, and a refused save must change nothing. */
+    if (serviceOpen) serviceWritten = await writeLoginService(currentPassword);
     /* Keep before the config read. These writes bump the config revision, and
      a config save built on an earlier read is refused as stale. */
     if (shouldWritePassword({ enabled, newPassword: pw })) {
@@ -997,6 +1035,7 @@ async function writeServer({ enabled, pw, currentPassword, code, allowedHosts })
     };
     return { langChanged };
   } catch (e) {
+    if (serviceWritten && e && typeof e === 'object') /** @type {any} */ (e).serviceWritten = true;
     if (passwordWritten && e && typeof e === 'object') /** @type {any} */ (e).passwordWritten = true;
     if (protectionOff && e && typeof e === 'object') /** @type {any} */ (e).protectionOff = true;
     throw e;

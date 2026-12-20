@@ -6,10 +6,10 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 
-const auth = require('../src/auth');
-const realVerify = auth.verifyPassword;
+const passwords = require('../src/password-hash');
+const realVerify = passwords.verifyPassword;
 let duringVerify = null;
-auth.verifyPassword = async (password, hash) => {
+passwords.verifyPassword = async (password, hash) => {
   const ok = await realVerify(password, hash);
   if (duringVerify) {
     const run = duringVerify;
@@ -20,6 +20,7 @@ auth.verifyPassword = async (password, hash) => {
 };
 
 require('../src/routes');
+const auth = require('../src/auth');
 const { dispatch } = require('../src/router');
 const { loadConfig, loadConfigForUpdate, saveConfig } = require('../src/config');
 

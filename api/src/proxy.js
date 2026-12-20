@@ -733,6 +733,17 @@ function fetchUnchecked(url, opts = {}) {
   return fetchJSON(rewriteUrl(url), opts);
 }
 
+const SIGN_IN_MAX_BYTES = 256 * 1024;
+
+/** For the login service only. Never rewrite this URL and never skip the
+    certificate check: the request carries the client secret.
+    @param {string} url @param {{ method?: string, headers?: Record<string, string>, body?: string, timeout?: number }} [opts] */
+async function fetchSignIn(url, opts = {}) {
+  if (new URL(url).protocol !== 'https:')
+    throw Object.assign(new Error('Blocked: the login service needs https.'), { kind: 'blocked', status: 403 });
+  return fetchJSON(url, { ...opts, skipTls: false, raw: true, maxBytes: SIGN_IN_MAX_BYTES });
+}
+
 async function jsonRpcChecked(url, opts, fn) {
   if (IS_DEMO) return jsonRpc(url, opts, fn);
   const target = rewriteUrl(url);
@@ -807,6 +818,7 @@ async function pingChecked(url, ms, skipTls) {
 module.exports = {
   fetchChecked,
   fetchUnchecked,
+  fetchSignIn,
   jsonRpcChecked,
   jsonRpcUnchecked,
   pingChecked,

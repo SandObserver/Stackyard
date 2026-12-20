@@ -231,6 +231,16 @@ test('a token copied before sign-out is refused after it', async () => {
   assert.equal((await req('GET', '/api/config', copied)).status, 401);
 });
 
+test('signing out ends every session the browser sends', async () => {
+  await enableAuth();
+  const s = secret();
+  const first = '__Host-ds=' + makeToken('session-a', s);
+  const second = 'ds=' + makeToken('session-b', s);
+  await req('POST', '/api/auth/logout', `${first}; ${second}`);
+  assert.equal((await req('GET', '/api/config', first)).status, 401);
+  assert.equal((await req('GET', '/api/config', second)).status, 401);
+});
+
 test('signing out one device leaves the others signed in', async () => {
   await enableAuth();
   const s = secret();

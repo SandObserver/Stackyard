@@ -92,7 +92,7 @@ test('the printed code sets the password on a refused address and signs in', asy
   const code = printedCode();
   const r = await setup(code.toLowerCase(), 'correct horse battery');
   assert.equal(r.status, 200);
-  assert.ok(r.cookie?.startsWith('ds='));
+  assert.ok(/^(__Host-)?ds=./.test(r.cookie ?? ''));
   const cfg = loadConfig();
   assert.equal(authActive(cfg), true);
   assert.equal(await verifyPassword('correct horse battery', cfg.settings.auth.passwordHash), true);
@@ -395,7 +395,7 @@ test('a damaged password prints a code at sign-in, and the code replaces it on a
   assert.equal((await setup('WRONG-CODE', 'new-owner-password', LAN)).status, 403);
   const r = await setup(code, 'new-owner-password', LAN);
   assert.equal(r.status, 200);
-  assert.ok(r.cookie?.startsWith('ds='));
+  assert.ok(/^(__Host-)?ds=./.test(r.cookie ?? ''));
   expireCache();
   const cfg = loadConfig();
   assert.equal(await verifyPassword('new-owner-password', cfg.settings.auth.passwordHash), true);

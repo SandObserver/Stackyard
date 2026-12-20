@@ -1,19 +1,22 @@
-import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=9d1c6011';
+import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=dc684768';
 import { initI18n, t } from '/js/i18n.js?v=b85e8a06';
-import { loginErrorAdvice } from '/js/admin-error.js?v=30b3df5d';
+import { loginErrorAdvice, serviceErrorAdvice } from '/js/admin-error.js?v=f4addcd7';
 import { passwordMeter, contextWords, meterColor } from '/js/password-policy.js?v=e16ebd1a';
-import { el, inp as inpById, qa, setLiveText } from '/js/utils.js?v=2e77b757';
-import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=47701cfe';
+import { el, inp as inpById, isolate, qa, returnPath, setLiveText } from '/js/utils.js?v=2e77b757';
+import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=59a4cf80';
 import { fillUsernames, setRevealed, wireReveal } from '/js/password-reveal.js?v=91f12746';
 import { trackKeyboard } from '/js/keyboard-inset.js?v=04c6fe98';
 
-export async function checkAuth(onLogin) {
+/** @typedef {{ name: string, elsewhere?: boolean }} Service */
+
+/** @param {() => void} onLogin @param {{ key: string, owner?: boolean } | null} [result] what a sign-in elsewhere came to */
+export async function checkAuth(onLogin, result = null) {
   try {
     const d = await apiGet('/api/auth/check');
     if (!d.enabled || d.authenticated) return true;
     await initI18n(d.language || 'en');
     document.title = t('nav.pageTitle');
-    showLoginScreen(onLogin);
+    showLoginScreen(onLogin, { service: d.signIn, result });
     return false;
   } catch (e) {
     if (e.status === 401) {
@@ -30,6 +33,7 @@ export async function checkAuth(onLogin) {
 
     @returns {Promise<boolean>} */
 export function requireLogin() {
+  /* Offer no login service here. Leaving the page loses the open editor. */
   return new Promise(resolve => {
     showLoginScreen(() => resolve(true));
   });
@@ -41,7 +45,19 @@ let revealWired = false;
 /** @type {(() => void)|null} */
 let stopKeyboard = null;
 
-function showLoginScreen(onLogin) {
+/** Shows the dots of a `.sv-btn` when an answer takes longer than 300 ms.
+    @param {HTMLElement} btn @returns {() => void} stops them */
+function waitDots(btn) {
+  const timer = setTimeout(() => btn.classList.add('busy'), 300);
+  return () => {
+    clearTimeout(timer);
+    btn.classList.remove('busy');
+  };
+}
+
+/** @param {() => void} onLogin
+    @param {{ service?: Service, result?: { key: string, owner?: boolean } | null }} [opts] */
+function showLoginScreen(onLogin, { service, result } = {}) {
   const s = /** @type {HTMLDialogElement|null} */ (el('login-screen'));
   const btn = inpById('login-btn');
   const pw = inpById('login-pw');
@@ -74,10 +90,11 @@ function showLoginScreen(onLogin) {
     pw?.removeAttribute('aria-describedby');
   }
 
-  /** @param {{ key: string, vars?: Record<string, unknown> }} advice @param {boolean} invalid */
+  /** @param {{ key: string, vars?: Record<string, unknown>, owner?: boolean }} advice @param {boolean} invalid */
   function showError(advice, invalid) {
     if (!err) return;
-    setLiveText(err, t(advice.key, advice.vars));
+    const text = t(advice.key, advice.vars);
+    setLiveText(err, advice.owner ? `${t('login.usePassword')} ${text}` : text);
     err.style.display = 'block';
     if (invalid) pw?.setAttribute('aria-invalid', 'true');
     pw?.setAttribute('aria-describedby', 'login-err');
@@ -85,6 +102,7 @@ function showLoginScreen(onLogin) {
 
   async function doLogin() {
     if (btn) btn.disabled = true;
+    const stopDots = btn && waitDots(btn);
     try {
       await apiPost('/api/auth/login', { password: pw?.value || '' });
       signedIn = true;
@@ -113,9 +131,13 @@ function showLoginScreen(onLogin) {
         pw.focus();
       }
     } finally {
+      stopDots?.();
       if (btn) btn.disabled = false;
     }
   }
+
+  wireService(service, advice => showError(advice, false), clearError);
+  if (result) showError(result, false);
 
   const form = /** @type {HTMLFormElement|null} */ (el('login-form'));
   if (form) {
@@ -133,6 +155,50 @@ function showLoginScreen(onLogin) {
     };
   }
   pw?.focus();
+}
+
+/** @param {Service | undefined} service
+    @param {(advice: ReturnType<typeof serviceErrorAdvice>) => void} showError @param {() => void} clearError */
+function wireService(service, showError, clearError) {
+  const btn = el('login-service');
+  const note = el('login-service-note');
+  if (!btn || !note) return;
+  const here = !!service && !service.elsewhere && window.isSecureContext;
+  btn.hidden = !here;
+  note.hidden = !service || here;
+  if (!service) return;
+  const name = isolate(service.name);
+  if (!here) {
+    note.textContent = t('login.serviceElsewhere', { name });
+    return;
+  }
+  const label = btn.querySelector('.sv-lbl');
+  if (label) label.textContent = t('login.signInWith', { name });
+  /* Not `disabled`: that drops the focus, and a failed start returns to it. */
+  /** @type {(() => void) | null} */
+  let stopDots = null;
+  const setBusy = on => {
+    stopDots?.();
+    stopDots = on ? waitDots(btn) : null;
+    for (const attr of ['aria-busy', 'aria-disabled'])
+      if (on) btn.setAttribute(attr, 'true');
+      else btn.removeAttribute(attr);
+  };
+  btn.onclick = async () => {
+    if (btn.getAttribute('aria-busy') === 'true') return;
+    clearError();
+    setBusy(true);
+    try {
+      const dashboard = returnPath(location.search, location.origin) !== null;
+      const { url } = await apiPost('/api/auth/oidc/start', { dashboard });
+      location.assign(url);
+      /* The browser may stay, when the person keeps unsaved changes. */
+      setTimeout(() => setBusy(false), 3000);
+    } catch (e) {
+      setBusy(false);
+      showError(serviceErrorAdvice(e));
+    }
+  };
 }
 
 export function wirePasswordStrength(inputId, barsId, hintId) {

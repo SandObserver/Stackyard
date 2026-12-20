@@ -18,6 +18,7 @@ const field = () => ({
     return { valueMissing: this.value === '' };
   },
   focus() {},
+  classList: { add() {}, remove() {} },
   setAttribute(k, v) {
     this.attrs[k] = v;
   },

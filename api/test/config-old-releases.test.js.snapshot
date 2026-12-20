@@ -1,6 +1,6 @@
 exports[`a config saved by v1.16.0 loads through every migration 1`] = `
 {
-  "_schemaVersion": 11,
+  "_schemaVersion": 12,
   "settings": {
     "background": {
       "type": "url",
@@ -359,7 +359,7 @@ exports[`a config saved by v1.16.0 loads through every migration 1`] = `
 
 exports[`a config saved by v1.2.0 loads through every migration 1`] = `
 {
-  "_schemaVersion": 11,
+  "_schemaVersion": 12,
   "settings": {
     "background": {
       "type": "url",
@@ -653,7 +653,7 @@ exports[`a config saved by v1.2.0 loads through every migration 1`] = `
 
 exports[`a config saved by v1.22.0 loads through every migration 1`] = `
 {
-  "_schemaVersion": 11,
+  "_schemaVersion": 12,
   "settings": {
     "background": {
       "type": "url",
@@ -1012,7 +1012,7 @@ exports[`a config saved by v1.22.0 loads through every migration 1`] = `
 
 exports[`a config saved by v1.7.1 loads through every migration 1`] = `
 {
-  "_schemaVersion": 11,
+  "_schemaVersion": 12,
   "settings": {
     "background": {
       "type": "url",
@@ -1306,7 +1306,7 @@ exports[`a config saved by v1.7.1 loads through every migration 1`] = `
 
 exports[`a config saved by v1.9.1 loads through every migration 1`] = `
 {
-  "_schemaVersion": 11,
+  "_schemaVersion": 12,
   "settings": {
     "background": {
       "type": "url",

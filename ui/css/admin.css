@@ -223,6 +223,15 @@ button,a,[role="button"]{touch-action:manipulation}
    below the hint, so the line falls between two fields and not inside one. */
 .row-wrap{position:relative}
 .row-wrap::after{content:'';position:absolute;inset-inline-start:16px;inset-inline-end:16px;bottom:0;height:1px;background:var(--row-sep);pointer-events:none}
+#ls-accounts > .row{padding-block:var(--sp-8)}
+#ls-accounts > .row::after{content:''}
+.ls-account{min-width:0;overflow-wrap:anywhere}
+.ls-when{display:block;font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote);color:var(--dm)}
+html.is-mobile .row-long{flex-wrap:wrap;row-gap:var(--sp-4);padding-block:var(--sp-10)}
+html.is-mobile .row-long > .rl{flex:1 0 100%}
+html.is-mobile .row-long .row-inp{text-align:start}
+html.is-mobile .row-long.editing .row-btn{display:none}
+html.is-mobile .row-long .rv{white-space:normal;overflow-wrap:anywhere;text-align:start}
 .row-wrap:not(:has(~ .row:not(.d-none), ~ .row-wrap:not(.d-none):not(.reveal:not(.open))))::after{content:none}
 .reveal:not(.open)::after{content:none}
 /* The group is rounded hard and cannot clip: it keeps overflow visible so a
@@ -703,8 +712,9 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible{outline:2px s
 .dlg-box[aria-busy="true"] .bg{opacity:1;color:var(--dm)}
 .dlg-box[aria-busy="true"] .inp{color:var(--dm)}
 .sv-btn{display:inline-grid;place-items:center}
+.sv-btn[hidden]{display:none}
 .sv-btn > *{grid-area:1/1}
-.sv-btn .sv-lbl{transition:opacity .15s ease}
+.sv-btn .sv-lbl{min-width:0;max-width:100%;transition:opacity .15s ease}
 .sv-btn:is(.busy,.saved,.failed) .sv-lbl{opacity:0}
 .sv-i{width:22px;height:22px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s ease}
 .sv-btn:is(.busy,.saved,.failed) .sv-i{opacity:1}
@@ -731,6 +741,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible{outline:2px s
 @keyframes shf-f1{0%{opacity:1}11%,100%{opacity:0}}@keyframes shf-f2{0%{opacity:0}11%{opacity:1}36%,100%{opacity:0}}@keyframes shf-f3{0%,36%{opacity:0}36%{opacity:1}75%,100%{opacity:0}}@keyframes shf-f4{0%,75%{opacity:0}75%,100%{opacity:1}}
 @keyframes shf-in{from{opacity:0}}@keyframes shf-out{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.shf-ico .die{animation:none!important;rotate:none!important;translate:none!important}.shf-ico .f1{animation:shf-out .3s ease both!important}.shf-ico .f4{animation:shf-in .3s ease both!important}.shf-ico :is(.f2,.f3){animation:none!important;opacity:0}}
+.cpy > *{transition-duration:.1s}
+.cpy svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.cpy.go .ln{animation:cpy-over .22s cubic-bezier(.77,0,.175,1) .08s both}
+.cpy.go .ln:nth-child(3){animation-delay:.13s}.cpy.go .ln:nth-child(4){animation-delay:.17s}
+@keyframes cpy-over{to{translate:12px 0}}
 .sm{--pill-h:28px;padding:5px calc(var(--sp-12) + var(--pill-h) * var(--pill-curve));font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline);min-height:var(--pill-h)}
 .sec-hdr-actions .btn{--pill-h:36px;min-height:var(--pill-h);padding:7px calc(var(--sp-16) + var(--pill-h) * var(--pill-curve));font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body);position:relative;background:var(--glass-control);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-control-shadow)}
 .sec-hdr-actions .btn.bp{color:var(--ac)}
@@ -910,11 +925,15 @@ html.is-mobile .top-edge{display:block;position:fixed;inset:0 0 auto;height:11px
 .login-btn{background:var(--ac);color:var(--on-fill);border:none;border-radius:999px;font-size:var(--fs-headline);line-height:var(--lh-headline);letter-spacing:var(--tr-headline);font-weight:var(--fw-headline);min-height:48px;padding:13px;cursor:pointer;transition:background var(--t)}
 @media (hover:hover) and (pointer:fine){.login-btn:hover{background:var(--ac2)}}
 .login-btn:active:not(:disabled){opacity:var(--press-dim)}
-.login-btn:disabled{background:var(--btn-fill);color:var(--dm);cursor:default}
+.login-btn:is(:disabled,[aria-disabled="true"]){background:var(--btn-fill);color:var(--dm);cursor:default}
+.login-note{margin:0;text-align:center;font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote);color:var(--dm-strong);overflow-wrap:anywhere;text-wrap:balance}
+.login-btn .sv-i{transform:scale(1.4)}
+.login-alt{background:var(--btn-fill);color:var(--tx);overflow-wrap:anywhere}
+@media (hover:hover) and (pointer:fine){.login-alt:hover:not([aria-disabled="true"]){background:var(--btn-fill);opacity:.8}}
 .login-forgot{align-self:center;min-height:44px;display:inline-flex;align-items:center;padding-inline:var(--sp-8);color:var(--ac2);font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote);text-decoration:none;border-radius:8px}
 @media (hover:hover) and (pointer:fine){.login-forgot:hover{text-decoration:underline}}
 .login-forgot:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.login-err{color:var(--rd);font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote);text-align:center;display:none}
+.login-err{color:var(--rd);font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote);text-align:center;text-wrap:balance;display:none}
 
 /* Do not use a sibling combinator below. The editor parks display:none helpers
    between cards; they stay in the sibling chain and the gap silently goes to
@@ -1068,7 +1087,7 @@ html.is-mobile .rord{width:28px;align-self:stretch;font-size:var(--fs-subheadlin
 
 [dir="rtl"] .m-back svg,
 [dir="rtl"] .ev-back svg,
-[dir="rtl"] .ract-chev { transform: scaleX(-1); }
+[dir="rtl"] .ract-chev,[dir="rtl"] .cpy svg { transform: scaleX(-1); }
 [dir="rtl"] { --slider-dir:270deg; }
 
 /* ── Increased contrast ──────────────────────────────────────────────────────
@@ -1198,6 +1217,7 @@ body:not(.loaded):not(.load-stopped)::after{
 @media (forced-colors:active){
   .nl.active .sy-icon,.mtab.active .sy-icon,.tile-opt.on .sy-icon{--icon-accent:Highlight}
   html.is-mobile body.authed .mtabbar{background-color:Canvas}
+  .btn,.row-btn,.login-btn,.chip,.toast-act,.ev-back,.m-back{border:1px solid ButtonBorder}
 }
 
 /* ── Large text ──

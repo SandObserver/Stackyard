@@ -18,6 +18,12 @@ test('a planted session cookie does not hide the real one', () => {
   assert.equal(as(`ds=planted; ds=${valid}`), true);
 });
 
+test('a session under either cookie name works, so an update signs no one out', () => {
+  assert.equal(as(`__Host-ds=${valid}`), true);
+  assert.equal(as(`ds=planted; __Host-ds=${valid}`), true);
+  assert.equal(as(`__Host-ds=old; ds=${valid}`), true);
+});
+
 test('only planted or revoked cookies are still refused', () => {
   assert.equal(as('ds=planted; ds=other'), false);
   saveConfig({

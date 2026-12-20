@@ -36,7 +36,7 @@ const CONFIG_TTL_MS = 5000;
 /* Bump SCHEMA_MINOR only when every release with this SCHEMA_VERSION reads the
    new file correctly and its saves do not break it. Otherwise bump
    SCHEMA_VERSION and set SCHEMA_MINOR to 0. Add a matching step in migrate(). */
-const SCHEMA_VERSION = 11;
+const SCHEMA_VERSION = 12;
 const SCHEMA_MINOR = 0;
 
 function migrateSocketProxyScheme(settings) {
@@ -190,6 +190,8 @@ function migrate(cfg) {
     if (cfg.settings?.logLevel === 'error') cfg.settings.logLevel = migrateErrorLogLevel(cfg.settings, v);
     v = 11;
   }
+  /* Keep. A release that reads only 11 sends the login service's secret to the browser. */
+  if (v < 12) v = 12;
   freeSettingsId(cfg);
   dropBadChildren(cfg);
   cfg._schemaVersion = SCHEMA_VERSION;

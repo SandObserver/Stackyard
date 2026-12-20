@@ -1,16 +1,18 @@
-import { wirePasswordStrength } from '/js/admin-auth.js?v=e20751c4';
+import { wirePasswordStrength } from '/js/admin-auth.js?v=6645952e';
+import { wireLoginService } from '/js/admin-login-service.js?v=f7025050';
 import {
   applyHealthChecks,
   isPastedLink,
   savedWallpaperUrl,
   saveLabelsMode,
+  settingsDirty,
   showBgFields,
   showWallpaperFile,
   wireDockerTest,
   wireProxmox,
   wireShuffle,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=61b69ca1';
+} from '/js/admin-settings.js?v=86a34da6';
 import {
   apiPost,
   apiUpload,
@@ -20,11 +22,11 @@ import {
   reveal,
   showFieldError,
   toast,
-} from '/js/admin-shared.js?v=9d1c6011';
+} from '/js/admin-shared.js?v=dc684768';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { LANGUAGES, t } from '/js/i18n.js?v=b85e8a06';
 import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=5f233b2c';
-import { createListbox } from '/js/listbox.js?v=a7f74600';
+import { createListbox } from '/js/listbox.js?v=155dee00';
 import { passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
 import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=91f12746';
 import {
@@ -136,6 +138,7 @@ function initAllInlineEdits() {
   wireShuffle();
   wireProxmox();
   wireDockerTest();
+  wireLoginService(settingsDirty);
 
   const colInp = document.createElement('input');
   colInp.id = 'bg-col-inp';

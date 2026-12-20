@@ -1,5 +1,5 @@
 import { firstViewWait } from '/js/background.js?v=4672fdaf';
-import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=47701cfe';
+import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=59a4cf80';
 import { createBadges } from '/js/dashboard-badges.js?v=8c59c95d';
 import { createDesktopGrid } from '/js/dashboard-grid.js?v=cfdc29c3';
 import { wirePageInput, wireTileSettle } from '/js/dashboard-input.js?v=d5613575';
@@ -8,7 +8,7 @@ import { configChanged, withKnownSizes } from '/js/dashboard-logic.js?v=1098482c
 import { createPager } from '/js/dashboard-pager.js?v=d0ba48e4';
 import { createPolling } from '/js/dashboard-polling.js?v=3db57c9f';
 import { liftVeil, showApiDown } from '/js/dashboard-screens.js?v=a4a6e770';
-import { showSetupPrompt } from '/js/dashboard-setup.js?v=070b89ad';
+import { showSetupPrompt } from '/js/dashboard-setup.js?v=1004ffa3';
 import { wireThemeChanges } from '/js/dashboard-theme.js?v=485ebcac';
 import { createWallpaper } from '/js/dashboard-wallpaper.js?v=e6595591';
 import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';

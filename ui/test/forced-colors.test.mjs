@@ -96,6 +96,15 @@ test('glass surfaces keep an edge', () => {
   }
 });
 
+test('filled buttons keep an edge', () => {
+  for (const sel of ['.btn', '.row-btn', '.login-btn', '.chip', '.toast-act', '.ev-back', '.m-back'])
+    assert.ok(
+      rules(adm).some(r => r.selector.split(',').includes(sel) && r.props.includes('border')),
+      `${sel} has no forced-colors border`,
+    );
+  assert.match(dash, /\.setup-btn\s*\{[^}]*border:/);
+});
+
 /* Status is information the system palette cannot express, which is the only
    thing that justifies opting out. */
 test('the badge keeps its status colour, and keeps its shape', () => {

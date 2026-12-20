@@ -1,8 +1,8 @@
 /* Stateless helpers shared by the admin modules. Mutable state stays out. */
 
-import { errorAdvice } from '/js/admin-error.js?v=30b3df5d';
-import { recoversSession, toastHoldMs } from '/js/admin-logic.js?v=d1020cad';
-import { blockingScreenFor, recoveryShown, showBlockingScreen } from '/js/config-recovery.js?v=47701cfe';
+import { errorAdvice } from '/js/admin-error.js?v=f4addcd7';
+import { recoversSession, toastHoldMs } from '/js/admin-logic.js?v=5b48f1a0';
+import { blockingScreenFor, recoveryShown, showBlockingScreen } from '/js/config-recovery.js?v=59a4cf80';
 import { formatList, formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=b85e8a06';
@@ -20,7 +20,7 @@ let _warnHolds = false;
 /** @type {HTMLElement|null} */
 let _toastReturn = null;
 
-function hideToast() {
+export function hideToast() {
   const e = el('toast');
   if (!e) return;
   clearTimeout(tt);
@@ -206,7 +206,7 @@ export function setRowRevealer(fn) {
 }
 
 /** @param {string} rowId */
-function openGeneralAt(rowId) {
+export function openGeneralAt(rowId) {
   if (location.hash === '#general') dispatchEvent(new HashChangeEvent('hashchange'));
   else location.hash = 'general';
   setTimeout(() => {
@@ -987,7 +987,10 @@ export function wireInlineEdit(
     if (fill) inp.value = valEl.classList.contains('is-ph') ? '' : valEl.textContent;
     before = inp.value;
     inp.focus();
-    inp.select?.();
+    /* Keep both for a long address. Safari needs the backward selection, Chrome the scroll. */
+    if (plain) inp.setSelectionRange(0, inp.value.length, 'backward');
+    else inp.select?.();
+    inp.scrollLeft = 0;
   }
   function commit() {
     if (!row.classList.contains('editing')) return;

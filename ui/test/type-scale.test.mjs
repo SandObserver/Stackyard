@@ -198,7 +198,13 @@ test('the phone tab labels keep a fixed size', () => {
 /* balance on short centred headings, pretty on hint prose. Never on every
    element: balance is limited to a few lines and costs layout time on long text. */
 const WRAP = {
-  'admin.css': { '.login-sub': 'balance', '.hint': 'pretty', '.grp-tip': 'pretty' },
+  'admin.css': {
+    '.login-sub': 'balance',
+    '.login-note': 'balance',
+    '.login-err': 'balance',
+    '.hint': 'pretty',
+    '.grp-tip': 'pretty',
+  },
   'dashboard.css': {
     '.empty-state-title': 'balance',
     '.empty-state-sub': 'balance',

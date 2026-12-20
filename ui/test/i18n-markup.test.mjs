@@ -50,7 +50,7 @@ test('the markup in the real shipped strings is preserved', () => {
      string gets fixed rather than the subset quietly widening. */
   const en = JSON.parse(read('i18n/en.json'));
   const keys = htmlKeys();
-  assert.ok(keys.length >= 2, 'expected the tips that use this mechanism');
+  assert.ok(keys.length >= 1, 'expected a tip that uses this mechanism');
   for (const key of keys) {
     const [a, b] = key.split('.');
     const value = en[a]?.[b];

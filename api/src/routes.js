@@ -1,4 +1,5 @@
 require('./routes/auth');
+require('./routes/oidc');
 require('./routes/config');
 require('./routes/csp-report');
 require('./routes/health');

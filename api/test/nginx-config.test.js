@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ICON_MAX_BYTES, WALLPAPER_MAX_BYTES } = require('../../ui/js/limits.js');
+const { CALLBACK_PATH } = require('../src/oidc-contract');
 
 const NGINX_DIR = path.join(__dirname, '../../nginx');
 const read = f => fs.readFileSync(path.join(NGINX_DIR, f), 'utf8');
@@ -369,7 +370,7 @@ test('nginx allows a wallpaper upload body as large as the API reads', () => {
    error shape. */
 test('every /api/ location answers an oversized body with the API error shape', () => {
   const locations = [...dashboard.matchAll(/location (?:(?:=|\^~) )?(\/api\/\S*) \{/g)];
-  assert.equal(locations.length, 6);
+  assert.equal(locations.length, 7);
   for (const m of locations) {
     const block = dashboard.slice(m.index, dashboard.indexOf('\n    }', m.index));
     assert.match(block, /^\s*error_page 413 @api_too_large;$/m, m[1]);
@@ -487,6 +488,25 @@ test('request logs follow the image nginx.conf', () => {
   assert.match(dockerfile, /access_log off;/);
 });
 
+/* An error line holds the whole request line, sign-in code included. */
+test('the sign-in callback logs no request line, and is proxied like the rest of /api/auth/', () => {
+  const lines = name =>
+    locationBlock(name)
+      .split('\n')
+      .slice(1)
+      .map(l => l.trim())
+      .filter(l => l && !l.startsWith('#'));
+  const callback = lines(`= ${CALLBACK_PATH}`);
+  assert.deepEqual(
+    callback.filter(l => l.startsWith('error_log')),
+    ['error_log stderr emerg;'],
+  );
+  assert.deepEqual(
+    callback.filter(l => !l.startsWith('error_log')),
+    lines('^~ /api/auth/'),
+  );
+});
+
 /* A hashed URL may be cached for a year. A page that names those URLs must not
    be, or a browser keeps requesting the previous release's assets. */
 test('hashed asset paths are immutable and their entry points are not', () => {
@@ -544,7 +564,7 @@ test('every /api/ location sends the locked-down API policy', () => {
   }
 
   const locations = [...dashboard.matchAll(/location (?:(?:=|\^~) )?(\/api\/\S*) \{/g)];
-  assert.equal(locations.length, 6, 'an /api/ location was added or removed; check it sends the API policy');
+  assert.equal(locations.length, 7, 'an /api/ location was added or removed; check it sends the API policy');
   for (const m of locations) {
     const block = dashboard.slice(m.index, dashboard.indexOf('\n    }', m.index));
     assert.ok(block.includes('include /etc/nginx/stackyard/csp-api.conf;'), `${m[1]} sends no API policy`);

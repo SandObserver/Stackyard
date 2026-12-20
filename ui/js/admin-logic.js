@@ -128,7 +128,7 @@ export function shouldWritePassword({ enabled, newPassword }) {
 
 /* Signing in is itself two requests that answer with 401. Recovering from those
    puts a sign-in box on top of a sign-in box. */
-const NO_REAUTH = new Set(['/api/auth/check', '/api/auth/login']);
+const NO_REAUTH = new Set(['/api/auth/check', '/api/auth/login', '/api/auth/oidc/start']);
 
 /** @param {string} path @param {number} status @returns {boolean} */
 export function recoversSession(path, status) {
