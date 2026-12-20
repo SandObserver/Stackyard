@@ -40,6 +40,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Reword the folder tip.
 
+- Show a status symbol on each Backup card.
+
+- Show "Paused" in Now Playing when playback is paused.
+
 ### Removed
 
 - Remove the Dashboard list Save button. List changes save as they are made.
@@ -91,6 +95,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Show a pressed state on Dashboard Switch keys, GitHub pull request rows and
   the Connections map button.
+
+- Keep the job name on a Backup card that cannot be read.
+
+- Improve the contrast of the Analog clock date and the configuration recovery
+  text.
+
+- Keep clock dates at a readable size.
 
 ## [1.27.0] - 2026-12-12
 
