@@ -204,7 +204,7 @@ test('a Clear card on a light system keeps its glass whichever text tone it pick
         .first()
         .locator('html')
         .evaluate(html => ({ inner: getComputedStyle(html).colorScheme, theme: html.dataset.theme }));
-      return { glass: state.glass, same: outer === inner && inner === theme };
+      return { glass: state.glass, same: outer === inner && inner.split(' ').includes(theme) };
     })
     .toEqual({ glass: true, same: true });
 });
@@ -238,4 +238,56 @@ test('a Clear card has its final veil in the frame the wallpaper appears', async
   await expect.poll(final).not.toBe('');
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => /** @type {any} */ (window).veilAtShow)).toBe(await final());
+});
+
+/* Wallpaper shift in points on an iPhone folder icon of 75 points, at points
+   measured from its corner. */
+const CORNER_SHIFT = [
+  { at: [13, 13], shift: [4.9, 4.9] },
+  { at: [15, 15], shift: [2.8, 2.8] },
+  { at: [10, 10], shift: [9.7, 9.7] },
+  { at: [7, 16], shift: [11.1, 6.7] },
+];
+
+test('the glass corner bends the wallpaper like an iPhone folder icon', async ({ page }) => {
+  await page.goto('/');
+  test.skip(!(await hasWebGL2(page)), 'no WebGL2');
+  const shifts = await page.evaluate(
+    async ({ module, spots }) => {
+      const { createGlassContext } = await import(module);
+      const SIZE = 75;
+      const SCALE = 2;
+      /* Red is the column and green the row a pixel came from. */
+      const wall = new ImageData(SIZE * SCALE, SIZE * SCALE);
+      for (let i = 0; i < wall.width * wall.height; i++) {
+        const x = i % wall.width;
+        const y = Math.floor(i / wall.width);
+        wall.data.set([(x / wall.width) * 255, (y / wall.height) * 255, 0, 255], i * 4);
+      }
+      const canvas = document.createElement('canvas');
+      const layer = createGlassContext().layer(canvas);
+      layer.setWallpaper(await createImageBitmap(wall), [0, 0, SIZE, SIZE], 0);
+      layer.resize(SIZE, SIZE);
+      layer.draw([{ rect: { left: 0, top: 0, width: SIZE, height: SIZE }, radius: 19.5, alpha: 1, kind: 'tile' }], {
+        bend: 0.9,
+        dispersion: 0,
+        brightness: 1,
+        tint: [0, 0, 0, 0],
+        frost: [0, 0, 0, 0],
+      });
+      const flat = new OffscreenCanvas(canvas.width, canvas.height);
+      const ctx = /** @type {OffscreenCanvasRenderingContext2D} */ (flat.getContext('2d'));
+      ctx.drawImage(canvas, 0, 0);
+      const k = canvas.width / SIZE;
+      return spots.map(([x, y]) => {
+        const [r, g] = ctx.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data;
+        return [(r / 255) * SIZE - x, (g / 255) * SIZE - y];
+      });
+    },
+    { module: '/js/glass-gpu.js', spots: CORNER_SHIFT.map(c => c.at) },
+  );
+  CORNER_SHIFT.forEach(({ at, shift }, i) => {
+    for (const axis of [0, 1])
+      expect(Math.abs(shifts[i][axis] - shift[axis]), `${at} axis ${axis}: ${shifts[i]}`).toBeLessThan(0.6);
+  });
 });

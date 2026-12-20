@@ -6,7 +6,7 @@ const _rtl = _script === 'fa';
 const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
 const BX = 22, BY = 22, BW = 262, BR = 18;
-const LEAD_H = 40, TIME_SIZE = 90, DATE_SIZE = 25, LEAD_SIZE = 24, LEAD_MIN = 22;
+const LEAD_H = 40, TIME_SIZE = 90, DATE_SIZE = 25, LEAD_SIZE = 24, LEAD_MIN = 22, DATE_MIN_PX = 11;
 const MW = BW - 18, MX = (306 - MW) / 2, CX = 153;
 
 let _timezone = '', _showDate = true, _tickId = null;
@@ -30,6 +30,11 @@ function textWidth(cls, size, s) {
   const width = t.getComputedTextLength();
   t.remove();
   return width;
+}
+
+function artScale() {
+  const art = document.getElementById('art');
+  return Math.max(art.clientWidth / 306, art.clientHeight / 300) || 1;
 }
 
 function measureSlots(sample) {
@@ -119,7 +124,7 @@ function drawFace(d) {
   }
   if (_showDate) {
     const date = _dateYear(d);
-    const size = _lib.fitSize(textWidth('words', DATE_SIZE, date), DATE_SIZE, BW - 30);
+    const size = _lib.fitSize(textWidth('words', DATE_SIZE, date), DATE_SIZE, BW - 30, DATE_MIN_PX / artScale());
     const t = el('text', { class: 'words', id: 'date', x: mx(CX), y: rows.dateBase, 'font-size': size,
       'text-anchor': 'middle' }, ink);
     t.textContent = date;

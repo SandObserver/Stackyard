@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Connections — Map</title>
-<script src="/js/widget-theme.js?v=283b968c"></script>
+<script src="/js/widget-theme.js?v=4df3fb88"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html{-webkit-tap-highlight-color:transparent}
@@ -64,6 +64,9 @@
   .pop-act{all:unset;position:relative;display:block;width:fit-content;margin:1px -8px -5px;padding:5px 8px;border-radius:4px;
     font-weight:600;font-size:12px;line-height:15px;color:#409CFF;cursor:pointer}
   .pop-act::first-letter{text-transform:uppercase}
+  .pop-act::after{content:"";position:absolute;inset:-9.5px -4px}
+  .pop-act:active{background:rgba(255,255,255,.08)}
+  html[data-theme="light"] .pop-act:active{background:rgba(60,60,67,.08)}
   html[data-theme="light"] .pop-act{color:#0066CC}
   .pop-in:focus-visible,.pop-act:focus-visible{outline:2px solid #0091FF;outline-offset:2px}
   @media (forced-colors:active){.pop{border:1px solid CanvasText}}

@@ -185,6 +185,29 @@ export function fingerSpeed(windowMs = 100) {
   };
 }
 
+export const MAX_DOTS = 10;
+
+/** @param {number} total @param {number} cur @param {number} [max] @returns {Array<'hide'|'edge'|''>} */
+export function dotWindow(total, cur, max = MAX_DOTS) {
+  if (total <= max) return Array(total).fill('');
+  const start = Math.min(Math.max(0, cur - Math.floor(max / 2)), total - max);
+  const end = start + max - 1;
+  return Array.from({ length: total }, (_, i) => {
+    if (i < start || i > end) return 'hide';
+    if ((i === start && start > 0) || (i === end && end < total - 1)) return 'edge';
+    return '';
+  });
+}
+
+/** @param {HTMLElement[]} dots @param {number} cur */
+export function fitDots(dots, cur) {
+  const marks = dotWindow(dots.length, cur);
+  dots.forEach((d, i) => {
+    d.hidden = marks[i] === 'hide';
+    d.classList.toggle('edge', marks[i] === 'edge');
+  });
+}
+
 /** The page a tap on a row of page dots turns to: one step toward the side of
     the current dot that was tapped. A tap within `still` of its centre keeps the page.
     @param {number} x @param {number[]} centres dot centres in page order @param {number} cur @param {number} [still] */

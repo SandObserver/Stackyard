@@ -7,7 +7,7 @@ import {
   resolveBackground,
   showBackground,
 } from '/js/background.js?v=4672fdaf';
-import { glassWallpaper } from '/js/dashboard-glass.js?v=583f35ce';
+import { glassWallpaper } from '/js/dashboard-glass.js?v=1dc84538';
 import {
   addressNamesPicture,
   applyLabelTones,
@@ -52,7 +52,7 @@ function placeCredit() {
   credit.style.maxWidth = `${maxWidth}px`;
 }
 
-/** @param {import('/js/dashboard-state.js?v=51013727').DashboardState} dash */
+/** @param {import('/js/dashboard-state.js?v=41ad5eb2').DashboardState} dash */
 export function createWallpaper(dash) {
   /* A sampled wallpaper grid, or one tone for a solid colour. Null on both leaves
      the labels as they are. */

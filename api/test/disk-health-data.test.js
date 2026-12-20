@@ -136,6 +136,10 @@ for (const [status, failed] of [
   [1, true],
   [2, true],
   [3, true],
+  [4, true],
+  [8, false],
+  [9, true],
+  [10, true],
 ]) {
   test(`Scrutiny status ${status} is ${failed ? 'a failed' : 'a healthy'} drive`, async () => {
     const summary = { d: { device: { device_id: 'd', device_status: status }, smart: { temp: 30 } } };

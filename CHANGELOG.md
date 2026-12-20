@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add a Shuffle button that shows another Unsplash wallpaper photo on every
   screen.
 
+- Open a book directly from the Books widget.
+
+- Open a widget's service by clicking its empty area on desktop.
+
 ### Changed
 
 - Keep the Settings header with Back and Save pinned while scrolling on a phone.
@@ -25,6 +29,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Return to the dashboard after signing in from it.
 
 - Name the editor's back button after the Dashboard list.
+
+- Match the Dock's corner shape to the iPhone's.
+
+- Match phone widget corners to the iPhone's.
+
+- Turn one page by tapping beside the current page dot on a phone.
+
+- Show at most 10 page dots and shrink the outer ones.
+
+- Reword the folder tip.
+
+- Show a status symbol on each Backup card.
+
+- Show "Paused" in Now Playing when playback is paused.
+
+- Fill the Save button in Settings when it can be used.
 
 ### Removed
 
@@ -65,6 +85,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   phone tab bar.
 
 - Start the spoken name of the Choose Files button with its visible text.
+
+- Bend the wallpaper correctly in the corners of glass surfaces.
+
+- Keep the chosen Light or Dark theme when Safari's Adaptive Dark Mode is on.
+
+- Give small and medium widgets the same height on the phone home screen.
+
+- Enlarge the hit areas of the Now Playing arrows, the Downloads pager and the
+  Connections map button.
+
+- Show a pressed state on Dashboard Switch keys, GitHub pull request rows and
+  the Connections map button.
+
+- Keep the job name on a Backup card that cannot be read.
+
+- Improve the contrast of the Analog clock date and the configuration recovery
+  text.
+
+- Keep clock dates at a readable size.
+
+- Announce a slow start to screen readers.
+
+- Keep the loading ring moving gently under Reduce Motion.
+
+- Use a square, opaque Home Screen icon.
+
+- Stop Disk Health from showing a drive as failed when it passes by a Scrutiny
+  attribute override.
 
 ## [1.27.0] - 2026-12-12
 

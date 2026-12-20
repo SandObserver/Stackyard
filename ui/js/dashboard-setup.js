@@ -1,5 +1,5 @@
 import { setupErrorKey } from '/js/admin-error.js?v=f4addcd7';
-import { landingAfterSetup } from '/js/dashboard-logic.js?v=1098482c';
+import { landingAfterSetup } from '/js/dashboard-logic.js?v=50623f7d';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=b85e8a06';
 import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
@@ -14,7 +14,7 @@ import {
 import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=91f12746';
 import { q, qa, qi, setLiveText } from '/js/utils.js?v=2e77b757';
 
-/** @param {import('/js/dashboard-state.js?v=51013727').DashboardState} dash
+/** @param {import('/js/dashboard-state.js?v=41ad5eb2').DashboardState} dash
     @returns {Promise<void>} */
 export function showSetupPrompt(dash) {
   return new Promise(resolve => {
