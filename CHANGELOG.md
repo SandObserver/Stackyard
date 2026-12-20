@@ -111,6 +111,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Use a square, opaque Home Screen icon.
 
+- Stop Disk Health from showing a drive as failed when it passes by a Scrutiny
+  attribute override.
+
 ## [1.27.0] - 2026-12-12
 
 ### Added
