@@ -5,12 +5,14 @@ import {
   folderLabelName,
   readBadgeUpdate,
 } from '/js/badge-logic.js?v=89dda50d';
-import { describeBadgeTile, wireBadgePopover } from '/js/badge-popover.js?v=77bdc147';
+import { describeBadgeTile, wireBadgePopover } from '/js/badge-popover.js?v=7bc2776b';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
-import { t } from '/js/i18n.js?v=82ba9da2';
+import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
+import { t } from '/js/i18n.js?v=b85e8a06';
+import { EASE_OUT } from '/js/motion-curve.js?v=d3ff7fc5';
 import { pageTheme, paletteColor } from '/js/palette.js?v=8406ec36';
 
-/** @param {import('/js/dashboard-state.js?v=51013727').DashboardState} dash */
+/** @param {import('/js/dashboard-state.js?v=41ad5eb2').DashboardState} dash */
 export function createBadges(dash) {
   const badgeState = Object.create(null);
   let _badgeFails = 0,
@@ -83,7 +85,7 @@ export function createBadges(dash) {
       BEXIT.delete(badge);
       const leaving = badge.classList.contains('on') && !cls.split(' ').includes('on') && badge.isConnected;
       if (leaving) {
-        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const still = prefersReducedMotion();
         const exit = badge.animate(
           still
             ? [{ opacity: 1 }, { opacity: 0 }]
@@ -91,7 +93,7 @@ export function createBadges(dash) {
                 { opacity: 1, transform: 'translateZ(0)' },
                 { opacity: 0, transform: 'translateZ(0) scale(.6)' },
               ],
-          { duration: 150, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'forwards' },
+          { duration: 150, easing: EASE_OUT, fill: 'forwards' },
         );
         BEXIT.set(badge, exit);
         exit.onfinish = () => {
@@ -206,7 +208,7 @@ export function createBadges(dash) {
 /** @typedef {ReturnType<typeof createBadges>} Badges */
 
 function badgeEnter(badge) {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = prefersReducedMotion();
   badge.animate(
     still
       ? [{ opacity: 0 }, { opacity: 1 }]
@@ -231,24 +233,16 @@ function paintBadge(badge, { cls, num, unit, bg, color, nextColor, popover, rows
   }
   txtEl.textContent = num;
   unitEl.textContent = unit ? ' ' + unit : '';
-  /* The badge belongs to its tile's name, not to a live region of its own.
-       An explicit label on the anchor wins over everything inside it, so a
-       badge left to speak for itself is never reached by a reader moving from
-       tile to tile. A name change is silent, which is what a figure on a timer
-       needs. */
+  /* The tile's name carries the figure. */
   badge.setAttribute('aria-hidden', 'true');
   badge.removeAttribute('role');
   badge.removeAttribute('aria-label');
-  /* Never the `background` shorthand. It resets background-clip, and the
-       pill behind is painted from this same value. */
+  /* Never the `background` shorthand. It resets background-clip. */
   if (bg) badge.style.setProperty('--badge-bg', bg);
   else badge.style.removeProperty('--badge-bg');
   badge.style.color = color;
   if (nextColor) badge.style.setProperty('--badge-next', nextColor);
   else badge.style.removeProperty('--badge-next');
-  /* No title attribute. The popover carries the reason, and a badge that can
-       be hovered would otherwise draw the browser's own tooltip beside it.
-       Removed rather than skipped: one set by an earlier paint would persist. */
   badge.removeAttribute('title');
   wireBadgePopover(badge, popover ? rows : null);
 }

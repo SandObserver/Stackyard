@@ -1,5 +1,5 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=bedb2792';
-import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=98a82d49';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=0f82451e';
+import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=30b3df5d';
 import {
   clearsStoredSecret,
   failureIsMissingApiPath,
@@ -9,7 +9,7 @@ import {
   nextActiveIndex,
   sameIconName,
   urlHasLogin,
-} from '/js/admin-logic.js?v=81fd47cf';
+} from '/js/admin-logic.js?v=d1020cad';
 import {
   addDescribedBy,
   apiGet,
@@ -31,14 +31,14 @@ import {
   syncRequiredLegend,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=d7bbe063';
-import { activityAuth, activityHasAuth, POLL_MAX, POLL_MIN } from '/js/admin-save-logic.js?v=5ad04214';
+} from '/js/admin-shared.js?v=9d1c6011';
+import { activityAuth, activityHasAuth, POLL_MAX, POLL_MIN } from '/js/admin-save-logic.js?v=60c7bd4e';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BADGE_DEFAULT, MAX_LABELS } from '/js/badge-logic.js?v=89dda50d';
-import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=eb6cc81c';
+import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=69494d88';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
-import { t } from '/js/i18n.js?v=82ba9da2';
+import { t } from '/js/i18n.js?v=b85e8a06';
 import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
 import {
   cdnIconRef,
@@ -48,10 +48,10 @@ import {
   splitIconRef,
   throughServer,
 } from '/js/icons.js?v=76c29d43';
-import { iconFadesOn } from '/js/label-contrast.js?v=4c71668c';
-import { DOCK_MAX, ICON_MAX_BYTES, URL_MAX } from '/js/limits.js?v=ec76ba0c';
-import { createListbox } from '/js/listbox.js?v=0088d250';
-import { slideBlock } from '/js/modal.js?v=4acdb52a';
+import { iconFadesOn } from '/js/label-contrast.js?v=c9de6ce5';
+import { DOCK_MAX, ICON_MAX_BYTES, URL_MAX } from '/js/limits.js?v=5f233b2c';
+import { createListbox } from '/js/listbox.js?v=a7f74600';
+import { slideBlock } from '/js/modal.js?v=ff4836c0';
 import { defaultTileColor, tileColor } from '/js/palette.js?v=8406ec36';
 import {
   el,
@@ -64,7 +64,7 @@ import {
   qi,
   q as qSel,
   tgt,
-} from '/js/utils.js?v=d577b1b9';
+} from '/js/utils.js?v=2e77b757';
 
 export function buildFolderForm(body, item) {
   const children = folderChildren(item);
@@ -118,10 +118,11 @@ function _wireFolderApps(apps, children) {
   row.appendChild(box.el);
 }
 
+const tog = (id, on, name) =>
+  html`<label class="tog"><input type="checkbox" role="switch" id="${id}" ${on ? 'checked' : ''} aria-label="${name}"><div class="tr"></div></label>`;
+
 export function buildSettingsTileForm(body, item) {
   const dockBlocked = isDockBlocked(state.items, item, DOCK_MAX);
-  const tog = (id, on, name) =>
-    html`<label class="tog"><input type="checkbox" role="switch" id="${id}" ${on ? 'checked' : ''} aria-label="${name}"><div class="tr"></div></label>`;
   setHtml(
     body,
     html`
@@ -169,19 +170,15 @@ export function buildAppForm(body, item) {
   const login = act.login?.username ? act.login : null;
   const hasAuth = activityHasAuth(act);
 
-  const ier = _ieRow;
   /* Split the string around its placeholder. Word order differs per language. */
   const [pollBefore, pollAfter] = t('app.pollInterval').split('{seconds}');
-
-  const tog = (id, on, name) =>
-    html`<label class="tog"><input type="checkbox" role="switch" id="${id}" ${on ? 'checked' : ''} aria-label="${name}"><div class="tr"></div></label>`;
 
   setHtml(
     body,
     html`
     <div class="grp">
-      ${ier('ie-name', t('app.name'), 'f-lbl', item?.label, t('app.namePh'), 'text', true)}
-      ${ier('ie-url', t('app.url'), 'f-href', item?.href, t('app.urlPh'), 'url', true)}
+      ${_ieRow('ie-name', t('app.name'), 'f-lbl', item?.label, t('app.namePh'), 'text', true)}
+      ${_ieRow('ie-url', t('app.url'), 'f-href', item?.href, t('app.urlPh'), 'url', true)}
     </div>
     <div id="href-login" class="reveal${urlHasLogin(item?.href || '') ? ' open' : ''}"><div class="reveal-in"><p class="grp-tip warn" id="href-login-tip">${t('app.hrefHasLogin')}</p></div></div>
 
@@ -216,30 +213,30 @@ export function buildAppForm(body, item) {
           <label class="segr-opt"><input type="radio" name="hc-type" id="hc-type-ping" ${hcType === 'ping' ? 'checked' : ''}><span class="segr-dot"></span><span>${t('app.ping')}</span></label>
           <label class="segr-opt"><input type="radio" name="hc-type" id="hc-type-pve" ${hcType === 'pve' ? 'checked' : ''}><span class="segr-dot"></span><span>${t('app.proxmox')}</span></label>
         </div></div>
-        <div id="hc-con-row" ${hcType === 'con' ? '' : 'hidden'}>${ier('ie-hc-con', t('app.container'), 'hc-con', hc.container, t('app.containerPh'))}</div>
+        <div id="hc-con-row" ${hcType === 'con' ? '' : 'hidden'}>${_ieRow('ie-hc-con', t('app.container'), 'hc-con', hc.container, t('app.containerPh'))}</div>
         <div id="hc-pve-row" ${hcType === 'pve' ? '' : 'hidden'}>
           <div class="row"><span class="rl">${t('app.guest')}</span><div id="hc-pve-slot"></div></div>
           <div class="row"><span class="rl"></span><span id="hc-pve-status" class="row-status" role="status"></span></div>
         </div>
         <div id="hc-ping-row" ${hcType === 'ping' ? '' : 'hidden'}>
-          ${ier('ie-hc-ping', t('app.pingUrl'), 'hc-ping', hc.pingUrl, t('app.pingUrlPh'), 'url')}
+          ${_ieRow('ie-hc-ping', t('app.pingUrl'), 'hc-ping', hc.pingUrl, t('app.pingUrlPh'), 'url')}
           <div class="row"><span class="rl"></span><span id="hc-ping-status" class="row-status" role="status"></span><button type="button" class="row-btn" id="hc-ping-test">${t('app.test')}</button></div>
         </div>
       </div></div>
       <div class="row"><span class="rl">${t('app.fixedLabel')}</span>${tog('static-en', hasStatic, t('app.fixedLabel'))}</div>
       <div id="static-sub" class="reveal${hasStatic ? ' open' : ''} row-wrap"><div class="reveal-in">
-        ${ier('ie-static-label', t('app.labelText'), 'f-static-label', staticBadge.label, t('app.labelPh'))}
+        ${_ieRow('ie-static-label', t('app.labelText'), 'f-static-label', staticBadge.label, t('app.labelPh'))}
         <div id="static-color-slot"></div>
       </div></div>
       <div class="row"><span class="rl">${t('app.liveActivity')}</span>${tog('act-en', act.enabled, t('app.liveActivity'))}</div>
       <div id="act-sub" class="reveal${act.enabled ? ' open' : ''} row-wrap"><div class="reveal-in">
-        ${ier('ie-burl', t('app.apiUrl'), 'f-burl', act.url, t('app.apiUrlPh'), 'url')}
+        ${_ieRow('ie-burl', t('app.apiUrl'), 'f-burl', act.url, t('app.apiUrlPh'), 'url')}
         <div class="row"><span class="rl"></span><span id="bst" class="row-status" role="status"></span><button type="button" class="row-btn" id="bfetch">${t('app.fetch')}</button></div>
         <div id="auth-row-wrap">
           <div class="row"><span class="rl">${t('app.authentication')}</span>${tog('auth-en', hasAuth, t('app.authentication'))}</div>
           <div id="auth-sub" class="reveal${hasAuth ? ' open' : ''}"><div class="reveal-in">
             <div class="row kv-hdr"><span class="rl">${t('app.signIn')}</span></div>
-            ${ier('ie-buser', t('app.username'), 'f-buser', login?.username, t('common.notSet'))}
+            ${_ieRow('ie-buser', t('app.username'), 'f-buser', login?.username, t('common.notSet'))}
             <div class="row ie-row" id="ie-bpass"><span class="rl">${t('app.password')}</span><span class="rv is-ph">${login?.passwordSet ? t('common.configured') : t('common.notSet')}</span><input id="f-bpass" type="password" autocomplete="new-password" data-1p-ignore data-lpignore="true" class="d-none"><button class="pe" type="button">${raw(PE_SVG)}</button></div>
             <div class="row kv-hdr"><span class="rl">${t('app.addToUrl')} <span class="rl-sub">${t('app.queryParams')}</span></span></div>
             <div id="bpar-rows" class="kv-rows"></div>
@@ -384,8 +381,6 @@ export function buildAppForm(body, item) {
   syncActMode();
 }
 
-/* ── Live Activity labels ───────────────────────────────────────────────── */
-
 /** One label's stored styling, keyed by value path. @param {string} path */
 function actLabel(path) {
   if (!state.slabels) state.slabels = Object.create(null);
@@ -398,7 +393,7 @@ function actLabel(path) {
 export function captureActLabels() {
   state.spaths.forEach((path, i) => {
     const l = actLabel(path);
-    const read = id => inpById(id)?.value?.trim() ?? undefined;
+    const read = id => inpById(id)?.value?.trim();
     const name = read(`albl-name-${i}`);
     if (name !== undefined) l.name = name;
     const unit = read(`albl-unit-${i}`);
@@ -756,7 +751,7 @@ function renderIconVariants(variants) {
 
 /* Only the catalogue knows which files an icon has. */
 async function loadIconVariants(ref) {
-  if (!ref || ref.startsWith('http://') || ref.startsWith('https://') || ref.includes('/')) return;
+  if (!ref || ref.includes('/')) return;
   try {
     const d = await apiGet(`/api/icons/variants?ref=${encodeURIComponent(ref)}`);
     if (inpById('ip-in')?.value !== ref) return;
@@ -797,7 +792,7 @@ function wireIcon() {
     clearTimeout(t0);
     state.siurl = v;
     /* Nothing to look up: empty, an address, or a file already on this server. */
-    if (!v || v.startsWith('http://') || v.startsWith('https://') || v.includes('/') || resolveIcon(v)) {
+    if (!v || v.includes('/') || resolveIcon(v)) {
       run++;
       updPrev();
       ipClose();
@@ -1255,7 +1250,6 @@ async function fetchBadge() {
       if (isBareHostUrl(url)) setStatus(st, 'warn', t('app.needsApiPath'));
       else setStatus(st, 'ok', t('app.connectedNoValues'));
     } else setStatus(st, 'ok', t('app.foundValues', { count: state.fnums.length }));
-    el('auth-row-wrap')?.classList.remove('bprow-hidden');
     if (state.fnums.length && !state.spaths.length) addActLabel();
     else syncActMode();
   } catch (e) {

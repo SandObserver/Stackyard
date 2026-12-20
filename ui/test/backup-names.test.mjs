@@ -85,5 +85,5 @@ test('an error line is fitted like a name', () => {
 });
 
 test('decorative lines start at their left edge in every direction', () => {
-  assert.match(page, /ctx\.textAlign = 'left';\n\s*\/\* Small left dash \*\//);
+  assert.match(page, /ctx\.textAlign = 'left';\n\s*const ldW = /);
 });

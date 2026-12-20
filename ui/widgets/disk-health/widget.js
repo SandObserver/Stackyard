@@ -1,4 +1,4 @@
-import { poll, fetchData, openUrl, html, setHtml, loadStrings, wt, wtCount, formatNumber, formatList, formatBytes, errorState, cssZoom, twoTap } from '/js/widget-toolbox.js?v=3391e56c';
+import { poll, fetchData, openUrl, html, setHtml, loadStrings, wt, wtCount, formatNumber, formatList, formatBytes, errorState, cssZoom, twoTap } from '/js/widget-toolbox.js?v=3dad2038';
 await loadStrings();
 document.getElementById('root').setAttribute('aria-label', wt('ui.diskHealth','Disk health'));
 const params    = new URLSearchParams(location.search);
@@ -10,11 +10,7 @@ const rootEl = document.getElementById('root');
 rootEl.classList.remove('size-small','size-medium');
 rootEl.classList.add(size === 'medium' ? 'size-medium' : 'size-small');
 
-if (isMobile) {
-  const s = document.createElement('style');
-  s.textContent = `#panel { padding:9px; padding-inline-end:0; }`;
-  document.head.appendChild(s);
-}
+if (isMobile) rootEl.classList.add('mobile');
 
 /* A bay the service did not report. Its status fields are placeholders.
    Reading them draws a missing drive as healthy. */

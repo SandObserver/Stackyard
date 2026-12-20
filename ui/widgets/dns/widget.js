@@ -1,7 +1,5 @@
-import { poll, fetchData, getConfig, rollText, linkTo, raw, setHtml, loadStrings, wt, formatNumber, errorState, readableInk, placeholder } from '/js/widget-toolbox.js?v=3391e56c';
+import { poll, fetchData, getConfig, rollText, linkTo, raw, setHtml, loadStrings, wt, formatNumber, errorState, readableInk, placeholder } from '/js/widget-toolbox.js?v=3dad2038';
 await loadStrings();
-/* These two are in the markup, so the widget still reads correctly in English
-   if the catalog fetch fails. */
 document.getElementById('sub-label').textContent = wt('ui.queriesBlocked', 'Queries Blocked');
 document.getElementById('widget').setAttribute('aria-label', wt('ui.aria', 'DNS filtering'));
 const TICK_MS = 30000;

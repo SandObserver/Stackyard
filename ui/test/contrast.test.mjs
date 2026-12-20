@@ -666,16 +666,14 @@ for (const light of [false, true]) {
 test('the measured Settings rules name the measured tokens', () => {
   const uses = [
     ['input::placeholder', 'color', 'var(--dm-strong)'],
-    ['.kv-k::placeholder', 'color', 'var(--dm-strong)'],
-    ['.icon-srch::placeholder', 'color', 'var(--dm-strong)'],
     ['.login-sub', 'color', 'var(--dm-strong)'],
     ['.login-forgot', 'color', 'var(--ac2)'],
     ['.sb-ver', 'color', 'var(--dm-strong)'],
     ['.p-hd', 'color', 'var(--chip-hd-fg)'],
     ['.p-hd', 'background', 'var(--chip-hd-bg)'],
-    ['.dash-load-fail', 'color', 'var(--dm)'],
-    ['.dash-load-fail .retry-btn', 'color', 'var(--tx)'],
-    ['.dash-load-fail .retry-btn', 'background', 'var(--btn-fill)'],
+    ['.load-fail', 'color', 'var(--dm)'],
+    ['.load-fail .retry-btn', 'color', 'var(--tx)'],
+    ['.load-fail .retry-btn', 'background', 'var(--btn-fill)'],
     ['.login-wrap', 'background', 'var(--glass-bg)'],
   ];
   for (const light of [false, true]) {

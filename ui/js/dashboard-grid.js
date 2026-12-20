@@ -1,9 +1,9 @@
-import { closeBadgePopover } from '/js/badge-popover.js?v=77bdc147';
-import { desktopCols, desktopPages } from '/js/dashboard-logic.js?v=1098482c';
+import { closeBadgePopover } from '/js/badge-popover.js?v=7bc2776b';
+import { desktopCols, desktopPages, fitDots } from '/js/dashboard-logic.js?v=50623f7d';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
-import { currentLang, t } from '/js/i18n.js?v=82ba9da2';
-import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=ec76ba0c';
-import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=3ee40586';
+import { currentLang, t } from '/js/i18n.js?v=b85e8a06';
+import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=5f233b2c';
+import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=779d46b7';
 import {
   mkWrap as _mkWrap,
   el,
@@ -12,20 +12,21 @@ import {
   mk,
   renderEmptyState,
   setCentredText,
-} from '/js/utils.js?v=d577b1b9';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=9e6cf3cb';
+} from '/js/utils.js?v=2e77b757';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=04822760';
 import {
   cardClears,
   cardEdge,
   cardPreset,
   fixedAppearance,
+  overlayHref,
   uniqueTitle,
   WIDGET_COLS,
   WIDGET_DESIGN,
   WIDGET_HEIGHTS,
   WIDGET_ROWS,
   widgetSrc,
-} from '/js/widget-types.js?v=cc8184ea';
+} from '/js/widget-types.js?v=8f176790';
 
 /* A widget tile's corner, at design size. WIDGET_DESIGN's small is 170 square
    against the reference's 165, so this is its 28 unchanged. */
@@ -36,12 +37,8 @@ const WIDGET_R = 28;
 const DESIGN_TILE = 152;
 const DESIGN_ROW_GAP = 30;
 
-/* The stylesheet owns the desktop scale, so it tracks a resize with no script.
-   Reading it back here is what keeps pagination and widget heights on the same
-   system. Do not reintroduce a second copy of these numbers.
-
-   Measured off a real element, never with getPropertyValue: a custom property
-   reads back as the text it was written as, so a min() or calc() comes out
+/* The stylesheet owns these numbers. Do not copy them here. Measure them off a
+   real element, never with getPropertyValue: a min() or calc() reads back
    unresolved and parses as NaN. */
 function gridMetrics() {
   const probe = document.createElement('div');
@@ -64,8 +61,8 @@ const inDock = i => i.type === 'app' && i.dock && !i.hidden;
 const hasDock = items => items.some(inDock);
 
 /** @param {{
-      dash: import('/js/dashboard-state.js?v=51013727').DashboardState,
-      badges: import('/js/dashboard-badges.js?v=9095e7cc').Badges,
+      dash: import('/js/dashboard-state.js?v=41ad5eb2').DashboardState,
+      badges: import('/js/dashboard-badges.js?v=530847ec').Badges,
       goTo: (i: number) => void,
     }} deps */
 export function createDesktopGrid({ dash, badges, goTo }) {
@@ -146,7 +143,6 @@ export function createDesktopGrid({ dash, badges, goTo }) {
     cell.className = cls;
     const card = mk('div');
     card.className = 'widget';
-    if (item.widgetType) card.dataset.wtype = item.widgetType;
     const preset = cardPreset(item, widgetReg);
     if (preset) card.dataset.card = preset;
     if (cardClears(item, widgetReg)) card.dataset.clears = '';
@@ -163,6 +159,7 @@ export function createDesktopGrid({ dash, badges, goTo }) {
       title: widgetTitle(item),
       design,
       iframeOpts: item.iframe,
+      overlayHref: overlayHref(item, widgetReg),
     });
     cell.appendChild(card);
     return cell;
@@ -200,6 +197,7 @@ export function createDesktopGrid({ dash, badges, goTo }) {
     dots.style.cssText = '';
     dots.replaceChildren();
     pages.forEach((_, i) => dots.appendChild(mkDot(i, pages.length, 0, goTo)));
+    fitDots(/** @type {HTMLElement[]} */ ([...dots.children]), 0);
     dots.hidden = pages.length < 2;
     const dk = el('dock');
     dk.replaceChildren();
@@ -233,11 +231,8 @@ export function createDesktopGrid({ dash, badges, goTo }) {
 
 /** @typedef {ReturnType<typeof createDesktopGrid>} DesktopGrid */
 
-/* A real <button>, not a styled div. A div is skipped by Tab and does nothing
-   on Enter or Space.
-
-   @param {number} i @param {number} total @param {number} current
-   @param {(i:number)=>void} go */
+/** @param {number} i @param {number} total @param {number} current
+    @param {(i:number)=>void} go */
 function mkDot(i, total, current, go) {
   const d = mk('button');
   d.type = 'button';

@@ -1,7 +1,7 @@
 /* Renders a widget's declared `fields` into a config form and reads the values
    back. Each builder returns { el, get, control, liveValue }. */
 
-import { t } from '/js/i18n.js?v=82ba9da2';
+import { t } from '/js/i18n.js?v=b85e8a06';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import {
   addDescribedBy,
@@ -13,9 +13,9 @@ import {
   REQ_MARKS_CHANGED,
   reveal,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=d7bbe063';
-import { createListbox } from '/js/listbox.js?v=0088d250';
-import { renderColorControl } from '/js/admin-color-control.js?v=bedb2792';
+} from '/js/admin-shared.js?v=9d1c6011';
+import { createListbox } from '/js/listbox.js?v=a7f74600';
+import { renderColorControl } from '/js/admin-color-control.js?v=0f82451e';
 import {
   seedCarried,
   applyOptionSet,
@@ -23,18 +23,13 @@ import {
   requiredFieldMissing,
   groupBounds,
   isPlainField,
-} from '/js/admin-logic.js?v=81fd47cf';
-import { optionsErrorAdvice, TONE } from '/js/admin-error.js?v=98a82d49';
-import { qi } from '/js/utils.js?v=d577b1b9';
+} from '/js/admin-logic.js?v=d1020cad';
+import { optionsErrorAdvice, TONE } from '/js/admin-error.js?v=30b3df5d';
+import { qi } from '/js/utils.js?v=2e77b757';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { SAVED_ROW } from '/js/saved-row.js?v=44039df6';
-import { visibleFieldFlags } from '/js/widget-types.js?v=cc8184ea';
-import { slideBlock } from '/js/modal.js?v=4acdb52a';
-
-/* A counter, not randomness. Six base-36 characters collide plausibly over a
-   long session, and an id that changes per run cannot be asserted on. */
-let _seq = 0;
-const uniqueId = prefix => `${prefix}-${++_seq}`;
+import { visibleFieldFlags } from '/js/widget-types.js?v=8f176790';
+import { slideBlock, uniqueId } from '/js/modal.js?v=ff4836c0';
 
 function _tag(field) {
   return field.optional ? html` <span class="opt-span">(${t('app.optional')})</span>` : REQ_MARK;
@@ -90,7 +85,6 @@ function _ieRow(field, value, inputType) {
   return { el: row, get, control: inp, liveValue: () => inp.value };
 }
 
-/* ── Secret: shows Configured / Not set, edit reveals a password input. Blank = keep. ── */
 function _secret(field, isSet, typed) {
   const row = document.createElement('div');
   row.className = 'row ie-row';
@@ -112,6 +106,7 @@ function _secret(field, isSet, typed) {
     },
     onCommit: () => inp.dispatchEvent(new Event('change', { bubbles: true })),
   });
+  /* Leave a blank secret out. The server then keeps the stored one. */
   const get = () => {
     const v = inp.value.trim();
     return v === '' ? null : [field.key, v];
@@ -395,7 +390,7 @@ function _pills(field, value) {
       h.hidden = !h.textContent;
     };
     paint();
-    row.querySelector('.segr').setAttribute('aria-describedby', h.id);
+    group.setAttribute('aria-describedby', h.id);
     wrap.addEventListener('change', paint);
     row.addEventListener('change', paint);
     wrap.appendChild(h);
@@ -404,7 +399,6 @@ function _pills(field, value) {
   return { el: wrap, get, control: wrap, liveValue: () => sel };
 }
 
-/* ── Multi-select → checklist dropdown (tap to toggle), value is array in declared order. ── */
 function _multiselect(field, value) {
   const wrap = document.createElement('div');
   const row = document.createElement('div');
@@ -701,7 +695,7 @@ function _group(field, rows, size, ctx) {
     rowBuilt.flatMap((built, i) =>
       _missingIn(built).map(m => ({ ...m, label: `${m.label} (${field.label} ${formatNumber(i + 1)})` })),
     );
-  return { el: wrap, get, control: null, liveValue: () => null, isGroup: true, missing };
+  return { el: wrap, get, control: null, liveValue: () => null, missing };
 }
 
 function _buildSimple(field, config, ctx) {
@@ -736,7 +730,7 @@ export function renderWidgetConfigForm(container, fields, config = {}, opts = {}
     getDraft: null,
   };
   const notify = key => {
-    if (typeof opts.onChange === 'function') opts.onChange(key);
+    opts.onChange?.(key);
   };
 
   let card = null;

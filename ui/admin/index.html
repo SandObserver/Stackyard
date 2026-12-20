@@ -5,28 +5,24 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="text-scale" content="scale">
   <link rel="manifest" href="/manifest.json" crossorigin="use-credentials">
-  <!-- Same value as the dashboard and the manifest, so the browser chrome does
-       not change colour when moving between them. admin-theme.js rewrites it
-       when this page renders in the light theme. -->
   <meta name="theme-color" content="#0d1117" data-light="#FFFFFF">
   <title>Stackyard Settings</title>
-  <link rel="apple-touch-icon" href="/icons/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
   <link rel="icon" type="image/png" href="/icons/favicon.png">
   <script src="/js/mobile-class.js?v=86f5f41d"></script>
   <script src="/js/admin-theme.js?v=ee179934"></script>
-  <script src="/js/boot-hints.js?v=c37d60eb"></script>
+  <script src="/js/boot-hints.js?v=a802f138"></script>
   <script src="/js/page-zoom.js?v=01ccc9cf"></script>
-  <link rel="stylesheet" href="/css/tokens.css?v=e5787af1">
-  <link rel="stylesheet" href="/css/admin.css?v=fd4eec6c">
+  <link rel="stylesheet" href="/css/tokens.css?v=6a3c5af4">
+  <link rel="stylesheet" href="/css/admin.css?v=bb8c33d9">
   <link rel="stylesheet" href="/css/widget-config-form.css?v=223c09c6">
-  <link rel="stylesheet" href="/css/config-recovery.css?v=e78fa39f">
+  <link rel="stylesheet" href="/css/config-recovery.css?v=8796cad7">
 </head>
 <body>
 <div class="adm-outer">
 <div class="adm">
 
-  <!-- Sidebar -->
   <nav class="sb" aria-label="Settings navigation" data-i18n-al="nav.navigation">
     <a class="sb-brand" href="/">
       <svg class="sy-icon brand-logo" width="30" height="30" aria-hidden="true" focusable="false"><use href="#sy-solid-logo"/></svg>
@@ -56,16 +52,14 @@
     </ul>
   </nav>
 
-  <!-- Content -->
   <main class="cp">
 
-    <!-- General -->
     <section class="sec" id="sec-general" hidden>
       <div id="gen-main" data-gen-view="main">
       <div class="sec-hdr">
         <a class="m-back" href="/" aria-label="Back to dashboard" data-i18n-al="nav.backToDashboard"><svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-back"/></svg></a><h1 class="sec-title" data-i18n="nav.general">General</h1>
         <div class="sec-hdr-actions">
-          <button class="btn bp sm sv-btn" id="srv-save" type="button"><span class="sv-lbl" data-i18n="common.save">Save</span><svg class="sv-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="sv-c" cx="6" cy="12.5" r="1.3"/><circle class="sv-c" cx="12" cy="12.5" r="1.3"/><circle class="sv-c" cx="18" cy="12.5" r="1.3"/><path class="sv-k" pathLength="1" d="M6 12.5L10.5 17L18.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L7.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L16.5 17"/><path class="sv-x" pathLength="1" d="M12 12.5L16.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L7.5 17"/></svg></button>
+          <button class="btn bp sm sv-btn" id="srv-save" type="button" disabled><span class="sv-lbl" data-i18n="common.save">Save</span><svg class="sv-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="sv-c" cx="6" cy="12.5" r="1.3"/><circle class="sv-c" cx="12" cy="12.5" r="1.3"/><circle class="sv-c" cx="18" cy="12.5" r="1.3"/><path class="sv-k" pathLength="1" d="M6 12.5L10.5 17L18.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L7.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L16.5 17"/><path class="sv-x" pathLength="1" d="M12 12.5L16.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L7.5 17"/></svg></button>
         </div>
       </div>
       <div class="grp">
@@ -116,7 +110,7 @@
       <h2 class="grp-hdr" data-i18n="general.backup">Backup</h2>
       <div class="grp">
         <div class="row"><span class="rl" data-i18n="general.importExport">Import / Export</span><div class="row-btns"><label class="btn bg sm cursor-ptr"><span data-i18n="common.import">Import</span><input type="file" id="imp" accept=".json" class="file-hidden" aria-label="Import configuration JSON" data-i18n-al="general.importJson"></label><button class="btn bg sm" id="btn-exp" type="button" data-i18n="common.export">Export</button></div></div>
-        <div class="row"><span class="rl" data-i18n="general.importForeign">Import from Another Dashboard</span><div class="row-btns"><label class="btn bg sm cursor-ptr"><span data-i18n="common.chooseFiles">Choose Files</span><input type="file" id="imp-foreign" accept=".yml,.yaml" multiple class="file-hidden" aria-label="Import Homepage or Dashy YAML config" data-i18n-al="general.importForeignFiles"></label></div></div>
+        <div class="row"><span class="rl" data-i18n="general.importForeign">Import from Another Dashboard</span><div class="row-btns"><label class="btn bg sm cursor-ptr"><span data-i18n="common.chooseFiles">Choose Files</span><input type="file" id="imp-foreign" accept=".yml,.yaml" multiple class="file-hidden" aria-label="Choose Files to import from Homepage or Dashy" data-i18n-al="general.importForeignFiles"></label></div></div>
         <div class="row"><span class="rl" id="rl-imp-docker" data-i18n="general.importDocker">Import from Docker Labels</span><div class="row-btns"><button class="btn bg sm" id="btn-imp-docker" type="button" aria-labelledby="rl-imp-docker" data-i18n="common.import">Import</button></div></div>
       </div>
       <p class="grp-tip" data-i18n="general.importForeignTip">Reads gethomepage and Dashy YAML files, and gethomepage labels on your containers through the Docker Socket URL. Links and folders are added to your dashboard; widgets from the other dashboard become plain links.</p>
@@ -162,7 +156,6 @@
       <p class="grp-tip" id="pve-hint" data-i18n="general.proxmoxTip">For Proxmox checks. Use an API token with the PVEAuditor role.</p>
       </div>
     </section>
-    <!-- Appearance -->
     <section class="sec" id="sec-appearance" hidden>
       <div class="sec-hdr">
         <a class="m-back" href="/" aria-label="Back to dashboard" data-i18n-al="nav.backToDashboard"><svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-back"/></svg></a><h1 class="sec-title" data-i18n="nav.appearance">Appearance</h1>
@@ -209,6 +202,7 @@
         <div id="bg-unsplash-fields">
           <div class="row ie-row" id="ie-apikey"><span class="rl" data-i18n="appearance.unsplashKey">API Key</span><span class="rv" id="ie-apikey-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
           <div class="row ie-row" id="ie-bgcol"><span class="rl" data-i18n="appearance.collectionId">Collection ID</span><span class="rv is-ph" id="ie-bgcol-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
+          <div class="row"><span class="rl" id="rl-bg-shuffle" data-i18n="appearance.todaysPhoto">Today's Photo</span><button class="row-btn shf" id="bg-shuffle" type="button" aria-describedby="rl-bg-shuffle"><span class="shf-l" data-i18n="appearance.shuffle">Shuffle</span><span class="shf-l shf-done" aria-hidden="true" data-i18n="appearance.shuffled">Shuffled</span><span class="shf-ico" aria-hidden="true"></span></button></div>
         </div>
         <div id="bg-url-fields" class="d-none">
           <div class="row">
@@ -237,6 +231,7 @@
         </div>
       </div>
       <p class="grp-tip" id="bgcol-hint" data-i18n="appearance.collectionTip">Leave Collection ID blank for random.</p>
+      <p class="grp-tip" id="bg-shuffle-hint" data-i18n="appearance.shuffleTip">Stackyard shows a new Unsplash photo each day. Shuffle shows another one now, on every screen.</p>
       <p class="grp-tip" id="bg-url-hint" data-i18n="appearance.imageTip">Uploaded and linked images are stored on this server and served from it.</p>
       <h2 class="grp-hdr" data-i18n="appearance.accessibility">Accessibility</h2>
       <div class="grp">
@@ -245,7 +240,6 @@
       <p class="grp-tip" data-i18n="appearance.reduceTransparencyTip">Replaces the glass with solid surfaces and turns Glass off. It is saved in this browser and applies to this device only.</p>
     </section>
 
-    <!-- Dashboard -->
     <section class="sec" id="sec-dashboard" hidden>
       <div id="dash-list-view">
         <div class="sec-hdr">
@@ -253,7 +247,6 @@
           <div class="sec-hdr-actions">
             <button class="btn sm al-reorder" id="btn-reorder" type="button"><span data-i18n="list.reorder">Reorder</span><span data-i18n="list.reorderDone">Done</span></button>
             <button class="btn bp sm al-add" id="btn-add" type="button" aria-label="Add" title="Add" data-i18n-al="common.addLabel" data-i18n-title="common.addLabel"><svg class="sy-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#sy-solid-plus"/></svg></button>
-            <button class="btn bp sm sv-btn" id="dash-save" type="button"><span class="sv-lbl" data-i18n="common.save">Save</span><svg class="sv-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="sv-c" cx="6" cy="12.5" r="1.3"/><circle class="sv-c" cx="12" cy="12.5" r="1.3"/><circle class="sv-c" cx="18" cy="12.5" r="1.3"/><path class="sv-k" pathLength="1" d="M6 12.5L10.5 17L18.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L7.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L16.5 17"/><path class="sv-x" pathLength="1" d="M12 12.5L16.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L7.5 17"/></svg></button>
           </div>
         </div>
         <div class="al-filter d-none" id="al-filter">
@@ -268,12 +261,11 @@
         <div class="d-none" id="al-grp"><div id="al"></div></div><p id="al-move-hint" class="visually-hidden" data-i18n="list.moveHint">Drag, or use the up and down arrow keys.</p>
       </div>
 
-      <!-- Push edit view -->
       <div id="dash-edit-view" class="d-none">
         <div class="sec-hdr">
           <button class="ev-back" id="ev-back" type="button" aria-label="Back to dashboard list" data-i18n-al="nav.backToDashboardList">
             <svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-back"/></svg>
-            <span data-i18n="common.back">Back</span>
+            <span data-i18n="nav.dashboard">Dashboard</span>
           </button>
           <h1 class="sec-title" id="ev-title">General</h1>
           <div class="sec-hdr-actions">
@@ -281,12 +273,10 @@
             <button class="btn bp sm sv-btn" id="ev-save" type="button"><span class="sv-lbl" data-i18n="common.save">Save</span><svg class="sv-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="sv-c" cx="6" cy="12.5" r="1.3"/><circle class="sv-c" cx="12" cy="12.5" r="1.3"/><circle class="sv-c" cx="18" cy="12.5" r="1.3"/><path class="sv-k" pathLength="1" d="M6 12.5L10.5 17L18.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L7.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L16.5 17"/><path class="sv-x" pathLength="1" d="M12 12.5L16.5 8"/><path class="sv-x" pathLength="1" d="M12 12.5L7.5 17"/></svg></button>
           </div>
         </div>
-        <!-- Add New selector + form render here -->
         <div id="ev-body"></div>
       </div>
     </section>
 
-    <!-- About -->
     <section class="sec" id="sec-about" hidden>
       <div class="sec-hdr"><a class="m-back" href="/" aria-label="Back to dashboard" data-i18n-al="nav.backToDashboard"><svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-back"/></svg></a><h1 class="sec-title" data-i18n="nav.about">About</h1></div>
       <div class="about-hero">
@@ -307,12 +297,10 @@
       </div>
     </section>
 
-  </main><!-- .cp -->
-</div><!-- .adm -->
-</div><!-- .adm-outer -->
+  </main>
+</div>
+</div>
 
-<!-- Modal kept dormant in DOM (JS references it); removed in cleanup unit. -->
-<!-- Hidden inputs mounted into ie-rows by JS -->
 <input id="srv-ip"    type="text"     class="d-none" autocomplete="off" aria-describedby="host-ip-tip">
 <input id="srv-socket" type="text"   class="d-none" autocomplete="off" aria-describedby="socket-hint">
 <input id="srv-pve-url" type="url"   class="d-none" autocomplete="off">
@@ -324,7 +312,6 @@
 <p id="sr-announce" class="visually-hidden" aria-live="polite"></p>
 <div id="toast"><span class="toast-ico" aria-hidden="true"></span><p id="toast-msg" role="status" aria-live="polite"></p><button type="button" class="toast-act" hidden></button><button type="button" class="toast-x" aria-label="Close" data-i18n-al="common.close"></button></div>
 
-<!-- Mobile bottom tab bar (shown only on small screens, when authenticated) -->
 <nav class="mtabbar" aria-label="Settings sections" data-i18n-al="nav.sections">
   <button class="mtab" data-sec="general" type="button">
     <svg class="sy-icon ni" width="24" height="24" aria-hidden="true" focusable="false"><use href="#sy-solid-general"/></svg>
@@ -344,7 +331,6 @@
   </button>
 </nav>
 
-<!-- Login -->
 <dialog id="login-screen" class="login-screen" aria-labelledby="login-sub" closedby="none">
   <div class="top-edge" aria-hidden="true"></div>
   <div class="login-wrap">
@@ -372,6 +358,8 @@
     </div>
   </div>
 </noscript>
-<script type="module" src="/js/admin.js?v=31034c86"></script>
+<script type="module" src="/js/admin.js?v=94c20cc0"></script>
+
+<template id="shf-die"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="die"><rect x="4.5" y="4.5" width="15" height="15" rx="4"/><g fill="currentColor" stroke="none"><g class="f1"><circle cx="9" cy="9" r="1.5"/><circle cx="15" cy="15" r="1.5"/></g><g class="f2"><circle cx="8.6" cy="8.6" r="1.5"/><circle cx="15.4" cy="8.6" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8.6" cy="15.4" r="1.5"/><circle cx="15.4" cy="15.4" r="1.5"/></g><g class="f3"><circle cx="8.6" cy="8.6" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="15.4" cy="15.4" r="1.5"/></g><g class="f4"><circle cx="9" cy="8.2" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="9" cy="15.8" r="1.5"/><circle cx="15" cy="8.2" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="15" cy="15.8" r="1.5"/></g></g></g></svg></template>
 </body>
 </html>

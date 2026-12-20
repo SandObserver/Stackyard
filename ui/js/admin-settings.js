@@ -1,5 +1,5 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=bedb2792';
-import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=98a82d49';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=0f82451e';
+import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=30b3df5d';
 import {
   BLOCK,
   clearsStoredPassword,
@@ -9,7 +9,7 @@ import {
   settingsSaveBlocker,
   shouldWritePassword,
   wallpaperFileName,
-} from '/js/admin-logic.js?v=81fd47cf';
+} from '/js/admin-logic.js?v=d1020cad';
 import {
   advancedBase,
   applyGeneralFields,
@@ -18,7 +18,7 @@ import {
   labelsFromMode,
   labelsMode,
   planFieldSave,
-} from '/js/admin-save-logic.js?v=5ad04214';
+} from '/js/admin-save-logic.js?v=60c7bd4e';
 import {
   announce,
   apiGet,
@@ -37,10 +37,10 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=d7bbe063';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=f323ba45';
+} from '/js/admin-shared.js?v=9d1c6011';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=bafe8def';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { BACKDROP } from '/js/background.js?v=13f6cd81';
+import { BACKDROP } from '/js/background.js?v=4672fdaf';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import {
   ALLOWED_HOSTS_MAX,
@@ -49,11 +49,11 @@ import {
   isLocalAddress,
   parseHostList,
 } from '/js/host-names.js?v=98bf44d7';
-import { t } from '/js/i18n.js?v=82ba9da2';
-import { confirmText, promptModal } from '/js/modal.js?v=4acdb52a';
+import { t } from '/js/i18n.js?v=b85e8a06';
+import { confirmText, promptModal } from '/js/modal.js?v=ff4836c0';
 import { contextWords, passwordMeter, passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
-import { setRevealed } from '/js/password-reveal.js?v=52a1f9a3';
-import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=d577b1b9';
+import { setRevealed } from '/js/password-reveal.js?v=91f12746';
+import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=2e77b757';
 
 /* Mirrors the server's rule: auth cannot be switched on with no password. */
 let _passwordSet = false;
@@ -82,10 +82,6 @@ const _val = (...ids) => {
     if (node) return node.type === 'checkbox' ? String(node.checked) : node.value;
   }
   return '';
-};
-const _shown = id => {
-  const node = el(id);
-  return node && !node.classList.contains('is-ph') ? node.textContent : '';
 };
 
 /* Only what the header Save writes. The switches that save on change are left
@@ -323,7 +319,7 @@ export function loadSettings(c, page) {
     (Array.isArray(s.server?.allowedHosts) ? s.server.allowedHosts : []).join(', '),
     t('general.allowedHostsNone'),
   );
-  _sv('ie-pw-v', '', t('common.notSet')); /* set below after auth check */
+  _sv('ie-pw-v', '', t('common.notSet'));
   const _si = (id, v) => {
     const node = inp(id);
     if (node && v != null) node.value = v;
@@ -343,17 +339,13 @@ export function loadSettings(c, page) {
   renderBgColor(s.background?.color || BACKDROP);
   _sv('ie-bgurl-v', s.background?.url, t('common.notSet'));
 
-  const ipEl = inp('srv-ip');
-  if (ipEl) ipEl.value = s.server?.hostIp || '';
   const hcEnEl = inp('srv-hc-en');
-  const socketEl = inp('srv-socket');
   const showHealthyEl = inp('srv-show-healthy');
   if (hcEnEl) {
     hcEnEl.checked = s.server?.healthChecks !== false;
     applyHealthChecks(hcEnEl.checked, true);
   }
   if (showHealthyEl) showHealthyEl.checked = s.server?.hideHealthyBadge === false;
-  if (socketEl) socketEl.value = s.server?.socketProxyUrl || '';
   syncConnectionRows();
   el('srv-save').addEventListener(
     'click',
@@ -558,6 +550,53 @@ export function wireUnsplashKey() {
   });
 }
 
+const SHUFFLE_PLAY_MS = 900;
+const SHUFFLED_MS = 1500;
+
+export function wireShuffle() {
+  const btn = /** @type {HTMLButtonElement|null} */ (el('bg-shuffle'));
+  const slot = btn?.querySelector('.shf-ico');
+  const die = /** @type {HTMLTemplateElement|null} */ (el('shf-die'));
+  if (!btn || !slot || !die) return;
+  /** @type {number[]} */
+  let timers = [];
+  const settle = () => {
+    for (const id of timers) clearTimeout(id);
+    timers = [];
+    btn.classList.remove('busy', 'go', 'done');
+  };
+  let loading = false;
+  btn.addEventListener('click', async () => {
+    if (loading) return;
+    settle();
+    slot.replaceChildren(die.content.cloneNode(true));
+    loading = true;
+    btn.setAttribute('aria-busy', 'true');
+    btn.classList.add('busy');
+    try {
+      const d = await configWrites.run(() => apiPost('/api/wallpaper/next', {}));
+      state._settings = { ...state._settings, wallpaperPick: d.pick };
+      await _page.applyBg();
+    } catch (e) {
+      settle();
+      toast(t('toast.shuffleFailed', { err: errorText(e) }), 'err', errorAction(e));
+      return;
+    } finally {
+      loading = false;
+      btn.removeAttribute('aria-busy');
+    }
+    btn.classList.add('go');
+    timers.push(
+      window.setTimeout(() => {
+        btn.classList.remove('busy', 'go');
+        btn.classList.add('done');
+        announce(t('appearance.shuffled'));
+        timers.push(window.setTimeout(settle, SHUFFLED_MS));
+      }, SHUFFLE_PLAY_MS),
+    );
+  });
+}
+
 export function showBgFields(type) {
   const host = el('bg-unsplash-fields')?.parentElement;
   swapContent(host, () => {
@@ -568,10 +607,11 @@ export function showBgFields(type) {
     const brRow = el('bg-brightness-row');
     if (brRow) brRow.classList.toggle('d-none', type === 'color');
     el('bgcol-hint')?.classList.toggle('d-none', type !== 'unsplash');
+    el('bg-shuffle-hint')?.classList.toggle('d-none', type !== 'unsplash');
     el('bg-url-hint')?.classList.toggle('d-none', type !== 'url');
   });
 }
-/** @param {Event} [e] */
+
 /** @param {Element} node @param {(c: any) => void} apply @param {() => void} revert */
 function saveChange(node, apply, revert) {
   return configWrites.run(async () => {
@@ -594,13 +634,10 @@ function saveChange(node, apply, revert) {
   });
 }
 
-/** Save a switch's change, and put it back if the save fails and no later
-    click has moved it since.
-    @param {Event} e @param {(c: any) => void} apply */
+/** @param {Event} e @param {(c: any) => void} apply */
 function saveSwitchChange(e, apply) {
   const toggled = /** @type {HTMLInputElement} */ (e.target);
   const value = toggled.checked;
-  /* Assigning `checked` fires no event, so this does not loop. */
   return saveChange(toggled, apply, () => {
     if (toggled.checked === value) toggled.checked = !value;
   });

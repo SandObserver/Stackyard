@@ -1,30 +1,30 @@
-import { firstViewWait } from '/js/background.js?v=13f6cd81';
-import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=9b0fd0c7';
-import { createBadges } from '/js/dashboard-badges.js?v=9095e7cc';
-import { createDesktopGrid } from '/js/dashboard-grid.js?v=048dadc8';
-import { wirePageInput, wireTileSettle } from '/js/dashboard-input.js?v=15f7e125';
-import { createLayout } from '/js/dashboard-layout.js?v=5e6230b9';
-import { configChanged, withKnownSizes } from '/js/dashboard-logic.js?v=1098482c';
-import { createPager } from '/js/dashboard-pager.js?v=f62ba678';
-import { createPolling } from '/js/dashboard-polling.js?v=674a27df';
-import { liftVeil, showApiDown } from '/js/dashboard-screens.js?v=79b0c104';
-import { showSetupPrompt } from '/js/dashboard-setup.js?v=9818b4fe';
-import { wireThemeChanges } from '/js/dashboard-theme.js?v=e5d70d5a';
-import { createWallpaper } from '/js/dashboard-wallpaper.js?v=bf7af85d';
-import { initFluidHover } from '/js/fluid-hover.js?v=eb6cc81c';
-import { currentLang, initI18n, isSupported } from '/js/i18n.js?v=82ba9da2';
-import { iconChain, loadLocalIcons } from '/js/icons.js?v=76c29d43';
+import { firstViewWait } from '/js/background.js?v=4672fdaf';
+import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=47701cfe';
+import { createBadges } from '/js/dashboard-badges.js?v=530847ec';
+import { createDesktopGrid } from '/js/dashboard-grid.js?v=a351a94a';
+import { wirePageInput, wireTileSettle } from '/js/dashboard-input.js?v=02542300';
+import { createLayout } from '/js/dashboard-layout.js?v=98882d50';
+import { configChanged, withKnownSizes } from '/js/dashboard-logic.js?v=50623f7d';
+import { createPager } from '/js/dashboard-pager.js?v=6295de2a';
+import { createPolling } from '/js/dashboard-polling.js?v=7a4206da';
+import { liftVeil, showApiDown } from '/js/dashboard-screens.js?v=a4a6e770';
+import { showSetupPrompt } from '/js/dashboard-setup.js?v=ae8bc3e6';
+import { wireThemeChanges } from '/js/dashboard-theme.js?v=485ebcac';
+import { createWallpaper } from '/js/dashboard-wallpaper.js?v=5f1ffe1d';
+import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
+import { currentLang, initI18n, isSupported } from '/js/i18n.js?v=b85e8a06';
+import { loadLocalIcons } from '/js/icons.js?v=76c29d43';
 import { sanitizeItemLinks } from '/js/link-url.js?v=0bffa1dd';
-import { initSpotlight } from '/js/spotlight.js?v=1b7c5ee0';
-import { initUI, mkFolderGlyph, openFolderDesktop, openFolderMobile } from '/js/ui.js?v=3ee40586';
-import { storeGet, storeSet, within } from '/js/utils.js?v=d577b1b9';
-import { startWakeLock } from '/js/wake-lock.js?v=6b9591cf';
-import { saveBootHint } from '/js/wallpaper-cache.js?v=a5e4abc0';
-import { WIDGET_COLS } from '/js/widget-types.js?v=cc8184ea';
+import { initSpotlight } from '/js/spotlight.js?v=d00141d0';
+import { initUI, mkFolderGlyph, openFolderDesktop, openFolderMobile } from '/js/ui.js?v=779d46b7';
+import { signInUrl, storeGet, storeSet, within } from '/js/utils.js?v=2e77b757';
+import { startWakeLock } from '/js/wake-lock.js?v=64b5d3c4';
+import { saveBootHint } from '/js/wallpaper-cache.js?v=fe279172';
+import { WIDGET_COLS } from '/js/widget-types.js?v=8f176790';
 
 export const LANG_STORE = 'dash_lang';
 
-/** @param {import('/js/dashboard-state.js?v=51013727').DashboardState} dash */
+/** @param {import('/js/dashboard-state.js?v=41ad5eb2').DashboardState} dash */
 export async function boot(dash) {
   const BOOT_TIMEOUT_MS = dash.bootTimeoutMs;
   /** @param {string} type */
@@ -32,6 +32,8 @@ export async function boot(dash) {
   const badges = createBadges(dash);
   const pager = createPager(dash);
   const { goTo } = pager;
+  dash.CB.goPage = n => goTo(n);
+  dash.CB.page = () => dash.pg;
   const grid = createDesktopGrid({ dash, badges, goTo });
   const wallpaper = createWallpaper(dash);
   const { applyBg, retone } = wallpaper;
@@ -66,7 +68,7 @@ export async function boot(dash) {
         signal: AbortSignal.timeout(BOOT_TIMEOUT_MS),
       }));
     if (authCheck.status === 401) {
-      window.location.href = '/admin/';
+      window.location.href = signInUrl();
       return;
     }
     authData = await authCheck.json();
@@ -76,12 +78,10 @@ export async function boot(dash) {
       return;
     }
     if (authData.enabled && !authData.authenticated) {
-      window.location.href = '/admin/';
+      window.location.href = signInUrl();
       return;
     }
-  } catch {
-    /* API down, handled below */
-  }
+  } catch {}
 
   let apiFailed = false;
   /** @type {string | null} */
@@ -117,9 +117,7 @@ export async function boot(dash) {
   }
 
   if (apiFailed) {
-    /* The catalog is loaded as the last step of the fetch that just failed, so
-       without this the only screen left renders its own keys. nginx serves this
-       file, the API served the config, so it is still reachable. */
+    /* The failed fetch never loaded the catalog. Without this the error screen shows raw keys. */
     const lastLang = storeGet(LANG_STORE);
     await initI18n(isSupported(lastLang) ? lastLang : 'en');
     showApiDown();
@@ -146,7 +144,6 @@ export async function boot(dash) {
     isMob: () => dash.mob,
     typeToOpen: () => dash.S.typeToSearch !== false,
     CB,
-    iconChain,
     openFolderDesktop,
     openFolderMobile,
     folderGlyph: mkFolderGlyph,

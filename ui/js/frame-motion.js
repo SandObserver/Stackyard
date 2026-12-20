@@ -186,7 +186,7 @@ export const rubber = (x, lo, hi, k) =>
   x < lo ? lo - (1 - 1 / ((lo - x) * k + 1)) / k : x > hi ? hi + (1 - 1 / ((x - hi) * k + 1)) / k : x;
 
 /** How close to a mark a value is caught, as a share of the travel. */
-export const MAGNET_PULL = 0.053;
+const MAGNET_PULL = 0.053;
 
 /** The mark a value is caught by, or the value itself.
     @param {number} f @param {readonly number[]} marks @param {number} [pull] */

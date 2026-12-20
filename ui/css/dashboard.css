@@ -1,4 +1,3 @@
-/* ── Design tokens ── */
     :root {
       --glass-bg:         #1C1C1E;
       --glass-border:     rgba(255,255,255,.09);
@@ -16,10 +15,6 @@
       --label-color-dark:  rgba(0,0,0,.92);
       --label-shadow-dark: 0 0 2px rgba(255,255,255,.55);
       --page-ease:        cubic-bezier(.32,.72,0,1);
-      /* The page behind the wallpaper, and the boot veil over the unstyled
-         first paint. */
-      /* Darker than the system greys: it sits behind the wallpaper. */
-      --bg-base:          #0d1117;
       /* The opaque card preset a widget can ask for by name. */
       --card-dark:        var(--sy-gray6);
       --card-graphite:    #2C2C2E;
@@ -30,7 +25,6 @@
       --badge-green:      var(--success);
     }
 
-    /* ── Chrome colours ── */
     :root {
       --light-card-edge:               rgba(0,0,0,.12);
       --card-edge-hc:                  rgba(255,255,255,.35);
@@ -85,9 +79,8 @@
       --setup-meter-track:             light-dark(rgba(0,0,0,.1), rgba(255,255,255,.1));
     }
 
-    /* ── Root ── */
     html {
-      width:100vw; height:100vh; height:100dvh; overflow:hidden;
+      width:100vw; height:100dvh; overflow:hidden;
       overscroll-behavior:none; -webkit-text-size-adjust:100%; text-size-adjust:100%;
       -webkit-tap-highlight-color:transparent;
       background: var(--bg-color, var(--bg-base));
@@ -95,23 +88,13 @@
       -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
     }
     /* background, position and z-index come from tokens.css. */
-    body { width:100vw; height:100vh; height:100dvh; overflow:hidden; overscroll-behavior:none; }
-    /* ── Boot loading veil — fades out once boot() finishes ── */
+    body { width:100vw; height:100dvh; overflow:hidden; overscroll-behavior:none; }
     body::after {
       content:''; position:fixed; inset:0; z-index:9999;
       background:var(--boot-bg,var(--bg-base)); pointer-events:none;
       transition:opacity .2s ease-out;
     }
     body.ready::after { opacity:0; }
-    html.wall-swap::after {
-      content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
-      background-image:var(--bg-prev-image,none);
-      background-size:var(--bg-prev-size,cover);
-      background-position:center; background-repeat:no-repeat;
-      filter:brightness(var(--bg-prev-brightness,1)); transform:translateZ(0);
-      animation:wall-out .4s ease-out forwards;
-    }
-    @keyframes wall-out { to { opacity:0 } }
     ::view-transition-old(root), ::view-transition-new(root) { animation-duration:.3s; animation-timing-function:ease }
 
     /* Something is happening. boot() waits on the API and then the catalogues,
@@ -134,7 +117,6 @@
     body.api-down::before { animation:none; opacity:0; }
     html.boot-failed body::before { animation:none; opacity:0; }
 
-    /* ── Page strip ── */
     #pages {
       position:fixed; inset:0; z-index:10;
       display:flex;
@@ -143,7 +125,7 @@
     }
     html[data-glass-live] #pages { transition:none }
     .page {
-      flex:0 0 100vw; width:100vw; height:100vh; height:100dvh;
+      flex:0 0 100vw; width:100vw; height:100dvh;
       display:flex;
       flex-direction:column;
       align-items:center;
@@ -211,11 +193,11 @@
     .r2 { grid-row:span 2 }
     .r3 { grid-row:span 3 }
 
-    /* ── Widget card ── */
     .wc {
       display:flex;
       align-items:stretch;
     }
+    /* Do not add `container-type:size`. It collapses the desktop .widget to 0. */
     .widget {
       position:relative;
       width:100%; border-radius:28px; overflow:hidden;
@@ -261,8 +243,6 @@
     @media not (prefers-contrast: more) {
       :is(.widget, .mob-widget-card)[data-edgeless] { border-color:transparent; background-clip:padding-box; }
       :is(.widget, .mob-widget-card)[data-edgeless]::after { box-shadow:none; }
-    }
-    @media not (prefers-contrast: more) {
       html[data-clear]:not([data-transparency="reduce"]) :is(.widget, .mob-widget-card)[data-clears] {
         background: var(--clear-veil, transparent); border-color: transparent;
         backdrop-filter: var(--clear-glass-blur);
@@ -278,10 +258,8 @@
       align-items:center;
       justify-content:center;
       text-decoration:none; cursor:pointer; grid-column:span 1;
-      -webkit-tap-highlight-color:transparent;
     }
 
-    /* ── Icon wrap (grid + dock share structure, differ in size via inline style) ── */
     .iwrap, .dwrap {
       position:relative;
       display:flex;
@@ -335,7 +313,6 @@
     /* Keep transition:none. glassPress in ui/js/ui.js steps the press; a CSS transition leaves the GPU glass behind the tile. */
     html[data-glass-live] .icon .dyn-folder-box { transform:var(--press-transform, none); filter:var(--press-filter, none); transition:none }
 
-    /* ── Icon label ── */
     .ilabel {
       font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote); font-weight:500; color:var(--label-color);
       text-align:center; text-shadow:var(--label-shadow); margin-top:var(--sp-6);
@@ -349,7 +326,6 @@
       color:var(--label-color-dark); text-shadow:var(--label-shadow-dark);
     }
 
-    /* ── Badge — reference size, scaled by --sc (desktop overrides below) ── */
     .badge {
       position:absolute;
       top:calc(-11px * var(--sc,1)); inset-inline-end:calc(-11px * var(--sc,1));
@@ -410,7 +386,6 @@
     .badge.has-more::after { z-index:-1; background:var(--badge-bg,var(--badge-blue)) }
     body:not(.is-mob) .badge.has-more { inset-inline-end:calc(-9px + var(--badge-peek)) }
 
-    /* ── Badge popover — the values the pill has no room for ── */
     /* In the top layer now. The popover defaults have to be undone or they
        fight the hand-placed coordinates: inset:0 and an auto margin centre it,
        and it arrives with a border and a padding of its own. */
@@ -440,7 +415,6 @@
       display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
     }
     .badge-pop-val { font-weight:600; flex-shrink:0; font-variant-numeric:tabular-nums }
-    /* Desktop: restore compact badge size */
     body:not(.is-mob) .badge {
       --badge-peek:6px;
       max-width:calc(100% + 9px);
@@ -449,8 +423,6 @@
       font-size:var(--fs-subheadline);line-height:1;letter-spacing:var(--tr-subheadline); font-weight:500;
     }
 
-
-    /* ── Page dots ── */
     #dots {
       position:fixed; bottom:160px; left:50%; /* desktop only — mobile overrides bottom inline */
       transform:translateX(-50%);
@@ -469,9 +441,10 @@
       background:transparent; border:1.5px solid var(--dots-ring,var(--dots-ink,var(--dots-ink-rest)));
       transition:background .2s,border-color .2s,transform .2s,opacity .25s;
       cursor:pointer; flex-shrink:0; box-sizing:border-box;
-      padding:0; -webkit-appearance:none; appearance:none;
+      padding:0; appearance:none;
     }
     .dot.on { background:var(--dots-ink,var(--control-knob)); transform:scale(1.25) }
+    .dot.edge { transform:scale(.6) }
     .dot:active { opacity:.7; transition-duration:.1s }
     @media (hover:hover) and (pointer:fine) {
       .dot:not(.on):hover { background:var(--dots-ink,var(--dots-ink-rest)); opacity:.55 }
@@ -489,7 +462,6 @@
     /* Mirrored by the no-dock reserve in desktopSlots(). */
     body.no-dock:not(.is-mob) #dots { bottom:24px }
 
-    /* ── Photo credit ── */
     #photo-credit {
       position:fixed; z-index:300;
       inset-block-end:calc(14px + var(--safe-bottom)); inset-inline-start:calc(20px + var(--safe-left));
@@ -525,7 +497,6 @@
       }
     }
 
-    /* ── Search pill — mobile only ── */
     #mob-search-pill {
       --pill-inset:0px;
       font:inherit; color:inherit; padding:0; margin:0;
@@ -540,7 +511,6 @@
       border:0.5px solid transparent;
       clip-path:inset(0 var(--pill-inset) round 999px);
       cursor:pointer;
-      -webkit-tap-highlight-color:transparent;
       -webkit-user-select:none; user-select:none;
       -webkit-touch-callout:none;
       overflow:hidden;
@@ -549,7 +519,6 @@
     #mob-search-pill:active { scale:.96; transition:--pill-inset .25s var(--page-ease), scale .1s ease-out }
     html[data-glass-live] #mob-search-pill { transition:scale .16s ease-out; backdrop-filter:brightness(var(--glass-brighten)) var(--glass-pill-blur) }
     html[data-glass-live] #mob-search-pill:active { transition:scale .1s ease-out }
-    /* Search content — shown when idle */
     #mob-search-pill .msp-search {
       display:flex;
       align-items:center;
@@ -567,7 +536,6 @@
       font-size:max(11px, calc(12px * var(--sc,1)));line-height:1; font-weight:600; color:var(--pill-ink,#FFFFFF); text-shadow:var(--pill-shadow,var(--label-shadow));
       white-space:nowrap; 
     }
-    /* Dots row — shown when paging */
     #mob-search-pill .msp-dots {
       display:flex;
       align-items:center;
@@ -585,11 +553,11 @@
       transition:background .18s,transform .18s;
     }
     #mob-search-pill .msp-dot.on { background:var(--pill-dot-on,#FFFFFF); transform:scale(1.2) }
-    /* State transitions */
+    #mob-search-pill .msp-dot.edge { transform:scale(.6) }
+    #mob-search-pill .msp-dot[hidden] { display:none }
     #mob-search-pill.paging .msp-search { opacity:0; pointer-events:none }
     #mob-search-pill.paging .msp-dots   { opacity:1; pointer-events:auto }
 
-    /* ── Dock ── */
     #dock {
       position:fixed; bottom:12px; left:50%;
       transform:translateX(-50%);
@@ -598,18 +566,13 @@
       align-items:center;
       gap:15px; padding:22px;
       isolation:isolate;
-      border-radius:38px;
+      border-radius:41.5px;
       background:var(--glass-clear);
       backdrop-filter:var(--glass-blur);
     }
     #dock.mdock {
-      position:fixed; left:50%;
-      transform:translateX(-50%);
-      z-index:400;
-      display:flex;
-      align-items:center;
       justify-content:center;
-      border:0; border-radius:calc(38px * var(--sc,1)); box-shadow:none;
+      border:0; border-radius:calc(41.5px * var(--sc,1)); box-shadow:none;
     }
     .glass-surface {
       background:var(--glass-clear);
@@ -669,10 +632,8 @@
       align-items:center;
       justify-content:center;
       cursor:pointer; text-decoration:none;
-      -webkit-tap-highlight-color:transparent;
     }
 
-    /* ── Spotlight overlay — shared base ── */
     /* The overlay is the scrim, so the dialog defaults have to go: a modal
        dialog is otherwise capped short of the viewport, bordered, padded, and
        centred by an auto margin the reset in tokens.css has already zeroed. It
@@ -693,18 +654,16 @@
                 flex-direction:column; }
     #spot[open] { opacity:1 }
 
-    /* ── Spotlight — mobile layout (default, overridden for desktop below) ── */
     #spot {
       background:var(--spot-scrim);
       backdrop-filter:blur(20px) saturate(180%) brightness(var(--spot-dim));
       align-items:stretch;
       justify-content:flex-end;
-      padding-bottom:0; box-sizing:border-box;
+      padding-bottom:0;
     }
     body.is-mob #spot #sres {
       flex:1 1 0;
       overflow-y:auto;
-      padding:calc(var(--safe-top) + var(--sp-24)) 0 var(--sp-4);
       min-height:0;
     }
     body.is-mob #spot.kb #sres { padding-top:var(--sp-12); }
@@ -729,8 +688,6 @@
     }
     @starting-style {
       body.is-mob #spot[open]::before { background-color:var(--spot-scrim-clear); backdrop-filter:blur(0px) saturate(100%) brightness(1) }
-    }
-    @starting-style {
       body.is-mob #spot[open]:not(.typed) #sres { transform:scale(.96) }
     }
     /* Keep both strips the same colour. iOS tints the status bar from the
@@ -759,17 +716,14 @@
       body.is-mob #spot[open] #sres { opacity:0 }
       body.is-mob #spot[open]:not(.morph) #sbox { opacity:0 }
     }
-    body.is-mob #spot #sbox { position:absolute; inset-inline:0; bottom:0 }
-    body.is-mob #spot.kb #sbox { padding-bottom:var(--sp-8) }
-    body.is-mob #spot #spot-cancel { display:none }
-    /* Search bar pinned to bottom on mobile */
     body.is-mob #spot #sbox {
+      position:absolute; inset-inline:0; bottom:0;
       flex-shrink:0;
       padding-block:var(--sp-10) calc(var(--safe-bottom) + var(--sp-12));
       padding-inline:max(var(--sp-8), var(--sa-left,0px)) max(var(--sp-8), var(--sa-right,0px));
-      box-sizing:border-box;
     }
-    /* ── Spotlight — desktop overrides ── */
+    body.is-mob #spot.kb #sbox { padding-bottom:var(--sp-8) }
+    body.is-mob #spot #spot-cancel { display:none }
     body:not(.is-mob) #spot {
       background:var(--spot-scrim-desktop);
       backdrop-filter:blur(20px) saturate(160%);
@@ -777,10 +731,8 @@
       justify-content:flex-start;
       flex-direction:column;
       padding-top:max(var(--safe-top),80px);
-      box-sizing:border-box;
       transition:none;
     }
-    /* Search bar as a floating card at the top */
     body:not(.is-mob) #sbox {
       width:min(680px,92vw);
       background:var(--spot-surface);
@@ -788,7 +740,6 @@
       box-shadow:0 8px 48px rgba(0,0,0,.45); overflow:hidden;
       flex-shrink:0; padding:0; order:-1;
     }
-    /* Results as a separate card below the search bar */
     body:not(.is-mob) #sres {
       width:min(680px,92vw);
       max-height:60vh; overflow-y:auto; 
@@ -799,7 +750,6 @@
     }
     body:not(.is-mob) #sres:empty { display:none; }
 
-    /* ── Search bar ── */
     .spot-bar {
       display:flex;
       align-items:center;
@@ -815,7 +765,6 @@
       display:flex; align-items:center; gap:9px;
       flex:1; min-width:0; min-height:48px;
       border-radius:999px; padding-inline:var(--sp-12) 14px;
-      box-sizing:border-box;
     }
     .spot-bg { display:none }
     body.is-mob #spot .spot-bg {
@@ -834,7 +783,7 @@
       flex:1; background:transparent; border:0; outline:none;
       font-size:var(--fs-callout);line-height:var(--lh-callout);letter-spacing:var(--tr-callout); color:var(--chrome-ink);
       font-family:inherit; caret-color:var(--accent);
-      -webkit-appearance:none; appearance:none;
+      appearance:none;
       min-height:26px; padding:0; margin:0; width:100%;
     }
     body.is-mob #spot #sin { font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body); }
@@ -857,7 +806,7 @@
       display:flex; align-items:center; justify-content:center; flex-shrink:0;
       width:44px; height:44px; margin-inline-end:calc(var(--sp-12) * -1); padding:0;
       border:0; background:transparent; color:var(--chrome-ink-secondary);
-      cursor:pointer; -webkit-tap-highlight-color:transparent;
+      cursor:pointer;
     }
     body:not(.is-mob) #spot-clear { margin-block:-9px }
     #spot-clear[hidden] { display:none }
@@ -878,7 +827,7 @@
     body:has(#spot[open]) #mob-search-pill { visibility:hidden }
     #spot-cancel {
       display:flex; flex-shrink:0; background:transparent; border:0;
-      outline:0; cursor:pointer; -webkit-tap-highlight-color:transparent;
+      outline:0; cursor:pointer;
       font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body); color:var(--spot-placeholder); font-weight:400;
       padding:0 var(--sp-4); white-space:nowrap;
       align-items:center;
@@ -891,7 +840,6 @@
       color:light-dark(var(--accent-strong), var(--accent));
     }
 
-    /* ── Mobile result rows — only apply on mobile ── */
     body.is-mob #sres .sr { padding:calc(var(--sp-10) * var(--sc,1)) calc(14px * var(--sc,1)); gap:calc(var(--sp-12) * var(--sc,1)); }
     body.is-mob #sres .srn { font-size:calc(var(--fs-body) * var(--sc,1));line-height:var(--lh-body);letter-spacing:var(--tr-body); font-weight:500; }
     body.is-mob #sres .srh { font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline); color:var(--chrome-ink-secondary); }
@@ -911,7 +859,7 @@
       position:absolute; top:6px; inset-inline-end:4px;
       padding:var(--sp-12); border-radius:12px;
       font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline); font-weight:600;
-      color:var(--chrome-ink-secondary); cursor:pointer; -webkit-tap-highlight-color:transparent;
+      color:var(--chrome-ink-secondary); cursor:pointer;
     }
     body.is-mob #sres .sr-group:first-child .sr-more { top:-8px }
     body.is-mob #sres .sr-more:active { opacity:.6 }
@@ -933,13 +881,12 @@
     body.is-mob #sres .sr-tile .srn {
       font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote); font-weight:400;
       text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-      width:100%; padding-inline:var(--sp-2); box-sizing:border-box;
+      width:100%; padding-inline:var(--sp-2);
     }
     body.is-mob #sres .sr-tile .srh { display:none }
     /* !important: beats the equally-important #sres .sri img rule below. */
     body.is-mob #sres .sri img { width:45px !important; height:45px !important; }
 
-    /* ── Spotlight result rows ── */
     .sr-empty {
       padding:var(--sp-24); text-align:center; color:var(--chrome-ink-secondary);
       font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline);
@@ -1015,12 +962,11 @@
       width:var(--mgw,100%); height:100%; margin-inline:auto;
       display:grid;
       grid-template-columns:repeat(var(--mcols,4),1fr); grid-template-rows:repeat(var(--mrows,6),1fr);
-      gap:var(--gap);
+      gap:var(--gap) var(--col-gap);
       justify-content:center; align-content:start;
     }
     .mob-cell { display:flex; align-items:center; justify-content:center; min-width:0; min-height:0; }
 
-    /* ── Folder overlay — mobile ── */
     /* Both folder overlays are the scrim itself, filling the viewport, so the
        dialog defaults have to be undone: a modal dialog is otherwise inset from
        the edges, given a border and a padding, and centred by an auto margin
@@ -1078,13 +1024,12 @@
     }
     .folder-dot {
       border-radius:50%; cursor:pointer; flex-shrink:0;
-      border:0; -webkit-appearance:none; appearance:none; -webkit-tap-highlight-color:transparent;
+      border:0; appearance:none;
       background:transparent; box-shadow:inset 0 0 0 1.5px light-dark(rgba(0,0,0,.55), rgba(255,255,255,.75));
       transition:background .2s,box-shadow .2s,transform .2s;
     }
     .folder-dot.on { background:var(--folder-dot-on); box-shadow:none; transform:scale(1.25) }
 
-    /* ── Folder overlay — desktop ── */
     .folder-overlay {
       position:fixed; inset:0; z-index:800;
       display:flex;
@@ -1112,10 +1057,8 @@
       display:flex; flex-direction:column;
       align-items:center; justify-content:center;
       text-decoration:none; cursor:pointer;
-      -webkit-tap-highlight-color:transparent;
     }
 
-    /* ── Folder icon grid (thumbnail on main homescreen page) ── */
     .folder-icon-grid {
       position:absolute; inset:0; border-radius:16px;
       display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr);
@@ -1139,8 +1082,8 @@
     .dyn-sz         { width:var(--sz); height:var(--sz); }
     .dyn-folder-box { position:relative; width:var(--iw); height:var(--iw); flex-shrink:0; }
     .dyn-grid       { display:grid; grid-template-columns:repeat(6,var(--iw)); gap:var(--sp-24); justify-content:center; }
-    .dyn-mob-btn    { flex:1; height:var(--rh); background:none; border:none; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; -webkit-tap-highlight-color:transparent; -webkit-appearance:none; }
-    .dyn-mob-icon   { display:flex; flex-direction:column; align-items:center; justify-content:center; width:var(--cw); height:var(--rh); cursor:pointer; text-decoration:none; flex-shrink:0; -webkit-tap-highlight-color:transparent; }
+    .dyn-mob-btn    { flex:1; height:var(--rh); background:none; border:none; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; appearance:none; }
+    .dyn-mob-icon   { display:flex; flex-direction:column; align-items:center; justify-content:center; width:var(--cw); height:var(--rh); cursor:pointer; text-decoration:none; flex-shrink:0; }
     .dyn-mob-label  { font-weight:500; color:#FFFFFF; text-align:center; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 3px rgba(0,0,0,.65); font-size:var(--lfs); width:var(--lw); }
     .dyn-fold-label { font-weight:500; color:#FFFFFF; text-align:center; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 3px rgba(0,0,0,.70); font-size:var(--lfs); width:var(--lw); }
     .dyn-fold-wrap  { position:absolute; inset:0; pointer-events:none; border-radius:var(--br); display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:var(--gap); padding:var(--pad); overflow:hidden; }
@@ -1149,38 +1092,30 @@
     .dyn-strip      { display:flex; height:var(--gh); will-change:transform; transition:transform .28s var(--page-ease); }
     .dyn-page-grid  { flex-shrink:0; display:grid; gap:var(--gap); justify-content:center; align-content:start; width:var(--gw); height:var(--gh); padding:var(--pad); overflow:hidden; grid-template-columns:repeat(3,var(--fiw)); grid-template-rows:repeat(3,var(--fiw)); }
     .dyn-dot        { border-radius:50%; cursor:pointer; flex-shrink:0; width:var(--dsz); height:var(--dsz); }
-    .dyn-dots-row   { position:absolute; z-index:1; inset-inline:0; bottom:0; height:calc(var(--dots-mid, 18px) * 2); display:flex; justify-content:center; align-items:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .dyn-dots-row   { position:absolute; z-index:1; inset-inline:0; bottom:0; height:calc(var(--dots-mid, 18px) * 2); display:flex; justify-content:center; align-items:center; cursor:pointer; }
     /* WebKit paints its own focus ring on a script-focused anchor. Only
        :focus-visible is styled below. */
     .folder-overlay-mobile:focus, .dyn-fold-anchor:focus,
     .folder-overlay:focus, .folder-icon-link:focus { outline:none; }
-    .dyn-fold-anchor { display:flex; flex-direction:column; align-items:center; gap:var(--sp-4); text-decoration:none; -webkit-tap-highlight-color:transparent; }
+    .dyn-fold-anchor { display:flex; flex-direction:column; align-items:center; gap:var(--sp-4); text-decoration:none; }
     .dyn-fold-inner-label { font-weight:400; color:var(--folder-label); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 3px rgba(0,0,0,.6); font-size:var(--lfs); width:var(--fiw); }
     .dyn-title-mob  { position:absolute; pointer-events:none; font-size:var(--tfs); }
     .dyn-box-mob    { position:absolute; touch-action:pan-y pinch-zoom; inset-inline-start:var(--left); width:var(--bw); height:var(--bh); top:var(--top); border-radius:var(--br); }
-    .dyn-dock-icon  { display:flex; align-items:center; justify-content:center; flex:0 1 auto; min-width:0; height:100%; cursor:pointer; text-decoration:none; -webkit-tap-highlight-color:transparent; overflow:visible; position:relative; }
+    .dyn-dock-icon  { display:flex; align-items:center; justify-content:center; flex:0 1 auto; min-width:0; height:100%; cursor:pointer; text-decoration:none; overflow:visible; position:relative; }
     :is(.icon, .di, .folder-icon-link, .dyn-fold-anchor, .dyn-mob-icon, .dyn-mob-btn, .dyn-dock-icon, .sr, #spot-cancel) { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
     :is(#dock, #dots, #mob-search-pill, #spot, .folder-overlay, .folder-overlay-mobile) { touch-action:manipulation; }
 
-/* Strip backdrop-filter blur for anyone who asks for reduced motion or
-   transparency. */
-/* The general rules for both preferences live in tokens.css. What remains here
-   is only what the dashboard defines. */
-
-/* Reduced motion: neutralize slides, springs, and lift transforms. */
 @media (prefers-reduced-motion: reduce) {
-  /* A ring that does not turn says nothing, so it becomes a resting dot. */
-  body::before { animation:boot-show .3s ease 1s forwards; animation-duration:.3s !important; border-color:var(--label-secondary); }
+  body::before { animation:boot-show .3s ease 1s forwards, boot-breathe 1.6s ease-in-out 1.3s infinite alternate; animation-duration:.3s, 1.6s !important; animation-iteration-count:1, infinite !important; border-color:var(--label-secondary); }
   #pages { transition: none !important; }
   .icon:hover .iwrap, .folder-icon-link:hover .iwrap, .di:hover .dwrap,
   .icon:active .iwrap, .folder-icon-link:active .iwrap, .di:active .dwrap,
   .icon .dyn-folder-box, .dyn-mob-icon > .plate, .dyn-dock-icon > .plate, .dyn-mob-btn > .dyn-box, .dyn-fold-anchor > .plate,
   .dot.on { transform: none !important; }
-  html.wall-swap::after, html:is(.wall-in, .wall-swap) .glass-canvas { animation-duration:.4s !important; }
+  html:is(.wall-in, .wall-swap) .glass-canvas { animation-duration:.4s !important; }
   #mob-search-pill:active { scale:none; opacity:.7; }
 }
 
-/* ── Empty dashboard welcome ── */
 /* Toned from the wallpaper by label-contrast.js, never by the theme. */
 :root {
   --label-color-2:      rgba(235,235,245,.70);
@@ -1254,9 +1189,8 @@
   color: var(--api-error-ink); font-family: inherit; gap: var(--sp-16); z-index: 10000;
   padding-inline: max(var(--sp-24), var(--safe-left), var(--safe-right)); text-align: center;
 }
-.api-error-sub { max-width: 32em }
 .api-error-title { font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body); font-weight: 600; margin: 0; text-wrap: balance; }
-.api-error-sub   { font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote); color: var(--api-error-ink-secondary); margin: 0; text-wrap: pretty; }
+.api-error-sub   { max-width: 32em; font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote); color: var(--api-error-ink-secondary); margin: 0; text-wrap: pretty; }
 .api-error-btn   {
   --pill-h: 48px;
   margin-top: var(--sp-8); padding: 13px calc(var(--sp-24) + var(--pill-h) * var(--pill-curve)); border-radius: 999px; min-height: var(--pill-h);
@@ -1266,9 +1200,6 @@
   color: var(--label-primary); font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline); cursor: pointer; font-family: inherit;
 }
 
-/* ── Accessibility layer (added in Phase 3) ── */
-
-/* Visible keyboard focus for all interactive elements. */
 a:focus-visible, button:focus-visible, [role="button"]:focus-visible,
 .icon:focus-visible, .di:focus-visible, .sr:focus-visible,
 .dot:focus-visible, .dyn-mob-icon:focus-visible, .dyn-mob-btn:focus-visible,
@@ -1286,7 +1217,6 @@ body:not(.is-mob) #sbox:has(#sin:focus-visible) { outline:2px solid var(--accent
 body.is-mob .spot-field:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
 #spot-cancel:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; border-radius:8px; }
 
-/* Larger tap/click area for page dots without changing their visual size */
 .dot { position:relative; }
 .dot::after { content:''; position:absolute; inset:-11px; }
 
@@ -1295,7 +1225,6 @@ body.is-mob .spot-field:focus-within { outline:2px solid var(--accent); outline-
   .dot::after { inset:-18px; }
 }
 
-/* Increased-contrast mode. */
 @media (prefers-contrast: more) {
   :root {
     --glass-bg:      rgba(0,0,0,.62);
@@ -1350,9 +1279,6 @@ body.is-mob .spot-field:focus-within { outline:2px solid var(--accent); outline-
   .sr.sel { outline:2px solid Highlight; outline-offset:-2px; }
 }
 
-/* Do not add `container-type:size` here. It applies size containment and
-   collapses the desktop .widget, which has no explicit height, to 0. */
-
 /* The dialog is the scrim itself, so the dialog defaults have to be undone:
    a modal dialog is otherwise inset from the edges, bordered, and centred by
    an auto margin the reset in tokens.css has already zeroed. */
@@ -1376,7 +1302,7 @@ body.is-mob .spot-field:focus-within { outline:2px solid var(--accent); outline-
 .setup-title { font-size:var(--fs-headline);line-height:var(--lh-headline);letter-spacing:var(--tr-headline); font-weight: var(--fw-headline); margin: 0; padding-inline: var(--sp-8); }
 .setup-sub   { font-size:var(--fs-subheadline);letter-spacing:var(--tr-subheadline); line-height: 1.4; color: var(--chrome-ink-secondary); margin: 0 0 var(--sp-6); padding-inline: var(--sp-8); text-wrap: pretty; }
 .setup-pw {
-  width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 var(--sp-16); border-radius: 26px;
+  width: 100%; min-height: 52px; padding: 0 var(--sp-16); border-radius: 26px;
   background: var(--setup-field); border: 0;
   color: var(--label-primary); font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body); font-weight: 500; font-family: inherit; outline: none;
 }
@@ -1418,18 +1344,6 @@ body.is-mob .spot-field:focus-within { outline:2px solid var(--accent); outline-
   :is(.empty-state-btn, .api-error-btn, .setup-btn):not(:disabled):active { transform: none; opacity: .7; }
 }
 
-/* ── RTL ──
-   The grid and dock are symmetric, and flexbox rows reverse on their own. What
-   remains uses logical properties, so it follows the text direction without an
-   override: `text-align: start` is left in English and right in Persian, and
-   `inset-inline-end` is the end of the line rather than a fixed side.
-
-   The override block that used to be here listed the cases someone had noticed,
-   which is a list that can only ever be incomplete: any new rule with
-   `margin-left` in it needed a matching entry, and forgetting meant Persian
-   quietly looked wrong. Logical properties remove the need for the list. */
-
-/* ── Moving pill ── */
 #sres { position:relative }
 /* The rows only need a position to paint above the pill, which precedes them.
    No z-index: one on a row makes it a stacking context and traps any overlay
@@ -1451,7 +1365,6 @@ body.is-mob .spot-field:focus-within { outline:2px solid var(--accent); outline-
 @media (prefers-reduced-motion: reduce) {
   .mp, .mp.on { transition:none }
 }
-
 
 .plate.plate-clear { background-image:none; box-shadow:none }
 html[data-clear]:not([data-transparency="reduce"]) .plate-clear {
@@ -1497,14 +1410,13 @@ html[data-theme="light"] .dyn-fold-inner-label { color:var(--folder-title-light)
 .folder-overlay-mobile .dyn-fold-inner-label[data-tone="light"] { color:var(--folder-label); text-shadow:0 1px 3px rgba(0,0,0,.6) }
 .folder-overlay-mobile .dyn-fold-inner-label[data-tone="dark"] { color:var(--folder-title-light); text-shadow:0 0 2px rgba(255,255,255,.55) }
 html[data-theme="light"] .folder-overlay .ilabel { color:var(--label-color-dark); text-shadow:var(--label-shadow-dark) }
-html[data-theme="light"] #dock:not(.mdock) { box-shadow:var(--glass-lift) }
+html[data-theme="light"] #dock { box-shadow:var(--glass-lift) }
 html[data-theme="light"] .folder-icon-grid,
 html[data-theme="light"] .dyn-fold-wrap,
 html[data-theme="light"] .plate-clear { box-shadow:0 4px 14px rgba(0,0,0,.12) }
 html[data-theme="light"]:is(:not([data-clear]), [data-transparency="reduce"]) :is(.plate, .folder-mini-bg)[data-color=""] {
   box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1);
 }
-html[data-theme="light"] #dock.mdock { box-shadow:var(--glass-lift) }
 html[data-theme="light"] .widget[data-appearance="dark"],
 html[data-theme="light"] .mob-widget-card[data-appearance="dark"] {
   --glass-bg:var(--card-fixed-dark); --glass-border:rgba(255,255,255,.09); --card-dark:var(--card-fixed-dark);
@@ -1548,15 +1460,12 @@ html[data-transparency="reduce"] :is(.widget, .mob-widget-card)[data-card="trans
   background:var(--glass-card-solid); backdrop-filter:none;
 }
 
-
 html[data-transparency="reduce"] body.is-mob #spot { background:none }
 html[data-transparency="reduce"] body.is-mob #spot::before { backdrop-filter:none; transition:background-color .28s cubic-bezier(.23,1,.32,1) }
 html[data-transparency="reduce"] body.is-mob #spot[open]::before { background-color:var(--spot-scrim-reduced); backdrop-filter:none }
 html[data-transparency="reduce"] body.is-mob .folder-overlay-mobile[open]::before { background-color:var(--folder-scrim-reduced); backdrop-filter:none }
 @starting-style {
   html[data-transparency="reduce"] body.is-mob .folder-overlay-mobile[open]::before { background-color:transparent }
-}
-@starting-style {
   html[data-transparency="reduce"] body.is-mob #spot[open]::before { background-color:transparent }
 }
 @media (forced-colors: active) {
@@ -1570,7 +1479,6 @@ html[data-transparency="reduce"] body.is-mob .folder-overlay-mobile[open]::befor
   body.is-mob #spot .spot-field:focus-within { outline:2px solid CanvasText }
 }
 
-/* Registered, so a transition can animate it. */
 @property --pill-inset { syntax:'<length>'; inherits:true; initial-value:0px }
 @property --press-transform { syntax:'*'; inherits:false }
 @property --press-filter { syntax:'*'; inherits:false }

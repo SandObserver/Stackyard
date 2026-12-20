@@ -129,6 +129,22 @@ test('a child dragged onto a top-level row leaves its folder', () => {
   assert.deepEqual(order(items), ['a', 'b', 'c', 'f', 'w']);
 });
 
+test('a child dropped into a folder that is gone stays listed once', () => {
+  const items = model();
+  applyDrop(items, {
+    srcId: 'c',
+    srcFolderId: 'f',
+    targetId: 'x',
+    targetFolderId: 'gone',
+    targetIsFolder: false,
+    indent: true,
+    childIdx: 0,
+    dropAbove: false,
+  });
+  assert.deepEqual(folder(items, 'f'), []);
+  assert.deepEqual(order(items), ['a', 'b', 'f', 'c', 'w']);
+});
+
 test('a child moves from one folder to another', () => {
   const items = [
     { id: 'a', type: 'app' },

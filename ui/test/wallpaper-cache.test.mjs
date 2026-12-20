@@ -13,6 +13,7 @@ import {
   saveWallpaper,
   sizedWallpaperUrl,
   validCredit,
+  wallpaperSettings,
   writeWallpaperCache,
 } from '../js/wallpaper-cache.js';
 
@@ -80,7 +81,7 @@ test('a stored credit that is not a pair of Unsplash links is dropped', () => {
   const stored = JSON.stringify({
     ...PHOTO,
     credit: { ...CREDIT, profile: 'javascript:alert(1)' },
-    key: 'unsplash|1234',
+    key: 'unsplash|1234|',
     at: T0,
   });
   assert.deepEqual(readWallpaperCache(stored, BG, T0), { url: PHOTO.url, credit: null });
@@ -185,4 +186,18 @@ test('a failed load reads the language the last good load saved', t => {
   assert.equal(bootHintLang(), 'fa');
   store.set('sy-boot', '{');
   assert.equal(bootHintLang(), 'en', 'a damaged hint falls back to English');
+});
+
+test('a new pick drops the stored photo', () => {
+  const stored = writeWallpaperCache(PHOTO, wallpaperSettings({ background: BG }), T0);
+  assert.deepEqual(readWallpaperCache(stored, wallpaperSettings({ background: BG }), T0), PHOTO);
+  assert.equal(readWallpaperCache(stored, wallpaperSettings({ background: BG, wallpaperPick: 'ab12' }), T0), null);
+});
+
+test('the pick joins the background settings without changing them', () => {
+  const settings = { background: BG, wallpaperPick: 'ab12' };
+  assert.deepEqual(wallpaperSettings(settings), { ...BG, pick: 'ab12' });
+  assert.deepEqual(settings.background, BG);
+  assert.deepEqual(wallpaperSettings(undefined), { pick: '' });
+  assert.deepEqual(wallpaperSettings({ background: BG, wallpaperPick: 7 }), { ...BG, pick: '' });
 });

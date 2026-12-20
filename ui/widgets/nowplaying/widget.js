@@ -1,4 +1,4 @@
-import { poll, fetchData, getConfig, reducedMotion, softwareRendering, linkTo, parseMarkup, raw, loadStrings, wt, wtCount, errorState, errorLine, localiseDigits, placeholder, whileOnScreen, failureName } from '/js/widget-toolbox.js?v=3391e56c';
+import { poll, fetchData, getConfig, reducedMotion, softwareRendering, linkTo, parseMarkup, raw, loadStrings, wt, wtCount, errorState, errorLine, localiseDigits, placeholder, whileOnScreen, failureName } from '/js/widget-toolbox.js?v=3dad2038';
 import { CENTRE, FLANGE_R, HUB_TURN_MS, LEADER_R, PACK_MAX, REEL_BOX, Winding, packRadius, pickIndex, reelMarkup, reelRate, sessionKey, shouldAnnounce, spokenKey, stepsPerTurn, strandPath, transitionKind, withKeys } from './reel-logic.js';
 
 await loadStrings();
@@ -170,6 +170,11 @@ function describe(s) {
   if (s.state === 'paused') t = wt('ui.describePaused', '{text} (paused)', { text: t });
   return t;
 }
+function subline(s) {
+  const subtitle = (s && s.subtitle) || '';
+  if (!s || s.state !== 'paused') return subtitle;
+  return subtitle ? wt('ui.pausedSubtitle', 'Paused · {subtitle}', { subtitle: `\u2068${subtitle}\u2069` }) : wt('ui.paused', 'Paused');
+}
 function name(text) {
   wEl.setAttribute('aria-label', text);
   if (linked) linkEl.setAttribute('aria-label', wt('ui.linkName', '{text}. Activate to open link.', { text }));
@@ -207,7 +212,7 @@ function show(mode, { instant = false, dir = 1, paged = false } = {}) {
         subEl.replaceChildren(placeholder(58, 9));
       } else {
         setText(titleEl, session ? session.title || '' : wt('ui.nothingPlaying', 'Nothing playing'));
-        setText(subEl, session ? session.subtitle || '' : '');
+        setText(subEl, subline(session));
       }
     }
     setText(playerEl, (session && session.player) || PROVIDER_NAME[provider] || '');

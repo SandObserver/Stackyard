@@ -1,4 +1,4 @@
-import { settleDock } from '/js/admin-logic.js?v=81fd47cf';
+import { settleDock } from '/js/admin-logic.js?v=d1020cad';
 import {
   afterImport,
   configWrites,
@@ -6,22 +6,21 @@ import {
   restoresSettings,
   revertingSaves,
   snapshotItems,
-} from '/js/admin-save-logic.js?v=5ad04214';
+} from '/js/admin-save-logic.js?v=60c7bd4e';
 import {
   apiGet,
   apiPost,
   confirmSaved,
   errorAction,
   errorText,
-  failedSave,
   missingText,
   ShownError,
   toast,
   withheldText,
-} from '/js/admin-shared.js?v=d7bbe063';
+} from '/js/admin-shared.js?v=9d1c6011';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { t } from '/js/i18n.js?v=82ba9da2';
-import { isolate } from '/js/utils.js?v=d577b1b9';
+import { t } from '/js/i18n.js?v=b85e8a06';
+import { isolate } from '/js/utils.js?v=2e77b757';
 
 /** @param {unknown} url @returns {Promise<boolean>} whether `url` names an uploaded wallpaper the server answers 404 for */
 async function wallpaperMissing(url) {
@@ -33,11 +32,10 @@ async function wallpaperMissing(url) {
   }
 }
 
-/** The list's writes to the server, and what the list Save button and the
-    leave warning compare against.
+/** The list's writes to the server, and what the leave warning compares against.
 
-    @param {{ render: () => void, saveButton: HTMLButtonElement|null }} page */
-export function createListWrites({ render, saveButton }) {
+    @param {{ render: () => void }} page */
+export function createListWrites({ render }) {
   /* The list as the server last returned it to this page. A save that finds a
      different list on the server would delete what another tab or device added. */
   let serverItems = '';
@@ -46,10 +44,6 @@ export function createListWrites({ render, saveButton }) {
   /* Counts imports that replaced a stale list. Refuse a save asked for before
      one: its change was made on the replaced list. */
   let replaced = 0;
-
-  function syncDashSave() {
-    if (saveButton) saveButton.disabled = JSON.stringify(state.items) === savedItems;
-  }
 
   /** Returns whether the write reached the server.
       @param {string|false} [done] the message for a change that is not a plain
@@ -76,10 +70,9 @@ export function createListWrites({ render, saveButton }) {
       savedItems = sent;
       saveOrRestore.landed(JSON.parse(sent));
       if (typeof done === 'string') toast(done);
-      else confirmSaved(saveButton, done === false);
+      else confirmSaved(null, done === false);
       ok = true;
     } catch (e) {
-      failedSave(saveButton);
       toast(
         e.status === 409 ? t('toast.dashboardChangedElsewhere') : t('toast.saveFailed', { err: errorText(e) }),
         'err',
@@ -87,7 +80,6 @@ export function createListWrites({ render, saveButton }) {
       );
     }
     render();
-    syncDashSave();
     return ok;
   }
 
@@ -124,7 +116,6 @@ export function createListWrites({ render, saveButton }) {
       serverItems = JSON.stringify(r.items);
       savedItems = JSON.stringify(next.saved);
       saveOrRestore.landed(JSON.parse(savedItems));
-      syncDashSave();
     } finally {
       render();
     }
@@ -172,7 +163,6 @@ export function createListWrites({ render, saveButton }) {
       return false;
     } finally {
       render();
-      syncDashSave();
     }
   }
 
@@ -199,7 +189,6 @@ export function createListWrites({ render, saveButton }) {
     appendAndSave,
     restoreBackup,
     saveOrRevert,
-    syncDashSave,
     /** Record the list as the server sent it with the page's config.
         @param {any[]} items */
     loaded(items) {

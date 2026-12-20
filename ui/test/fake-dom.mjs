@@ -485,6 +485,7 @@ export class FakeElement extends FakeEventTarget {
     if (this.ownerDocument?.activeElement === this) this.ownerDocument.activeElement = this.ownerDocument.body;
   }
   select() {}
+  setSelectionRange() {}
   get open() {
     return this.attrs.has('open');
   }
@@ -611,6 +612,11 @@ class FakeHTMLCanvasElement extends FakeHTMLElement {
     return null;
   }
 }
+class FakeOffscreenCanvas extends FakeEventTarget {
+  getContext() {
+    return null;
+  }
+}
 class FakeSVGElement extends FakeElement {
   get namespaceURI() {
     return SVG_NS;
@@ -716,6 +722,7 @@ export class FakeDocument extends FakeEventTarget {
     this.head = this.createElement('head');
     this.body = this.createElement('body');
     this.documentElement.append(this.head, this.body);
+    this.scrollingElement = this.documentElement;
     this.activeElement = this.body;
     this.title = '';
     this.hidden = false;
@@ -972,6 +979,7 @@ export function installDom(opts = {}) {
   put(saved, 'HTMLDialogElement', FakeHTMLDialogElement);
   put(saved, 'HTMLIFrameElement', FakeHTMLIFrameElement);
   put(saved, 'HTMLCanvasElement', FakeHTMLCanvasElement);
+  put(saved, 'OffscreenCanvas', FakeOffscreenCanvas);
   put(saved, 'SVGElement', FakeSVGElement);
   put(saved, 'SVGSVGElement', FakeSVGSVGElement);
   if (opts.fetch !== undefined) put(saved, 'fetch', opts.fetch);

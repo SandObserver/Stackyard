@@ -1,5 +1,5 @@
 // @ts-check
-import { dpr } from '/js/glass-paint.js?v=800e4865';
+import { dpr } from '/js/glass-paint.js?v=4efda7c8';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -62,7 +62,7 @@ export function referencedIds(node) {
 
 /** A copy whose mask or clip is missing draws nothing.
     @param {Element} symbol @param {string} color @param {string} accent @param {number} w @param {number} h */
-export function iconMarkup(symbol, color, accent, w, h) {
+function iconMarkup(symbol, color, accent, w, h) {
   const root = document.createElementNS(SVG, 'svg');
   const box = symbol.getAttribute('viewBox');
   if (box) root.setAttribute('viewBox', box);
@@ -108,22 +108,21 @@ function iconSource(svg) {
   return rest;
 }
 
-/** @param {Element} source @param {string} color @param {string} accent @param {number} w @param {number} h
+/** @param {Element} source @param {string} sourceKey @param {string} color @param {string} accent @param {number} w @param {number} h
     @param {string} slot @param {() => void} onReady */
-function iconImage(source, color, accent, w, h, slot, onReady) {
+function iconImage(source, sourceKey, color, accent, w, h, slot, onReady) {
   const W = Math.max(1, Math.round(w * dpr()));
   const H = Math.max(1, Math.round(h * dpr()));
-  const key = `${source.id || hash(new XMLSerializer().serializeToString(source))}|${color}|${accent}|${W}x${H}`;
+  const key = `${sourceKey}|${color}|${accent}|${W}x${H}`;
   const old = slots.get(slot);
   slots.set(slot, key);
   if (old !== undefined && old !== key && ![...slots.values()].includes(old)) icons.delete(old);
   const have = icons.get(key);
   if (have) return have.ready ? have.img : null;
-  const symbol = source;
   const img = new Image(W, H);
   const entry = { img, ready: false };
   icons.set(key, entry);
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconMarkup(symbol, color, accent, W, H))}`;
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconMarkup(source, color, accent, W, H))}`;
   img.decode().then(
     () => {
       entry.ready = true;
@@ -155,7 +154,7 @@ function baselineOf(label) {
 /** Runs `read` with every CSS transition inside `el` at its end, then puts each back.
     @template T @param {Element} el @param {() => T} read @returns {T} */
 function atTransitionEnd(el, read) {
-  const runs = (el.getAnimations?.({ subtree: true }) ?? []).filter(a => 'transitionProperty' in a);
+  const runs = el.getAnimations({ subtree: true }).filter(a => 'transitionProperty' in a);
   const was = runs.map(a => a.currentTime);
   for (const a of runs) {
     const end = Number(a.effect?.getComputedTiming().endTime);
@@ -219,9 +218,10 @@ function readTab(tab, bar, slot, onReady, lit) {
     const accent = lit ? lit.accent : accentOf(svg);
     Object.assign(ink, { ix: r.left - bar.left, iy: r.top - bar.top, iw: r.width, ih: r.height });
     ink.ia = lit ? 1 : alphaOf(cs);
-    ink.img = iconImage(source, color, accent, r.width, r.height, slot, onReady);
+    const sourceKey = source.id || hash(new XMLSerializer().serializeToString(source));
+    ink.img = iconImage(source, sourceKey, color, accent, r.width, r.height, slot, onReady);
     if (!ink.img) pending = true;
-    key += `${source.id || hash(new XMLSerializer().serializeToString(source))}${color}${accent}${ink.ia}${r.left - bar.left},${r.top - bar.top},${r.width};`;
+    key += `${sourceKey}${color}${accent}${ink.ia}${r.left - bar.left},${r.top - bar.top},${r.width};`;
   }
   if (label) {
     const r = label.getBoundingClientRect();

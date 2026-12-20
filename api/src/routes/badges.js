@@ -123,13 +123,7 @@ on('GET', '/api/badges', async (req, res) => {
         try {
           /* A skipped row means the request goes out without its credential.
              Report which item is damaged. */
-          const dropped =
-            droppedRowCount(
-              item?.monitoring?.activity?.enabled ? item.monitoring.activity?.headers : item?.badge?.headers,
-            ) +
-            droppedRowCount(
-              item?.monitoring?.activity?.enabled ? item.monitoring.activity?.params : item?.badge?.params,
-            );
+          const dropped = droppedRowCount(src.headers) + droppedRowCount(src.params);
           if (dropped)
             log.warn('badge config has entries that are not valid rows, skipping them', { item: item.id, dropped });
           const { headers, params } = requestParts(item);

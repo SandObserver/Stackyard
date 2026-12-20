@@ -1,11 +1,11 @@
-import { closeBadgePopover, holdBadgePopover } from '/js/badge-popover.js?v=77bdc147';
-import { clampPage, PAGE_TURN_MS } from '/js/dashboard-logic.js?v=1098482c';
+import { closeBadgePopover, holdBadgePopover } from '/js/badge-popover.js?v=7bc2776b';
+import { clampPage, fitDots, PAGE_TURN_MS } from '/js/dashboard-logic.js?v=50623f7d';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
-import { easing, glide, isScripted } from '/js/frame-motion.js?v=0f77b7c2';
-import { t } from '/js/i18n.js?v=82ba9da2';
+import { easing, glide, isScripted } from '/js/frame-motion.js?v=53045133';
+import { t } from '/js/i18n.js?v=b85e8a06';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
-import { el, inertAllBut, pageDir, qa, storeSet } from '/js/utils.js?v=d577b1b9';
-import { setRefreshRate } from '/js/widget-frame.js?v=9e6cf3cb';
+import { el, inertAllBut, pageDir, qa, storeSet } from '/js/utils.js?v=2e77b757';
+import { setRefreshRate } from '/js/widget-frame.js?v=04822760';
 
 export const PAGE_STORE = 'dash_page';
 
@@ -17,7 +17,7 @@ export const overlayOpen = () => !!document.querySelector('dialog[open], .cfg-re
 
 const PAGE_FOCUSABLE = 'a[href], button, iframe, [tabindex]:not([tabindex="-1"])';
 
-/** @param {import('/js/dashboard-state.js?v=51013727').DashboardState} dash */
+/** @param {import('/js/dashboard-state.js?v=41ad5eb2').DashboardState} dash */
 export function createPager(dash) {
   const pageEase = easing(EASE_IOS);
   let _rateBound = false;
@@ -96,11 +96,13 @@ export function createPager(dash) {
     _willChangeTimer = window.setTimeout(() => {
       if (!strip.classList.contains('dragging')) strip.style.willChange = 'auto';
     }, PAGE_TURN_MS + 50);
-    document.querySelectorAll('.dot').forEach((d, i) => {
+    const dots = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.dot')]);
+    dots.forEach((d, i) => {
       d.classList.toggle('on', i === dash.pg);
       if (i === dash.pg) d.setAttribute('aria-current', 'true');
       else d.removeAttribute('aria-current');
     });
+    fitDots(dots, dash.pg);
     if (dash.mob && bump && dash.CB.mobPillBump) dash.CB.mobPillBump(dash.pg);
     syncPager(dash.totalPages);
     applyPollRates();
@@ -124,10 +126,8 @@ export function createPager(dash) {
 
 /** @typedef {ReturnType<typeof createPager>} Pager */
 
-/* Announce user-initiated page changes only. Announcing polled health talks
-   over whatever someone is doing every time a service flaps.
-
-   @param {number} index @param {number} total */
+/** Only for a page change the user made.
+    @param {number} index @param {number} total */
 function announcePage(index, total) {
   const live = el('page-live');
   if (!live) return;
@@ -147,10 +147,6 @@ function followFocus(strip, current, focused) {
   /** @type {HTMLElement|undefined} */ (next)?.focus({ preventScroll: true });
 }
 
-/* A page that has scrolled off is still in the DOM and still focusable, so Tab
-   walks out of the visible page into tiles nobody can see and the pager does
-   not follow. inert takes them out of the tab order and the accessibility tree
-   together. */
 /** @param {number} current */
 function syncPageInert(current) {
   const strip = el('pages');

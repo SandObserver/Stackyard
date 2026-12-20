@@ -1,4 +1,4 @@
-import { poll, fetchData, getConfig, rollText, linkTo, loadStrings, wt, formatNumber, errorState, setCardAppearance, placeholder, sinceLabel, readingTime, whileOnScreen, stepAnimations, fitText, html, raw, setHtml } from '/js/widget-toolbox.js?v=3391e56c';
+import { poll, fetchData, getConfig, rollText, linkTo, loadStrings, wt, formatNumber, errorState, setCardAppearance, placeholder, sinceLabel, readingTime, whileOnScreen, stepAnimations, fitText, html, raw, setHtml } from '/js/widget-toolbox.js?v=3dad2038';
 import { ensureSprite } from '/js/icon-set.js?v=2ca5a7da';
 await loadStrings();
 document.getElementById('widget').setAttribute('aria-label', wt('widget.label', 'Weather'));
@@ -15,7 +15,6 @@ const aqValEl=document.getElementById('aq-val');
 const aqCapIcoEl=document.getElementById('aq-cap-ico');
 const aqHitEl=document.getElementById('aq-hit');
 
-/* ---- artwork, drawn in the icon's 100-unit box ---- */
 const f=n=>+n.toFixed(3);
 function cloudPath(x,y,W){
   const rs=.226*W,rb=.351*W,base=y+.702*W;
@@ -132,7 +131,6 @@ function buildIcon(cond,day){
   return BLUR+cloud(day,2,14,96);
 }
 
-/* WMO weather code -> {cond, label} */
 function mapCode(code,condition){
   const is=(...c)=>c.includes(code);
   if(code===0) return {cond:'clear',label:wt('ui.clear','Clear')};
@@ -164,17 +162,13 @@ function mapCode(code,condition){
   return {cond:'broken',label:wt('ui.cloudy','Cloudy')};
 }
 
-/* temperature -> color, warm(amber)->cold(blue). Works in C or F by converting to C. */
 function tempColor(temp,units,lightCard){
   const c = units==='f' ? (temp-32)*5/9 : temp;
-  /* Piecewise hue. The green band, roughly 90-140deg, is skipped entirely. */
   let hue;
   if(c<=10){
-    /* -10..10C : blue(210) -> teal(180) */
     const t=Math.max(0,Math.min(1,(c+10)/20));
     hue = 210 - 30*t;
   } else {
-    /* 10..35C : amber(45) -> red(8), warm side, no green */
     const t=Math.max(0,Math.min(1,(c-10)/25));
     hue = 45 - 37*t;
   }
@@ -183,7 +177,6 @@ function tempColor(temp,units,lightCard){
   return `hsl(${Math.round(hue)},${sat}%,${light}%)`;
 }
 
-/* ---- UV and air quality alerts ---- */
 const LEVEL_INK=[,'#FFD600','#FF9230','#FF4245','#DB34F2','#B78A66'];
 const LEVEL_INK_DAY=[,'#A88300','#E05A00','#FF4245','#DB34F2','#B78A66'];
 const BAND={
@@ -261,7 +254,6 @@ function render(d){
   fitText(condEl,11);
   const unitSym = d.units==='f' ? '°F' : '°C';
   rollText(tempEl, formatNumber(Number(d.temp))+'°');
-  /* set colors directly on the elements so nothing can override them */
   tempEl.style.color=tempColor(d.temp,d.units,lightCard);
   condEl.style.color = lightCard ? '#2C2C2E' : '#FFFFFF';
   widgetEl.classList.toggle('night', !lightCard);
@@ -269,7 +261,6 @@ function render(d){
   drawAlerts(alerts,lightCard);
   widgetEl.style.setProperty('--wt-cap-color', lightCard ? '#636366' : 'rgba(255,255,255,0.62)');
 
-  /* HIG: full detail available on hover + to screen readers */
   const temp = `${formatNumber(Number(d.temp))}${unitSym}`;
   const summary = wt('ui.summary','{place}: {condition}, {temp}',{
     place:d.city||wt('ui.currentLocation','Current location'),
@@ -329,8 +320,6 @@ async function boot(){
   const cfg=await getConfig().catch(()=>null);
   const href=cfg&&cfg.widgetConfig&&cfg.widgetConfig.href;
   linked=linkTo(widgetEl,href);
-  /* poll keeps the last reading through a transient failure. onError runs when
-     there is nothing good to keep. */
   poll({ fetch:wfetch, render, interval:TICK_MS,
     onError:({error,everOk,stale,since})=>{ if(!everOk||stale) state.fail(error,{since,inert:everOk}); } });
 }

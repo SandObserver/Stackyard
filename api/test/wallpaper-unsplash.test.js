@@ -158,3 +158,99 @@ test('a photographer with no display name is credited by handle', async () => {
     reply = async () => ({ status: 200, data: photo() });
   }
 });
+
+/** @param {string} [origin] */
+function nextPhoto(origin = `http://127.0.0.1:${port}`) {
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      {
+        host: '127.0.0.1',
+        port,
+        method: 'POST',
+        path: '/api/wallpaper/next',
+        headers: { Host: `127.0.0.1:${port}`, Origin: origin, 'Content-Type': 'application/json' },
+      },
+      res => {
+        let b = '';
+        res.on('data', c => (b += c));
+        res.on('end', () => resolve({ status: res.statusCode, body: JSON.parse(b) }));
+      },
+    );
+    req.on('error', reject);
+    req.end('{}');
+  });
+}
+
+test('next photo replaces the shared photo and saves a new pick', async () => {
+  const { loadConfig } = require('../src/config');
+  const first = await getWallpaper();
+  const revBefore = loadConfig()._rev;
+  const r = await nextPhoto();
+  assert.equal(r.status, 200);
+  assert.notEqual(r.body.url, first.url);
+  assert.match(r.body.pick, /^[0-9a-f]{16}$/);
+  assert.equal(loadConfig().settings.wallpaperPick, r.body.pick);
+  assert.equal(loadConfig().settings.background.apiKey, 'key-1');
+  assert.ok(loadConfig()._rev > revBefore, 'open dashboards see a new revision');
+  const shared = await getWallpaper();
+  assert.equal(shared.url, r.body.url);
+  assert.equal(calls.length, 2, 'the dashboard gets the new photo without another call');
+});
+
+test('next photo keeps the current photo when Unsplash fails', async () => {
+  const { loadConfig } = require('../src/config');
+  const first = await getWallpaper();
+  reply = async () => ({ status: 403, data: {} });
+  try {
+    const r = await nextPhoto();
+    assert.equal(r.status, 502);
+    assert.equal(loadConfig().settings.wallpaperPick, undefined);
+    assert.deepEqual(await getWallpaper(), first);
+  } finally {
+    reply = async () => ({ status: 200, data: photo() });
+  }
+});
+
+test('next photo is refused for a wallpaper that is not from Unsplash', async () => {
+  saveConfig({ items: [], settings: { background: { type: 'color', color: '#000000' } } });
+  const r = await nextPhoto();
+  assert.equal(r.status, 409);
+  assert.equal(calls.length, 0);
+});
+
+test('next photo is refused from another site', async () => {
+  const r = await nextPhoto('http://evil.example');
+  assert.equal(r.status, 403);
+  assert.equal(calls.length, 0);
+});
+
+test('a key over its hourly limit gets its own code, and the photo stays', async () => {
+  const { loadConfig } = require('../src/config');
+  const first = await getWallpaper();
+  for (const limited of [
+    { status: 403, data: 'Rate Limit Exceeded', headers: { 'x-ratelimit-remaining': '0' } },
+    { status: 429, data: {}, headers: {} },
+  ]) {
+    reply = async () => limited;
+    try {
+      const r = await nextPhoto();
+      assert.equal(r.status, 429);
+      assert.equal(r.body.code, 'upstream.unsplash-limit');
+      assert.equal(loadConfig().settings.wallpaperPick, undefined);
+      assert.deepEqual(await getWallpaper(), first);
+    } finally {
+      reply = async () => ({ status: 200, data: photo() });
+    }
+  }
+});
+
+test('a refused key is not reported as the hourly limit', async () => {
+  reply = async () => ({ status: 401, data: { errors: ['OAuth error'] }, headers: { 'x-ratelimit-remaining': '42' } });
+  try {
+    const r = await nextPhoto();
+    assert.equal(r.status, 502);
+    assert.notEqual(r.body.code, 'upstream.unsplash-limit');
+  } finally {
+    reply = async () => ({ status: 200, data: photo() });
+  }
+});

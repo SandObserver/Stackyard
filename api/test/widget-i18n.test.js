@@ -151,3 +151,12 @@ test('a manifest description is translated like a label', () => {
   const dir = widget('desc', { de: { 'w.description': 'Sehen Sie es.' } });
   assert.equal(translateEntry({ description: 'w.description' }, dir, 'desc', 'de').description, 'Sehen Sie es.');
 });
+
+test('a manifest key named __proto__ stays a key and does not set the prototype', () => {
+  const t = translatorFor(path.join(ROOT, 'none'), 'none', 'en');
+  const out = translateTree(JSON.parse('{"__proto__": {"label": "x", "polluted": true}, "label": "y"}'), t);
+  assert.equal(Object.getPrototypeOf(out), Object.prototype);
+  assert.equal(out.polluted, undefined);
+  assert.deepEqual(Object.keys(out), ['__proto__', 'label']);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(out, '__proto__')?.value, { label: 'x', polluted: true });
+});

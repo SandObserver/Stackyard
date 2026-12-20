@@ -1,12 +1,12 @@
 // @ts-check
-import { rubber, Spring } from '/js/frame-motion.js?v=0f77b7c2';
-import { AT_REST, GlassControl, lensLook } from '/js/glass-control-base.js?v=79f67ff0';
-import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=b76eb9ed';
-import { behind, clamp, colour, css, dpr, isDark, over, pill, sized, unit } from '/js/glass-paint.js?v=800e4865';
+import { rubber, Spring } from '/js/frame-motion.js?v=53045133';
+import { AT_REST, GlassControl, lensLook } from '/js/glass-control-base.js?v=2224f8cd';
+import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=62e002b5';
+import { behind, clamp, colour, css, dpr, isDark, over, pill, sized, unit } from '/js/glass-paint.js?v=4efda7c8';
 import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
-import { drawTabInks, pillPath, tabCells, tabInks } from '/js/glass-tabs.js?v=9a3d3cf0';
-import { syncGlideSelect } from '/js/glide-select.js?v=0c57b286';
-import { holdIcons, playHeldPick } from '/js/icon-motion.js?v=e06f74ba';
+import { drawTabInks, pillPath, tabCells, tabInks } from '/js/glass-tabs.js?v=25ec5f26';
+import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
+import { holdIcons, playHeldPick } from '/js/icon-motion.js?v=08b569d4';
 
 /** Pointer travel in px before a press becomes a drag. */
 const DRAG_SLOP = 4;
@@ -172,7 +172,7 @@ export class GlassBar extends GlassControl {
     this.cv.setAttribute('aria-hidden', 'true');
     /** @type {HTMLElement|null} */
     this.lensEl = null;
-    /** @type {import('/js/glass-tabs.js?v=9a3d3cf0').TabInks|null} */
+    /** @type {import('/js/glass-tabs.js?v=25ec5f26').TabInks|null} */
     this.ink = null;
     this.inkStale = false;
     if (kind.css) {
@@ -206,7 +206,7 @@ export class GlassBar extends GlassControl {
     this.tapped = false;
     this.scale = 1;
     this.shift = 0;
-    /** @type {import('/js/glass-tabs.js?v=9a3d3cf0').Lit|undefined} */
+    /** @type {import('/js/glass-tabs.js?v=25ec5f26').Lit|undefined} */
     this.lit = undefined;
     /** @type {ItemRect[]} */
     this.rects = [];
@@ -356,7 +356,6 @@ export class GlassBar extends GlassControl {
     else this.pos.to(i, this.P.quick);
     this.wake();
   }
-  /** After a resize, with no gesture running. */
   /** Measure mid-gesture too. Old tab places make a release pick the wrong tab. */
   resettle() {
     this.measure();
@@ -549,7 +548,7 @@ export class GlassBar extends GlassControl {
     this.el.classList.add('glass-on');
     this.bend(R.c, R.t + R.h / 2, w, h, g * (1 - f), this.plain && this.lifted);
   }
-  /** @param {import('/js/glass-tabs.js?v=9a3d3cf0').TabInks} ink */
+  /** @param {import('/js/glass-tabs.js?v=25ec5f26').TabInks} ink */
   magnified(ink) {
     const first = ink.items[0];
     if (this.P.magnify <= 1 || !first) return undefined;
@@ -613,7 +612,7 @@ export class GlassBar extends GlassControl {
     );
     const ramp = flat ? 0 : clamp((strength - RIM_MIN) / 0.35, 0, 1);
     const s = flat ? 0 : strength;
-    const m = Math.max(0, Math.min(1, this.motion.v));
+    const m = clamp(this.motion.v, 0, 1);
     lensFrame(L, pic, barPic, CW, CH, dpr(), {
       mix: ramp * ramp * (3 - 2 * ramp),
       x: PAD + cx - w / 2,

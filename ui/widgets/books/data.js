@@ -46,7 +46,6 @@ function shelvesOf(ctx) {
   }));
 }
 
-/* ───────────────────────── Audiobookshelf ───────────────────────── */
 async function absLibrary(ctx, base, hdr) {
   const r = await jget(ctx, base, '/api/libraries', hdr);
   const libs = (r.data && r.data.libraries) || [];
@@ -56,6 +55,7 @@ async function absLibrary(ctx, base, hdr) {
 }
 function absBook(li) {
   const md = (li.media && li.media.metadata) || {};
+  const id = li.id || li.libraryItemId;
   const ump = li.userMediaProgress || li.mediaProgress || null;
   return {
     title: md.title || '',
@@ -64,6 +64,7 @@ function absBook(li) {
     finished: !!(ump && ump.isFinished),
     color: null,
     kind: 'book',
+    path: id ? `/item/${enc(id)}` : '',
   };
 }
 async function absItems(ctx, base, hdr, lib, shelf) {
@@ -124,7 +125,6 @@ async function absLists(ctx) {
   return { options: out };
 }
 
-/* ───────────────────────────── Komga ───────────────────────────── */
 function komgaBook(b) {
   const md = b.metadata || {};
   const authors = Array.isArray(md.authors) ? md.authors : [];
@@ -141,6 +141,7 @@ function komgaBook(b) {
     finished: !!(rp && rp.completed),
     color: null,
     kind: 'book',
+    path: b.id ? `/book/${enc(b.id)}` : '',
   };
 }
 /* The books endpoint carries no list name, so the same listing the settings
@@ -185,7 +186,6 @@ async function komgaLists(ctx) {
   return { options: content.filter(l => l && l.id).map(l => ({ value: String(l.id), label: l.name || 'Read list' })) };
 }
 
-/* ───────────────────────────── Kavita ───────────────────────────── */
 async function kavitaToken(ctx, base, key) {
   const r = await jpost(ctx, base, `/api/Plugin/authenticate?apiKey=${enc(key)}&pluginName=Stackyard`, null, null);
   if (!(r.data && r.data.token)) ctx.fail('Kavita auth failed (check API key)', { kind: ctx.KIND.AUTH });
@@ -201,6 +201,7 @@ function kavitaSeries(s) {
     finished: pages > 0 && read >= pages,
     color: s.primaryColor || null,
     kind: 'series',
+    path: s.libraryId != null && s.id != null ? `/library/${enc(s.libraryId)}/series/${enc(s.id)}` : '',
   };
 }
 function kavitaItemName(it) {
@@ -219,6 +220,8 @@ async function kavitaList(ctx, base, hdr, shelf) {
       pages: it.pagesTotal,
       pagesRead: it.pagesRead,
       primaryColor: it.primaryColor,
+      id: it.seriesId,
+      libraryId: it.libraryId,
     }));
   }
   if (shelf.source === 'unread') {
@@ -294,5 +297,9 @@ module.exports = async ctx => {
   if (wantLists) return out;
   const { absUrl, komgaUrl, kavitaUrl } = ctx.config;
   const url = { audiobookshelf: absUrl, komga: komgaUrl, kavita: kavitaUrl }[out.provider];
-  return { ...out, link: ctx.serviceLink(ctx.config.href, url) };
+  const shelves = out.shelves.map(sh => ({
+    ...sh,
+    books: sh.books.map(({ path, ...b }) => ({ ...b, link: path ? ctx.serviceLink(ctx.config.href, url, path) : '' })),
+  }));
+  return { ...out, shelves, link: ctx.serviceLink(ctx.config.href, url) };
 };

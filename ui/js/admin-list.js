@@ -1,18 +1,6 @@
 // @ts-check
-/* The list of apps, widgets and folders on the Settings dashboard page: one
-   row, the whole list, and the filter chips above it.
-
-   It came out of admin.js because that file is the largest in the project and
-   this is the largest thing in it. Unlike the drag module it does not stand
-   alone: opening the editor, opening the folder picker and writing the config
-   all belong to the page, so the page injects them once. What lives here is
-   everything about how a row is drawn and when the list is rebuilt.
-
-   The filter and the collapsed folders are in admin-state.js, because the page
-   reads and writes them too. */
-
-import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=89d34b85';
-import { listGroup } from '/js/admin-drag-logic.js?v=7033af1f';
+import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=03d546fc';
+import { listGroup } from '/js/admin-drag-logic.js?v=57280bb2';
 import {
   filterActive,
   folderChildren,
@@ -21,20 +9,20 @@ import {
   reorderItems,
   shownChildren,
   topLevelRows,
-} from '/js/admin-logic.js?v=81fd47cf';
-import { snapshotItems } from '/js/admin-save-logic.js?v=5ad04214';
-import { announce, paintIcon, toast } from '/js/admin-shared.js?v=d7bbe063';
+} from '/js/admin-logic.js?v=d1020cad';
+import { snapshotItems } from '/js/admin-save-logic.js?v=60c7bd4e';
+import { announce, paintIcon, toast } from '/js/admin-shared.js?v=9d1c6011';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=47939d82';
+import { sizeLabel } from '/js/admin-widget-form.js?v=a1ba93a0';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
-import { t } from '/js/i18n.js?v=82ba9da2';
+import { t } from '/js/i18n.js?v=b85e8a06';
 import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
-import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=ec76ba0c';
+import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=5f233b2c';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
-import { el, focusFirst, initial, isolate, paintSolidTile, qa, setUserLine } from '/js/utils.js?v=d577b1b9';
+import { el, focusFirst, initial, isolate, paintSolidTile, qa, setUserLine } from '/js/utils.js?v=2e77b757';
 import { widgetGlyph } from '/js/widget-glyphs.js?v=6baad6d4';
 
 /** @type {{ openModal: (id: string|null) => void,
@@ -518,7 +506,7 @@ export function filterMatchCount() {
   return state.items.filter(it => itemMatchesFilter(it, filter)).length;
 }
 
-export function syncFilterUI() {
+function syncFilterUI() {
   const s = /** @type {HTMLInputElement} */ (el('al-search'));
   if (s) s.value = filter.q;
   qa('#al-filter .chip').forEach(c => {

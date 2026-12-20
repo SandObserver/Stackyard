@@ -1,15 +1,15 @@
-import { wheelPager } from '/js/dashboard-logic.js?v=1098482c';
-import { overlayOpen } from '/js/dashboard-pager.js?v=f62ba678';
-import { isScripted } from '/js/frame-motion.js?v=0f77b7c2';
-import { swipePager } from '/js/ui.js?v=3ee40586';
-import { el, pageDir } from '/js/utils.js?v=d577b1b9';
-import { scrollsSideways } from '/js/widget-frame.js?v=9e6cf3cb';
+import { wheelPager } from '/js/dashboard-logic.js?v=50623f7d';
+import { overlayOpen } from '/js/dashboard-pager.js?v=6295de2a';
+import { isScripted } from '/js/frame-motion.js?v=53045133';
+import { swipePager } from '/js/ui.js?v=779d46b7';
+import { el, pageDir } from '/js/utils.js?v=2e77b757';
+import { scrollsSideways } from '/js/widget-frame.js?v=04822760';
 
 /* A touch produces a compatibility mouse event after it. */
 const COMPAT_POINTER_MS = 500;
 
 /** @param {{
-      dash: import('/js/dashboard-state.js?v=51013727').DashboardState,
+      dash: import('/js/dashboard-state.js?v=41ad5eb2').DashboardState,
       goTo: (n: number, announce?: boolean, bump?: boolean, ms?: number) => void,
     }} deps */
 export function wirePageInput({ dash, goTo }) {

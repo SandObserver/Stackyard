@@ -1,12 +1,11 @@
-import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=eb6cc81c';
-import { SWIPE_LOCK_PX } from '/js/dashboard-logic.js?v=1098482c';
-import { t } from '/js/i18n.js?v=82ba9da2';
+import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=69494d88';
+import { SWIPE_LOCK_PX } from '/js/dashboard-logic.js?v=50623f7d';
+import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
+import { t } from '/js/i18n.js?v=b85e8a06';
+import { EASE_OUT } from '/js/motion-curve.js?v=d3ff7fc5';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
-import { clr, el, initial, inp as inpById, mk, q, qa, setUserText } from '/js/utils.js?v=d577b1b9';
-
-/* Attached to the window so a re-open can undo the previous one. */
-const _w = /** @type {any} */ (window);
+import { clr, el, initial, inp as inpById, loadIcon, mk, q, qa, setUserText } from '/js/utils.js?v=2e77b757';
 
 const LIVE_DELAY_MS = 400;
 const TOP_HIT_MAX = 4;
@@ -15,24 +14,12 @@ const OPEN_MS = 420;
 const KB_MS = 383;
 const SHRINK_MS = 280;
 const KB_EASE = 'cubic-bezier(.35,.8,.22,1)';
-const EASE_OUT = 'cubic-bezier(.23,1,.32,1)';
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const ACTIVATES_ON_SPACE = 'a[href], button, input, select, textarea, summary, [role="button"], [contenteditable]';
 
 /* `isMob` is a function, not a flag: the window can cross the breakpoint while
    this module is loaded. */
-export function initSpotlight({
-  getItems,
-  isMob,
-  typeToOpen,
-  CB,
-  iconChain,
-  openFolderDesktop,
-  openFolderMobile,
-  folderGlyph,
-}) {
-  const MOB = () => isMob();
+export function initSpotlight({ getItems, isMob, typeToOpen, CB, openFolderDesktop, openFolderMobile, folderGlyph }) {
   const ov = /** @type {HTMLDialogElement} */ (el('spot'));
   const inp = inpById('sin');
   const res = el('sres');
@@ -45,6 +32,8 @@ export function initSpotlight({
   const expanded = new Set();
   /** @type {Animation[]} */
   let morphAnims = [];
+  /** @type {AbortController|null} */
+  let viewportWatch = null;
   let si = 0,
     cur = [],
     returnFocus = null,
@@ -144,7 +133,7 @@ export function initSpotlight({
     const doOpen = viaTouch => {
       close();
       if (isFolder) {
-        if (MOB()) openFolderMobile(app);
+        if (isMob()) openFolderMobile(app);
         else openFolderDesktop(app);
       } else if (app.system === 'settings' && app.href) {
         window.location.href = app.href;
@@ -156,6 +145,12 @@ export function initSpotlight({
     a.onclick = () => doOpen(false);
 
     const ic = mk('div');
+    const showLetter = () => {
+      ic.replaceChildren();
+      ic.textContent = initial(app.label || app.id);
+      ic.style.color = '#fff';
+      ic.style.fontWeight = '600';
+    };
     ic.className = 'sri';
     ic.dir = 'ltr';
     ic.style.background = clr(app.system === 'settings' ? 'auto' : app.color);
@@ -166,28 +161,14 @@ export function initSpotlight({
     } else if (isFolder && folderGlyph) {
       ic.style.background = 'transparent';
       ic.style.position = 'relative';
-      ic.appendChild(folderGlyph(app, MOB() ? 64 : 44));
+      ic.appendChild(folderGlyph(app, isMob() ? 64 : 44));
     } else if (app.iconUrl) {
       const img = mk('img', { alt: '', loading: 'lazy' });
       img.setAttribute('aria-hidden', 'true');
-      const srcs = iconChain(app.iconUrl);
-      if (srcs.length) img.src = srcs[0];
-      let step = 0;
-      img.onerror = () => {
-        step++;
-        if (step < srcs.length) img.src = srcs[step];
-        else {
-          ic.replaceChildren();
-          ic.textContent = initial(app.label || app.id);
-          ic.style.color = '#fff';
-          ic.style.fontWeight = '600';
-        }
-      };
       ic.appendChild(img);
+      loadIcon(img, app.iconUrl, showLetter);
     } else {
-      ic.textContent = initial(app.label || app.id);
-      ic.style.color = '#fff';
-      ic.style.fontWeight = '600';
+      showLetter();
     }
 
     const tx = mk('div');
@@ -327,7 +308,7 @@ export function initSpotlight({
     const app = sel ? optApp.get(sel) : null;
     const name = app ? labelOf(app) : '';
     const ok =
-      MOB() &&
+      isMob() &&
       v.trim() === v &&
       v.length > 0 &&
       !!app &&
@@ -352,7 +333,7 @@ export function initSpotlight({
     const apps = getItems().filter(i => i.type === 'app' || i.type === 'folder');
     const qq = query.toLowerCase().trim();
     cur = qq ? apps.filter(a => labelOf(a).toLowerCase().includes(qq)) : apps;
-    if (qq && MOB()) {
+    if (qq && isMob()) {
       const starts = cur.filter(a =>
         labelOf(a)
           .toLowerCase()
@@ -363,10 +344,10 @@ export function initSpotlight({
     }
     si = 0;
     if (clearBtn) {
-      clearBtn.hidden = !query && !MOB();
+      clearBtn.hidden = !query && !isMob();
       clearBtn.setAttribute('aria-label', query ? t('home.searchClear') : t('common.close'));
     }
-    if (MOB() && !qq) {
+    if (isMob() && !qq) {
       cur = [];
       clearTimeout(liveTimer);
       if (live) live.textContent = '';
@@ -382,7 +363,7 @@ export function initSpotlight({
       updGhost();
       return;
     }
-    if (MOB()) renderMobile(qq);
+    if (isMob()) renderMobile(qq);
     else renderDesktop();
     finish();
     updGhost();
@@ -413,13 +394,11 @@ export function initSpotlight({
       e => {
         e.preventDefault();
         inp.focus();
-        if (inp.setSelectionRange) inp.setSelectionRange(inp.value.length, inp.value.length);
+        inp.setSelectionRange(inp.value.length, inp.value.length);
       },
       { passive: false },
     );
 
-  /* Set both edges. iOS scrolls a smaller visual viewport over an unchanged
-     page, so the height alone leaves the overlay off the screen. */
   /** @type {Animation | null} */
   let boxAnim = null;
   let caretTimer = 0;
@@ -461,7 +440,7 @@ export function initSpotlight({
   };
 
   function _applyKbLayout() {
-    if (!MOB()) {
+    if (!isMob()) {
       if (kbTop === -1) return;
       stopGlide();
       resetKbLayout();
@@ -480,12 +459,14 @@ export function initSpotlight({
     /* After a refocus Safari shrinks innerHeight with the keyboard, so
        measure against clientHeight, which stays put. */
     const kb = document.documentElement.clientHeight - vv.height > 120;
-    const glide = !!box && ov.open && !keyOpened && !still();
+    const glide = !!box && ov.open && !keyOpened && !prefersReducedMotion();
     /* A refocus makes Safari scroll and move the overlay itself. Undo that
        shift so the glide starts where the field was on screen. */
     const shift = ovTopRef === null ? 0 : ov.getBoundingClientRect().top - ovTopRef;
     const y0 = glide ? box.getBoundingClientRect().top - shift : 0;
     stopGlide();
+    /* Set both edges. iOS scrolls a smaller visual viewport over an unchanged
+       page, so the height alone leaves the overlay off the screen. */
     ov.style.top = top + 'px';
     ov.style.bottom = bottom + 'px';
     ov.classList.toggle('kb', kb);
@@ -510,7 +491,7 @@ export function initSpotlight({
   /** @param {boolean} opening @param {DOMRect | null} [from] where the field is on screen when closing starts */
   function morph(opening, from = null) {
     stopMorph();
-    if (!MOB() || keyOpened || still() || !fieldEl) return false;
+    if (!isMob() || keyOpened || prefersReducedMotion() || !fieldEl) return false;
     const pill = el('mob-search-pill');
     const p = pill ? pill.getBoundingClientRect() : null;
     if (!p || !p.width) return false;
@@ -558,24 +539,22 @@ export function initSpotlight({
     if (pillEl) pillEl.style.visibility = '';
     ov.classList.toggle(
       'morph',
-      MOB() && !keyOpened && !still() && !!pillEl && pillEl.getBoundingClientRect().width > 0,
+      isMob() && !keyOpened && !prefersReducedMotion() && !!pillEl && pillEl.getBoundingClientRect().width > 0,
     );
     ov.classList.add('on');
     ov.showModal();
     inp.value = ch || '';
     render(inp.value);
     inp.focus();
-    if (inp.setSelectionRange) inp.setSelectionRange(inp.value.length, inp.value.length);
+    inp.setSelectionRange(inp.value.length, inp.value.length);
     const grew = morph(true);
     ov.classList.toggle('morph', grew);
     if (grew) hideCaret();
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', queueKbLayout);
-      window.visualViewport.addEventListener('scroll', queueKbLayout);
-      _w._spotVpCleanup = () => {
-        window.visualViewport.removeEventListener('resize', queueKbLayout);
-        window.visualViewport.removeEventListener('scroll', queueKbLayout);
-      };
+      viewportWatch = new AbortController();
+      const { signal } = viewportWatch;
+      window.visualViewport.addEventListener('resize', queueKbLayout, { signal });
+      window.visualViewport.addEventListener('scroll', queueKbLayout, { signal });
     }
     _applyKbLayout();
   }
@@ -606,11 +585,9 @@ export function initSpotlight({
     closeGen = ++openGen;
     inp.setAttribute('aria-expanded', 'false');
     inp.setAttribute('aria-activedescendant', '');
-    if (_w._spotVpCleanup) {
-      _w._spotVpCleanup();
-      _w._spotVpCleanup = null;
-    }
-    const from = MOB() && fieldEl ? fieldEl.getBoundingClientRect() : null;
+    viewportWatch?.abort();
+    viewportWatch = null;
+    const from = isMob() && fieldEl ? fieldEl.getBoundingClientRect() : null;
     stopGlide();
     showCaret();
     resetKbLayout();

@@ -57,6 +57,8 @@ test('each normalising rule keeps the stored form', () => {
     [{ logLevel: 'warn' }, { logLevel: 'warn' }],
     [{ language: 'not a tag' }, {}],
     [{ language: 'zh-Hans' }, { language: 'zh-Hans' }],
+    [{ wallpaperPick: '../x' }, {}],
+    [{ wallpaperPick: '0a1b2c3d' }, { wallpaperPick: '0a1b2c3d' }],
   ];
   for (const [given, stored] of cases) {
     schema.normalizeSettings(given);

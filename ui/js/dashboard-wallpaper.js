@@ -5,8 +5,9 @@ import {
   parseWallpaperUrl,
   rememberBackground,
   resolveBackground,
-} from '/js/background.js?v=13f6cd81';
-import { glassWallpaper } from '/js/dashboard-glass.js?v=942edbc1';
+  showBackground,
+} from '/js/background.js?v=4672fdaf';
+import { glassWallpaper } from '/js/dashboard-glass.js?v=1dc84538';
 import {
   addressNamesPicture,
   applyLabelTones,
@@ -20,11 +21,11 @@ import {
   solidGrid,
   toneForColor,
   writeStoredSample,
-} from '/js/label-contrast.js?v=4c71668c';
+} from '/js/label-contrast.js?v=c9de6ce5';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { creditPlacement, showPhotoCredit } from '/js/photo-credit.js?v=e6e79571';
-import { el, storeGet, storeSet, titleWhenTruncated } from '/js/utils.js?v=d577b1b9';
-import { saveBootHint } from '/js/wallpaper-cache.js?v=a5e4abc0';
+import { el, storeGet, storeSet, titleWhenTruncated } from '/js/utils.js?v=2e77b757';
+import { saveBootHint, wallpaperSettings } from '/js/wallpaper-cache.js?v=fe279172';
 
 const CREDIT_EDGE = 20;
 const SAMPLE_STORE = 'sy-label-sample';
@@ -51,7 +52,7 @@ function placeCredit() {
   credit.style.maxWidth = `${maxWidth}px`;
 }
 
-/** @param {import('/js/dashboard-state.js?v=51013727').DashboardState} dash */
+/** @param {import('/js/dashboard-state.js?v=41ad5eb2').DashboardState} dash */
 export function createWallpaper(dash) {
   /* A sampled wallpaper grid, or one tone for a solid colour. Null on both leaves
      the labels as they are. */
@@ -132,19 +133,8 @@ export function createWallpaper(dash) {
     await decoded(bg.url);
     if (call !== _bgCall) return;
     _shownWallpaper = bg.url;
-    const style = root.style;
-    if (prev) {
-      for (const k of ['image', 'size', 'brightness'])
-        style.setProperty(`--bg-prev-${k}`, style.getPropertyValue(`--bg-${k}`));
-    }
     flushTone();
-    applyBackground(root, bg);
-    root.classList.remove('wall-in', 'wall-swap');
-    if (!prev && !document.body.classList.contains('ready')) return;
-    const cls = prev ? 'wall-swap' : 'wall-in';
-    void root.offsetWidth;
-    root.classList.add(cls);
-    if (prev) setTimeout(() => root.classList.remove('wall-swap'), 450);
+    showBackground(root, bg, { prev: !!prev, animate: !!prev || document.body.classList.contains('ready') });
   }
 
   async function applyBg() {
@@ -154,7 +144,7 @@ export function createWallpaper(dash) {
     retone();
     let bg = null;
     try {
-      bg = await resolveBackground(dash.S.background || {});
+      bg = await resolveBackground(wallpaperSettings(dash.S));
     } catch {}
     if (call !== _bgCall) return;
     if (!bg) {

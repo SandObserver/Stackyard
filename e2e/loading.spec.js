@@ -86,7 +86,7 @@ test('Settings still shows its failure message when the config cannot load', asy
   await page.goto('/admin/');
   await expect(page.locator('.cp')).toBeVisible();
   await page.locator('.nl[data-sec="dashboard"]').click();
-  await expect(page.locator('.dash-load-fail')).toBeVisible();
+  await expect(page.locator('#sec-dashboard .load-fail')).toBeVisible();
 });
 
 test('the last wallpaper is requested and its colour painted before the page has built', async ({ page }) => {

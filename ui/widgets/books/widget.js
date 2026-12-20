@@ -1,4 +1,4 @@
-  import { poll, getConfig, linkTo, loadStrings, wt, formatNumber, errorState, placeholder, toneForColor } from '/js/widget-toolbox.js?v=3391e56c';
+  import { poll, getConfig, linkTo, loadStrings, wt, formatNumber, errorState, placeholder, toneForColor } from '/js/widget-toolbox.js?v=3dad2038';
   await loadStrings();
   document.getElementById('card').setAttribute('aria-label', wt('widget.label', 'Books'));
   const params=new URLSearchParams(location.search);
@@ -30,6 +30,7 @@
   const fT=document.getElementById('f-t'), fA=document.getElementById('f-a'), fBar=document.getElementById('f-bar'),
     fFill=document.getElementById('f-fill'), fP=document.getElementById('f-p'), sr=document.getElementById('sr');
   let href='';
+  let shelfLink='';
   let resting=null, reading=null;
 
   function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
@@ -85,12 +86,14 @@
       if(b===reading){ const rb=document.createElement('span'); rb.className='ribbon'; el.appendChild(rb); }
       const sp=document.createElement('span'); sp.className='spine'; sp.textContent=b.title||''; el.appendChild(sp);
       if(b.finished){ const f=document.createElement('span'); f.className='fin'; el.appendChild(f); }
-      el.tabIndex=0;
-      el.setAttribute('aria-label',describe(b));
+      const hit=document.createElement('span'); hit.className='bk-hit';
+      hit.setAttribute('aria-label',describe(b));
+      if(!linkTo(hit,b.link||shelfLink)){ hit.tabIndex=0; hit.setAttribute('role','img'); }
+      el.appendChild(hit);
       const on=e=>{ el.classList.add('up'); list.classList.add('pointing'); paintFoot(b); if(e.type==='mouseenter') sr.textContent=describe(b); };
       const off=()=>{ el.classList.remove('up'); list.classList.remove('pointing'); paintFoot(resting); };
       el.addEventListener('mouseenter',on); el.addEventListener('mouseleave',off);
-      el.addEventListener('focus',on); el.addEventListener('blur',off);
+      hit.addEventListener('focus',on); hit.addEventListener('blur',off);
       list.appendChild(el);
     });
   }
@@ -128,7 +131,10 @@
     const c=await getConfig().catch(()=>null);
     href=c?.widgetConfig?.href||'';
     const link=document.getElementById('bk-link');
-    const setLink=d=>{ if(linkTo(link,(d&&d.link)||href)) link.setAttribute('aria-label', wt('widget.label','Books')); };
+    const setLink=d=>{
+      shelfLink=(d&&d.link)||href;
+      if(linkTo(link,shelfLink)) link.setAttribute('aria-label', wt('widget.label','Books'));
+    };
     setLink(null);
     const state = errorState({ root:card, content:document.getElementById('shelves'),
       caption:document.getElementById('cap') });

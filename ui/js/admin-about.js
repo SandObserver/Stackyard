@@ -1,14 +1,12 @@
-import { apiGet } from '/js/admin-shared.js?v=d7bbe063';
+import { apiGet } from '/js/admin-shared.js?v=9d1c6011';
 import { html, setHtml } from '/js/html.js?v=48f9dc21';
-import { t } from '/js/i18n.js?v=82ba9da2';
-import { el } from '/js/utils.js?v=d577b1b9';
+import { t } from '/js/i18n.js?v=b85e8a06';
+import { el } from '/js/utils.js?v=2e77b757';
 
-/* The arc turns once, as on the docs site, when the logo is pointed at or
-   tapped. Never on its own. */
 export function initAboutLogo() {
   const wrap = document.querySelector('.about-ic-wrap');
   const orbit = document.querySelector('.about-orbit');
-  if (!wrap || !orbit || typeof orbit.animate !== 'function') return;
+  if (!wrap || !orbit) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let run = null;
   const spin = () => {

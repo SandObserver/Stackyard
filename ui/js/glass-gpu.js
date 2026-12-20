@@ -21,10 +21,9 @@ uniform sampler2D uTex;
 uniform vec4 uRect;
 uniform vec2 uView;
 uniform float uRadius;
-uniform float uBevel;
+uniform float uDepth;
 uniform float uPull;
 uniform float uCap;
-uniform vec3 uCorner;
 uniform float uRim;
 uniform float uScale;
 uniform float uAlpha;
@@ -38,6 +37,29 @@ float sdf(vec2 p, vec2 h, float r) {
   vec2 q = abs(p) - h + r;
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
+/* How far p is inside a continuous corner, and the way out of it in dir.
+   The corner is round where the side is too short for its full reach. */
+float inside(vec2 p, vec2 h, float r, out vec2 dir) {
+  const float REACH = 1.528665;
+  float reach = REACH * r;
+  vec2 side = abs(p) - h;
+  vec2 rounded = clamp((REACH - h / r) / (REACH - 1.0), 0.0, 1.0);
+  float turn = mix(reach, r, max(rounded.x, rounded.y));
+
+  vec2 away = max(side + turn, 0.0);
+  if (away.x + away.y <= 0.0) away = side.x > side.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  dir = normalize(away) * sign(p);
+
+  vec2 u = max(side / reach + 1.0, 0.0);
+  float len = length(u);
+  float t = min(u.x, u.y) / max(max(u.x, u.y), 1e-5);
+  float bulge = (((-0.926054 * t + 3.15601) * t - 3.64122) * t + 1.26803) * t + 0.268531;
+  float smoothed = reach * (len - 1.0 / (1.0 - bulge * t * t * min(len, 1.0)));
+  float circle = length(max(side + r, 0.0)) - r;
+  float along = u.x > u.y ? min(1.5 - t, 1.0) : max(t - 0.5, 0.0);
+  float edge = mix(smoothed, circle, mix(rounded.x, rounded.y, along));
+  return -edge - min(max(side.x, side.y) + turn, 0.0);
+}
 vec3 wall(vec2 p) {
   vec3 c = texture(uTex, (p - uImg.xy) / uImg.zw).rgb * uBright;
   return mix(c, uTint.rgb, uTint.a);
@@ -50,23 +72,13 @@ void main() {
   float edge = sdf(l, h, r);
   float cover = clamp(0.5 - edge, 0.0, 1.0);
   if (cover <= 0.0) discard;
-  float m = min(h.x, h.y);
-  float ext = min(uCorner.x, m);
-  vec2 q = abs(l) - h + ext;
-  float d = ext - max(q.x, q.y);
-  if (min(q.x, q.y) > 0.0) {
-    float big = max(q.x, q.y);
-    vec2 u = q / big;
-    float len = pow(pow(u.x, uCorner.y) + pow(u.y, uCorner.y), 1.0 / uCorner.y);
-    d = (ext - big * len) / length(pow(u / len, vec2(uCorner.y - 1.0)));
+  vec2 from = p;
+  if (edge > -1.25 * uDepth) {
+    vec2 dir;
+    float t = clamp(inside(l, h, max(r, 1.0), dir) / uDepth, 0.0, 1.0);
+    from -= dir * min(uPull * (1.0 - sqrt((2.0 - t) * t)), uCap);
   }
-  vec3 col = wall(p);
-  if (d < uBevel && uPull > 0.0) {
-    float t = clamp(d / uBevel, 0.0, 1.0);
-    float pull = min(uPull * (1.0 - sqrt((2.0 - t) * t)), uCap);
-    vec2 s = max(abs(l) - h + min(uCorner.z, m), 0.0);
-    if (s.x + s.y > 0.0) col = wall(p - normalize(s) * sign(l) * pull);
-  }
+  vec3 col = wall(from);
   if (uRim > 0.0) {
     vec2 s = max(abs(l) - h + r, 0.0);
     vec2 n = s / max(length(s), 0.001);
@@ -108,28 +120,22 @@ void main() {
   o = sum / total;
 }`;
 
-/** A glass edge, in shares of the surface's shorter side. A point at the edge
-    shows the wallpaper `pull` further in, down to none at `width`.
-    `corner` is the outline the pull follows (extent and superellipse power) and
-    the radius its direction follows, or the surface's own radius when absent.
-    `maxSide` caps the side, MAX_SIDE when absent. `rim` is the light on the top
-    and bottom edges.
-    @typedef {{ pull: number, width: number, corner?: [number, number, number], maxSide?: number, rim?: number }} GlassShape */
+/** A glass edge, in points. A point at the edge shows the wallpaper `pull`
+    further in, down to none at `depth`. Both shrink with a surface whose shorter
+    side is under `side`. `rim` is the light on the top and bottom edges.
+    @typedef {{ pull: number, depth: number, side: number, rim?: number }} GlassShape */
 
-/** Measured on an iPhone.
+/** Measured on an iPhone. `surface` is every glass without a kind.
     @satisfies {Record<string, GlassShape>} */
-export const SHAPES = {
-  slab: { pull: 0.574, width: 0.186 },
-  dock: { pull: 0.574, width: 0.186, corner: [0.424, 2.29, 0.5] },
-  tile: { pull: 0.64, width: 0.268, corner: [0.328, 2.58, 0.395], rim: 1.2 },
-  plate: { pull: 0.556, width: 0.127, corner: [0.328, 2.58, 0.395] },
-  pill: { pull: 0.462, width: 0.21, corner: [0.5, 2, 0.5] },
-  card: { pull: 0.345, width: 0.1165, corner: [0.239, 2, 0.239], maxSide: 170 },
+const SHAPES = {
+  surface: { pull: 60, depth: 20, side: 110 },
+  tile: { pull: 48, depth: 20, side: 75, rim: 1.2 },
+  plate: { pull: 41.7, depth: 9.5, side: 75 },
+  pill: { pull: 13.9, depth: 6.3, side: 30 },
 };
 /** The control lens's bend. */
 const SLAB = { bezel: 0.2535, base: 0.2488, rise: 0.3226 };
 const IOR = 1.5;
-const MAX_SIDE = 108;
 export const MAX_SCALE = 2;
 const squircle = (/** @type {number} */ x) => (1 - (1 - x) ** 4) ** 0.25;
 /** @type {Map<number, Float32Array>} */
@@ -153,16 +159,16 @@ export function slabProfile(bend) {
 
 /** The bend strength the shapes were measured at. */
 const BEND = 0.9;
-/** How far inside the edge a surface shows the wallpaper at depth `d`, both in
-    the unit of `side`. The shader repeats it.
-    @param {GlassShape} shape @param {number} side @param {number} d */
-export function surfacePull(shape, side, d) {
-  const t = Math.min(Math.max(d / (shape.width * side), 0), 1);
-  return shape.pull * side * (1 - Math.sqrt((2 - t) * t));
+/** The edge of a glass whose shorter side is `short`, in points.
+    @param {GlassItem['kind']} kind @param {number} short @param {number} bend */
+export function edgeOf(kind, short, bend) {
+  const { pull, depth, side, rim = 0 } = /** @type {GlassShape} */ (SHAPES[kind ?? 'surface']);
+  const fit = Math.min(1, short / side);
+  return { pull: (pull * fit * bend) / BEND, depth: depth * fit, rim };
 }
 
 /** @typedef {{ bend: number, dispersion: number, brightness: number, tint: number[], frost: number[] }} GlassLook */
-/** @typedef {{ rect: { left: number, top: number, width: number, height: number }, radius: number, alpha: number, kind?: Exclude<keyof typeof SHAPES, 'slab'> }} GlassItem */
+/** @typedef {{ rect: { left: number, top: number, width: number, height: number }, radius: number, alpha: number, kind?: Exclude<keyof typeof SHAPES, 'surface'> }} GlassItem */
 
 /** @param {WebGL2RenderingContext} gl @param {string} vs @param {string} fs */
 function startCompile(gl, vs, fs) {
@@ -217,11 +223,28 @@ function compile(gl, vs, fs) {
 }
 
 /** @param {WebGL2RenderingContext} gl */
-function setUp(gl) {
-  const main = compile(gl, VS, FS);
+function unitQuad(gl) {
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  return quad;
+}
+
+/** Leaves the new texture bound. @param {WebGL2RenderingContext} gl */
+function linearTexture(gl) {
+  const t = /** @type {WebGLTexture} */ (gl.createTexture());
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+
+/** @param {WebGL2RenderingContext} gl */
+function setUp(gl) {
+  const main = compile(gl, VS, FS);
+  const quad = unitQuad(gl);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   return {
@@ -236,9 +259,8 @@ function setUp(gl) {
   };
 }
 
-/** Returns null without OffscreenCanvas, WebGL2 or a compiled shader. */
+/** Returns null without WebGL2 or a compiled shader. */
 export function createGlassContext() {
-  if (typeof OffscreenCanvas !== 'function') return null;
   const off = new OffscreenCanvas(1, 1);
   const gl = /** @type {WebGL2RenderingContext|null} */ (
     off.getContext('webgl2', { premultipliedAlpha: true, antialias: false, alpha: true, powerPreference: 'low-power' })
@@ -266,12 +288,7 @@ export function createGlassContext() {
 
   /** @param {number} w @param {number} h @param {TexImageSource|null} src */
   const texture = (w, h, src) => {
-    const t = /** @type {WebGLTexture} */ (gl.createTexture());
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const t = linearTexture(gl);
     if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     return t;
@@ -444,18 +461,12 @@ export function createGlassContext() {
           for (const it of items) {
             const { left, top, width, height } = it.rect;
             const short = Math.min(width, height);
-            /** @type {GlassShape} */
-            const shape = SHAPES[it.kind ?? 'slab'];
-            const side = Math.min(short, shape.maxSide ?? MAX_SIDE) * k;
-            const round = Math.min(short, shape.maxSide ?? short) * k;
-            const own = it.radius * k;
-            const [ext, power, turn] = shape.corner ?? [own / round, 2, own / round];
+            const edge = edgeOf(it.kind, short, look.bend);
             gl.uniform4f(u.uRect, (left - ox) * k, (top - oy) * k, width * k, height * k);
             gl.uniform1f(u.uRadius, it.radius * k);
-            gl.uniform3f(u.uCorner, ext * round, power, turn * round);
-            gl.uniform1f(u.uRim, shape.rim ?? 0);
-            gl.uniform1f(u.uBevel, Math.max(1, shape.width * side));
-            gl.uniform1f(u.uPull, (shape.pull * side * look.bend) / BEND);
+            gl.uniform1f(u.uRim, edge.rim);
+            gl.uniform1f(u.uDepth, Math.max(1, edge.depth * k));
+            gl.uniform1f(u.uPull, edge.pull * k);
             gl.uniform1f(u.uCap, 0.5 * short * k);
             gl.uniform1f(u.uAlpha, it.alpha);
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -479,8 +490,8 @@ void main() {
   gl_Position = vec4(aPos * 2.0 - 1.0, 0.0, 1.0);
 }`;
 
-/** The rim bend grows as (1 - d / bevel) to this power. The tab bar's CSS bend uses it too. */
-export const RIM_CURVE = 1.6;
+/** The rim bend grows as (1 - d / bevel) to this power. */
+const RIM_CURVE = 1.6;
 
 const LENS_FS = `#version 300 es
 precision highp float;
@@ -656,9 +667,7 @@ function newSlot() {
   const prog = compile(gl, LENS_VS, LENS_FS);
   if (!prog) return null;
   gl.useProgram(prog.program);
-  const quad = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  unitQuad(gl);
   gl.enableVertexAttribArray(prog.aPos);
   gl.vertexAttribPointer(prog.aPos, 2, gl.FLOAT, false, 0, 0);
   gl.uniform1i(prog.u.uScene, 0);
@@ -747,12 +756,7 @@ export function lensPicture(s, owner, key, draw, premultiplied = false) {
     return have;
   }
   const gl = s.gl;
-  const t = /** @type {WebGLTexture} */ (gl.createTexture());
-  gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const t = linearTexture(gl);
   if (premultiplied) gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, draw());
   if (premultiplied) gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);

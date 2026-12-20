@@ -33,8 +33,6 @@ const {
   healthcheckWithoutTarget,
 } = require('../config-validate');
 
-/* Real configs nest under 10 levels. Far deeper input is written to disk and
-   then breaks every read of the config. */
 /* Group rows count too: the secret refill compares each one. */
 function configSize(cfg) {
   let size = 0;
@@ -45,6 +43,7 @@ function configSize(cfg) {
   return size;
 }
 
+/* Refuse deeper input. Once written, it breaks every read of the config. */
 const MAX_DEPTH = 32;
 const valueAt = (o, path) => path.split('.').reduce((v, k) => v?.[k], o);
 function tooDeep(v, depth = 0) {
@@ -284,27 +283,25 @@ on('POST', '/api/config', async (req, res) => {
         kind: KIND.INVALID,
         code: 'invalid.stale',
       });
+    data.settings = data.settings || {};
     const redirected = rewriteChanged(data.settings?.server, existing.settings?.server);
     const sentBackground = data.settings?.background;
     const unsplashMarked = sentBackground?.apiKeySet === true;
     if (sentBackground && typeof sentBackground === 'object') delete sentBackground.apiKeySet;
-    if (existing.settings?.background?.apiKey && !data.settings?.background?.apiKey && !redirected) {
-      data.settings = data.settings || {};
+    if (existing.settings?.background?.apiKey && !data.settings.background?.apiKey && !redirected) {
       data.settings.background = data.settings.background || {};
       data.settings.background.apiKey = existing.settings.background.apiKey;
     }
     /* settings.auth is owned entirely by the /api/auth/* routes. Keep nothing a
        config write supplies. */
-    if (data.settings) delete data.settings.auth;
+    delete data.settings.auth;
     let staleCleared = false;
     if (existing.settings?.auth) {
-      data.settings = data.settings || {};
       data.settings.auth = structuredClone(existing.settings.auth);
       staleCleared = stripDisabledCredentials(data.settings.auth);
     }
     /* An absent list is set by the next page load, so a write that leaves it out
        must not clear it. */
-    data.settings = data.settings || {};
     const server =
       data.settings.server && typeof data.settings.server === 'object' && !Array.isArray(data.settings.server)
         ? data.settings.server
@@ -369,7 +366,7 @@ on('POST', '/api/config', async (req, res) => {
     /* An edited address must be tried at once, not wait out a backoff the
        previous one earned. */
     backoff.reset();
-    if (data.settings) log.setLevel(data.settings.logLevel);
+    log.setLevel(data.settings.logLevel);
     log.audit('config saved', {});
     if (dropped.length) log.warn('unknown settings dropped', { keys: dropped });
     if (staleCleared) log.audit('stale password cleared', {});

@@ -42,13 +42,11 @@ function isWidgetPage(file) {
 
 function referencesIn(text, file) {
   const found = [];
-  const re = new RegExp(REF_RE.source, 'g');
-  for (let m = re.exec(text); m !== null; m = re.exec(text)) {
+  for (const m of text.matchAll(REF_RE)) {
     found.push({ name: m[2], stamp: m[3], hash: () => hashFor(m[2]) });
   }
   if (isWidgetPage(file)) {
-    const local = new RegExp(PAGE_SCRIPT_RE.source, 'g');
-    for (let m = local.exec(text); m !== null; m = local.exec(text)) {
+    for (const m of text.matchAll(PAGE_SCRIPT_RE)) {
       const name = m[3];
       found.push({ name, stamp: m[4], hash: () => hashOfFile(path.join(path.dirname(file), name), name) });
     }
@@ -68,13 +66,8 @@ function stampAll(text, file) {
   return out;
 }
 
-/* Each file's hash depends on the on-disk content of the files it references,
-   so one pass can leave stale hashes. Repeat until a pass makes no changes. */
-/* References that had no stamp before this run. */
 const unstamped = [];
-/* References whose stamp does not match the content it names. */
 const stale = [];
-/* Manifests whose entryVersions no longer match their entry files. */
 const staleManifests = [];
 
 function findUnstamped(text, file) {
@@ -83,14 +76,12 @@ function findUnstamped(text, file) {
     .map(r => `${path.relative(REPO_DIR, file)} references ${r.name} without ?v=`);
 }
 
-/* A stamp that names content the file no longer has. The browser keeps serving
-   the cached copy, so the page runs a mix of versions after an upgrade. This is
-   the same failure an unstamped reference causes, and it has to fail the check
-   for the same reason. */
+/* A stale stamp must fail the check. The browser keeps serving the cached copy,
+   so the page runs a mix of versions after an upgrade. */
 function findStale(text, file) {
   const found = [];
   for (const r of referencesIn(text, file)) {
-    if (!r.stamp) continue; /* reported as unstamped instead */
+    if (!r.stamp) continue;
     const want = `?v=${r.hash()}`;
     if (r.stamp !== want) {
       found.push(`${path.relative(REPO_DIR, file)} references ${r.name}${r.stamp}, but its content is ${want}`);
@@ -99,8 +90,7 @@ function findStale(text, file) {
   return found;
 }
 
-/* --check must not write. A check that modifies the tree makes CI pass by
-   fixing the thing it reports. */
+/* --check must not write. */
 const CHECK_ONLY = process.argv.includes('--check');
 const RELEASE = process.argv.includes('--release') && !CHECK_ONLY;
 
@@ -171,8 +161,6 @@ function stampWidgetManifests() {
       for (const conf of WIDGET_HEADER_FILES) hash.update(fs.readFileSync(conf));
       versions[file] = hash.digest('hex').slice(0, 8);
     }
-    /* Only when something changed. Rewriting unconditionally reformats every
-       manifest on every run. */
     const current = JSON.stringify(manifest.entryVersions || {});
     if (current === JSON.stringify(versions)) continue;
     if (CHECK_ONLY) {
@@ -189,9 +177,7 @@ function stampWidgetManifests() {
 if (CHECK_ONLY || RELEASE) stampWidgetManifests();
 
 if (CHECK_ONLY) {
-  /* Manifests are reported but must not fail the check: the release build
-     stamps them, so a working tree is expected to be out of date. An unstamped
-     asset reference is written by hand and never becomes correct on its own. */
+  /* Stale manifests must not fail the check. The release build stamps them. */
   if (staleManifests.length) {
     console.log(`bump-cache-busting: ${staleManifests.length} widget manifest(s) will be stamped by the release build`);
   }

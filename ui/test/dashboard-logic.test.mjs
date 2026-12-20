@@ -360,3 +360,19 @@ test('a tap on the folder dots turns one page toward the tapped side', () => {
   const rtl = [44, 27, 10];
   assert.equal(dotStep(2, rtl, 1), 2, 'right to left: a tap left of the dot is the next page');
 });
+
+test('page dots past the cap show a window around the current page with shrunken ends', async () => {
+  const { dotWindow, MAX_DOTS } = await import('../js/dashboard-logic.js');
+  assert.equal(MAX_DOTS, 10);
+  assert.deepEqual(dotWindow(4, 2), ['', '', '', '']);
+  const first = dotWindow(14, 0);
+  assert.equal(first.filter(m => m !== 'hide').length, 10);
+  assert.deepEqual(first.slice(0, 11), ['', '', '', '', '', '', '', '', '', 'edge', 'hide']);
+  const mid = dotWindow(14, 7);
+  assert.equal(mid.filter(m => m !== 'hide').length, 10);
+  assert.equal(mid[7], '');
+  assert.equal(mid.indexOf('edge'), 2);
+  assert.equal(mid.lastIndexOf('edge'), 11);
+  const last = dotWindow(14, 13);
+  assert.deepEqual(last.slice(3), ['hide', 'edge', '', '', '', '', '', '', '', '', '']);
+});

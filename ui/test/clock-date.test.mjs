@@ -5,6 +5,7 @@ import {
   clockDateFormatter,
   clockDateParts,
   clockDateWithYear,
+  clockLabel,
   clockSettings,
   msToNextMinute,
   twoDigits,
@@ -155,4 +156,9 @@ test('clock settings fall back to the defaults when the config cannot be read', 
     timeZone: '',
     showDate: true,
   });
+});
+
+test('the spoken clock label is the 24-hour time and then the date', () => {
+  assert.equal(clockLabel({ hours: 7, minutes: 5 }, 'Sunday, 4 October'), '07:05, Sunday, 4 October');
+  assert.equal(clockLabel({ hours: 23, minutes: 59 }, 'x'), '23:59, x');
 });

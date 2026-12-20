@@ -1,4 +1,4 @@
-import { contrastInk, cardContrast, rollText, colorOrFallback, columns, barFill, setBar, poll, fetchData, html, setHtml, loadStrings, wt, formatNumber, byteScale, formatBytes, formatByteRate, formatDuration, errorState, cssZoom, linkTo, openUrl, formatList, getConfig, failureName } from '/js/widget-toolbox.js?v=3391e56c';
+import { contrastInk, cardContrast, rollText, colorOrFallback, columns, barFill, setBar, poll, fetchData, html, setHtml, loadStrings, wt, formatNumber, byteScale, formatBytes, formatByteRate, formatDuration, errorState, cssZoom, linkTo, openUrl, formatList, getConfig, failureName } from '/js/widget-toolbox.js?v=3dad2038';
 await loadStrings();
 const REFRESH_SECONDS = ['5', '10', '30', '60'];
 const SPEED_MS = 60000;
@@ -13,7 +13,7 @@ const LANG = new URLSearchParams(location.search).get('lang') || 'en';
 const DEFAULT_SLOTS = [{ type: 'cpu' }, { type: 'ram' }, { type: 'disk', primary: '/' }];
 const API      = '/api';
 
-let cfg = null;      /* widget config from /api/widget-config/:id */
+let cfg = null;
 const isRemote = () => (cfg?.widgetConfig?.statProvider || 'system') !== 'system';
 let tickMs = 10000;
 const ROLL_MIN_CHANGE = 5;
@@ -311,7 +311,6 @@ function netRowHtml(net) {
 function startNetwork(net) {
   if (!net.enabled) return;
   const mode = net.mode || 'speed';
-  /* Uptime mode needs no extra poll, it updates from the stats loop. */
   const netFailed = on => {
     const row = document.getElementById('net-val');
     if (row) row.classList.toggle('wt-inert', on);
@@ -473,7 +472,6 @@ function applyStats(raw) {
     if (v !== null) spoken.push(`${r.label} ${r.latest}`);
   });
 
-  /* Slot 4 in Uptime mode reads from the same system poll. */
   const netCfg = cfg.widgetConfig?.network || {};
   if (medium && netCfg.enabled && (netCfg.mode || 'speed') === 'uptime') {
     const up = document.getElementById('net-uptime');
@@ -494,7 +492,6 @@ async function fetchStats() {
   return d;
 }
 
-/* toFixed in the reader's digits. */
 const fixed = (v, d) => formatNumber(v, { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false });
 
 function fmtMbps(v) {

@@ -1,7 +1,7 @@
-import { scrollSettingsTop } from '/js/admin-nav.js?v=b0ea62e2';
-import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=d7bbe063';
-import { t } from '/js/i18n.js?v=82ba9da2';
-import { el, inp, qa } from '/js/utils.js?v=d577b1b9';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=37245601';
+import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=9d1c6011';
+import { t } from '/js/i18n.js?v=b85e8a06';
+import { el, inp, qa } from '/js/utils.js?v=2e77b757';
 
 const STEP = 'sy-general';
 /** @returns {string} */
@@ -68,7 +68,7 @@ function closeView() {
 }
 
 /** @param {Element|null} row */
-export function revealGeneralRow(row) {
+function revealGeneralRow(row) {
   const name = /** @type {HTMLElement|null} */ (row?.closest('[data-gen-view]'))?.dataset.genView;
   if (name && name !== shown) {
     if (name === 'main') resetView();

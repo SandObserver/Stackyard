@@ -25,7 +25,6 @@ const { initUI, buildMobile, mkFolderGlyph, openFolderDesktop, openFolderMobile 
 const { createDesktopGrid } = await import('../js/dashboard-grid.js');
 const { initSpotlight } = await import('../js/spotlight.js');
 const { applyLabelTones } = await import('../js/label-contrast.js');
-const { iconChain } = await import('../js/icons.js');
 
 const apps = n =>
   Array.from({ length: n }, (_, i) => ({ id: `p${i}`, type: 'app', label: `P${i}`, href: `http://p${i}.local` }));
@@ -109,7 +108,9 @@ test('the pill stays on Search on a one-page dashboard', t => {
   assert.ok(many.dash.totalPages > 1, `${many.dash.totalPages} page`);
   many.dash.CB.mobPillBump(1);
   assert.equal(pillEl().classList.contains('paging'), true, 'a page turn does not show the dots');
-  t.mock.timers.tick(1500);
+  t.mock.timers.tick(2900);
+  assert.equal(pillEl().classList.contains('paging'), true, 'the dots leave before a tap can reach them');
+  t.mock.timers.tick(100);
   assert.equal(pillEl().classList.contains('paging'), false, 'the dots stay up');
 });
 
@@ -222,7 +223,6 @@ initSpotlight({
   isMob: () => false,
   typeToOpen: () => true,
   CB: createDashboardState().CB,
-  iconChain,
   openFolderDesktop,
   openFolderMobile,
   folderGlyph: mkFolderGlyph,

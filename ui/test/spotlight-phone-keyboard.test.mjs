@@ -17,8 +17,9 @@ const vvListeners = {};
 globalThis.visualViewport = {
   offsetTop: 0,
   height: 500,
-  addEventListener: (name, fn) => {
+  addEventListener: (name, fn, opts) => {
     vvListeners[name] = fn;
+    opts?.signal?.addEventListener('abort', () => delete vvListeners[name]);
   },
   removeEventListener: name => {
     delete vvListeners[name];
@@ -47,7 +48,7 @@ const items = [
 ].map((label, i) => app('a' + i, label));
 let mob = true;
 const { CB } = createDashboardState();
-initSpotlight({ getItems: () => items, isMob: () => mob, typeToOpen: () => true, CB, iconChain: () => [] });
+initSpotlight({ getItems: () => items, isMob: () => mob, typeToOpen: () => true, CB });
 
 const input = doc.getElementById('sin');
 const res = doc.getElementById('sres');

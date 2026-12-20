@@ -19,7 +19,7 @@
 .cfg-recovery-why, .cfg-recovery-safe, .cfg-recovery-steps, .cfg-recovery-status, .cfg-recovery-help {
   margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); letter-spacing: var(--tr-body);
 }
-.cfg-recovery-safe, .cfg-recovery-help { color: var(--label-secondary) }
+.cfg-recovery-safe, .cfg-recovery-help { color: var(--sy-a11y-dim) }
 .cfg-recovery-steps-title {
   margin: var(--sp-8) 0 0; font-size: var(--fs-headline); line-height: var(--lh-headline); letter-spacing: var(--tr-headline);
   font-weight: var(--fw-headline);
@@ -46,7 +46,7 @@
   font-size: var(--fs-callout); line-height: var(--lh-callout); letter-spacing: var(--tr-callout); font-weight: 600;
 }
 .cfg-recovery-input {
-  width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 var(--sp-16); border: 0; border-radius: 24px;
+  width: 100%; min-height: 48px; padding: 0 var(--sp-16); border: 0; border-radius: 24px;
   background: var(--fill-tertiary); color: var(--label-primary); outline: none;
   font-family: inherit; font-size: var(--fs-body); line-height: var(--lh-body); letter-spacing: var(--tr-body); font-weight: 400;
 }

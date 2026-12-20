@@ -1,12 +1,12 @@
 // @ts-check
-import { cssColor, sanitizeCssUrl } from '/js/utils.js?v=d577b1b9';
+import { cssColor, sanitizeCssUrl } from '/js/utils.js?v=2e77b757';
 import {
   loadWallpaper,
   saveBootHint,
   saveWallpaper,
   sizedWallpaperUrl,
   validCredit,
-} from '/js/wallpaper-cache.js?v=a5e4abc0';
+} from '/js/wallpaper-cache.js?v=fe279172';
 
 export const BACKDROP = '#0d1117';
 
@@ -52,6 +52,22 @@ export function applyBackground(root, b) {
   root.style.setProperty('--bg-color', b.color);
   root.style.setProperty('--bg-brightness', b.brightness);
   root.style.setProperty('--bg-size', b.size);
+}
+
+/** @param {HTMLElement} root @param {Background} b
+    @param {{ prev: boolean, animate: boolean }} how */
+export function showBackground(root, b, { prev, animate }) {
+  const style = root.style;
+  if (prev) {
+    for (const k of ['image', 'size', 'brightness'])
+      style.setProperty(`--bg-prev-${k}`, style.getPropertyValue(`--bg-${k}`));
+  }
+  applyBackground(root, b);
+  root.classList.remove('wall-in', 'wall-swap');
+  if (!animate) return;
+  void root.offsetWidth;
+  root.classList.add(prev ? 'wall-swap' : 'wall-in');
+  if (prev) setTimeout(() => root.classList.remove('wall-swap'), 450);
 }
 
 /** @param {any} bg @returns {Promise<{ url: string, credit: PhotoCredit|null }|null>} */

@@ -33,13 +33,7 @@ function _xmlValue(node) {
   const attrKeys = Object.keys(node.attrs);
   const text = _xmlDecode(node.text).trim();
 
-  if (node.children.length === 0) {
-    if (attrKeys.length === 0) return text === '' ? '' : _xmlCoerce(text);
-    const obj = Object.create(null);
-    for (const k of attrKeys) obj[k] = _xmlCoerce(node.attrs[k]);
-    if (text !== '') obj['#text'] = _xmlCoerce(text);
-    return obj;
-  }
+  if (node.children.length === 0 && attrKeys.length === 0) return text === '' ? '' : _xmlCoerce(text);
 
   const obj = Object.create(null);
   for (const k of attrKeys) obj[k] = _xmlCoerce(node.attrs[k]);
@@ -54,8 +48,6 @@ function _xmlValue(node) {
   return obj;
 }
 
-/* A capped parse must set '#truncated': true. Without it a partial feed is
-   indistinguishable from a complete one and a badge shows a wrong number. */
 /** @typedef {{ tag: string, attrs: Record<string,string>, children: XmlNode[], text: string }} XmlNode */
 /* The '>' that ends a tag, ignoring any inside a quoted attribute value. A raw
    '>' there is valid XML and feeds do emit it. Taking the first one anywhere
@@ -194,6 +186,7 @@ function parseXml(xml) {
   const docEl = root.children.find(c => c.tag);
   const out = Object.create(null);
   if (docEl) out[docEl.tag] = _xmlValue(docEl);
+  /* A capped parse must set '#truncated'. A badge shows a wrong number without it. */
   if (truncated) out['#truncated'] = true;
   return out;
 }

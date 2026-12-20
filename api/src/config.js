@@ -508,8 +508,6 @@ function loadConfigForUpdate() {
 /** @type {import('./atomic-write').WriteFailures} */
 const CONFIG_WRITE_FAILURES = { ...WRITE_FAILURES, EBUSY: [500, 'internal.config-file-mounted'] };
 
-/* keepRev is only for writes the browser never sees. Every open dashboard
-   reloads when _rev changes. */
 function _writeAtomic(file, text) {
   writeFileAtomic(file, text, { mode: 0o600, tmp: `${file}.tmp`, failures: CONFIG_WRITE_FAILURES });
 }
@@ -577,7 +575,9 @@ function loadHeldConfigs() {
   return structuredClone(_readHeld());
 }
 
-/** @param {any} data
+/** Use keepRev only for writes the browser never sees. Every open dashboard
+    reloads when _rev changes.
+    @param {any} data
     @param {{ keepRev?: boolean, hold?: Record<string, { widgetType: string, widgetConfig: any }>, release?: string[] }} [opts] */
 function saveConfig(data, { keepRev = false, hold = {}, release = [] } = {}) {
   /* Check the file, not the cache. A file broken after the last read must be

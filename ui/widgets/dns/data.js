@@ -213,7 +213,7 @@ async function nextDns(ctx, config, fetchJSON) {
   for (const row of rows) {
     const q = +row.queries || 0;
     if (row.status === 'blocked') blocked += q;
-    else allowed += q; /* 'allowed' and 'default' both count as allowed */
+    else allowed += q;
   }
   /* NextDNS has no cache breakdown. */
   return {

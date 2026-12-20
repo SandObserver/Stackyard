@@ -121,9 +121,9 @@ function dataFnContext(wc, endpoint, searchParams, fetch, row = null, trace = nu
   const deadline = Date.now() + WIDGET_BUDGET_MS;
   /** @type {WidgetCtx} */
   const ctx = {
-    config: wc /* full widgetConfig, including secrets (server-side only) */,
-    /* Non-secret keys only. The full settings object carries the session signing
-       key and the password hash. */
+    config: wc,
+    /* Non-secret keys only. The full settings hold the session key and the
+       password hash. */
     settings: widgetSettings(loadConfig().settings),
     endpoint: endpoint,
     row: resolveRow(wc, row),
@@ -262,8 +262,6 @@ on('GET', '/api/widget-data/:id', async (req, res) => {
   fail(res, outcome.error, { status: 502, quiet: true });
 });
 
-/* Config-time "Fetch" for a select field declared with optionsFrom. The id is
-   '__preview__' before the first save. */
 function labelOptions(body, entry, widget) {
   if (!body || !Array.isArray(body.options) || !body.options.some(o => o && o.labelKey)) return body;
   const translate = translatorFor(entry.dir, widget, loadConfig().settings?.language || 'en');

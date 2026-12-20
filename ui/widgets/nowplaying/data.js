@@ -3,7 +3,7 @@
    duration. id is '' when the source names no session, and unique within one
    reply. */
 
-const crypto = require('crypto');
+const crypto = require('node:crypto');
 
 const MAX = 5;
 
@@ -65,9 +65,9 @@ async function plex(ctx) {
     if (type === 'episode') subtitle = m.grandparentTitle || '';
     else if (type === 'track') subtitle = m.grandparentTitle || m.parentTitle || '';
     const dur = +m.duration || 0,
-      off = +m.viewOffset || 0; // milliseconds
+      off = +m.viewOffset || 0;
     const progress = dur > 0 ? Math.min(1, Math.max(0, off / dur)) : null;
-    const pstate = (m.Player && m.Player.state) || 'playing'; // playing | paused | buffering
+    const pstate = (m.Player && m.Player.state) || 'playing';
     const player = (m.Player && (m.Player.title || m.Player.product)) || '';
     const link =
       machine && m.ratingKey
@@ -152,10 +152,7 @@ async function navidrome(ctx) {
     /* Do not add u, p, t or s next to apiKey. Navidrome rejects the request. */
     auth = `apiKey=${encodeURIComponent(key)}`;
   } else {
-    /* md5(password + salt) is the Subsonic API's authentication token. Anything
-       stronger fails to authenticate, and the only alternative the protocol
-       offers is the password in clear text. Not a password hash at rest. CodeQL
-       flags it as js/insufficient-password-hash and the alert is dismissed. */
+    /* Subsonic token auth requires md5(password + salt). Do not change the hash. */
     const salt = crypto.randomBytes(6).toString('hex');
     const token = crypto
       .createHash('md5')
@@ -187,7 +184,7 @@ async function navidrome(ctx) {
     const dur = +e.duration || 0; // Subsonic duration is seconds
     const pos = e.positionMs != null ? +e.positionMs : null; // OpenSubsonic playbackReport (Navidrome >= 0.62), ms
     const progress = pos != null && dur > 0 ? Math.min(1, Math.max(0, pos / (dur * 1000))) : null;
-    const state = e.state === 'paused' ? 'paused' : 'playing'; // starting/playing -> playing
+    const state = e.state === 'paused' ? 'paused' : 'playing';
     return {
       /* Not playerId. Navidrome numbers entries by list position, which changes on every new track. */
       id: e.username || e.playerName ? sessionId(`${e.username || ''}\u0000${e.playerName || ''}`) : '',

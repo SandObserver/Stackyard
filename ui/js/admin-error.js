@@ -21,6 +21,7 @@ export const BY_CODE = Object.freeze({
   'auth.upstream': 'adminError.keyRejected',
   'auth.permission': 'adminError.permissionMissing',
   'upstream.rate-limit': 'adminError.rateLimited',
+  'upstream.unsplash-limit': 'adminError.unsplashLimit',
   'blocked.private-address': 'adminError.privateAddress',
   'invalid.origin': 'adminError.originMismatch',
   'blocked.busy': 'adminError.busy',

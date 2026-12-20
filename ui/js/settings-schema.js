@@ -20,6 +20,11 @@ const LANGUAGE_TAG = /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/;
 /** @type {readonly SettingSpec[]} */
 export const SETTINGS = Object.freeze([
   { key: 'background', place: TOP },
+  {
+    key: 'wallpaperPick',
+    place: TOP,
+    normalize: v => (typeof v === 'string' && /^[0-9a-f]{1,32}$/.test(v) ? v : undefined),
+  },
   { key: 'showLabels', place: TOP },
   { key: 'keepAwake', place: TOP, normalize: v => v === true },
   { key: 'typeToSearch', place: TOP, normalize: v => v !== false },
@@ -51,9 +56,6 @@ export const SETTINGS = Object.freeze([
   { key: 'skipTlsVerify', place: SERVER },
   { key: 'portMap', place: SERVER },
 ]);
-
-/** @param {'top' | 'server'} place @returns {string[]} */
-export const keysIn = place => SETTINGS.filter(s => s.place === place).map(s => s.key);
 
 /** @param {'top' | 'server'} place @returns {string[]} */
 export const generalKeysIn = place => SETTINGS.filter(s => s.place === place && s.general).map(s => s.key);

@@ -1,19 +1,18 @@
-import { carriesTypedValues, rejectionLines, sizesForView, widgetConfigMode } from '/js/admin-logic.js?v=81fd47cf';
-import { initInlineEdit, PE_SVG, REQ_MARK, swapContent, syncRequiredLegend } from '/js/admin-shared.js?v=d7bbe063';
+import { carriesTypedValues, rejectionLines, sizesForView, widgetConfigMode } from '/js/admin-logic.js?v=d1020cad';
+import { initInlineEdit, PE_SVG, REQ_MARK, swapContent, syncRequiredLegend } from '/js/admin-shared.js?v=9d1c6011';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
-import { t } from '/js/i18n.js?v=82ba9da2';
+import { t } from '/js/i18n.js?v=b85e8a06';
 import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
-import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=ec76ba0c';
-import { createListbox } from '/js/listbox.js?v=0088d250';
-import { focusFirst, q, qa, qi } from '/js/utils.js?v=d577b1b9';
-import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=0ccb66a8';
+import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';
+import { createListbox } from '/js/listbox.js?v=a7f74600';
+import { focusFirst, q, qa, qi } from '/js/utils.js?v=2e77b757';
+import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=f2c79d68';
 
-const SIZES_WITH_ICONS = new Set(['small', 'medium', 'large', 'xlarge']);
+const SIZES = ['small', 'medium', 'large', 'xlarge'];
 
-const CUSTOM_SIZES = ['small', 'medium', 'large', 'xlarge'];
 function widgetSizes(type) {
-  return type === 'custom' ? CUSTOM_SIZES : state._widgetReg[type]?.sizes || [DEFAULT_WIDGET_SIZE];
+  return type === 'custom' ? SIZES : state._widgetReg[type]?.sizes || [DEFAULT_WIDGET_SIZE];
 }
 const SIZE_KEYS = {
   small: 'widgetCfg.sizeSmall',
@@ -113,7 +112,7 @@ function _renderWidgetForm(body) {
   scard.className = 'grp';
   setHtml(
     scard,
-    html`<div class="row tile-row"><fieldset class="tile-grp" aria-labelledby="wsize-hdr">${_sizeOpts.map(s => html`<label class="tile-opt${s === state._wsize ? ' on' : ''}" data-size="${s}"><input type="radio" name="wsize" value="${s}"${raw(s === state._wsize ? ' checked' : '')}><span class="tile-ico">${raw(iconSvg(SIZES_WITH_ICONS.has(s) ? s : 'medium', 38))}</span><span class="tile-cap">${sizeLabel(s)}</span></label>`)}</fieldset></div>`,
+    html`<div class="row tile-row"><fieldset class="tile-grp" aria-labelledby="wsize-hdr">${_sizeOpts.map(s => html`<label class="tile-opt${s === state._wsize ? ' on' : ''}" data-size="${s}"><input type="radio" name="wsize" value="${s}"${raw(s === state._wsize ? ' checked' : '')}><span class="tile-ico">${raw(iconSvg(SIZES.includes(s) ? s : 'medium', 38))}</span><span class="tile-cap">${sizeLabel(s)}</span></label>`)}</fieldset></div>`,
   );
   body.appendChild(scard);
   qa('.tile-opt input', scard).forEach(radio =>

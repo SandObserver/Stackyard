@@ -303,7 +303,7 @@ html.type-rem {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
-  html.wall-in::before { animation-duration:.4s !important; }
+  html.wall-in::before, html.wall-swap::after { animation-duration:.4s !important; }
 }
 
 /* Reduce Transparency: drop the blur, keep the motion. admin-theme.js sets the
@@ -349,8 +349,8 @@ html.type-rem {
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0 }
 
-:root { color-scheme:dark; accent-color:var(--accent) }
-html[data-theme="light"] { color-scheme:light }
+:root { color-scheme:dark only; accent-color:var(--accent) }
+html[data-theme="light"] { color-scheme:light only }
 
 :root {
   --clear-glass:rgb(96 96 96 / .314); --clear-glass-blur:blur(.75px) brightness(.891) contrast(.76) saturate(1.76);
@@ -375,8 +375,18 @@ html::before {
 }
 html.wall-in::before { animation:wall-in .4s ease-out }
 @keyframes wall-in { from { opacity:0 } }
+html.wall-swap::after {
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:var(--bg-prev-image,none);
+  background-size:var(--bg-prev-size,cover);
+  background-position:center; background-repeat:no-repeat;
+  filter:brightness(var(--bg-prev-brightness,1)); transform:translateZ(0);
+  animation:wall-out .4s ease-out forwards;
+}
+@keyframes wall-out { to { opacity:0 } }
 @keyframes boot-wait { to { transform:rotate(360deg) } }
 @keyframes boot-show { to { opacity:1 } }
+@keyframes boot-breathe { from { opacity:1 } to { opacity:.35 } }
 
 /* Forced colors replaces declared colours with the user's palette, but leaves
    background images and backdrop-filter alone. Without this the wallpaper and

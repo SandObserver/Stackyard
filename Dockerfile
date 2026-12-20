@@ -50,14 +50,8 @@ LABEL org.opencontainers.image.title="Stackyard" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 # Keep `apk upgrade` first. The base image is pinned by digest and gets no
-# security updates without it.
-#
-# APP_VERSION is read here so this layer cannot be served from a build cache
-# across releases. Nothing above it changes between them, so the upgrade was
-# being reused and had stopped fetching anything: a scheduled scan found a
-# patched package that a normal rebuild would not have picked up. Tying it to
-# the version keeps one release reproducible and makes the next one fetch
-# again.
+# security updates without it. Keep APP_VERSION in this step, or a build cache
+# serves an old upgrade layer.
 ARG APP_VERSION=dev
 RUN echo "packages upgraded for ${APP_VERSION}" && \
     apk upgrade --no-cache && \
@@ -84,11 +78,10 @@ RUN echo "packages upgraded for ${APP_VERSION}" && \
     mkdir -p /data /icons && \
     chown -R node:node /data /icons
 
-# Alpine nginx reads from http.d/
 COPY nginx/dashboard.conf /etc/nginx/http.d/dashboard.conf
-COPY nginx/security-headers.conf /etc/nginx/http.d/security-headers.conf
-COPY nginx/csp-default.conf /etc/nginx/http.d/csp-default.conf
-COPY nginx/csp-api.conf /etc/nginx/http.d/csp-api.conf
+# Keep these out of http.d/. Alpine's nginx.conf loads every file there at the
+# http level, which sends their headers on every response.
+COPY nginx/security-headers.conf nginx/csp-default.conf nginx/csp-api.conf /etc/nginx/stackyard/
 
 COPY --from=assets /src/ui/ /usr/share/nginx/html/
 

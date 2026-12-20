@@ -1,7 +1,7 @@
 import { iconChain } from '/js/icons.js?v=76c29d43';
-import { toneForColor } from '/js/label-contrast.js?v=4c71668c';
+import { toneForColor } from '/js/label-contrast.js?v=c9de6ce5';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
-import { t } from '/js/i18n.js?v=82ba9da2';
+import { t } from '/js/i18n.js?v=b85e8a06';
 import { clearTiles, defaultTileColor, pageTheme, tileColor } from '/js/palette.js?v=8406ec36';
 
 export const mk = (tag, a = {}) => {
@@ -127,14 +127,7 @@ export const letterTile = (l, sz, plate, ink) => {
 };
 export { esc } from '/js/html.js?v=48f9dc21';
 
-/* A name the user typed has its own direction. Without that an English name
-   inside a Persian dashboard lays out right-to-left and an over-long one loses
-   its head rather than its tail.
-
-   The isolation goes on a <bdi> around the text, not on the block. `dir` sets
-   alignment as well as bidi, so a Latin name on the block dragged its whole row
-   to the other edge: a title and its subtitle ended up on opposite sides.
-
+/* Keep the <bdi>. `dir` on the node also moves its alignment.
    @param {HTMLElement} node @param {string} text @returns {HTMLElement} */
 export const setUserText = (node, text) => {
   node.textContent = '';
@@ -191,20 +184,10 @@ export const setCentredText = (node, text) => {
   return node;
 };
 
-/* A page strip is laid out in the page's direction, so the next page sits to the
-   left in one direction and to the right in the other. translateX has no logical
-   form, and a strip moved the wrong way leaves the screen: 1 where a page
-   advances leftwards, -1 where it advances rightwards.
-
-   The same number mirrors the inputs. A leftward drag and the right arrow ask
-   for the next page in one direction and the previous page in the other. */
+/* Multiply every page-strip translateX and every drag or arrow direction by this. */
 export const pageDir = () => (getComputedStyle(document.documentElement).direction === 'rtl' ? -1 : 1);
 
-/* A tile label is one line and ellipsises. The full name is on the anchor's
-   accessible name either way, so this is for a pointer: a tooltip only where the
-   text is actually cut, because one on every tile is noise.
-
-   @param {ParentNode} [root] */
+/** @param {ParentNode} [root] */
 export function titleWhenTruncated(root = document) {
   for (const label of root.querySelectorAll('.ilabel, .dyn-mob-label, .dyn-fold-label')) {
     const tile = /** @type {HTMLElement|null} */ (label.closest('a, button'));
@@ -218,10 +201,6 @@ export function titleWhenTruncated(root = document) {
 /* Strip quotes, parens and backslashes. A user URL must not break out of a CSS
    url('...') wrapper. */
 export const sanitizeCssUrl = u => String(u || '').replace(/['"\\()]/g, '');
-
-/* ── Typed element lookups ───────────────────────────────────────────────────
-   None of these check for null. They look up elements the page itself renders,
-   so a missing one is a bug in the markup. */
 
 /** @param {string} id @returns {HTMLElement} */
 export const el = id => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -396,4 +375,26 @@ export function renderEmptyState(items) {
   hint.textContent = t('home.emptyImportLink');
   box.append(mark, title, sub, btn, hint);
   document.body.appendChild(box);
+}
+
+/** The sign-in page, with the current page as the place to return to.
+    @param {Location} [here] @returns {string} */
+export function signInUrl(here = location) {
+  return `/admin/?next=${encodeURIComponent(here.pathname + here.search + here.hash)}`;
+}
+
+/** The `next` page from a sign-in URL's query, or null when it is missing,
+    is not on this origin, or is the sign-in page itself.
+    @param {string} search @param {string} origin @returns {string|null} */
+export function returnPath(search, origin) {
+  const next = new URLSearchParams(search).get('next');
+  if (!next?.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return null;
+  let u;
+  try {
+    u = new URL(next, origin);
+  } catch {
+    return null;
+  }
+  if (u.origin !== origin || u.pathname.startsWith('/admin')) return null;
+  return u.pathname + u.search + u.hash;
 }

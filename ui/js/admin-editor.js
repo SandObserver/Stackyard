@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=3779a899';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=12f8ffba';
-import { folderChildren } from '/js/admin-logic.js?v=81fd47cf';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=b0ea62e2';
+} from '/js/admin-app-form.js?v=400dea12';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=bdef82bd';
+import { folderChildren } from '/js/admin-logic.js?v=d1020cad';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=37245601';
 import {
   applyEdit,
   buildAppItem,
@@ -17,7 +17,7 @@ import {
   POLL_MIN,
   removeItem,
   snapshotItems,
-} from '/js/admin-save-logic.js?v=5ad04214';
+} from '/js/admin-save-logic.js?v=60c7bd4e';
 import {
   busyPress,
   clearFieldErrors,
@@ -31,18 +31,18 @@ import {
   showFieldError,
   swapContent,
   toast,
-} from '/js/admin-shared.js?v=d7bbe063';
+} from '/js/admin-shared.js?v=9d1c6011';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=47939d82';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=a1ba93a0';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
-import { t } from '/js/i18n.js?v=82ba9da2';
-import { animateIcon } from '/js/icon-motion.js?v=e06f74ba';
+import { t } from '/js/i18n.js?v=b85e8a06';
+import { animateIcon } from '/js/icon-motion.js?v=08b569d4';
 import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
-import { clampName } from '/js/limits.js?v=ec76ba0c';
-import { confirmText, openModal as openDialog } from '/js/modal.js?v=4acdb52a';
-import { el, focusFirst, initial, inp, isolate, paintSolidTile, q, qa, setUserText } from '/js/utils.js?v=d577b1b9';
+import { clampName } from '/js/limits.js?v=5f233b2c';
+import { actionSheet, openModal as openDialog } from '/js/modal.js?v=ff4836c0';
+import { el, focusFirst, initial, inp, isolate, paintSolidTile, q, qa, setUserText } from '/js/utils.js?v=2e77b757';
 
 /** @typedef {{ saveOrRevert: (before: any[], done?: string|false) => Promise<boolean> }} EditorPage */
 
@@ -96,13 +96,16 @@ async function mayLeave() {
   if (!editorDirty()) return true;
   _asking = true;
   try {
-    return await confirmText({
+    const choice = await actionSheet({
       title: t('confirm.discardTitle'),
-      confirmLabel: t('confirm.discard'),
-      cancelLabel: t('confirm.keepEditing'),
-      destructive: true,
-      irreversible: true,
+      cancelLabel: t('common.cancel'),
+      actions: [
+        { label: t('confirm.discard'), value: 'discard', destructive: true },
+        { label: t('confirm.saveChanges'), value: 'save' },
+      ],
     });
+    if (choice === 'save') await saveItem(state._evItem);
+    return choice === 'discard';
   } finally {
     _asking = false;
   }
@@ -150,14 +153,25 @@ export function initEditor(page) {
   );
 }
 
-/** On a phone the title sits below the edit view's header, which stays pinned
-    while the title scrolls away. @param {boolean} mobile */
-export function placeEditTitle(mobile) {
-  const hdr = q('#dash-edit-view > .sec-hdr');
-  const title = el('ev-title');
-  if (!hdr || !title) return;
-  if (mobile) hdr.after(title);
-  else hdr.querySelector('.sec-hdr-actions')?.before(title);
+/** On a phone each title sits below its header, which stays pinned while the
+    title scrolls away. @param {boolean} mobile */
+export function placeSectionTitles(mobile) {
+  for (const hdr of qa('.sec .sec-hdr')) {
+    const next = hdr.nextElementSibling;
+    const title = mobile
+      ? [...hdr.children].find(c => c.classList.contains('sec-title'))
+      : next?.classList.contains('sec-title')
+        ? next
+        : null;
+    if (!title) continue;
+    if (mobile) {
+      hdr.after(title);
+      continue;
+    }
+    const actions = [...hdr.children].find(c => c.classList.contains('sec-hdr-actions'));
+    if (actions) actions.before(title);
+    else hdr.append(title);
+  }
 }
 
 /** Wire the list header's Add and Reorder buttons. */
@@ -296,16 +310,13 @@ export function openEditor(id) {
         min: l.min == null ? '' : String(l.min),
       };
     }
-  } else if (item?.monitoring?.activity?.extract) {
-    const ex = Array.isArray(item.monitoring.activity.extract)
-      ? item.monitoring.activity.extract
-      : [item.monitoring.activity.extract];
-    state.spaths = ex.map(e => (typeof e === 'string' ? e : e.path)).filter(Boolean);
-    state.slegacySum = state.spaths.length >= 2;
-  } else if (item?.badge?.extract) {
-    const ex = Array.isArray(item.badge.extract) ? item.badge.extract : [item.badge.extract];
-    state.spaths = ex.map(e => (typeof e === 'string' ? e : e.path)).filter(Boolean);
-    state.slegacySum = state.spaths.length >= 2;
+  } else {
+    const extract = item?.monitoring?.activity?.extract || item?.badge?.extract;
+    if (extract) {
+      const ex = Array.isArray(extract) ? extract : [extract];
+      state.spaths = ex.map(e => (typeof e === 'string' ? e : e.path)).filter(Boolean);
+      state.slegacySum = state.spaths.length >= 2;
+    }
   }
   /* The save reads a summed or single-path badge's style from the first label.
      Without this seed the stored style is lost. */
@@ -351,15 +362,13 @@ export function openEditor(id) {
 async function deleteItem(item) {
   if (!item) return;
   const isFolder = item.type === 'folder';
-  const ok = await confirmText({
+  const choice = await actionSheet({
     title: t('confirm.deleteTitle', { name: isolate(item.label || item.id) }),
     text: isFolder ? t('confirm.deleteFolder') : '',
-    confirmLabel: t('common.delete'),
     cancelLabel: t('common.cancel'),
-    destructive: true,
-    irreversible: true,
+    actions: [{ label: t('common.delete'), value: 'delete', destructive: true }],
   });
-  if (!ok) return;
+  if (choice !== 'delete') return;
   const before = snapshotItems(state.items);
   if (!removeItem(state.items, item.id)) {
     closeEditor(null);
@@ -582,10 +591,8 @@ async function saveItem(orig) {
   try {
     const item = readItem(orig);
     if (!item) return;
-    /* By id, never by position. */
     const { before, replaced } = applyEdit(state.items, state.eid, item);
     const session = state._evSession;
-    /* The editor stays open on a failed write, with the form intact. */
     if (!(await _page.saveOrRevert(before))) {
       failedSave(el('ev-save'));
       return;

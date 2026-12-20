@@ -4,7 +4,6 @@
 const MINUTE = 60_000;
 
 module.exports = {
-  MINUTE,
   BADGES: { max: 60, windowMs: MINUTE },
   HEALTH: { max: 40, windowMs: MINUTE },
   WIDGET_DATA: { max: 120, windowMs: MINUTE },

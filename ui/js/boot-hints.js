@@ -19,9 +19,7 @@
     if (typeof hint.lang === 'string') savedLang = hint.lang;
     if (typeof hint.lang === 'string' && hint.lang !== 'en') root.classList.add('lang-pending');
   } catch {}
-  /* A backend that accepts the connection and never answers would otherwise
-     leave the boot veil up forever. Generous: this only has to beat a hang.
-     dashboard.js takes it from window. */
+  /* Without it a backend that never answers leaves the boot veil up forever. */
   const timeoutMs = 15000;
   /** @type {any} */ (window).__bootTimeoutMs = timeoutMs;
   /* dashboard-boot.js reads window.__early once and clears it. */
@@ -64,6 +62,36 @@
     for (const tag of navigator.languages || [navigator.language]) if (supported(tag)) return supported(tag);
     return 'en';
   };
+  /** @type {Record<string, string>} */
+  const LOADING = {
+    en: 'Loading',
+    de: 'Wird geladen',
+    es: 'Cargando',
+    fa: 'در حال بارگذاری',
+    fr: 'Chargement',
+    'zh-Hans': '加载中',
+  };
+  const sayLoading = () => {
+    const body = document.body;
+    const over = () => ['ready', 'loaded', 'load-stopped'].some(c => body.classList.contains(c));
+    if (!body || over()) return;
+    const region = document.createElement('p');
+    region.className = 'visually-hidden';
+    region.setAttribute('role', 'status');
+    region.lang = pickLang();
+    body.append(region);
+    /* Keep the delay. Text present when the region is inserted is not announced. */
+    setTimeout(() => {
+      region.textContent = LOADING[region.lang];
+    }, 100);
+    const watch = new MutationObserver(() => {
+      if (!over()) return;
+      watch.disconnect();
+      region.remove();
+    });
+    watch.observe(body, { attributeFilter: ['class'] });
+  };
+  setTimeout(sayLoading, 1000);
   let failed = false;
   const fail = () => {
     if (failed || /** @type {any} */ (window).__bootStarted) return;

@@ -1,6 +1,6 @@
-  import { widgetId, getConfig, loadStrings, wt, errorState, raw, setHtml } from '/js/widget-toolbox.js?v=3391e56c';
-  await loadStrings();
+  import { widgetId, getConfig, loadStrings, wt, errorState, raw, setHtml } from '/js/widget-toolbox.js?v=3dad2038';
   import { buildModel, fitName, textDirection } from '/js/dashboard-switch-model.js?v=a2176749';
+  await loadStrings();
 
   const state = errorState({ root: document.body, content: () => [], place: 'center' });
 
@@ -121,7 +121,6 @@
 
     root.appendChild(svg);
 
-    /* Trim labels that overflow their cell; the full name stays in the tooltip and aria-label. */
     const maxLabelW = cellW - 6;
     svg.querySelectorAll('text.nm').forEach((t, i) => {
       t.textContent = fitName(slots[i].name, text => {

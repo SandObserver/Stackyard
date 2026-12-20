@@ -1,5 +1,5 @@
-import { t } from '/js/i18n.js?v=82ba9da2';
-import { mk } from '/js/utils.js?v=d577b1b9';
+import { t } from '/js/i18n.js?v=b85e8a06';
+import { mk } from '/js/utils.js?v=2e77b757';
 import { errorState } from '/js/widget-error.js?v=377ac147';
 
 /* Live widget mounts, so a rebuild can switch off what it is about to discard.
@@ -89,6 +89,14 @@ const SANDBOX =
 
 const FRAME_LOAD_WAIT_MS = 30000;
 const TAP_MAX_MS = 500;
+
+/** @param {EventTarget|null} target */
+function ownsPress(target) {
+  const node = /** @type {any} */ (target);
+  return !!node?.closest?.(
+    'a,button,[role="button"],[onclick],.clickable,.bay,.val-row,.chart-wrap,input,select,textarea',
+  );
+}
 
 const isCrossOrigin = src => {
   try {
@@ -313,16 +321,30 @@ export function mountScaledWidget(card, { src, title, design, iframeOpts, overla
     const lift = fling => e => {
       for (const tp of e.changedTouches) feed()?.up('f' + tp.identifier, time(e), fling);
       if (!fling || moved || !overlayHref || e.timeStamp - downAt > TAP_MAX_MS) return;
-      /* tap on non-interactive area → open link */
-      const target = e.target;
-      const interactive =
-        target &&
-        target.closest &&
-        target.closest('a,button,[role="button"],[onclick],.clickable,.bay,.val-row,.chart-wrap,input,select,textarea');
-      if (!interactive) window.open(overlayHref, '_blank', 'noopener,noreferrer');
+      if (!ownsPress(e.target)) window.open(overlayHref, '_blank', 'noopener,noreferrer');
     };
     doc.addEventListener('touchend', lift(true), { passive: true });
     doc.addEventListener('touchcancel', lift(false), { passive: true });
+  };
+
+  /** @param {HTMLIFrameElement} frame */
+  const attachClick = frame => {
+    if (!overlayHref) return;
+    /** @type {any} */
+    let doc;
+    try {
+      doc = frame.contentDocument;
+    } catch {
+      return;
+    }
+    if (!doc || doc.__wclick) return;
+    doc.__wclick = true;
+    doc.documentElement.style.cursor = 'pointer';
+    doc.addEventListener('click', e => {
+      if (e.button !== 0 || e.defaultPrevented || ownsPress(e.target)) return;
+      if (doc.getSelection && !doc.getSelection().isCollapsed) return;
+      window.open(overlayHref, '_blank', 'noopener,noreferrer');
+    });
   };
 
   /** @param {HTMLIFrameElement} frame @returns {boolean} false while the card has no size */
@@ -399,6 +421,7 @@ export function mountScaledWidget(card, { src, title, design, iframeOpts, overla
     applyZoom(frame);
     if (zoomable) attachWheel(frame);
     if (mobile) attachTouch(frame);
+    else attachClick(frame);
   }
   /** @param {HTMLIFrameElement} frame */
   const wire = frame => {
@@ -421,6 +444,7 @@ export function mountScaledWidget(card, { src, title, design, iframeOpts, overla
     if (ifr.contentDocument && ifr.contentDocument.readyState === 'complete') {
       applyDir(ifr);
       if (mobile) attachTouch(ifr);
+      else attachClick(ifr);
     }
   } catch {}
 

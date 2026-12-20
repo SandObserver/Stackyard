@@ -7,7 +7,7 @@
 
 const { json, requestIdOf } = require('./router');
 const log = require('./log');
-const { NET_CODES } = require('./net-codes');
+const { NET_CODES, TLS_CODES } = require('./net-codes');
 
 const KIND = Object.freeze({
   NETWORK: 'network',
@@ -33,16 +33,6 @@ const NETWORK_CODES = new Set([
   'EPIPE',
   'EPROTO',
   'EADDRNOTAVAIL',
-]);
-
-const TLS_CODES = new Set([
-  'CERT_HAS_EXPIRED',
-  'DEPTH_ZERO_SELF_SIGNED_CERT',
-  'SELF_SIGNED_CERT_IN_CHAIN',
-  'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
-  'ERR_TLS_CERT_ALTNAME_INVALID',
-  'CERT_NOT_YET_VALID',
-  'UNABLE_TO_GET_ISSUER_CERT_LOCALLY',
 ]);
 
 const TIMEOUT_CODES = new Set(['ETIMEDOUT', 'ESOCKETTIMEDOUT', 'UND_ERR_HEADERS_TIMEOUT']);
@@ -193,7 +183,6 @@ module.exports = {
   WidgetError,
   hasVouchedMessage,
   classify,
-  codeFor,
   codeOf,
   errorBody,
   safeMessage,

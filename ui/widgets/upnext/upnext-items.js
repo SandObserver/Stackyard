@@ -103,7 +103,7 @@ function sonarrItems(episodes, seriesOf = e => e.series) {
   );
   const merged = [];
   for (const r of rows) {
-    const prev = merged[merged.length - 1];
+    const prev = merged.at(-1);
     if (
       prev &&
       prev.title === r.title &&

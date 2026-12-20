@@ -253,7 +253,7 @@ const settleDecode = async src => {
 test('the wallpaper paints once decoded, and fades in only when it arrives late', async () => {
   const tokens = fs.readFileSync(new URL('../css/tokens.css', import.meta.url), 'utf8');
   assert.match(tokens, /html\.wall-in::before \{ animation:wall-in \.4s ease-out \}/);
-  assert.match(css, /html\.wall-swap::after \{[^}]*background-image:[^;]*var\(--bg-prev-image,none\)/);
+  assert.match(tokens, /html\.wall-swap::after \{[^}]*background-image:[^;]*var\(--bg-prev-image,none\)/);
   const html = doc.documentElement;
   const dash = createDashboardState();
   const wall = createWallpaper(dash);
@@ -799,9 +799,9 @@ test('a widget frame takes reduced transparency from the dashboard and glass fro
     'a see-through default card under increased contrast keeps the solid page',
   );
   const backup = run({ fill: 'rgba(28, 28, 30, 0.85)', theme: 'light', fixedDark: true });
-  assert.equal(backup.scheme, 'dark', 'a dark-appearance widget on the light dashboard');
-  assert.equal(backup.frameScheme, 'dark', 'the frame element must match, or the browser paints it opaque');
-  assert.equal(run({ theme: 'light' }).frameScheme, 'light');
+  assert.equal(backup.scheme, 'dark only', 'a dark-appearance widget on the light dashboard');
+  assert.equal(backup.frameScheme, 'dark only', 'the frame element must match, or the browser paints it opaque');
+  assert.equal(run({ theme: 'light' }).frameScheme, 'light only');
   const forced = run({ fill: 'rgba(28, 28, 30, 0.85)', queries: ['forced-colors'] });
   assert.equal(forced.glass, false);
   assert.equal(forced.bg, '#1C1C1E');

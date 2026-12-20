@@ -8,7 +8,7 @@ import {
   overlayHref,
   uniqueTitle,
   WIDGET_DESIGN,
-} from '/js/widget-types.js?v=cc8184ea';
+} from '/js/widget-types.js?v=8f176790';
 import {
   mk,
   inertAllBut,
@@ -25,19 +25,20 @@ import {
   qa,
   setCentredText,
   setUserText,
-} from '/js/utils.js?v=d577b1b9';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=9e6cf3cb';
-import { t, currentLang } from '/js/i18n.js?v=82ba9da2';
-import { applyFolderTones } from '/js/label-contrast.js?v=4c71668c';
-import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=ec76ba0c';
+} from '/js/utils.js?v=2e77b757';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=04822760';
+import { t, currentLang } from '/js/i18n.js?v=b85e8a06';
+import { applyFolderTones } from '/js/label-contrast.js?v=c9de6ce5';
+import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';
 import {
   BASE_VW,
   mobileMetrics,
+  COLUMN_GAP,
   gridColumnWidth,
   gridCellCount,
   dockFit,
   WIDEST_PHONE,
-} from '/js/mobile-metrics.js?v=ae661544';
+} from '/js/mobile-metrics.js?v=d66b8af1';
 import {
   animate,
   easing,
@@ -46,23 +47,26 @@ import {
   isScripted,
   requestFrame,
   stopGlide,
-} from '/js/frame-motion.js?v=0f77b7c2';
-import { openFolderGlass } from '/js/dashboard-glass.js?v=942edbc1';
+} from '/js/frame-motion.js?v=53045133';
+import { openFolderGlass } from '/js/dashboard-glass.js?v=1dc84538';
 import {
   dotStep,
+  fitDots,
+  MAX_DOTS,
   fingerSpeed,
   rubberBand,
   settleMs,
   swipeSettle,
   SWIPE_LOCK_PX,
-} from '/js/dashboard-logic.js?v=1098482c';
+} from '/js/dashboard-logic.js?v=50623f7d';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { EASE_IOS, EASE_OUT, EASE_SPRING } from '/js/motion-curve.js?v=d3ff7fc5';
+import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
 
+const PILL_DOTS_MS = 3000;
 /* Matches the --pill-inset transition in dashboard.css. */
 const PILL_MS = 250;
 const pillEase = easing(EASE_IOS);
-const FADE_EASE = 'cubic-bezier(.23,1,.32,1)';
 
 let _state = null;
 export function initUI(state) {
@@ -173,7 +177,7 @@ export function mkFolderGlyph(folder, size) {
 }
 
 const PRESS_EASE = easing('ease-out');
-const RELEASE_EASE = easing('cubic-bezier(.23,1,.32,1)');
+const RELEASE_EASE = easing(EASE_OUT);
 
 /** Steps a GPU-glass tile's hover and press in the glass frame.
     @param {HTMLElement} trigger @param {HTMLElement} target */
@@ -300,7 +304,8 @@ const SWIPE_CLICK_MS = 600;
 
 /** Runs `fn` on a tap or a click. A touch that moved the pager's lock
     distance is a swipe and runs nothing.
-    @param {HTMLElement} node @param {() => void} fn */
+    @param {HTMLElement} node @param {(x: number) => void} fn called with the
+      tap's horizontal position in the viewport */
 export function onTap(node, fn) {
   let x0 = 0,
     y0 = 0,
@@ -334,7 +339,7 @@ export function onTap(node, fn) {
       }
       e.preventDefault();
       e.stopPropagation();
-      fn();
+      fn(e.changedTouches[0]?.clientX ?? x0);
     },
     { passive: false },
   );
@@ -344,7 +349,7 @@ export function onTap(node, fn) {
       const fromSwipe = e.detail !== 0 && performance.now() - swipedAt < SWIPE_CLICK_MS;
       moved = false;
       swipedAt = Number.NEGATIVE_INFINITY;
-      if (!fromSwipe) fn();
+      if (!fromSwipe) fn(e.clientX);
     },
   );
 }
@@ -646,7 +651,7 @@ function runFolder(tracks, hold, done, scrim, composited = false) {
     @param {boolean} [phone] the scrim fades in CSS
     @returns {() => void} */
 function folderMotion(ov, parts, tile, panel, phone = false) {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = prefersReducedMotion();
   /** @param {HTMLElement} p */
   const intoTile = p => {
     const from = !still && tile?.isConnected ? tile.getBoundingClientRect() : null;
@@ -678,8 +683,8 @@ function folderMotion(ov, parts, tile, panel, phone = false) {
           : { duration: 155, delay: 0, easing: 'cubic-bezier(.744,.949,.313,.528)' }
         : prop === 'opacity'
           ? open
-            ? { duration: 120, delay: 0, easing: FADE_EASE }
-            : { duration: 160, delay: phone ? 140 : 90, easing: FADE_EASE }
+            ? { duration: 120, delay: 0, easing: EASE_OUT }
+            : { duration: 160, delay: phone ? 140 : 90, easing: EASE_OUT }
           : phone
             ? { duration: open ? 400 : 345, delay: open ? 20 : 0, easing: EASE_SPRING }
             : { duration: open ? 300 : 250, delay: 0, easing: EASE_IOS };
@@ -861,7 +866,7 @@ export function openFolderDesktop(folder, tile) {
   shrink = folderMotion(ov, [outer], tile?.querySelector('.dyn-folder-box') ?? tile, box);
 }
 
-function mFolder(item, cw, rh, isz, sc) {
+function mFolder(item, labelW, rh, isz, sc) {
   const showLabel = S().showLabels?.ios === true;
   const eff = showLabel ? Math.round(isz * 0.85) : isz;
   const a = document.createElement('button');
@@ -895,7 +900,7 @@ function mFolder(item, cw, rh, isz, sc) {
   if (showLabel) {
     const l = mk('div');
     l.className = 'dyn-fold-label';
-    css(l, { '--lfs': Math.max(11, Math.round(12 * sc)) + 'px', '--lw': cw - 4 + 'px' });
+    css(l, { '--lfs': Math.max(11, Math.round(12 * sc)) + 'px', '--lw': labelW + 'px' });
     setCentredText(l, item.label || t('type.folder'));
     a.appendChild(l);
   }
@@ -990,7 +995,7 @@ export function openFolderMobile(folder, tile) {
   let pager = null;
   function gotoPage(n) {
     curPage = Math.max(0, Math.min(pages.length - 1, n));
-    strip.style.transform = strip.style.webkitTransform = `translateX(${-pageDir() * curPage * pageW}px)`;
+    strip.style.transform = `translateX(${-pageDir() * curPage * pageW}px)`;
     dotEls.forEach((d, j) => d.classList.toggle('on', j === curPage));
     if (pager) {
       pager.value = String(curPage + 1);
@@ -1138,10 +1143,6 @@ export function buildMobile() {
     '--gap': gap + 'px',
     '--pgh': vh + 'px',
   });
-  /* ── Mobile layout: single-pass grid bin-packing ──
-     Footprints in cells: icon/folder 1×1, small 2×2, medium 4×2, large 4×4,
-     xlarge 4×6. A footprint is a physical size, so it does not change with the
-     column count: a wider box gets more columns, not larger widgets. */
   const strip = el('pages');
   strip.replaceChildren();
 
@@ -1154,13 +1155,8 @@ export function buildMobile() {
     return { page: p, grid: g };
   }
 
-  /* Every size below comes from this box, so the safe-area insets reach the
-     layout as the space the stylesheet already reserved. Reading the insets
-     instead would take a value the platform has not reported yet.
-
-     Clear the width first. The grid is sized by --mgw, so a rebuild would
-     otherwise measure the width it was given last time rather than the space
-     it now has, and a reserve that grew would never be taken. */
+  /* Take every size from this box, never from the safe-area insets. Clear the
+     width first: the grid is sized by --mgw, so a rebuild would measure its old width. */
   css(document.body, { '--mgw': '' });
   const firstPage = mkPage();
   strip.appendChild(firstPage.page);
@@ -1181,10 +1177,6 @@ export function buildMobile() {
   css(document.body, { '--mcols': String(COLS), '--mrows': String(ROWS) });
   const rh = gridBox.height / ROWS;
   const rh2 = (gridBox.height - gap * (ROWS - 1)) / ROWS; /* exact row height incl. gaps */
-  /* One column width for the whole grid, narrow enough that every widget shape
-     present fits its rows. Fitting each card to its own cell instead would make
-     a card's width stop matching its column span, and two small widgets would
-     no longer measure the same as one medium. */
   const cw2 = gridColumnWidth({
     gridW: gridBox.width,
     rowH: rh2,
@@ -1201,16 +1193,16 @@ export function buildMobile() {
       span: MOB_FOOTPRINT[sz] || MOB_FOOTPRINT.medium,
     })),
   });
-  const gridW = cw2 * COLS + gap * (COLS - 1);
-  const cw = gridW / COLS;
-  css(document.body, { '--mgw': Math.round(gridW) + 'px' });
+  const colGap = cw2 * COLUMN_GAP;
+  const gridW = cw2 * COLS + colGap * (COLS - 1);
+  const labelW = cw2 + colGap - gap;
+  css(document.body, { '--mgw': Math.round(gridW) + 'px', '--col-gap': colGap + 'px' });
   const maxIsz = Math.round(74 * sc);
-  const isz = Math.round(Math.min(cw * 0.9, rh * 0.8, maxIsz));
+  const isz = Math.round(Math.min(cw2, rh * 0.8, maxIsz));
   phoneGrid = true;
   const showLabel = S().showLabels?.ios === true;
-  /* The reference draws a 66 icon and a 28 widget corner, so a widget's corner
-     is 0.424 of the icon it sits beside. */
-  const wBR = Math.round(isz * 0.424);
+  /* An iPhone widget's corner as a share of the icon beside it. */
+  const wBR = Math.round(isz * 0.392);
 
   const fp = it => (it.type !== 'widget' ? [1, 1] : MOB_FOOTPRINT[it.widgetSize] || MOB_FOOTPRINT[DEFAULT_WIDGET_SIZE]);
 
@@ -1283,7 +1275,7 @@ export function buildMobile() {
     if (showLabel) {
       const l = mk('div');
       l.className = 'dyn-mob-label';
-      css(l, { '--lfs': Math.max(11, Math.round(12 * sc)) + 'px', '--lw': '100%' });
+      css(l, { '--lfs': Math.max(11, Math.round(12 * sc)) + 'px', '--lw': labelW + 'px' });
       setCentredText(l, item.label || item.id);
       a.appendChild(l);
     }
@@ -1294,9 +1286,7 @@ export function buildMobile() {
     const card = mk('div');
     const sz = item.widgetSize || DEFAULT_WIDGET_SIZE;
     const design = WIDGET_DESIGN[sz] || WIDGET_DESIGN.medium;
-    const wtype = item.widgetType || '';
     card.className = 'mob-widget-card';
-    if (wtype) card.dataset.wtype = wtype;
     const preset = cardPreset(item, _state.widgetReg);
     if (preset) card.dataset.card = preset;
     if (cardClears(item, _state.widgetReg)) card.dataset.clears = '';
@@ -1321,7 +1311,7 @@ export function buildMobile() {
   }
 
   function makeIconEl(item) {
-    return item.type === 'folder' ? mFolder(item, cw, rh2, isz, sc) : mIcon(item);
+    return item.type === 'folder' ? mFolder(item, labelW, rh2, isz, sc) : mIcon(item);
   }
 
   pages.forEach((placements, i) => {
@@ -1380,7 +1370,7 @@ export function buildMobile() {
   const _pdotSz = Math.round(8 * sc),
     _pdotGap = Math.round(5 * sc),
     _pdotPad = Math.round(14 * sc);
-  const pillDotsW = pages.length * (_pdotSz + _pdotGap) - _pdotGap + _pdotPad * 2;
+  const pillDotsW = Math.min(pages.length, MAX_DOTS) * (_pdotSz + _pdotGap) - _pdotGap + _pdotPad * 2;
   const pill = el('mob-search-pill');
   pill.style.cssText = `position:fixed;left:50%;bottom:${dockGap + dockH + pillGap}px;transform:translateX(-50%);width:${pillSearchW}px;height:${pillH}px;display:${bare ? 'none' : 'flex'};z-index:500;`;
 
@@ -1393,8 +1383,20 @@ export function buildMobile() {
     pillNewDots.appendChild(d);
     return d;
   });
+  fitDots(pillDotEls, 0);
   pill.parentNode.replaceChild(pillNew, pill);
-  onTap(pillNew, () => {
+  onTap(pillNew, x => {
+    if (pillNew.classList.contains('paging') && pillDotEls.length > 1 && CB().goPage && CB().page) {
+      const centres = pillDotEls.map(d => {
+        const r = d.getBoundingClientRect();
+        return r.left + r.width / 2;
+      });
+      const cur = CB().page();
+      const next = dotStep(x, centres, cur, pillDotEls[cur].getBoundingClientRect().width / 2);
+      if (next !== cur) CB().goPage(next);
+      else pillBump(cur);
+      return;
+    }
     if (CB().spotOpen) CB().spotOpen('');
   });
 
@@ -1444,12 +1446,14 @@ export function buildMobile() {
     if (pillNewDots.children.length < 2) return;
     pillPaging(true);
     pillDotEls.forEach((d, i) => d.classList.toggle('on', i === newPg));
+    fitDots(pillDotEls, newPg);
     clearTimeout(_pillIdleTimer);
-    _pillIdleTimer = setTimeout(() => pillPaging(false), 1500);
+    _pillIdleTimer = setTimeout(() => pillPaging(false), PILL_DOTS_MS);
   }
   CB().mobPillBump = pillBump;
   CB().mobPillSync = newPg => {
-    Array.from(pillNewDots.children).forEach((d, i) => d.classList.toggle('on', i === newPg));
+    pillDotEls.forEach((d, i) => d.classList.toggle('on', i === newPg));
+    fitDots(pillDotEls, newPg);
   };
 
   document.removeEventListener('touchend', clearOnTouch);

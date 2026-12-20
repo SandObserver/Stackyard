@@ -2,14 +2,20 @@
 /* The wallpaper both first-party pages show. Reads and writes one entry so the
    dashboard and the settings pages never show different photos. */
 
-export const WALLPAPER_STORE = 'dash_wallpaper';
+const WALLPAPER_STORE = 'dash_wallpaper';
 
 /** One day. */
 const WALLPAPER_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** @param {any} bg the background settings @returns {string} */
 function wallpaperKey(bg) {
-  return `${bg?.type || ''}|${bg?.collection || ''}`;
+  return `${bg?.type || ''}|${bg?.collection || ''}|${bg?.pick || ''}`;
+}
+
+/** @param {any} settings @returns {any} */
+export function wallpaperSettings(settings) {
+  const pick = typeof settings?.wallpaperPick === 'string' ? settings.wallpaperPick : '';
+  return { ...(settings?.background || {}), pick };
 }
 
 /** @typedef {{ name: string, profile: string, site: string }} PhotoCredit */

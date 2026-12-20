@@ -1,15 +1,15 @@
-import { restorePage } from '/js/dashboard-logic.js?v=1098482c';
-import { PAGE_STORE } from '/js/dashboard-pager.js?v=f62ba678';
-import { tryBuild } from '/js/dashboard-screens.js?v=79b0c104';
-import { onLayoutChange } from '/js/layout.js?v=df2efedd';
-import { buildMobile } from '/js/ui.js?v=3ee40586';
-import { el, loadImagesNow, storeGet } from '/js/utils.js?v=d577b1b9';
+import { restorePage } from '/js/dashboard-logic.js?v=50623f7d';
+import { PAGE_STORE } from '/js/dashboard-pager.js?v=6295de2a';
+import { tryBuild } from '/js/dashboard-screens.js?v=a4a6e770';
+import { onLayoutChange } from '/js/layout.js?v=7d6c5dd2';
+import { buildMobile } from '/js/ui.js?v=779d46b7';
+import { el, loadImagesNow, storeGet } from '/js/utils.js?v=2e77b757';
 
 /** @param {{
-      dash: import('/js/dashboard-state.js?v=51013727').DashboardState,
-      grid: import('/js/dashboard-grid.js?v=048dadc8').DesktopGrid,
-      pager: import('/js/dashboard-pager.js?v=f62ba678').Pager,
-      wallpaper: import('/js/dashboard-wallpaper.js?v=bf7af85d').Wallpaper,
+      dash: import('/js/dashboard-state.js?v=41ad5eb2').DashboardState,
+      grid: import('/js/dashboard-grid.js?v=a351a94a').DesktopGrid,
+      pager: import('/js/dashboard-pager.js?v=6295de2a').Pager,
+      wallpaper: import('/js/dashboard-wallpaper.js?v=5f1ffe1d').Wallpaper,
     }} deps */
 export function createLayout({ dash, grid, pager, wallpaper }) {
   const { goTo } = pager;
@@ -85,7 +85,6 @@ export function createLayout({ dash, grid, pager, wallpaper }) {
      rotation. The probe is sized by them, so its box changing is the signal
      that the space the layout was measured against has moved. */
   const watchSafeArea = () => {
-    if (typeof ResizeObserver !== 'function') return;
     const probe = document.createElement('div');
     probe.className = 'sa-probe';
     document.body.appendChild(probe);

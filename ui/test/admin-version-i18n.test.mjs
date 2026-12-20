@@ -27,7 +27,7 @@ const { initI18n, t } = await import('../js/i18n.js');
 const { createPageLoad } = await import('../js/admin-page-load.js');
 const { initVersion } = await import('../js/admin-about.js');
 
-const writes = { loaded() {}, drawn() {}, syncDashSave() {} };
+const writes = { loaded() {}, drawn() {} };
 
 test('the version is asked for only after the catalog arrives', async () => {
   let versionAskedEarly = null;

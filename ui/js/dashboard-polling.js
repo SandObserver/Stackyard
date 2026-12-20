@@ -1,11 +1,11 @@
-import { restoreAction } from '/js/dashboard-logic.js?v=1098482c';
-import { overlayOpen } from '/js/dashboard-pager.js?v=f62ba678';
-import { liftVeil, showApiDown } from '/js/dashboard-screens.js?v=79b0c104';
+import { restoreAction } from '/js/dashboard-logic.js?v=50623f7d';
+import { overlayOpen } from '/js/dashboard-pager.js?v=6295de2a';
+import { liftVeil, showApiDown } from '/js/dashboard-screens.js?v=a4a6e770';
 import { repeatJittered } from '/js/jitter.js?v=087a1fcf';
-import { el } from '/js/utils.js?v=d577b1b9';
+import { el } from '/js/utils.js?v=2e77b757';
 
 /** @param {{
-      badges: import('/js/dashboard-badges.js?v=9095e7cc').Badges,
+      badges: import('/js/dashboard-badges.js?v=530847ec').Badges,
       differs: (c: any) => boolean,
       rev?: () => unknown,
       version?: string | null,
@@ -78,7 +78,7 @@ export function createPolling({ badges, differs, rev = () => null, version: boot
     window.addEventListener('pageshow', async e => {
       if (!e.persisted) return;
       const signal = AbortSignal.timeout(bootTimeoutMs);
-      /** @param {string} url @returns {Promise<import('/js/dashboard-logic.js?v=1098482c').RestoreCheck>} */
+      /** @param {string} url @returns {Promise<import('/js/dashboard-logic.js?v=50623f7d').RestoreCheck>} */
       const check = async url => {
         try {
           const r = await fetch(url, { cache: 'no-store', redirect: 'manual', signal });

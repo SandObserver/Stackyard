@@ -25,12 +25,7 @@ export const BASE_CELL_H = 116.8;
 const MIN_ROWS = 6;
 const MIN_COLS = 4;
 
-/* How many cells fit the measured box, keeping a cell near its design size.
-
-   This is the grid-template equivalent of repeat(auto-fill, minmax()): the cell
-   stays put and the count follows the box. Scaling a fixed count instead is what
-   stretched four columns across a tablet and squeezed six into a phone.
-
+/** How many cells fit the measured box. The cell keeps its design size; the count follows the box.
    @param {{ gridW: number, gridH: number, sc: number, vw?: number, labels?: boolean, tallest?: number }} o
    @returns {{ cols: number, rows: number }} */
 export function gridCellCount({ gridW, gridH, sc, vw = 0, labels = true, tallest = MIN_ROWS }) {
@@ -57,24 +52,22 @@ export function dockFit({ iconSz, sc }) {
   return Math.min(1, iconSz / Math.round(DOCK_ICON * sc));
 }
 
-/* One column width for the whole home grid.
+/** The gap between home grid columns, as a share of a column. Keep in step with
+   WIDGET_DESIGN. Another value gives small and medium cards different heights. */
+export const COLUMN_GAP = 4 / 15;
 
-   A card sized by width alone keeps its full width when its rows are too short,
-   loses its aspect, and the scaled iframe is then drawn taller than the card and
-   clipped. Narrowing every column by the same amount keeps a card's width
-   proportional to its column span, so two small widgets still measure the same
-   as one medium.
-
+/** One column width for the whole home grid. A card sized by width alone
+   clips its scaled iframe when its rows are too short. `gap` is between rows.
    @param {{ gridW: number, rowH: number, gap: number, cols: number,
              footprints: { design: [number, number], span: [number, number] }[] }} o
    @returns {number} */
 export function gridColumnWidth({ gridW, rowH, gap, cols, footprints }) {
-  const full = (gridW - gap * (cols - 1)) / cols;
-  let k = full;
+  const widthOf = (/** @type {number} */ n) => n + COLUMN_GAP * (n - 1);
+  let k = gridW / widthOf(cols);
   for (const { design, span } of footprints || []) {
     const [sc, sr] = span;
     const cellH = rowH * sr + gap * (sr - 1);
-    k = Math.min(k, ((cellH * design[0]) / design[1] - gap * (sc - 1)) / sc);
+    k = Math.min(k, (cellH * design[0]) / design[1] / widthOf(sc));
   }
   return Math.max(0, Math.floor(k));
 }
