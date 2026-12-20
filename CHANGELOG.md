@@ -74,6 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Keep the chosen Light or Dark theme when Safari's Adaptive Dark Mode is on.
 
+- Give small and medium widgets the same height on the phone home screen.
+
 ## [1.27.0] - 2026-12-12
 
 ### Added
