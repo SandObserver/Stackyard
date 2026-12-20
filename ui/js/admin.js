@@ -22,7 +22,7 @@ import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { ensureSprite } from '/js/icon-set.js?v=2ca5a7da';
 import { isMobileLayout, onLayoutChange } from '/js/layout.js?v=7d6c5dd2';
 import { returnPath } from '/js/utils.js?v=2e77b757';
-import { initGlassControls } from '/js/glass-controls.js?v=a44ea9ae';
+import { initGlassControls } from '/js/glass-controls.js?v=df90bbc4';
 
 /** @type {any} */ (window).__bootStarted = true;
 

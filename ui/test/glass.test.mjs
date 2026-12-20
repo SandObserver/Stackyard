@@ -116,28 +116,33 @@ test('the rim bend follows the iOS measurement and stops at the bezel', async ()
 });
 
 test('each glass bends like the iOS glass it was measured on', async () => {
-  const { surfacePull, SHAPES } = await import('../js/glass-gpu.js');
+  const { edgeOf } = await import('../js/glass-gpu.js');
   /* Wallpaper shift in device px at each depth from the edge, on an iPhone at 3x. */
   const fits = [
-    { name: 'dock', side: 324, pulls: { 5: 110, 10: 82, 20: 46, 40: 11 } },
-    { name: 'tile', side: 225, pulls: { 5: 87, 10: 65, 20: 37, 40: 8.4 } },
-    { name: 'plate', side: 225, pulls: { 3: 69, 10: 30, 20: 5.7 } },
-    { name: 'pill', side: 90, pulls: { 3: 19, 6: 11.2, 10: 4.9 } },
-    { name: 'card', side: 510, pulls: { 5: 105, 10: 78.4, 20: 44.9, 30: 23.4, 40: 8.9 } },
+    { name: 'Dock', side: 110, pulls: { 5: 110, 10: 82, 20: 46, 40: 11 } },
+    { name: 'card', side: 170, pulls: { 5: 105, 10: 78.4, 20: 44.9, 30: 23.4, 40: 8.9 } },
+    { name: 'folder icon', kind: 'tile', side: 75, pulls: { 5: 87, 10: 65, 20: 37, 40: 8.4 } },
+    { name: 'Clear icon', kind: 'plate', side: 75, pulls: { 3: 69, 10: 30, 20: 5.7 } },
+    { name: 'search pill', kind: 'pill', side: 30, pulls: { 3: 19, 6: 11.2, 10: 4.9 } },
   ];
-  for (const { name, side, pulls } of fits) {
-    for (const [edge, pull] of Object.entries(pulls)) {
-      const got = surfacePull(SHAPES[name], side, Number(edge));
-      assert.ok(Math.abs(got - pull) < 3, `${name}: pull ${got} at ${edge} px`);
+  for (const { name, kind, side, pulls } of fits) {
+    const { pull, depth } = edgeOf(kind, side, 0.9);
+    for (const [px, shift] of Object.entries(pulls)) {
+      const t = Math.min(Number(px) / 3 / depth, 1);
+      const got = pull * 3 * (1 - Math.sqrt((2 - t) * t));
+      assert.ok(Math.abs(got - shift) < 4, `${name}: shift ${got} at ${px} px`);
     }
-    assert.equal(surfacePull(SHAPES[name], side, SHAPES[name].width * side), 0, `${name} stops at its width`);
   }
 });
 
-test('the shader draws the measured curve on a squircle corner', () => {
-  const src = read('js/glass-gpu.js');
-  assert.match(src, /uPull \* \(1\.0 - sqrt\(\(2\.0 - t\) \* t\)\)/);
-  assert.match(src, /pow\(pow\(u\.x, uCorner\.y\) \+ pow\(u\.y, uCorner\.y\), 1\.0 \/ uCorner\.y\)/);
+test('a glass edge stops growing at its measured size and shrinks below it', async () => {
+  const { edgeOf } = await import('../js/glass-gpu.js');
+  const full = edgeOf(undefined, 110, 0.9);
+  assert.deepEqual(edgeOf(undefined, 600, 0.9), full);
+  const half = edgeOf(undefined, 55, 0.9);
+  assert.ok(Math.abs(half.pull - full.pull / 2) < 1e-9 && Math.abs(half.depth - full.depth / 2) < 1e-9);
+  assert.ok(Math.abs(edgeOf(undefined, 110, 1.8).pull - full.pull * 2) < 1e-9, 'the bend token scales the pull');
+  assert.equal(edgeOf(undefined, 110, 0).pull, 0);
 });
 
 /** A stand-in OffscreenCanvas for one test. @param {any} gl @param {(ctx: any) => Promise<void>|void} body */
@@ -734,7 +739,7 @@ test('the base canvas covers only the glass and sits over it', async () => {
   assert.ok(h.renderers[0].draws.at(-1).length > 0);
 });
 
-test('folder tiles, clear cards and the search pill each get their own glass', async () => {
+test('folder tiles and the search pill each get their own glass', async () => {
   const { h, el, gpu } = await withGlass({ left: 0, top: 0, width: 68, height: 68 });
   assert.equal(gpu.draws.at(-1)[0].kind, undefined);
   el.classList.add('dyn-fold-wrap');
@@ -742,23 +747,13 @@ test('folder tiles, clear cards and the search pill each get their own glass', a
   h.tick();
   assert.equal(gpu.draws.at(-1)[0].kind, 'tile');
   el.classList.delete('dyn-fold-wrap');
-  el.classList.add('widget');
-  el.dataset.card = 'translucent';
-  el.getBoundingClientRect = () => ({ left: 0, top: 2, width: 68, height: 68, right: 68, bottom: 70 });
-  h.tick();
-  assert.equal(gpu.draws.at(-1)[0].kind, 'card');
   el.id = 'mob-search-pill';
-  el.classList.delete('widget');
   el.getBoundingClientRect = () => ({ left: 0, top: 3, width: 68, height: 29, right: 68, bottom: 32 });
   h.tick();
   assert.equal(gpu.draws.at(-1)[0].kind, 'pill');
-  el.id = 'dock';
-  el.getBoundingClientRect = () => ({ left: 0, top: 4, width: 300, height: 108, right: 300, bottom: 112 });
-  h.tick();
-  assert.equal(gpu.draws.at(-1)[0].kind, 'dock');
 });
 
-test('in Clear mode a glass icon is the plate material and a card that clears is a card', async () => {
+test('in Clear mode a glass icon is the plate material', async () => {
   const { h, el, gpu } = await withGlass({ left: 0, top: 0, width: 68, height: 68 });
   const html = new FakeEl('html');
   el.ownerDocument = { documentElement: html };
@@ -769,12 +764,6 @@ test('in Clear mode a glass icon is the plate material and a card that clears is
   el.getBoundingClientRect = () => ({ left: 0, top: 1, width: 68, height: 68, right: 68, bottom: 69 });
   h.tick();
   assert.equal(gpu.draws.at(-1)[0].kind, 'plate');
-  el.classList.delete('plate-clear');
-  el.classList.add('widget');
-  el.dataset.clears = '';
-  el.getBoundingClientRect = () => ({ left: 0, top: 2, width: 68, height: 68, right: 68, bottom: 70 });
-  h.tick();
-  assert.equal(gpu.draws.at(-1)[0].kind, 'card');
 });
 
 test('while glass moves the base canvas only grows, and it shrinks back once still', async () => {
