@@ -15,8 +15,16 @@ export function createDashboardState({ mob = false, bootTimeoutMs } = {}) {
     totalPages: 0,
     mob,
     bootTimeoutMs,
-    /** @type {{ spotOpen: any, spotClose: any, mobPillBump: any, mobPillSync: any, homeSwipe: any }} */
-    CB: { spotOpen: null, spotClose: null, mobPillBump: null, mobPillSync: null, homeSwipe: null },
+    /** @type {{ spotOpen: any, spotClose: any, mobPillBump: any, mobPillSync: any, homeSwipe: any, goPage: any, page: any }} */
+    CB: {
+      spotOpen: null,
+      spotClose: null,
+      mobPillBump: null,
+      mobPillSync: null,
+      homeSwipe: null,
+      goPage: null,
+      page: null,
+    },
   };
 }
 

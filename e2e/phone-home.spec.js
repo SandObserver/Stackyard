@@ -109,6 +109,32 @@ test('small and medium widgets share a height, and icons line up with their edge
   expect(Math.abs(last.x + last.width - (medium.x + medium.width))).toBeLessThanOrEqual(1);
 });
 
+test('a tap beside the current page dot turns one page, and past ten pages only ten dots show', async ({
+  page,
+  request,
+}) => {
+  await openHome(
+    page,
+    request,
+    Array.from({ length: 400 }, (_, i) => app('p' + i, 'P' + i)),
+  );
+  const dots = page.locator('#mob-search-pill .msp-dot');
+  expect(await dots.count()).toBeGreaterThan(10);
+  await page.locator('#mob-pager').evaluate(r => {
+    const range = /** @type {HTMLInputElement} */ (r);
+    range.value = '2';
+    range.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(page.locator('#mob-search-pill')).toHaveClass(/paging/);
+  await expect(page.locator('#mob-search-pill .msp-dot:not([hidden])')).toHaveCount(10);
+  await expect(dots.nth(1)).toHaveClass(/on/);
+  await animationsDone(page);
+  const on = await rect(dots.nth(1));
+  await page.touchscreen.tap(on.x + on.width / 2 + 18, on.y + on.height / 2);
+  await expect(dots.nth(2)).toHaveClass(/on/);
+  await expect(page.locator('#spot[open]')).toHaveCount(0);
+});
+
 test('a folder tile shows its press and opens on a tap', async ({ page, request }) => {
   await openHome(page, request, [box(), app('f1', 'F1'), app('f2', 'F2')]);
   const tile = folderTile(page);
