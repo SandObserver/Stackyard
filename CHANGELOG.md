@@ -72,6 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bend the wallpaper correctly in the corners of glass surfaces.
 
+- Keep the chosen Light or Dark theme when Safari's Adaptive Dark Mode is on.
+
 ## [1.27.0] - 2026-12-12
 
 ### Added
