@@ -160,11 +160,14 @@ test('reduced motion keeps every keyframe fade at its own duration', () => {
     admin,
     /\.swapping > :not\(\.add-new-card\)\{animation-name:swap-in;animation-duration:var\(--t-reveal\)!important\}/,
   );
-  assert.match(admin, /::after\{animation:boot-show \.3s ease 1s forwards;animation-duration:\.3s!important\}/);
+  assert.match(
+    admin,
+    /::after\{animation:boot-show \.3s ease 1s forwards,boot-breathe [^;]+;animation-duration:\.3s,1\.6s!important;animation-iteration-count:1,infinite!important;/,
+  );
   const motion = dashboard.slice(dashboard.indexOf('@media (prefers-reduced-motion'));
   assert.match(
     motion,
-    /body::before \{ animation:boot-show \.3s ease 1s forwards; animation-duration:\.3s !important;/,
+    /body::before \{ animation:boot-show \.3s ease 1s forwards, boot-breathe [^;]+; animation-duration:\.3s, 1\.6s !important; animation-iteration-count:1, infinite !important;/,
   );
 });
 
@@ -364,12 +367,19 @@ test('it is hidden once the page is ready', () => {
   assert.match(dashCss, /body\.ready::before \{[^}]*opacity:0/);
 });
 
-/* A ring that does not turn says nothing, so reduced motion gets a resting dot
-   rather than a still ring. */
 test('reduced motion keeps the indicator but drops the spin', () => {
   const at = dashCss.indexOf('@media (prefers-reduced-motion: reduce)');
   const block = dashCss.slice(at, dashCss.indexOf('}\n', dashCss.indexOf('body::before', at)));
   assert.match(block, /body::before/, 'the indicator spins for someone who asked it not to');
   assert.doesNotMatch(block, /boot-wait/, 'the spin survives reduced motion');
   assert.match(block, /boot-show/, 'the indicator disappears entirely under reduced motion');
+  assert.match(block, /boot-breathe [^;]*infinite/, 'a still ring looks stuck');
+  assert.match(read('css/tokens.css'), /@keyframes boot-breathe \{ from \{ opacity:1 \} to \{ opacity:\.35 \} \}/);
+});
+
+test('the Save fill and its label change together', () => {
+  const base = admin.match(/\n\.btn\{[^}]*transition:([^;}]*)/);
+  assert.match(base[1], /^background /, 'the first duration of .sv-btn no longer belongs to the fill');
+  assert.match(admin, /\n\.sv-btn\{[^}]*transition-duration:0s,/, 'the label is unreadable while the fill fades');
+  assert.match(admin, /@media \(prefers-reduced-motion: reduce\)\{\.sv-btn\{transition-duration:0s\}/);
 });

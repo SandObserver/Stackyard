@@ -114,7 +114,7 @@ test('every icon path tries the mounted volume, then the bundled copy', () => {
     assert.doesNotMatch(url, pattern, url);
   }
   assert.doesNotMatch(block('@apple_icon_miss'), /^\s*(root|alias) /m);
-  assert.match(block('@apple_icon_miss'), /try_files \/icons\/favicon\.png =404;/);
+  assert.match(block('@apple_icon_miss'), /try_files \/apple-touch-icon\.png =404;/);
 });
 
 /* The icons folder comes from ICONS_PATH at start. A fixed root would serve

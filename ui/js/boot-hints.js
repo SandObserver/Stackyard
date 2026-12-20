@@ -62,6 +62,36 @@
     for (const tag of navigator.languages || [navigator.language]) if (supported(tag)) return supported(tag);
     return 'en';
   };
+  /** @type {Record<string, string>} */
+  const LOADING = {
+    en: 'Loading',
+    de: 'Wird geladen',
+    es: 'Cargando',
+    fa: 'در حال بارگذاری',
+    fr: 'Chargement',
+    'zh-Hans': '加载中',
+  };
+  const sayLoading = () => {
+    const body = document.body;
+    const over = () => ['ready', 'loaded', 'load-stopped'].some(c => body.classList.contains(c));
+    if (!body || over()) return;
+    const region = document.createElement('p');
+    region.className = 'visually-hidden';
+    region.setAttribute('role', 'status');
+    region.lang = pickLang();
+    body.append(region);
+    /* Keep the delay. Text present when the region is inserted is not announced. */
+    setTimeout(() => {
+      region.textContent = LOADING[region.lang];
+    }, 100);
+    const watch = new MutationObserver(() => {
+      if (!over()) return;
+      watch.disconnect();
+      region.remove();
+    });
+    watch.observe(body, { attributeFilter: ['class'] });
+  };
+  setTimeout(sayLoading, 1000);
   let failed = false;
   const fail = () => {
     if (failed || /** @type {any} */ (window).__bootStarted) return;
