@@ -57,7 +57,7 @@
         ? tone === 'light'
         : fixedDark || window.parent.document.documentElement.getAttribute('data-theme') !== 'light';
       root.setAttribute('data-theme', dark ? 'dark' : 'light');
-      root.style.colorScheme = dark ? 'dark' : 'light';
+      root.style.colorScheme = dark ? 'dark only' : 'light only';
       /* Keep equal to the page's scheme. On a mismatch the browser paints an
          opaque backdrop behind the page and the card loses its glass. */
       if (frame) /** @type {HTMLElement} */ (frame).style.colorScheme = root.style.colorScheme;

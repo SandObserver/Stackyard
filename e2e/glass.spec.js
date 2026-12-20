@@ -204,7 +204,7 @@ test('a Clear card on a light system keeps its glass whichever text tone it pick
         .first()
         .locator('html')
         .evaluate(html => ({ inner: getComputedStyle(html).colorScheme, theme: html.dataset.theme }));
-      return { glass: state.glass, same: outer === inner && inner === theme };
+      return { glass: state.glass, same: outer === inner && inner.split(' ').includes(theme) };
     })
     .toEqual({ glass: true, same: true });
 });
