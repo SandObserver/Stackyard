@@ -90,7 +90,8 @@ function backupCards(jobSlots) {
     'errorLine',
     'linkTo',
     'paintTimes',
-    `let _isMobile=false, _shownJobs=null, _links=[], _canvases={};
+    `let _isMobile=false, _shownJobs=null, _links=[], _canvases={}, _names=[];
+     const wt=(k,t,v={})=>t.replace(/\\{(\\w+)\\}/g,(m,n)=>v[n]), markOf=s=>s, paintMark=()=>{};
      const cardLink=()=>'', statusColor=()=>null, statusInk=()=>'#fff', drawPh=()=>{};
      ${TINTS}
      ${fns}

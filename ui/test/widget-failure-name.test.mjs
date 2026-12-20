@@ -27,6 +27,6 @@ test('widgets that name their own failure include the time since it', () => {
 test('a Backup card names its failure with the label, and shows the line', () => {
   const src = read('backup/backup.html');
   const card = src.match(/function applyCardError\(idx, line, label = line\) \{[\s\S]*?\n\}/)?.[0] || '';
-  assert.match(card, /setAttribute\('aria-label', label\)/);
+  assert.match(card, /setAttribute\('aria-label', name \? [^\n]*status:label\}\) : label\)/);
   assert.match(card, /fitName\(bname, line\)/, 'the visible card keeps the short line');
 });
