@@ -12,6 +12,7 @@
     "backToDashboard": "返回仪表板",
     "navigation": "设置导航",
     "backToDashboardList": "返回仪表板列表",
+    "backToNamed": "返回{name}",
     "pageTitle": "Stackyard 设置",
     "sectionTitle": "{section} · Stackyard 设置"
   },
@@ -23,7 +24,6 @@
     "export": "导出",
     "add": "+ 添加",
     "addLabel": "添加",
-    "back": "返回",
     "cancel": "取消",
     "details": "详细信息",
     "delete": "删除",
@@ -73,7 +73,7 @@
     "showSettingsAria": "在仪表板上显示设置",
     "dockNeedsShown": "开启“在仪表板上显示设置”后，才能将其放入程序坞。",
     "importJson": "导入配置 JSON",
-    "importForeignFiles": "导入 Homepage 或 Dashy 的 YAML 配置",
+    "importForeignFiles": "选择文件以从 Homepage 或 Dashy 导入",
     "healthChecks": "健康检查",
     "healthChecksTip": "当应用的容器、地址或 Proxmox 虚拟机停止运行时，在其上显示徽章。",
     "showHealthy": "显示健康徽章",
@@ -175,7 +175,7 @@
     "addApps": "添加应用",
     "selectApps": "选择应用",
     "noApps": "没有可用的应用",
-    "tip": "点击以在此文件夹中添加或移除应用。",
+    "tip": "选择要在此文件夹中添加或移除的应用。",
     "namePh": "我的文件夹",
     "addAppToFolder": "将应用添加到此文件夹",
     "addApp": "将应用加入文件夹",
@@ -498,8 +498,8 @@
     "turnOff": "关闭",
     "changePasswordTitle": "更改密码？",
     "discardTitle": "放弃更改？",
-    "discard": "放弃",
-    "keepEditing": "继续编辑"
+    "discard": "放弃更改",
+    "saveChanges": "保存更改"
   },
   "list": {
     "matchCount_other": "{count} 个匹配项",

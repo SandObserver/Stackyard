@@ -22,6 +22,9 @@ function el(tag) {
     attrs: {},
     textContent: '',
     listeners: {},
+    remove() {
+      this.gone = true;
+    },
     setAttribute(k, v) {
       this.attrs[k] = v;
     },
@@ -39,7 +42,8 @@ function run({ started = false, lang = '', languages = ['en'], catalog = null } 
   const timers = [];
   const classes = new Set(lang && lang !== 'en' ? ['lang-pending'] : []);
   const body = el('body');
-  body.classList = { add: c => classes.add(`body:${c}`) };
+  body.classList = { add: c => classes.add(`body:${c}`), contains: c => classes.has(`body:${c}`) };
+  const observers = [];
   const window = {
     __bootStarted: started,
     addEventListener: (type, fn) => listeners[type]?.push(fn),
@@ -59,7 +63,14 @@ function run({ started = false, lang = '', languages = ['en'], catalog = null } 
       body,
     },
     location: { reload() {} },
-    setTimeout: fn => timers.push(fn),
+    setTimeout: (fn, ms) => timers.push(Object.assign(() => fn(), { ms })),
+    MutationObserver: class {
+      constructor(fn) {
+        observers.push(fn);
+      }
+      observe() {}
+      disconnect() {}
+    },
     fetch: async url => {
       fetched.push(url);
       return { ok: !!catalog, json: async () => catalog };
@@ -67,12 +78,20 @@ function run({ started = false, lang = '', languages = ['en'], catalog = null } 
     HTMLScriptElement: FakeScript,
     Image: class {},
   });
-  const screen = () => body.children[0];
+  const screen = () => body.children.find(c => c.attrs.role === 'alert');
+  const status = () => body.children.find(c => c.attrs.role === 'status' && !c.gone);
+  const tick = ms => {
+    for (const fn of timers.filter(t => t.ms === ms)) fn();
+  };
+  const setBody = c => {
+    classes.add(`body:${c}`);
+    for (const fn of observers) fn();
+  };
   const texts = () => {
     const card = screen().children[0];
     return card.children.map(c => c.textContent);
   };
-  return { listeners, timers, classes, screen, texts, fetched };
+  return { listeners, timers, classes, screen, texts, fetched, status, tick, setBody };
 }
 
 test('a page whose entry module never runs shows the failure notice in English', () => {
@@ -123,4 +142,29 @@ test('the notice knows every language the app ships', async () => {
   const r = run({ languages: ['zh-CN'], catalog: { bootFailed: { title: 'x' } } });
   for (const fn of r.listeners.error) fn({ target: new FakeScript('module') });
   assert.deepEqual(r.fetched, ['/i18n/zh-Hans.json']);
+});
+
+test('a slow start says it is loading in the saved language, until the page shows', async () => {
+  const { LANGUAGES } = await import('../js/i18n.js');
+  for (const { code } of LANGUAGES) {
+    const catalog = JSON.parse(fs.readFileSync(new URL(`../i18n/${code}.json`, import.meta.url), 'utf8'));
+    for (const end of ['ready', 'loaded', 'load-stopped']) {
+      const r = run({ started: true, lang: code });
+      assert.equal(r.status(), undefined, 'a fast start must stay silent');
+      r.tick(1000);
+      assert.equal(r.status().textContent, '', 'text present at insertion is not announced');
+      r.tick(100);
+      assert.equal(r.status().textContent, catalog.widget.loading);
+      assert.equal(r.status().lang, code);
+      r.setBody(end);
+      assert.equal(r.status(), undefined, `still says loading after ${end}`);
+    }
+  }
+});
+
+test('a start that finished within a second says nothing', () => {
+  const r = run({ started: true });
+  r.setBody('ready');
+  r.tick(1000);
+  assert.equal(r.status(), undefined);
 });

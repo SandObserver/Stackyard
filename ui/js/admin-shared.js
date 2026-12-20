@@ -2,15 +2,15 @@
 
 import { errorAdvice } from '/js/admin-error.js?v=30b3df5d';
 import { recoversSession, toastHoldMs } from '/js/admin-logic.js?v=d1020cad';
-import { blockingScreenFor, recoveryShown, showBlockingScreen } from '/js/config-recovery.js?v=297fbede';
+import { blockingScreenFor, recoveryShown, showBlockingScreen } from '/js/config-recovery.js?v=47701cfe';
 import { formatList, formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=b85e8a06';
 import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
 import { iconChain } from '/js/icons.js?v=76c29d43';
-import { slideBlock } from '/js/modal.js?v=2d3cbf9f';
+import { slideBlock } from '/js/modal.js?v=ff4836c0';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
-import { el, isolate, pageDir, plainInput, q, qa, userDir } from '/js/utils.js?v=1e31d050';
+import { el, isolate, pageDir, plainInput, q, qa, userDir } from '/js/utils.js?v=2e77b757';
 
 const API = '';
 

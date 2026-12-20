@@ -108,7 +108,9 @@ test('the pill stays on Search on a one-page dashboard', t => {
   assert.ok(many.dash.totalPages > 1, `${many.dash.totalPages} page`);
   many.dash.CB.mobPillBump(1);
   assert.equal(pillEl().classList.contains('paging'), true, 'a page turn does not show the dots');
-  t.mock.timers.tick(1500);
+  t.mock.timers.tick(2900);
+  assert.equal(pillEl().classList.contains('paging'), true, 'the dots leave before a tap can reach them');
+  t.mock.timers.tick(100);
   assert.equal(pillEl().classList.contains('paging'), false, 'the dots stay up');
 });
 

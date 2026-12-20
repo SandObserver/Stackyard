@@ -55,6 +55,7 @@ async function absLibrary(ctx, base, hdr) {
 }
 function absBook(li) {
   const md = (li.media && li.media.metadata) || {};
+  const id = li.id || li.libraryItemId;
   const ump = li.userMediaProgress || li.mediaProgress || null;
   return {
     title: md.title || '',
@@ -63,6 +64,7 @@ function absBook(li) {
     finished: !!(ump && ump.isFinished),
     color: null,
     kind: 'book',
+    path: id ? `/item/${enc(id)}` : '',
   };
 }
 async function absItems(ctx, base, hdr, lib, shelf) {
@@ -139,6 +141,7 @@ function komgaBook(b) {
     finished: !!(rp && rp.completed),
     color: null,
     kind: 'book',
+    path: b.id ? `/book/${enc(b.id)}` : '',
   };
 }
 /* The books endpoint carries no list name, so the same listing the settings
@@ -198,6 +201,7 @@ function kavitaSeries(s) {
     finished: pages > 0 && read >= pages,
     color: s.primaryColor || null,
     kind: 'series',
+    path: s.libraryId != null && s.id != null ? `/library/${enc(s.libraryId)}/series/${enc(s.id)}` : '',
   };
 }
 function kavitaItemName(it) {
@@ -216,6 +220,8 @@ async function kavitaList(ctx, base, hdr, shelf) {
       pages: it.pagesTotal,
       pagesRead: it.pagesRead,
       primaryColor: it.primaryColor,
+      id: it.seriesId,
+      libraryId: it.libraryId,
     }));
   }
   if (shelf.source === 'unread') {
@@ -291,5 +297,9 @@ module.exports = async ctx => {
   if (wantLists) return out;
   const { absUrl, komgaUrl, kavitaUrl } = ctx.config;
   const url = { audiobookshelf: absUrl, komga: komgaUrl, kavita: kavitaUrl }[out.provider];
-  return { ...out, link: ctx.serviceLink(ctx.config.href, url) };
+  const shelves = out.shelves.map(sh => ({
+    ...sh,
+    books: sh.books.map(({ path, ...b }) => ({ ...b, link: path ? ctx.serviceLink(ctx.config.href, url, path) : '' })),
+  }));
+  return { ...out, shelves, link: ctx.serviceLink(ctx.config.href, url) };
 };

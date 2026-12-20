@@ -1,6 +1,6 @@
 import { folderChildren } from '/js/admin-logic.js?v=d1020cad';
 import { importCounts, restoresSettings } from '/js/admin-save-logic.js?v=60c7bd4e';
-import { apiGet, errorAction, errorText, rowBusy, ShownError, toast } from '/js/admin-shared.js?v=882a781c';
+import { apiGet, errorAction, errorText, rowBusy, ShownError, toast } from '/js/admin-shared.js?v=9d1c6011';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { t } from '/js/i18n.js?v=b85e8a06';
@@ -16,8 +16,8 @@ import {
   SKIP,
 } from '/js/import-foreign.js?v=f54cc689';
 import { CONFIG_MAX_BYTES } from '/js/limits.js?v=5f233b2c';
-import { confirmModal, openModal } from '/js/modal.js?v=2d3cbf9f';
-import { el, isolate, setUserText, tgt } from '/js/utils.js?v=1e31d050';
+import { confirmModal, openModal } from '/js/modal.js?v=ff4836c0';
+import { el, isolate, setUserText, tgt } from '/js/utils.js?v=2e77b757';
 import { parseYamlTolerant, YamlLiteError, YamlTooLargeError } from '/js/yaml-lite.js?v=39538b71';
 
 /** @typedef {{ restoreBackup: (file: any) => Promise<boolean>, appendAndSave: (items: any[]) => Promise<void> }} TransferPage */

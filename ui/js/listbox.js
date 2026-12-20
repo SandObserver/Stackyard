@@ -10,10 +10,31 @@ import { nextActiveIndex, singleChoice } from '/js/admin-logic.js?v=d1020cad';
 import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=69494d88';
 import { formatList } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
-import { qa } from '/js/utils.js?v=1e31d050';
+import { t } from '/js/i18n.js?v=b85e8a06';
+import { pageDir, qa } from '/js/utils.js?v=2e77b757';
+import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
 
 const CHEV = iconSvg('chevrons', 22, 'solid', 'dd-chev');
+const BACK = iconSvg('back', 18, 'solid');
+
+const PUSH_MS = 350;
+
+/** A list that takes several choices opens as its own screen on a phone. */
+const phoneScreen = () => document.documentElement.classList?.contains('is-mobile') === true;
+
+/** Push the screen in from the trailing edge, or back out to it. A fade under
+    reduced motion. @param {HTMLElement} node @param {boolean} out */
+function slide(node, out) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const off = still ? { opacity: 0 } : { transform: `translateX(${pageDir() * 100}%)` };
+  const on = still ? { opacity: 1 } : { transform: 'none' };
+  return node.animate(out ? [on, off] : [off, on], {
+    duration: still ? 180 : PUSH_MS,
+    easing: EASE_IOS,
+    fill: 'forwards',
+  });
+}
 
 const TYPEAHEAD_MS = 800;
 
@@ -252,6 +273,10 @@ export function createListbox(
   /** @param {{ animate?: boolean }} [o] */
   const open = ({ animate = false } = {}) => {
     if (open_) return;
+    if (multiple && phoneScreen()) {
+      openScreen();
+      return;
+    }
     closeOpen?.(!animate);
     closeOpen = instant => close({ instant });
     endGrow?.();
@@ -306,8 +331,99 @@ export function createListbox(
     }
   };
 
+  /** @type {HTMLElement|null} */
+  let screen = null;
+  /** @type {Element[]} */
+  let inerted = [];
+
+  function openScreen() {
+    closeOpen?.(true);
+    closeOpen = instant => close({ instant });
+    open_ = true;
+    btn.setAttribute('aria-expanded', 'true');
+    const from = btn
+      .closest('#dash-edit-view, [data-gen-view], .sec')
+      ?.querySelector('.sec-title')
+      ?.textContent?.trim();
+    screen = document.createElement('div');
+    screen.className = 'ck-view';
+    screen.setAttribute('role', 'dialog');
+    screen.setAttribute('aria-modal', 'true');
+    screen.setAttribute('aria-labelledby', `${listId}-title`);
+    setHtml(
+      screen,
+      html`<div class="ck-hdr"><button class="ev-back" type="button" aria-label="${from ? t('nav.backToNamed', { name: from }) : label}">${raw(BACK)}</button></div><h1 class="sec-title" id="${listId}-title">${label}</h1>`,
+    );
+    list.classList.remove('dd-pre', 'dd-grow', 'dd-out', 'dd-wide');
+    list.style.top = '';
+    list.style.left = '';
+    list.style.touchAction = '';
+    list.hidden = false;
+    screen.append(list);
+    inerted = [...document.body.children].filter(n => !n.hasAttribute('inert'));
+    for (const n of inerted) n.setAttribute('inert', '');
+    document.body.append(screen);
+    slide(screen, false);
+    /** @type {HTMLElement} */ (screen.querySelector('.ev-back')).onclick = () => close({ focusBtn: true });
+    screen.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      close({ focusBtn: true });
+    });
+    focusRow(
+      Math.max(
+        items().findIndex(li => li.getAttribute('aria-selected') === 'true'),
+        0,
+      ),
+    );
+  }
+
+  /** @param {number} i */
+  function focusRow(i) {
+    const o = items();
+    active = i;
+    o.forEach((li, n) => {
+      li.tabIndex = n === i ? 0 : -1;
+    });
+    o[i]?.focus({ preventScroll: true });
+  }
+
+  /** @param {boolean} instant */
+  function closeScreen(instant) {
+    const node = screen;
+    if (!node) return;
+    screen = null;
+    for (const n of inerted) n.removeAttribute('inert');
+    inerted = [];
+    const done = () => {
+      clearTimeout(timer);
+      if (list.parentNode === node) {
+        list.hidden = true;
+        document.body.appendChild(list);
+      }
+      node.remove();
+    };
+    let timer = 0;
+    if (instant) {
+      done();
+      return;
+    }
+    node.style.pointerEvents = 'none';
+    slide(node, true).onfinish = done;
+    /* finish never fires if the animation is dropped. */
+    timer = setTimeout(done, PUSH_MS + 100);
+  }
+
   const close = ({ focusBtn = false, instant = false } = {}) => {
     if (open_) closeOpen = null;
+    if (screen) {
+      open_ = false;
+      btn.setAttribute('aria-expanded', 'false');
+      items().forEach(li => li.classList.remove('kb-active'));
+      closeScreen(instant);
+      if (focusBtn) btn.focus();
+      return;
+    }
     outside?.abort();
     outside = null;
     open_ = false;
@@ -354,9 +470,11 @@ export function createListbox(
     if (multiple) {
       if (chosen.has(val)) chosen.delete(val);
       else chosen.add(val);
-      const keep = active;
+      const tapped = screen && !instant;
+      const keep = tapped ? items().indexOf(li) : active;
       paint();
-      setActive(keep);
+      if (tapped) focusRow(keep);
+      else setActive(keep);
     } else {
       const same = chosen.size === 1 && chosen.has(val);
       chosen = new Set([val]);
@@ -408,7 +526,7 @@ export function createListbox(
     for (const o of items()) o.classList.toggle('kb-active', o === li);
   };
   list.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' || list.scrollHeight > list.clientHeight + 1) return;
+    if (screen || e.pointerType === 'mouse' || list.scrollHeight > list.clientHeight + 1) return;
     const li = optionAt(e);
     if (!li) return;
     slideId = e.pointerId;

@@ -238,3 +238,12 @@ test('the About logo halves draw exactly the logo', () => {
     'the arc turns under the ink',
   );
 });
+
+test('the Home Screen icon is an opaque square', () => {
+  const png = fs.readFileSync(new URL('../apple-touch-icon.png', import.meta.url));
+  assert.equal(png.readUInt32BE(16), png.readUInt32BE(20));
+  assert.equal(png[25], 2, 'the icon has an alpha channel, so its corners can be transparent');
+  for (const page of ['ui/index.html', 'ui/admin/index.html']) {
+    assert.match(read(page), /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/, page);
+  }
+});

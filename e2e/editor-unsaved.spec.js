@@ -21,14 +21,14 @@ test('Back without an edit leaves at once', async ({ page }) => {
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('Back after an edit asks first, and Keep Editing keeps the edit', async ({ page }) => {
+test('Back after an edit asks first, and Cancel keeps the edit', async ({ page }) => {
   await openAlpha(page);
   await setInlineRow(page, 'ie-name', 'f-lbl', 'Alpha Renamed');
   await page.locator('#ev-back').click();
   const dialog = page.getByRole('dialog', { name: 'Discard Changes?' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Keep Editing' })).toBeFocused();
-  await dialog.getByRole('button', { name: 'Keep Editing' }).click();
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.locator('#dash-edit-view')).toBeVisible();
   await expect(page.locator('#ie-name .rv')).toHaveText('Alpha Renamed');
 });
@@ -37,10 +37,20 @@ test('Discard leaves the editor and saves nothing', async ({ page, request }) =>
   await openAlpha(page);
   await setInlineRow(page, 'ie-name', 'f-lbl', 'Alpha Renamed');
   await page.locator('#ev-back').click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Discard' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Discard Changes' }).click();
   await expect(page.locator('#dash-edit-view')).toBeHidden();
   await expect(rowByName(page, 'Alpha')).toBeVisible();
   expect((await readConfig(request)).items[0].label).toBe('Alpha');
+});
+
+test('Save Changes saves the edit and leaves the editor', async ({ page, request }) => {
+  await openAlpha(page);
+  await setInlineRow(page, 'ie-name', 'f-lbl', 'Alpha Renamed');
+  await page.locator('#ev-back').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Save Changes' }).click();
+  await expect(page.locator('#dash-edit-view')).toBeHidden();
+  await expect(rowByName(page, 'Alpha Renamed')).toBeVisible();
+  expect((await readConfig(request)).items[0].label).toBe('Alpha Renamed');
 });
 
 test('an edit put back as it was is not a change', async ({ page }) => {
@@ -73,16 +83,16 @@ test('the browser Back from the editor returns to the list', async ({ page }) =>
   expect(new URL(page.url()).pathname).toBe('/admin/');
 });
 
-test('the browser Back after an edit asks first, and Keep Editing stays', async ({ page }) => {
+test('the browser Back after an edit asks first, and Cancel stays', async ({ page }) => {
   await openAlpha(page);
   await setInlineRow(page, 'ie-name', 'f-lbl', 'Alpha Renamed');
   await page.goBack();
   const dialog = page.getByRole('dialog', { name: 'Discard Changes?' });
-  await dialog.getByRole('button', { name: 'Keep Editing' }).click();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.locator('#dash-edit-view')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goBack();
-  await page.getByRole('dialog').getByRole('button', { name: 'Discard' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Discard Changes' }).click();
   await expect(page.locator('#dash-edit-view')).toBeHidden();
   expect(await page.evaluate(() => history.state)).toBeNull();
 });

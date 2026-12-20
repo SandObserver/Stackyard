@@ -141,6 +141,6 @@ test('the first-run prompt waits before the tiles are drawn', async () => {
 
 test('a refused sign-in check sends the page to Settings', async () => {
   const page = await run({ routes: { '/api/auth/check': { status: 401, body: {} } } });
-  assert.equal(page.dom.location.href, '/admin/');
+  assert.equal(page.dom.location.href, '/admin/?next=%2F');
   assert.equal(page.dom.document.querySelectorAll('#pages .icon').length, 0);
 });

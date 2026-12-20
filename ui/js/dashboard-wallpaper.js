@@ -6,8 +6,8 @@ import {
   rememberBackground,
   resolveBackground,
   showBackground,
-} from '/js/background.js?v=067038fb';
-import { glassWallpaper } from '/js/dashboard-glass.js?v=583f35ce';
+} from '/js/background.js?v=4672fdaf';
+import { glassWallpaper } from '/js/dashboard-glass.js?v=1dc84538';
 import {
   addressNamesPicture,
   applyLabelTones,
@@ -24,7 +24,7 @@ import {
 } from '/js/label-contrast.js?v=c9de6ce5';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { creditPlacement, showPhotoCredit } from '/js/photo-credit.js?v=e6e79571';
-import { el, storeGet, storeSet, titleWhenTruncated } from '/js/utils.js?v=1e31d050';
+import { el, storeGet, storeSet, titleWhenTruncated } from '/js/utils.js?v=2e77b757';
 import { saveBootHint, wallpaperSettings } from '/js/wallpaper-cache.js?v=fe279172';
 
 const CREDIT_EDGE = 20;
@@ -52,7 +52,7 @@ function placeCredit() {
   credit.style.maxWidth = `${maxWidth}px`;
 }
 
-/** @param {import('/js/dashboard-state.js?v=51013727').DashboardState} dash */
+/** @param {import('/js/dashboard-state.js?v=41ad5eb2').DashboardState} dash */
 export function createWallpaper(dash) {
   /* A sampled wallpaper grid, or one tone for a solid colour. Null on both leaves
      the labels as they are. */

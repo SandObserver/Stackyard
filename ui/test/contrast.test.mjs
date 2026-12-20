@@ -671,9 +671,9 @@ test('the measured Settings rules name the measured tokens', () => {
     ['.sb-ver', 'color', 'var(--dm-strong)'],
     ['.p-hd', 'color', 'var(--chip-hd-fg)'],
     ['.p-hd', 'background', 'var(--chip-hd-bg)'],
-    ['.dash-load-fail', 'color', 'var(--dm)'],
-    ['.dash-load-fail .retry-btn', 'color', 'var(--tx)'],
-    ['.dash-load-fail .retry-btn', 'background', 'var(--btn-fill)'],
+    ['.load-fail', 'color', 'var(--dm)'],
+    ['.load-fail .retry-btn', 'color', 'var(--tx)'],
+    ['.load-fail .retry-btn', 'background', 'var(--btn-fill)'],
     ['.login-wrap', 'background', 'var(--glass-bg)'],
   ];
   for (const light of [false, true]) {

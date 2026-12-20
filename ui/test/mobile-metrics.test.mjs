@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   mobileMetrics,
+  COLUMN_GAP,
   gridColumnWidth,
   gridCellCount,
   dockFit,
@@ -16,6 +17,7 @@ import { installDom, pageBody } from './fake-dom.mjs';
 import { inlineTokens } from './css-source.mjs';
 
 register('./js-root-hooks.mjs', import.meta.url);
+const { WIDGET_DESIGN } = await import('../js/widget-types.js');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => {
   const src = fs.readFileSync(path.join(root, p), 'utf8');
@@ -92,7 +94,6 @@ test('the layout sizes itself from the measured grid box', () => {
   const ui = read('js/ui.js');
   assert.match(ui, /firstPage\.grid\.getBoundingClientRect\(\)/);
   assert.match(ui, /gridW: gridBox\.width/, 'the column width is derived from the measured box');
-  assert.match(ui, /const cw = gridW \/ COLS/);
   assert.match(ui, /rh = gridBox\.height \/ ROWS/);
 });
 
@@ -182,8 +183,7 @@ test('admin keeps clear of the side insets in landscape', () => {
 const COLS = 4,
   ROWS = 6;
 const FOOTPRINT = { small: [2, 2], medium: [4, 2], large: [4, 4], xlarge: [4, 6] };
-const DESIGN = { small: [170, 170], medium: [360, 170], large: [360, 360], xlarge: [360, 540] };
-const ALL = Object.keys(FOOTPRINT).map(sz => ({ design: DESIGN[sz], span: FOOTPRINT[sz] }));
+const ALL = Object.keys(FOOTPRINT).map(sz => ({ design: WIDGET_DESIGN[sz], span: FOOTPRINT[sz] }));
 
 /* Every width one phone can report, plus a short height for each. */
 const VIEWPORTS = [
@@ -207,14 +207,15 @@ function geometry(vw, vh, footprints = ALL) {
   return { gap, rowH, colW: gridColumnWidth({ gridW, rowH, gap, cols: COLS, footprints }) };
 }
 
-const cardW = (g, cols) => g.colW * cols + g.gap * (cols - 1);
+const cardW = (g, cols) => g.colW * (cols + COLUMN_GAP * (cols - 1));
+const fullColumn = gridW => Math.floor(gridW / (COLS + COLUMN_GAP * (COLS - 1)));
 const cellH = (g, rows) => g.rowH * rows + g.gap * (rows - 1);
 
 test('no widget card is taller than the rows it spans', () => {
   for (const [vw, vh] of VIEWPORTS) {
     const g = geometry(vw, vh);
     for (const [size, [cols, rows]] of Object.entries(FOOTPRINT)) {
-      const design = DESIGN[size];
+      const design = WIDGET_DESIGN[size];
       const h = (cardW(g, cols) * design[1]) / design[0];
       assert.ok(
         h <= cellH(g, rows) + 1,
@@ -229,8 +230,16 @@ test('no widget card is taller than the rows it spans', () => {
 test('two small widgets measure the same as one medium', () => {
   for (const [vw, vh] of VIEWPORTS) {
     const g = geometry(vw, vh);
-    const twoSmall = cardW(g, 2) * 2 + g.gap;
+    const twoSmall = cardW(g, 2) * 2 + g.colW * COLUMN_GAP;
     assert.equal(Math.round(twoSmall), Math.round(cardW(g, 4)), `${vw}x${vh}`);
+  }
+});
+
+test('small and medium widgets are the same height', () => {
+  for (const [vw, vh] of VIEWPORTS) {
+    const g = geometry(vw, vh);
+    const height = sz => (cardW(g, FOOTPRINT[sz][0]) * WIDGET_DESIGN[sz][1]) / WIDGET_DESIGN[sz][0];
+    assert.ok(Math.abs(height('small') - height('medium')) < 0.01, `${vw}x${vh}`);
   }
 });
 
@@ -245,30 +254,23 @@ test('a card never exceeds the grid it sits in', () => {
 test('the columns only narrow when a widget shape needs them to', () => {
   const vw = 393,
     vh = 745;
-  const m = mobileMetrics(vw);
-  const gap = Math.round(m.sm * 0.5);
-  const full = (vw - m.sm * 2 - gap * (COLS - 1)) / COLS;
-  assert.equal(geometry(vw, vh, []).colW, Math.floor(full), 'a page with no widgets must keep the full column');
-  assert.ok(geometry(vw, vh).colW <= Math.floor(full));
+  const full = fullColumn(vw - mobileMetrics(vw).sm * 2);
+  assert.equal(geometry(vw, vh, []).colW, full, 'a page with no widgets must keep the full column');
+  assert.ok(geometry(vw, vh).colW <= full);
 });
 
 /* Widths above the cutoff take the desktop layout, so the phone grid is never
    asked to fill them. This pins why the cutoff exists. */
 test('the phone grid cannot fill a window past the cutoff', () => {
   const wide = geometry(700, 857);
-  const m = mobileMetrics(700);
-  const gap = Math.round(m.sm * 0.5);
-  const full = (700 - m.sm * 2 - gap * (COLS - 1)) / COLS;
-  assert.ok(wide.colW < Math.floor(full) * 0.9);
+  assert.ok(wide.colW < fullColumn(700 - mobileMetrics(700).sm * 2) * 0.9);
 });
 
 test('the grid does not narrow at the size the layout is drawn for', () => {
   const vw = 393,
     vh = 852;
-  const m = mobileMetrics(vw);
-  const gap = Math.round(m.sm * 0.5);
-  const full = Math.floor((vw - m.sm * 2 - gap * (COLS - 1)) / COLS);
-  const sizes = ['small', 'medium', 'large'].map(sz => ({ design: DESIGN[sz], span: FOOTPRINT[sz] }));
+  const full = fullColumn(vw - mobileMetrics(vw).sm * 2);
+  const sizes = ['small', 'medium', 'large'].map(sz => ({ design: WIDGET_DESIGN[sz], span: FOOTPRINT[sz] }));
   assert.equal(geometry(vw, vh, sizes).colW, full);
 });
 
@@ -276,7 +278,7 @@ test('the grid does not narrow at the size the layout is drawn for', () => {
    than it is wide, so it cannot fill a short grid at any width. It narrows the
    whole grid with it. */
 test('an xlarge widget narrows the grid for everything else', () => {
-  const only = sz => [{ design: DESIGN[sz], span: FOOTPRINT[sz] }];
+  const only = sz => [{ design: WIDGET_DESIGN[sz], span: FOOTPRINT[sz] }];
   assert.ok(geometry(500, 700, only('xlarge')).colW < geometry(500, 700, only('medium')).colW);
 });
 

@@ -31,6 +31,8 @@
   "ui.describePlayer": "{text} auf {player}",
   "ui.describeProvider": "{text}, {provider}",
   "ui.describePaused": "{text} (pausiert)",
+  "ui.paused": "Pausiert",
+  "ui.pausedSubtitle": "Pausiert · {subtitle}",
   "ui.describeSessions_one": "{text}. {count} Wiedergabe läuft",
   "ui.describeSessions_other": "{text}. {count} Wiedergaben laufen",
   "ui.previous": "Vorheriges Element",

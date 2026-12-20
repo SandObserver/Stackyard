@@ -309,3 +309,60 @@ test('a tap on a widget opens its service, and a long hold does not', async () =
     globalThis.window.open = open;
   }
 });
+
+test('a desktop click outside the widget controls opens its service', async () => {
+  const { mountScaledWidget } = await import('../js/widget-frame.js');
+  const frameDoc = new EventTarget();
+  let selected = false;
+  Object.assign(frameDoc, {
+    readyState: 'complete',
+    documentElement: { setAttribute() {}, style: {} },
+    defaultView: { performance: { timeOrigin: performance.timeOrigin } },
+    getSelection: () => ({ isCollapsed: !selected }),
+  });
+  const el = tag => ({
+    tagName: tag,
+    style: { cssText: '', setProperty() {} },
+    setAttribute() {},
+    getAttribute: () => null,
+    appendChild() {},
+    addEventListener() {},
+    removeEventListener() {},
+    offsetWidth: 200,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }),
+    get contentDocument() {
+      return tag === 'iframe' ? frameDoc : null;
+    },
+  });
+  const press = (target, button = 0) => {
+    const e = new Event('click', { cancelable: true });
+    Object.defineProperties(e, { button: { value: button }, target: { value: target } });
+    frameDoc.dispatchEvent(e);
+  };
+  const plain = { closest: () => null };
+  const control = { closest: sel => (sel.includes('.clickable') ? {} : null) };
+  const doc = globalThis.document;
+  const open = globalThis.window.open;
+  const opened = [];
+  globalThis.document = { ...doc, documentElement: { getAttribute: () => null }, createElement: el };
+  globalThis.window.open = href => opened.push(href);
+  try {
+    mountScaledWidget(el('div'), {
+      src: '/widgets/clock/index.html',
+      title: 'w',
+      design: [200, 100],
+      overlayHref: 'https://svc.example.com',
+    });
+    assert.equal(frameDoc.documentElement.style.cursor, 'pointer');
+    press(plain);
+    assert.deepEqual(opened, ['https://svc.example.com']);
+    press(control);
+    press(plain, 1);
+    selected = true;
+    press(plain);
+    assert.deepEqual(opened, ['https://svc.example.com'], 'a control, a middle click or a selection opened it');
+  } finally {
+    globalThis.document = doc;
+    globalThis.window.open = open;
+  }
+});

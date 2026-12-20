@@ -12,6 +12,7 @@
     "backToDashboard": "Volver al panel",
     "navigation": "Navegación de ajustes",
     "backToDashboardList": "Volver a la lista de paneles",
+    "backToNamed": "Volver a {name}",
     "pageTitle": "Ajustes de Stackyard",
     "sectionTitle": "{section} · Ajustes de Stackyard"
   },
@@ -23,7 +24,6 @@
     "export": "Exportar",
     "add": "+ Añadir",
     "addLabel": "Añadir",
-    "back": "Atrás",
     "cancel": "Cancelar",
     "details": "Detalles",
     "delete": "Eliminar",
@@ -73,7 +73,7 @@
     "showSettingsAria": "Mostrar Ajustes en el panel",
     "dockNeedsShown": "Activa «Mostrar Ajustes en el panel» para añadir Ajustes al Dock.",
     "importJson": "Importar JSON de configuración",
-    "importForeignFiles": "Importar configuración YAML de Homepage o Dashy",
+    "importForeignFiles": "Elegir archivos para importar desde Homepage o Dashy",
     "healthChecks": "Comprobaciones de estado",
     "healthChecksTip": "Muestra una insignia en las apps cuyo contenedor, dirección o invitado de Proxmox no funciona.",
     "showHealthy": "Mostrar insignia de estado correcto",
@@ -177,7 +177,7 @@
     "addApps": "Añadir aplicaciones",
     "selectApps": "Selecciona aplicaciones",
     "noApps": "No hay aplicaciones disponibles",
-    "tip": "Toca para añadir o quitar aplicaciones de esta carpeta.",
+    "tip": "Elige aplicaciones para añadir o quitar de esta carpeta.",
     "namePh": "Mi carpeta",
     "addAppToFolder": "Añadir aplicación a esta carpeta",
     "addApp": "Añadir aplicación a la carpeta",
@@ -514,8 +514,8 @@
     "turnOff": "Desactivar",
     "changePasswordTitle": "¿Cambiar la contraseña?",
     "discardTitle": "¿Descartar los cambios?",
-    "discard": "Descartar",
-    "keepEditing": "Seguir editando"
+    "discard": "Descartar cambios",
+    "saveChanges": "Guardar cambios"
   },
   "list": {
     "matchCount_one": "{count} coincidencia",

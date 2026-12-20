@@ -1,9 +1,9 @@
-import { initAboutLogo, initVersion } from '/js/admin-about.js?v=c76e3fba';
-import { render } from '/js/admin-list.js?v=5a0d0146';
-import { titleSettingsPage } from '/js/admin-nav.js?v=ec6d6523';
-import { loadSettings } from '/js/admin-settings.js?v=a4f159a0';
-import { syncPickerLabels } from '/js/admin-settings-controls.js?v=6d041321';
-import { apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=882a781c';
+import { initAboutLogo, initVersion } from '/js/admin-about.js?v=e37c7aee';
+import { render } from '/js/admin-list.js?v=bdef82bd';
+import { titleSettingsPage } from '/js/admin-nav.js?v=37245601';
+import { loadSettings } from '/js/admin-settings.js?v=61b69ca1';
+import { syncPickerLabels } from '/js/admin-settings-controls.js?v=241ac198';
+import { announce, apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=9d1c6011';
 import { collapsedFolders, state } from '/js/admin-state.js?v=064b9b85';
 import {
   applyBackground,
@@ -11,15 +11,15 @@ import {
   rememberBackground,
   resolveBackground,
   showBackground,
-} from '/js/background.js?v=067038fb';
+} from '/js/background.js?v=4672fdaf';
 import { html, setHtml } from '/js/html.js?v=48f9dc21';
 import { initI18n, t } from '/js/i18n.js?v=b85e8a06';
 import { loadLocalIcons } from '/js/icons.js?v=76c29d43';
-import { el, q, qa, within } from '/js/utils.js?v=1e31d050';
+import { q, qa, within } from '/js/utils.js?v=2e77b757';
 import { bootHintLang, saveBootHint, wallpaperSettings } from '/js/wallpaper-cache.js?v=fe279172';
 
 /** Load the config into the admin page, and show the wallpaper behind it.
-    @param {{ writes: { loaded: (items: any[]) => void, drawn: () => void, syncDashSave: () => void } }} page */
+    @param {{ writes: { loaded: (items: any[]) => void, drawn: () => void } }} page */
 export function createPageLoad({ writes }) {
   let bgCall = 0;
   let bgShown = false;
@@ -72,10 +72,29 @@ export function createPageLoad({ writes }) {
     document.body.classList.add('authed');
     render();
     writes.drawn();
-    writes.syncDashSave();
     loadSettings(c, { applyBg });
     syncPickerLabels();
     await within(applyBg(), firstViewWait());
+  }
+
+  /** Put the message and Try Again under the header of every section, and hide
+      the controls, which would show and save blank values.
+      @param {string} message */
+  function showFailure(message) {
+    qa('.load-fail').forEach(n => n.remove());
+    for (const hdr of qa(
+      '#gen-main > .sec-hdr, #sec-appearance > .sec-hdr, #dash-list-view > .sec-hdr, #sec-about > .sec-hdr',
+    )) {
+      const box = document.createElement('div');
+      box.className = 'load-fail';
+      /* An inline onclick is blocked by the CSP. */
+      setHtml(box, html`<p>${message}</p><button class="retry-btn" type="button">${t('home.retry')}</button>`);
+      q('.retry-btn', box)?.addEventListener('click', () => location.reload());
+      const title = hdr.nextElementSibling;
+      (title?.classList.contains('sec-title') ? title : hdr).after(box);
+    }
+    document.body.classList.add('authed', 'load-failed');
+    announce(message);
   }
 
   /** Load, or show the failure with a way to try again. */
@@ -89,17 +108,7 @@ export function createPageLoad({ writes }) {
             translated = true;
           } catch {}
         }
-        toast(t('toast.configLoadFailed', { err: errorText(e) }), 'err');
-        const al = el('al');
-        if (al) {
-          /* An inline onclick is blocked by the CSP. */
-          setHtml(
-            al,
-            html`<div class="dash-load-fail">${t('home.loadFailed')}<br><br><button class="retry-btn" type="button">${t('home.retry')}</button></div>`,
-          );
-          q('.retry-btn', al)?.addEventListener('click', () => location.reload());
-          el('al-grp')?.classList.remove('d-none');
-        }
+        showFailure(t('toast.configLoadFailed', { err: errorText(e) }));
       })
       .finally(() => {
         document.documentElement.classList.remove('lang-pending');
