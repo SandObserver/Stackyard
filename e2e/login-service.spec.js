@@ -53,6 +53,13 @@ const openDetails = async page => {
   await expect(page.locator('#gen-login-service-details')).toBeVisible();
 };
 
+/** @param {import('@playwright/test').Page} page */
+const openChange = async page => {
+  await openDetails(page);
+  await page.getByRole('button', { name: 'Change Service…' }).click();
+  return page.getByRole('dialog', { name: 'Change Service' });
+};
+
 /** @param {import('@playwright/test').Page} page @param {number} n */
 const stepHead = (page, n) => page.locator(`#ls-step-${n}-h`);
 
@@ -244,6 +251,169 @@ test('Change Service warns that accounts go and needs the password', async ({ pa
   expect(saves[0]).toMatchObject({ clientId: 'other', name: 'Pocket ID', currentPassword: PASSWORD });
 });
 
+test('Enter while Change Service is being checked sends nothing more', async ({ page }) => {
+  /** @type {any[]} */
+  const saves = [];
+  await openService(page, STORED);
+  const held = Promise.withResolvers();
+  await page.route('**/api/auth/oidc', async route => {
+    if (route.request().method() === 'GET') return route.fallback();
+    saves.push(route.request().postDataJSON());
+    await held.promise;
+    return route.fulfill({ status: 403, json: { error: 'x', kind: 'invalid', code: 'invalid.current-password' } });
+  });
+  const sheet = await openChange(page);
+  await sheet.getByLabel('Client Secret').fill('s');
+  const password = sheet.getByLabel('Current password');
+  await password.fill('wrong');
+  for (let i = 0; i < 4; i++) await password.press('Enter');
+  held.resolve(undefined);
+  await expect(sheet.getByRole('alert')).toHaveText('The current password is incorrect.');
+  expect(saves).toHaveLength(1);
+  await password.press('Enter');
+  await expect.poll(() => saves.length).toBe(2);
+});
+
+test('Change Service keeps the stored callback address and says so', async ({ page, baseURL }) => {
+  const saves = await openService(page, STORED, body => ({ json: { ...STORED, ...body } }));
+  const sheet = await openChange(page);
+  await expect(sheet).toContainText('The callback address stays');
+  await expect(sheet).toContainText(STORED.callback);
+  await sheet.getByLabel('Client Secret').fill('s');
+  await sheet.getByLabel('Current password').fill(PASSWORD);
+  await sheet.getByRole('button', { name: 'Check and Save' }).click();
+  await expect(sheet).toBeHidden();
+  expect(saves[0].callback).toBe(STORED.callback);
+
+  const here = new URL('/api/auth/oidc/callback', baseURL).href;
+  await openService(page, { ...STORED, callback: here });
+  await page.reload();
+  await page.locator('body.authed').waitFor({ state: 'attached' });
+  await page.getByRole('button', { name: /^Login Service/ }).click();
+  await expect(await openChange(page)).not.toContainText('The callback address stays');
+});
+
+test('the default name of a service on a port does not move to another service', async ({ page }) => {
+  const service = { ...STORED, name: 'auth.example.com', address: 'https://auth.example.com:9443' };
+  const saves = await openService(page, service, body => ({ json: { ...service, ...body } }));
+  await expect(page.locator('#ie-ls-name-v')).toHaveClass(/\bis-ph\b/);
+  const sheet = await openChange(page);
+  await sheet.getByLabel('Issuer Address').fill('https://new.example.com');
+  await sheet.getByLabel('Client Secret').fill('s');
+  await sheet.getByLabel('Current password').fill(PASSWORD);
+  await sheet.getByRole('button', { name: 'Check and Save' }).click();
+  await expect(sheet).toBeHidden();
+  expect(saves[0].name).toBe('');
+});
+
+test('a corrected secret does not stay in the page', async ({ page }) => {
+  await openService(page, SAVED_NO_ACCOUNT, () => ({ json: SAVED_NO_ACCOUNT }));
+  await stepHead(page, 2).click();
+  const details = page.locator('#ls-step-2');
+  await details.getByLabel('Client Secret').fill('corrected secret');
+  await details.getByLabel('Current password').fill(PASSWORD);
+  await details.getByRole('button', { name: 'Check and Save' }).click();
+  await expect(stepHead(page, 3)).toBeFocused();
+  for (const input of await details.locator('input[type="password"]').all()) await expect(input).toHaveValue('');
+});
+
+test('Later works when the browser stores nothing', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+  });
+  await openService(page, SAVED_NO_ACCOUNT);
+  await page.getByRole('button', { name: 'Later' }).click();
+  await expect(page.locator('#ls-summary')).toBeVisible();
+  await expect(page.locator('#ls-connect')).toBeFocused();
+});
+
+test('the steps come back for a new service, not after the last account is removed', async ({ page }) => {
+  const saves = await openService(page, STORED, body => ({ json: body.address ? SAVED_NO_ACCOUNT : EMPTY }));
+  await page.route('**/api/auth/oidc/remove', route => route.fulfill({ json: { ...STORED, accounts: [] } }));
+  await page.getByRole('button', { name: 'Remove sam@example.com' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+  await expect(page.locator('#ls-accounts')).toBeHidden();
+  await page.route('**/api/auth/oidc', route =>
+    route.request().method() === 'GET' ? route.fulfill({ json: { ...STORED, accounts: [] } }) : route.fallback(),
+  );
+  await page.reload();
+  await page.locator('body.authed').waitFor({ state: 'attached' });
+  await page.getByRole('button', { name: /^Login Service/ }).click();
+  await expect(page.locator('#ls-summary')).toBeVisible();
+
+  await page.locator('#ls-remove').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Current password').fill(PASSWORD);
+  await dialog.getByRole('button', { name: 'Remove' }).click();
+  const details = await fillService(page);
+  await details.getByRole('button', { name: 'Check and Save' }).click();
+  await expect(stepHead(page, 3)).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#ls-summary')).toBeHidden();
+  expect(saves).toHaveLength(2);
+});
+
+test('a rename of a service that is gone says the setting changed elsewhere', async ({ page }) => {
+  await openService(page, STORED, () => ({
+    status: 400,
+    json: { error: 'x', kind: 'invalid', code: 'invalid.oidc-secret' },
+  }));
+  await setInlineRow(page, 'ie-ls-name', 'ls-name', 'Home ID');
+  await page.locator('#srv-save').click();
+  await expect(page.locator('#toast-msg')).toContainText('was changed elsewhere');
+});
+
+test('a name typed while a save finishes stays, and can be saved', async ({ page }) => {
+  const saves = await openService(page, STORED, body => ({ json: { ...STORED, name: body.name } }));
+  const held = Promise.withResolvers();
+  let reads = 0;
+  await page.route('**/api/auth/oidc', async route => {
+    if (route.request().method() === 'GET') {
+      reads++;
+      await held.promise;
+    }
+    return route.fallback();
+  });
+  await setInlineRow(page, 'ie-ls-name', 'ls-name', 'First');
+  await page.locator('#srv-save').click();
+  await expect.poll(() => reads).toBe(1);
+  await setInlineRow(page, 'ie-ls-name', 'ls-name', 'Second');
+  const answered = page.waitForResponse(r => r.url().endsWith('/api/auth/oidc') && r.request().method() === 'GET');
+  held.resolve(undefined);
+  await answered;
+  await expect(page.locator('#srv-save')).toBeEnabled();
+  await expect(page.locator('#ie-ls-name-v')).toHaveText('Second');
+  await page.locator('#srv-save').click();
+  await expect.poll(() => saves.map(s => s.name)).toEqual(['First', 'Second']);
+});
+
+test('a name left unsaved does not stop protection from being turned off', async ({ page }) => {
+  const saves = await openService(page, STORED);
+  let off = 0;
+  await page.route('**/api/auth/toggle', route => {
+    off++;
+    return route.fulfill({ json: { ok: true } });
+  });
+  await setInlineRow(page, 'ie-ls-name', 'ls-name', 'Home ID');
+  await page.locator('#gen-login-service [data-gen-back]').click();
+  await page.locator('label.tog:has(#sec-en)').click();
+  await page.locator('#srv-save').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Current password').fill(PASSWORD);
+  await dialog.locator('.dlg-foot .btn').last().click();
+  await expect.poll(() => off).toBe(1);
+  expect(saves).toHaveLength(0);
+});
+
+test('a page that failed to load shows no sign-in result over the failure', async ({ page }) => {
+  await page.route('**/api/config', route => route.fulfill({ status: 500, json: { error: 'x', kind: 'internal' } }));
+  await page.goto('/admin/?signin=connected#general');
+  await expect(page.locator('body.load-failed')).toBeAttached();
+  await page.waitForTimeout(500);
+  await expect(page.getByText('Account connected.')).toBeHidden();
+});
+
 test('a new button name is saved with Save, without a password, and the service stays', async ({ page }) => {
   const saves = await openService(page, STORED, body => ({ json: { ...STORED, name: body.name } }));
   await expect(page.locator('#ls-name-tip')).toContainText(/Sign in with \u2068?Pocket ID\u2069?/);
@@ -342,6 +512,14 @@ test.describe('copying the callback address', () => {
     await expect(btn).not.toHaveClass(/\b(busy|go)\b/);
   });
 
+  test('there is no Copy button without a clipboard', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+    await openService(page, STORED);
+    await openDetails(page);
+    await expect(page.locator('#ls-callback-v')).toHaveText(STORED.callback);
+    await expect(page.locator('#ls-copy')).toBeHidden();
+  });
+
   test('a refused copy says so and never says Copied', async ({ page }) => {
     const btn = await openWithClipboard(page, false);
     await btn.click();
@@ -363,9 +541,11 @@ test('a service that could not be loaded says so and can be tried again', async 
   await expect(page.locator('#ls-summary')).toBeHidden();
   await expect(page.locator('#ls-steps')).toBeHidden();
   fail = false;
-  await page.locator('#ls-retry').click();
+  await page.locator('#ls-retry').focus();
+  await page.keyboard.press('Enter');
   await expect(page.locator('#ie-ls-name-v')).toHaveText(STORED.name);
   await expect(page.locator('#srv-save')).toBeDisabled();
+  await expect(page.locator('#gen-login-service .sec-title')).toBeFocused();
 });
 
 test('an account is removed only after the question, and keeps its name apart from the button', async ({ page }) => {
@@ -384,6 +564,24 @@ test('an account is removed only after the question, and keeps its name apart fr
   await expect(page.locator('#ls-accounts')).toBeHidden();
   await expect(page.locator('#ls-connect')).toBeFocused();
   expect(removed).toEqual([{ id: 'acct1' }]);
+});
+
+test('focus stays on the page after a failed account removal, and after a removal over http', async ({ page }) => {
+  await pretendHttps(page, false);
+  await openService(page, STORED, () => ({ json: EMPTY }));
+  await page.route('**/api/auth/oidc/remove', route => route.fulfill({ status: 500, json: { error: 'x' } }));
+  const remove = page.getByRole('button', { name: 'Remove sam@example.com' });
+  await remove.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+  await expect(page.locator('#toast')).toHaveClass(/\bshow\b/);
+  await expect(remove).toBeFocused();
+
+  await page.locator('#ls-remove').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Current password').fill(PASSWORD);
+  await dialog.getByRole('button', { name: 'Remove' }).click();
+  await expect(page.locator('#ls-steps')).toBeVisible();
+  await expect(page.locator('#gen-login-service .sec-title')).toBeFocused();
 });
 
 test('Connect at another address names the right one before it asks for a password', async ({ page }) => {

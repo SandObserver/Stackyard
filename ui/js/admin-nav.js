@@ -1,5 +1,5 @@
 import { resolveAdminSection } from '/js/admin-logic.js?v=5b48f1a0';
-import { fadeOpacity } from '/js/admin-shared.js?v=2ed79167';
+import { fadeOpacity } from '/js/admin-shared.js?v=779af5b8';
 import { initGlideSelect, syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { t } from '/js/i18n.js?v=b85e8a06';
 import { animateIcon, pickIcon } from '/js/icon-motion.js?v=08b569d4';

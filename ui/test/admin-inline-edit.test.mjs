@@ -377,3 +377,20 @@ test('every row value in the admin page is translated', () => {
   const bare = [...page.matchAll(/<span class="rv[^"]*"[^>]*>/g)].map(m => m[0]).filter(s => !/data-i18n=/.test(s));
   assert.deepEqual(bare, []);
 });
+
+test('a number field opens without a text selection, which browsers refuse there', () => {
+  const selected = [];
+  for (const type of ['text', 'number']) {
+    const r = passwordRow({ type, plain: true });
+    Object.assign(r.inp, {
+      setSelectionRange() {
+        if (type === 'number') throw new DOMException('no selection', 'InvalidStateError');
+        selected.push(type);
+      },
+      select: () => selected.push(`${type}: all`),
+    });
+    r.open();
+    assert.equal(r.editing(), true, type);
+  }
+  assert.deepEqual(selected, ['text', 'number: all']);
+});

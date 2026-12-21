@@ -123,6 +123,7 @@
     "lsDetails": "服务详情",
     "lsChange": "更改服务…",
     "lsChangeTip": "更改服务或客户端会移除已连接的账户。",
+    "lsCallbackStays": "回调地址仍为 {address}。如需使用其他地址，请在该地址打开 Stackyard，移除登录服务并重新设置。",
     "lsChangeTitle": "更改服务",
     "lsStep": "第 {n} 步，共 3 步",
     "lsStepDone": "第 {n} 步，共 3 步，已完成",

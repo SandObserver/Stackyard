@@ -125,6 +125,7 @@
     "lsDetails": "Détails du service",
     "lsChange": "Changer de service…",
     "lsChangeTip": "Changer de service ou de client supprime les comptes associés.",
+    "lsCallbackStays": "L’adresse de retour reste {address}. Pour utiliser une autre adresse, ouvrez-y Stackyard, retirez le service de connexion et configurez-le à nouveau.",
     "lsChangeTitle": "Changer de service",
     "lsStep": "Étape {n} sur 3",
     "lsStepDone": "Étape {n} sur 3, terminée",

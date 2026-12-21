@@ -125,6 +125,7 @@
     "lsDetails": "Detalles del servicio",
     "lsChange": "Cambiar servicio…",
     "lsChangeTip": "Cambiar el servicio o el cliente elimina las cuentas conectadas.",
+    "lsCallbackStays": "La dirección de retorno sigue siendo {address}. Para usar otra dirección, abre Stackyard en ella, elimina el servicio de inicio de sesión y configúralo de nuevo.",
     "lsChangeTitle": "Cambiar servicio",
     "lsStep": "Paso {n} de 3",
     "lsStepDone": "Paso {n} de 3, hecho",

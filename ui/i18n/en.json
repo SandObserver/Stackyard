@@ -124,6 +124,7 @@
     "lsDetails": "Service Details",
     "lsChange": "Change Service…",
     "lsChangeTip": "Changing the service or client removes connected accounts.",
+    "lsCallbackStays": "The callback address stays {address}. To use another address, open Stackyard there, remove the login service and set it up again.",
     "lsChangeTitle": "Change Service",
     "lsStep": "Step {n} of 3",
     "lsStepDone": "Step {n} of 3, done",

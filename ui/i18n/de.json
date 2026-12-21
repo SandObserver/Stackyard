@@ -124,6 +124,7 @@
     "lsDetails": "Dienstdetails",
     "lsChange": "Dienst ändern …",
     "lsChangeTip": "Wenn du den Dienst oder Client änderst, werden verbundene Konten entfernt.",
+    "lsCallbackStays": "Die Rückrufadresse bleibt {address}. Um eine andere Adresse zu verwenden, öffne Stackyard dort, entferne den Anmeldedienst und richte ihn neu ein.",
     "lsChangeTitle": "Dienst ändern",
     "lsStep": "Schritt {n} von 3",
     "lsStepDone": "Schritt {n} von 3, erledigt",

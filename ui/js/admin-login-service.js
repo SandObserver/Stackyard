@@ -12,7 +12,7 @@ import {
   openGeneralAt,
   reveal,
   toast,
-} from '/js/admin-shared.js?v=2ed79167';
+} from '/js/admin-shared.js?v=779af5b8';
 import { clockDateWithYear } from '/js/clock-date.js?v=e9eb38ad';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { currentLang, t } from '/js/i18n.js?v=b85e8a06';
@@ -36,13 +36,19 @@ const CALLBACK_PATH = '/api/auth/oidc/callback';
 let saved = { configured: false, accounts: [] };
 let loaded = false;
 let baseline = '';
+/** @type {string|null} */
 let stepsFor = '';
 /** @type {() => boolean} */
 let unsaved = () => false;
 
 const SETUP_DONE = 'sy-ls-setup-done';
-const settingUp = () =>
-  !saved.configured || (window.isSecureContext && !saved.accounts.length && storeGet(SETUP_DONE) !== '1');
+let setupDone = storeGet(SETUP_DONE) === '1';
+/** @param {boolean} done */
+function markSetup(done) {
+  setupDone = done;
+  storeSet(SETUP_DONE, done ? '1' : '');
+}
+const settingUp = () => !saved.configured || (window.isSecureContext && !saved.accounts.length && !setupDone);
 
 const typedName = () => inp('ls-name')?.value?.trim() || '';
 export const loginServiceConfigured = () => saved.configured;
@@ -52,7 +58,8 @@ const changed = () => loaded && saved.configured && typedName() !== baseline;
 export const loginServiceEdit = () => (changed() ? typedName() : null);
 
 const hostOf = address => URL.parse(address || '')?.host || '';
-const buttonName = (name = typedName()) => name || hostOf(saved.address);
+const defaultName = address => URL.parse(address || '')?.hostname || '';
+const buttonName = (name = typedName()) => name || defaultName(saved.address);
 const callbackHere = () => location.origin + CALLBACK_PATH;
 
 /** @param {HTMLElement} node */
@@ -83,12 +90,12 @@ function showNameTip() {
 function show(service) {
   saved = service;
   const name = inp('ls-name');
-  if (name) name.value = service.name && service.name !== hostOf(service.address) ? service.name : '';
+  if (name) name.value = service.name && service.name !== defaultName(service.address) ? service.name : '';
   baseline = typedName();
   const nameValue = el('ie-ls-name-v');
   if (nameValue) showName(nameValue, baseline);
-  if (!service.configured) storeSet(SETUP_DONE, '');
-  else if (service.accounts.length) storeSet(SETUP_DONE, '1');
+  if (!service.configured) markSetup(false);
+  else if (service.accounts.length) markSetup(true);
   showPage();
   if (service.configured) {
     showAddress(el('ls-callback-v'), service.callback || '');
@@ -195,11 +202,25 @@ export async function loadLoginService() {
   syncLoginServiceRow();
 }
 
+const focusTitle = () =>
+  /** @type {HTMLElement|null} */ (document.querySelector('#gen-login-service .sec-title'))?.focus();
+
+async function retryLoad() {
+  await loadLoginService();
+  const at = document.activeElement;
+  if (loaded && (!at || at === document.body || el('ls-load')?.contains(at))) focusTitle();
+}
+
 /** @param {string} [currentPassword] @returns {Promise<boolean>} whether it was written */
 export async function writeLoginService(currentPassword) {
   if (!changed()) return false;
   const { address, clientId, callback } = saved;
-  show(await apiPost('/api/auth/oidc', { name: typedName(), address, clientId, callback, currentPassword }));
+  try {
+    show(await apiPost('/api/auth/oidc', { name: typedName(), address, clientId, callback, currentPassword }));
+  } catch (e) {
+    if (/** @type {any} */ (e)?.code === 'invalid.oidc-secret') Object.assign(e, { code: 'invalid.oidc-changed' });
+    throw e;
+  }
   return true;
 }
 
@@ -229,7 +250,9 @@ async function removeService() {
   if (failure) return toast(errorText(failure), 'err', errorAction(failure));
   if (answer === null) return;
   announce(t('general.lsServiceRemoved'));
-  el('ls-step-1-h')?.focus();
+  const first = /** @type {HTMLButtonElement|null} */ (el('ls-step-1-h'));
+  if (first?.disabled) focusTitle();
+  else first?.focus();
 }
 
 /** @param {unknown} e */
@@ -259,6 +282,7 @@ async function removeAccount(account, btn) {
     announce(t('general.lsRemoved'));
   } catch (e) {
     btn.disabled = false;
+    btn.focus();
     toast(errorText(e), 'err');
   }
 }
@@ -266,7 +290,7 @@ async function removeAccount(account, btn) {
 /* The host shows where the password's owner is about to go. The name is free text. */
 function nameAndHost() {
   const host = hostOf(saved.address);
-  return !saved.name || saved.name === host ? host : `${saved.name} (${host})`;
+  return !saved.name || saved.name === defaultName(saved.address) ? host : `${saved.name} (${host})`;
 }
 
 const adviceText = e => {
@@ -452,8 +476,9 @@ const passwordField = () =>
   field(t('general.currentPassword'), { type: 'password', autocomplete: 'current-password', plain: false });
 
 /** @returns {{ body: HTMLElement[], error: ReturnType<typeof errorLine>, save: () => Promise<any> }}
-    save answers with the stored service, or null when it was refused. */
-function serviceForm() {
+    save answers with the stored service, or null when it was refused.
+    @param {{ keepCallback?: boolean }} [opts] */
+function serviceForm({ keepCallback = false } = {}) {
   const change = saved.configured;
   const error = errorLine();
   const address = field(t('general.lsAddress'), { type: 'url', placeholder: 'https://id.example.com' });
@@ -465,6 +490,8 @@ function serviceForm() {
   clientId.input.value = saved.clientId || '';
   const password = change ? passwordField() : null;
   const body = [lead(t('general.lsStep2Text')), address.wrap, clientId.wrap, secret.wrap];
+  const callback = (keepCallback && saved.callback) || callbackHere();
+  if (callback !== callbackHere()) body.push(lead(t('general.lsCallbackStays', { address: isolate(callback) })));
   if (saved.accounts.length) body.push(lead(t('confirm.dropAccounts')));
   if (password) body.push(password.wrap);
   body.push(error.node);
@@ -484,12 +511,12 @@ function serviceForm() {
     if (!form.clientId) return refuse(t('adminError.oidcClientId'), clientId.input);
     if (!form.clientSecret) return refuse(t('adminError.oidcSecret'), secret.input);
     if (password && !password.input.value) return refuse(t('general.lsPasswordNeeded'), password.input);
-    const name = change && saved.name !== hostOf(saved.address) ? saved.name : '';
+    const name = change && saved.name !== defaultName(saved.address) ? saved.name : '';
     try {
       return await apiPost('/api/auth/oidc', {
         ...form,
         name,
-        callback: callbackHere(),
+        callback,
         ...(password ? { currentPassword: password.input.value } : {}),
       });
     } catch (e) {
@@ -558,6 +585,7 @@ function buildSteps(shown) {
     const result = await form.save();
     if (!result) return;
     const here = details.contains(document.activeElement) || document.activeElement === document.body;
+    stepsFor = null;
     show(result);
     announce(t('general.lsSaved'));
     openStep(3, { focus: here });
@@ -582,7 +610,7 @@ function buildSteps(shown) {
     later.className = 'btn bg';
     later.textContent = t('general.lsLater');
     later.addEventListener('click', e => {
-      storeSet(SETUP_DONE, '1');
+      markSetup(true);
       showPage();
       if (e.detail) fadeIn(el('ls-summary'));
       el('ls-connect')?.focus();
@@ -597,8 +625,9 @@ function buildSteps(shown) {
 function changeService() {
   hideToast();
   const m = openModal({ title: t('general.lsChangeTitle'), className: 'wide' });
-  const form = serviceForm();
+  const form = serviceForm({ keepCallback: true });
   const run = async () => {
+    if (m.box.getAttribute('aria-busy') === 'true') return;
     m.setBusy(true);
     const result = await form.save().finally(() => m.setBusy(false));
     if (!result) return;
@@ -623,14 +652,14 @@ export function wireLoginService(hasUnsaved) {
   if (cbCopy) wireCopy(cbCopy, callbackHere);
   el('ls-change')?.addEventListener('click', changeService);
   for (const [id, run] of /** @type {const} */ ([
-    ['ls-retry', () => loadLoginService()],
+    ['ls-retry', retryLoad],
     ['ls-remove', removeService],
   ])) {
     const node = /** @type {HTMLButtonElement|null} */ (el(id));
     node?.addEventListener('click', busyPress(node, run));
   }
   initInlineEdit('ie-ls-name', 'ls-name', {
-    placeholder: () => hostOf(saved.address),
+    placeholder: () => defaultName(saved.address),
     render: (valEl, v) => {
       showName(valEl, v);
       showNameTip();

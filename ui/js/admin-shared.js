@@ -988,7 +988,7 @@ export function wireInlineEdit(
     before = inp.value;
     inp.focus();
     /* Keep both for a long address. Safari needs the backward selection, Chrome the scroll. */
-    if (plain) inp.setSelectionRange(0, inp.value.length, 'backward');
+    if (plain && inp.type !== 'number') inp.setSelectionRange(0, inp.value.length, 'backward');
     else inp.select?.();
     inp.scrollLeft = 0;
   }

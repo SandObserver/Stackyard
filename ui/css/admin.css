@@ -233,7 +233,7 @@ button,a,[role="button"]{touch-action:manipulation}
 @media (hover:hover) and (pointer:fine){.ls-step-h:hover:not(:disabled,:active){background:var(--ov-soft)}}
 .ls-step-h:disabled{cursor:default;background:none}
 .ls-step-h:disabled .rl{color:var(--dm)}
-.ls-step-n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--btn-fill);color:var(--dm);font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline);font-weight:600;transition:background var(--t),color var(--t)}
+.ls-step-n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--btn-fill);color:var(--dm-strong);font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline);font-weight:600;transition:background var(--t),color var(--t)}
 .ls-step.open .ls-step-n{background:var(--ac);color:var(--on-fill)}
 .ls-step.done .ls-step-n{background:var(--success);color:var(--on-fill)}
 @media (forced-colors: active){.ls-step-n{border:1px solid currentColor}}
@@ -751,6 +751,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible{outline:2px s
 .sv-btn.saved .sv-k{stroke:var(--gn)}
 .sv-btn.failed .sv-x{stroke:var(--rd)}
 .shf{display:inline-grid;place-items:center}
+.shf[hidden]{display:none}
 .shf > *{grid-area:1/1;transition:opacity var(--t)}
 .shf-done,.shf:is(.busy,.done) .shf-l:not(.shf-done){opacity:0}
 .shf.done .shf-done{opacity:1}
