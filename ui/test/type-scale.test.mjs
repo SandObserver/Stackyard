@@ -201,6 +201,7 @@ const WRAP = {
   'admin.css': {
     '.login-sub': 'balance',
     '.login-note': 'balance',
+    '.ls-intro': 'pretty',
     '.login-err': 'balance',
     '.hint': 'pretty',
     '.grp-tip': 'pretty',

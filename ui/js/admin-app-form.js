@@ -1,5 +1,5 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=67be4dbd';
-import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=f4addcd7';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=23d16f7d';
+import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=85192c78';
 import {
   clearsStoredSecret,
   failureIsMissingApiPath,
@@ -31,7 +31,7 @@ import {
   syncRequiredLegend,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=dc684768';
+} from '/js/admin-shared.js?v=2ed79167';
 import { activityAuth, activityHasAuth, POLL_MAX, POLL_MIN } from '/js/admin-save-logic.js?v=3f17f6b8';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BADGE_DEFAULT, MAX_LABELS } from '/js/badge-logic.js?v=89dda50d';

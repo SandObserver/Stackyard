@@ -110,7 +110,7 @@ function attemptKey(req, cfg) {
   return knownHost(req, cfg) ? ip : `${ip} unlisted`;
 }
 
-/** Counts the attempt, or answers 429. @returns {boolean} whether it was refused */
+/** @returns {boolean} whether it was refused */
 function refuseAttempt(req, res, key, blockedMessage) {
   const error = registerLoginAttempt(key, { known: hasValidSession(req) });
   if (!error) return false;

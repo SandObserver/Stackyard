@@ -1,4 +1,4 @@
-import { apiGet } from '/js/admin-shared.js?v=dc684768';
+import { apiGet } from '/js/admin-shared.js?v=2ed79167';
 import { html, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=b85e8a06';
 import { el } from '/js/utils.js?v=2e77b757';

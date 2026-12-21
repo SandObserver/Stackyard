@@ -224,13 +224,35 @@ button,a,[role="button"]{touch-action:manipulation}
 .row-wrap{position:relative}
 .row-wrap::after{content:'';position:absolute;inset-inline-start:16px;inset-inline-end:16px;bottom:0;height:1px;background:var(--row-sep);pointer-events:none}
 #ls-accounts > .row{padding-block:var(--sp-8)}
+.ls-intro{margin:0 0 var(--sp-16);padding-inline:var(--sp-16);color:var(--dm);font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body);text-wrap:pretty}
+.ls-step{margin-bottom:var(--sp-12)}
+.ls-step h2{margin:0;font:inherit}
+.ls-step-h{--row-h:60px;width:100%;padding-block:var(--sp-10);gap:var(--sp-12);background:none;border:none;border-radius:var(--sy-radius-group);font:inherit;font-size:var(--fs-headline);line-height:var(--lh-headline);letter-spacing:var(--tr-headline);text-align:start;cursor:pointer}
+.ls-step-h .rl{font-weight:600}
+.ls-step-h:active:not(:disabled){background:var(--fill-tertiary)}
+@media (hover:hover) and (pointer:fine){.ls-step-h:hover:not(:disabled,:active){background:var(--ov-soft)}}
+.ls-step-h:disabled{cursor:default;background:none}
+.ls-step-h:disabled .rl{color:var(--dm)}
+.ls-step-n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--btn-fill);color:var(--dm);font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline);font-weight:600;transition:background var(--t),color var(--t)}
+.ls-step.open .ls-step-n{background:var(--ac);color:var(--on-fill)}
+.ls-step.done .ls-step-n{background:var(--success);color:var(--on-fill)}
+@media (forced-colors: active){.ls-step-n{border:1px solid currentColor}}
+.ls-step-b{display:flex;flex-direction:column;padding:0 var(--sp-8) var(--sp-16)}
+.ls-step-b > .dlg-field{padding-inline:var(--sp-8)}
+.ls-step-b > .dlg-err{padding-inline:var(--sp-8)}
+.ls-step-b > .btn{min-height:48px;margin:var(--sp-8) var(--sp-8) 0}
+#gen-login-service:has(#ls-summary[hidden]) #srv-save:disabled:not(.busy,.saved,.failed){visibility:hidden}
+#ls-name-tip{overflow-wrap:anywhere}
+.ls-act .rl{color:var(--ac)}
+.ls-danger .rl{color:var(--danger)}
+.row-btn.ls-rm{background:none;color:var(--danger)}
+.ls-cb{display:flex;align-items:center;gap:var(--sp-12);margin:var(--sp-4) var(--sp-8) var(--sp-8);padding:var(--sp-12) var(--sp-16);border-radius:var(--sp-16);background:var(--btn-fill)}
+.ls-cb-v{flex:1;min-width:0;overflow-wrap:anywhere;font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline)}
 #ls-accounts > .row::after{content:''}
 .ls-account{min-width:0;overflow-wrap:anywhere}
 .ls-when{display:block;font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote);color:var(--dm)}
 html.is-mobile .row-long{flex-wrap:wrap;row-gap:var(--sp-4);padding-block:var(--sp-10)}
 html.is-mobile .row-long > .rl{flex:1 0 100%}
-html.is-mobile .row-long .row-inp{text-align:start}
-html.is-mobile .row-long.editing .row-btn{display:none}
 html.is-mobile .row-long .rv{white-space:normal;overflow-wrap:anywhere;text-align:start}
 .row-wrap:not(:has(~ .row:not(.d-none), ~ .row-wrap:not(.d-none):not(.reveal:not(.open))))::after{content:none}
 .reveal:not(.open)::after{content:none}

@@ -1,5 +1,5 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=67be4dbd';
-import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=f4addcd7';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=23d16f7d';
+import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=85192c78';
 import {
   BLOCK,
   clearsStoredPassword,
@@ -11,14 +11,12 @@ import {
   wallpaperFileName,
 } from '/js/admin-logic.js?v=5b48f1a0';
 import {
-  checkLoginService,
   hasConnectedAccounts,
   loadLoginService,
   loginServiceConfigured,
   loginServiceEdit,
-  showLoginServiceError,
   writeLoginService,
-} from '/js/admin-login-service.js?v=f7025050';
+} from '/js/admin-login-service.js?v=c88cabdc';
 import {
   advancedBase,
   applyGeneralFields,
@@ -46,8 +44,8 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=dc684768';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=796c8761';
+} from '/js/admin-shared.js?v=2ed79167';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=09910f68';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BACKDROP } from '/js/background.js?v=4672fdaf';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
@@ -215,9 +213,7 @@ function syncSessionRows(now = false) {
   el('sec-logout')?.classList.toggle('d-none', !on);
   const canRevoke = on && _passwordSet;
   reveal(el('sec-revoke-wrap'), canRevoke, now);
-  reveal(el('revoke-tip-wrap'), canRevoke, now);
   reveal(el('ls-go-wrap'), canRevoke, now);
-  reveal(el('ls-tip-wrap'), canRevoke, now);
   syncHostOffer(now);
 }
 
@@ -416,7 +412,6 @@ async function syncAuthFromServer() {
     /* The effective state. Enabled with no password behaves as off. */
     secEnEl.checked = !!d.enabled;
     reveal(el('ie-pw-wrap'), !!d.enabled, true);
-    reveal(el('pw-hint-wrap'), !!d.enabled, true);
   }
   const pwValEl = el('ie-pw-v');
   if (pwValEl && !inp('sec-pw')?.value) {
@@ -840,8 +835,6 @@ async function saveServer() {
   /* Without a stored password the page is out of reach, and an edit left on it
      would block this save. */
   const serviceOpen = enabled && _authEnabled && _passwordSet;
-  const service = serviceOpen ? checkLoginService() : { ok: true };
-  if (!service.ok) return;
 
   const write = (currentPassword, code) =>
     configWrites.run(() => writeServer({ enabled, serviceOpen, pw, currentPassword, code, allowedHosts }));
@@ -854,20 +847,20 @@ async function saveServer() {
   /* Switching protection off deletes the stored password. Ask before anything
      is written. */
   const was = { enabled, wasEnabled: _authEnabled, passwordSet: _passwordSet };
-  if (service.ask || needsCurrentPassword({ ...was, newPassword: pw })) {
+  if (needsCurrentPassword({ ...was, newPassword: pw })) {
     const clearing = clearsStoredPassword(was);
     const answer = await promptModal({
-      title: service.ask?.title ?? t(clearing ? 'confirm.clearPasswordTitle' : 'confirm.changePasswordTitle'),
+      title: t(clearing ? 'confirm.clearPasswordTitle' : 'confirm.changePasswordTitle'),
       text: clearing
         ? [t('confirm.clearPassword'), loginServiceConfigured() ? t('confirm.clearLoginService') : '']
             .filter(Boolean)
             .join(' ')
-        : [service.ask?.text, pw && hasConnectedAccounts() ? t('confirm.passwordKeepsAccounts') : '']
-            .filter(Boolean)
-            .join(' '),
+        : pw && hasConnectedAccounts()
+          ? t('confirm.passwordKeepsAccounts')
+          : '',
       label: t('general.currentPassword'),
       password: true,
-      destructive: clearing || !!service.ask?.destructive,
+      destructive: clearing,
       confirmLabel: t(clearing ? 'confirm.turnOff' : 'common.save'),
       cancelLabel: t('common.cancel'),
       submit: async currentPassword => {
@@ -916,7 +909,6 @@ async function saveServer() {
   if (failure || !done) {
     const key = passwordRefusalKey(failure);
     failedSave(el('srv-save'));
-    if (showLoginServiceError(failure)) return;
     if (/** @type {any} */ (failure)?.protectionOff)
       toast(
         t('toast.protectionOffOthersNot', { err: staleText(failure) || errorText(failure) }),
@@ -950,7 +942,7 @@ async function saveServer() {
     return;
   }
   /* Read back from the server, never inferred from what was asked for. */
-  await Promise.all([syncAuthFromServer(), loadLoginService({ discard: !serviceOpen })]);
+  await Promise.all([syncAuthFromServer(), loadLoginService()]);
   _srvTrack?.reset(false);
 }
 

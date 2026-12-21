@@ -1,6 +1,6 @@
-import { syncLoginServiceRow } from '/js/admin-login-service.js?v=f7025050';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=29b35f6e';
-import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=dc684768';
+import { syncLoginServiceRow } from '/js/admin-login-service.js?v=c88cabdc';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=291fef77';
+import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=2ed79167';
 import { t } from '/js/i18n.js?v=b85e8a06';
 import { el, inp, qa } from '/js/utils.js?v=2e77b757';
 
@@ -20,6 +20,12 @@ let backStill = null;
 
 /** @param {string} name @returns {HTMLElement|null} */
 const view = name => /** @type {HTMLElement|null} */ (document.querySelector(`[data-gen-view="${name}"]`));
+/** @param {string} name @returns {string} */
+const parentOf = name => view(name)?.dataset.genParent || 'main';
+/** @param {string} name @returns {number} how many pages below General */
+const depth = name => (name === 'main' || !view(name) ? 0 : 1 + depth(parentOf(name)));
+/** @param {string} upper @param {string} name whether `upper` is a page above `name` */
+const isAbove = (upper, name) => name !== 'main' && (parentOf(name) === upper || isAbove(upper, parentOf(name)));
 
 export function syncConnectionRows() {
   const set = (id, on) => {
@@ -41,20 +47,20 @@ function showView(name, { push = false, focus = null, still = keyboardPress } = 
   if (!slide) settlePush();
   const from = shown;
   shown = name;
-  if (slide && from !== name) pushViews(view(from), next, { back: name === 'main', top: true });
+  const back = isAbove(name, from);
+  if (slide && from !== name) pushViews(view(from), next, { back, top: true });
   for (const v of qa('[data-gen-view]')) v.classList.toggle('d-none', v !== next);
   const save = el('srv-save');
   const slot = next.querySelector('.sec-hdr-actions');
   if (save && slot && save.parentElement !== slot) slot.append(save);
   if (name === 'main') syncConnectionRows();
-  if (push && !step()) history.pushState({ [STEP]: name }, '');
+  if (push && stepName() !== name) history.pushState({ [STEP]: name }, '');
   if (from === name) return;
   if (!slide) {
     scrollSettingsTop();
     if (!still) fadeIn(next);
   }
-  const target =
-    focus ?? (name === 'main' ? document.querySelector(`[data-gen-open="${from}"]`) : next.querySelector('.sec-title'));
+  const target = focus ?? (back ? next.querySelector(`[data-gen-open="${from}"]`) : next.querySelector('.sec-title'));
   /** @type {HTMLElement|null} */ (target)?.focus({ preventScroll: true });
 }
 
@@ -66,7 +72,7 @@ function closeView() {
   if (step()) {
     backStill = keyboardPress;
     history.back();
-  } else showView('main');
+  } else showView(parentOf(shown));
 }
 
 /** @param {Element|null} row */
@@ -74,7 +80,10 @@ function revealGeneralRow(row) {
   const name = /** @type {HTMLElement|null} */ (row?.closest('[data-gen-view]'))?.dataset.genView;
   if (name && name !== shown) {
     if (name === 'main') resetView();
-    else showView(name, { push: true });
+    else {
+      if (parentOf(name) !== 'main' && shown !== parentOf(name)) showView(parentOf(name), { push: true, still: true });
+      showView(name, { push: true });
+    }
   }
 }
 
@@ -83,7 +92,7 @@ function resetView() {
   settlePush();
   if (step()) {
     droppingStep = true;
-    history.back();
+    history.go(-Math.max(1, depth(stepName())));
   }
   shown = 'main';
   for (const v of qa('[data-gen-view]')) v.classList.toggle('d-none', v.dataset.genView !== 'main');

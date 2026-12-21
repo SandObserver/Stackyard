@@ -1,9 +1,9 @@
-import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=dc684768';
+import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=2ed79167';
 import { initI18n, t } from '/js/i18n.js?v=b85e8a06';
-import { loginErrorAdvice, serviceErrorAdvice } from '/js/admin-error.js?v=f4addcd7';
+import { loginErrorAdvice, serviceErrorAdvice } from '/js/admin-error.js?v=85192c78';
 import { passwordMeter, contextWords, meterColor } from '/js/password-policy.js?v=e16ebd1a';
 import { el, inp as inpById, isolate, qa, returnPath, setLiveText } from '/js/utils.js?v=2e77b757';
-import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=59a4cf80';
+import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=2e93890d';
 import { fillUsernames, setRevealed, wireReveal } from '/js/password-reveal.js?v=91f12746';
 import { trackKeyboard } from '/js/keyboard-inset.js?v=04c6fe98';
 
@@ -45,8 +45,7 @@ let revealWired = false;
 /** @type {(() => void)|null} */
 let stopKeyboard = null;
 
-/** Shows the dots of a `.sv-btn` when an answer takes longer than 300 ms.
-    @param {HTMLElement} btn @returns {() => void} stops them */
+/** @param {HTMLElement} btn @returns {() => void} stops them */
 function waitDots(btn) {
   const timer = setTimeout(() => btn.classList.add('busy'), 300);
   return () => {
@@ -192,7 +191,6 @@ function wireService(service, showError, clearError) {
       const dashboard = returnPath(location.search, location.origin) !== null;
       const { url } = await apiPost('/api/auth/oidc/start', { dashboard });
       location.assign(url);
-      /* The browser may stay, when the person keeps unsaved changes. */
       setTimeout(() => setBusy(false), 3000);
     } catch (e) {
       setBusy(false);

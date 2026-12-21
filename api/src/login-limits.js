@@ -84,8 +84,7 @@ function notePasswordAccepted(key) {
   if (_known.size > KNOWN_MAX) _known.delete(_known.values().next().value ?? '');
 }
 
-/** The limit is fixed when the window opens. `known` is a caller with a session.
-    @param {string} ip @param {{ known?: boolean }} [opts] */
+/** @param {string} ip @param {{ known?: boolean }} [opts] */
 function registerLoginAttempt(ip, { known = false } = {}) {
   const left = hit(_loginAttempts, ip, _triesFor(ip, known), LOGIN_WINDOW_MS);
   if (left === null) return null;

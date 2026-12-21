@@ -43,7 +43,6 @@ class OidcError extends Error {
     this.kind = apiCode.startsWith('invalid.') ? KIND.INVALID : KIND.UPSTREAM;
     this.status = this.kind === KIND.INVALID ? 400 : 502;
     if (detail) this.detail = detail;
-    /** Whether newer signing keys could change the answer. */
     this.staleKeys = false;
   }
 }
@@ -67,8 +66,7 @@ function httpsUrl(value) {
   }
 }
 
-/** The typed address as a comparable base, without final slashes.
-    @param {unknown} typed @returns {string | null} */
+/** @param {unknown} typed @returns {string | null} */
 function addressBase(typed) {
   const u = httpsUrl(str(typed).trim());
   if (!u || u.search) return null;
@@ -170,8 +168,7 @@ async function lookUp(typed, until = deadline()) {
   return fetchDiscovery(base, issuer => addressBase(issuer) === base, until);
 }
 
-/** One service is stored at a time, so one entry is kept.
-    @type {{ issuer: string, at: number, keepMs: number, pending: Promise<Provider>, keys: any[] | null } | null} */
+/** @type {{ issuer: string, at: number, keepMs: number, pending: Promise<Provider>, keys: any[] | null } | null} */
 let _cached = null;
 
 /** The stored service. The issuer must be exactly the stored one.
@@ -315,7 +312,7 @@ const sameText = (a, b) => {
   return x.length > 0 && x.length === y.length && crypto.timingSafeEqual(x, y);
 };
 
-/** Refuses a token no key could make acceptable. @param {string} token */
+/** @param {string} token */
 function readHeader(token) {
   const parts = token.split('.');
   if (parts.length !== 3) throw badToken('not a signed token');
@@ -448,7 +445,6 @@ module.exports = {
   newAttempt,
   authorizeUrl,
   finish,
-  verifyIdToken,
   ALGS,
   labelFrom,
   sameText,

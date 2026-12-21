@@ -5,8 +5,7 @@ const { IS_DEMO } = require('./demo');
 /** @typedef {{ name: string, issuer: string, clientId: string, clientSecret: string, callback: string,
                accounts: Account[] }} Service */
 
-/** The stored login service while it may be used, or null.
-    @param {any} cfg @returns {Service | null} */
+/** @param {any} cfg @returns {Service | null} */
 function storedService(cfg) {
   if (IS_DEMO || !authActive(cfg) || passwordDamaged(cfg)) return null;
   const o = cfg.settings.auth.oidc;

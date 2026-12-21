@@ -212,8 +212,7 @@ export function loginErrorAdvice(e) {
 
 const UNTRUSTED = new Set(['network.self-signed', 'network.self-signed-public', 'network.tls-untrusted']);
 
-/** What to show in Settings when Stackyard could not use the login service.
-    @param {unknown} e @returns {{ key: string, vars?: Record<string, unknown> }} */
+/** @param {unknown} e @returns {{ key: string, vars?: Record<string, unknown> }} */
 export function loginServiceAdvice(e) {
   if (UNTRUSTED.has(readError(e).code)) return { key: 'adminError.oidcCertificate' };
   const advice = errorAdvice(e);
@@ -223,8 +222,7 @@ export function loginServiceAdvice(e) {
 /* Only the owner can fix an `owner` problem, and needs the password for it. */
 /** @typedef {{ key: string, vars?: Record<string, unknown>, owner?: boolean }} SignInAdvice */
 
-/** Why the login service button could not start.
-    @param {unknown} e @returns {SignInAdvice} */
+/** @param {unknown} e @returns {SignInAdvice} */
 export function serviceErrorAdvice(e) {
   const { kind, code } = readError(e);
   if (unanswered(e)) return errorAdvice(e);

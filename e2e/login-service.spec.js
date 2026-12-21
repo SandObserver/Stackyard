@@ -45,33 +45,127 @@ async function openService(page, service, onSave) {
   return saves;
 }
 
-test('a new login service is saved with the callback address of this page', async ({ page }) => {
-  const saves = await openService(page, { configured: false, accounts: [] }, body => ({
-    json: { ...STORED, ...body, clientSecret: undefined, accounts: [] },
-  }));
-  await expect(page.locator('#srv-save')).toBeDisabled();
-  await setInlineRow(page, 'ie-ls-name', 'ls-name', 'Pocket ID');
-  await setInlineRow(page, 'ie-ls-address', 'ls-address', 'https://id.example.com');
-  await setInlineRow(page, 'ie-ls-client', 'ls-client', 'stackyard');
-  await setInlineRow(page, 'ie-ls-secret', 'ls-secret', 'a secret value');
-  await expect(page.locator('#ie-ls-secret')).not.toContainText('a secret value');
-  await page.locator('#srv-save').click();
-  await expect(page.locator('#ie-ls-secret-v')).toHaveText('Configured');
+const EMPTY = { configured: false, accounts: [] };
+
+/** @param {import('@playwright/test').Page} page */
+const openDetails = async page => {
+  await page.getByRole('button', { name: /^Service Details/ }).click();
+  await expect(page.locator('#gen-login-service-details')).toBeVisible();
+};
+
+/** @param {import('@playwright/test').Page} page @param {number} n */
+const stepHead = (page, n) => page.locator(`#ls-step-${n}-h`);
+
+/** @param {import('@playwright/test').Page} page */
+async function fillService(page, { secret = 'a secret value' } = {}) {
+  await page.getByRole('button', { name: 'I Added It' }).click();
+  await expect(stepHead(page, 2)).toHaveAttribute('aria-expanded', 'true');
+  const details = page.locator('#ls-step-2');
+  await details.getByLabel('Issuer Address').fill('https://id.example.com');
+  await details.getByLabel('Client ID').fill('stackyard');
+  if (secret) await details.getByLabel('Client Secret').fill(secret);
+  return details;
+}
+
+const SAVED_NO_ACCOUNT = { ...STORED, name: 'id.example.com', accounts: [] };
+
+test('the checklist copies the callback, saves the service, then offers to connect an account', async ({ page }) => {
+  const saves = await openService(page, EMPTY, () => ({ json: SAVED_NO_ACCOUNT }));
+  await expect(page.locator('#ls-summary')).toBeHidden();
+  await expect(page.locator('#srv-save')).toBeHidden();
+  await expect(stepHead(page, 1)).toHaveAttribute('aria-expanded', 'true');
+  await expect(stepHead(page, 2)).toBeDisabled();
+  await expect(stepHead(page, 3)).toBeDisabled();
+  const callback = new URL('/api/auth/oidc/callback', page.url()).href;
+  await expect(page.locator('#ls-step-1')).toContainText(callback);
+
+  const details = await fillService(page);
+  await expect(stepHead(page, 1)).toHaveAccessibleName(/Step 1 of 3, done/);
+  await expect(page.getByLabel('Client Secret')).toBeVisible();
+  await details.getByRole('button', { name: 'Check and Save' }).click();
+  await expect(stepHead(page, 3)).toHaveAttribute('aria-expanded', 'true');
+  await expect(stepHead(page, 3)).toBeFocused();
+  await expect(stepHead(page, 2)).toHaveAccessibleName(/Step 2 of 3, done/);
+  await expect(page.locator('#ls-step-2 input[type="password"]').first()).toHaveValue('');
   expect(saves).toEqual([
-    {
-      name: 'Pocket ID',
-      address: 'https://id.example.com',
-      clientId: 'stackyard',
-      clientSecret: 'a secret value',
-      callback: new URL('/api/auth/oidc/callback', page.url()).href,
-    },
+    { address: 'https://id.example.com', clientId: 'stackyard', clientSecret: 'a secret value', name: '', callback },
   ]);
+
+  await page.getByRole('button', { name: 'Later' }).click();
+  await expect(page.locator('#ls-steps')).toBeHidden();
+  await expect(page.locator('#ie-ls-name-v')).toHaveText('id.example.com');
+  await expect(page.locator('#ls-connect')).toHaveText('Connect an Account…');
+  await expect(page.locator('#ls-connect')).toBeFocused();
+  await expect(page.locator('#srv-save')).toBeVisible();
   await expect(page.locator('#srv-save')).toBeDisabled();
 });
 
-test('a missing secret and a refused address are shown at their rows, and nothing else is saved', async ({ page }) => {
+test('a saved service with no account reopens at the last step until Later', async ({ page }) => {
+  await openService(page, SAVED_NO_ACCOUNT);
+  await expect(stepHead(page, 3)).toHaveAttribute('aria-expanded', 'true');
+  await expect(stepHead(page, 1)).toHaveAccessibleName(/done/);
+  await page.getByRole('button', { name: 'Later' }).click();
+  await expect(page.locator('#ls-summary')).toBeVisible();
+  await page.reload();
+  await page.locator('body.authed').waitFor({ state: 'attached' });
+  await page.getByRole('button', { name: /^Login Service/ }).click();
+  await expect(page.locator('#ls-summary')).toBeVisible();
+  await expect(page.locator('#ls-steps')).toBeHidden();
+});
+
+test('a step that is done opens again and keeps what was typed', async ({ page }) => {
+  await openService(page, EMPTY);
+  const details = await fillService(page);
+  await stepHead(page, 1).click();
+  await expect(page.getByRole('button', { name: 'I Added It' })).toBeVisible();
+  await expect(details.getByLabel('Client ID')).toBeHidden();
+  await stepHead(page, 2).click();
+  await expect(details.getByLabel('Client ID')).toHaveValue('stackyard');
+  await expect(details.getByLabel('Client Secret')).toHaveValue('a secret value');
+});
+
+test('details corrected before an account is connected need the password', async ({ page }) => {
+  const saves = await openService(page, SAVED_NO_ACCOUNT, body => ({
+    json: { ...SAVED_NO_ACCOUNT, clientId: body.clientId },
+  }));
+  await stepHead(page, 2).click();
+  const details = page.locator('#ls-step-2');
+  await expect(details.getByLabel('Issuer Address')).toHaveValue(STORED.address);
+  await details.getByLabel('Client ID').fill('corrected');
+  await details.getByLabel('Client Secret').fill('s');
+  await details.getByLabel('Client Secret').press('Enter');
+  await expect(details.getByRole('alert')).toHaveText('Enter your Stackyard password.');
+  await details.getByLabel('Current password').fill(PASSWORD);
+  await details.getByLabel('Current password').press('Enter');
+  await expect(stepHead(page, 3)).toHaveAttribute('aria-expanded', 'true');
+  expect(saves).toHaveLength(1);
+  expect(saves[0]).toMatchObject({ clientId: 'corrected', currentPassword: PASSWORD });
+});
+
+test('the last step connects with the password and goes where the server says', async ({ page, baseURL }) => {
+  await openService(page, {
+    ...SAVED_NO_ACCOUNT,
+    callback: new URL('/api/auth/oidc/callback', baseURL).href,
+  });
+  await page.route('**/api/auth/oidc/connect', route =>
+    route.request().postDataJSON().currentPassword === 'right'
+      ? route.fulfill({ json: { ok: true, url: '/admin/?signin=algorithm' } })
+      : route.fulfill({ status: 403, json: { error: 'x', kind: 'invalid', code: 'invalid.current-password' } }),
+  );
+  const account = page.locator('#ls-step-3');
+  await account.getByLabel('Current password').fill('wrong');
+  await account.getByRole('button', { name: 'Connect', exact: true }).click();
+  await expect(account.getByRole('alert')).toHaveText('The current password is incorrect.');
+  await account.getByLabel('Current password').fill('right');
+  await account.getByLabel('Current password').press('Enter');
+  await expect(page.locator('#toast-msg')).toContainText('The login service signs');
+  await expect(stepHead(page, 3)).toBeFocused();
+  expect(new URL(page.url()).search).toBe('');
+});
+
+test('a missing secret and a refused address are shown in the step, and nothing else is saved', async ({ page }) => {
   let configWrites = 0;
-  const saves = await openService(page, { configured: false, accounts: [] }, () => ({
+  const saves = await openService(page, EMPTY, () => ({
     status: 502,
     json: {
       error: 'x',
@@ -84,93 +178,125 @@ test('a missing secret and a refused address are shown at their rows, and nothin
     if (route.request().method() === 'POST') configWrites++;
     return route.continue();
   });
-  await setInlineRow(page, 'ie-ls-address', 'ls-address', 'https://id.example.com');
-  await setInlineRow(page, 'ie-ls-client', 'ls-client', 'stackyard');
-  await page.locator('#srv-save').click();
-  await expect(page.locator('#ls-secret')).toHaveAttribute('aria-invalid', 'true');
+  const details = await fillService(page, { secret: '' });
+  await details.getByRole('button', { name: 'Check and Save' }).click();
+  await expect(details.getByRole('alert')).toHaveText('Enter the client secret from your login service.');
+  await expect(details.getByLabel('Client Secret')).toHaveAttribute('aria-invalid', 'true');
   expect(saves).toHaveLength(0);
 
-  await page.locator('#ls-secret').fill('s');
-  await page.locator('#ls-secret').press('Enter');
-  await page.locator('#srv-save').click();
-  await expect(page.locator('.field-err')).toContainText('https://real.example.com');
-  await expect(page.locator('#ls-address')).toHaveAttribute('aria-invalid', 'true');
+  await details.getByLabel('Client Secret').fill('s');
+  await details.getByLabel('Client Secret').press('Enter');
+  await expect(details.getByRole('alert')).toContainText('https://real.example.com');
+  await expect(details.locator('.dlg-field:has([type="url"]) + [role="alert"]')).toBeVisible();
+  await expect(details.getByLabel('Issuer Address')).toHaveAttribute('aria-invalid', 'true');
   expect(saves).toHaveLength(1);
   expect(configWrites).toBe(0);
 });
 
-test('changing the client asks before connected accounts are dropped', async ({ page }) => {
+test('unsaved settings keep Save in reach, and a refusal that returns while the last one slides away stays', async ({
+  page,
+}) => {
+  await openService(page, SAVED_NO_ACCOUNT);
+  await page.goBack();
+  await setInlineRow(page, 'ie-ip', 'srv-ip', '192.0.2.10');
+  await expect(page.locator('#srv-save')).toBeEnabled();
+  await page.getByRole('button', { name: /^Login Service/ }).click();
+  await expect(page.locator('#srv-save')).toBeVisible();
+  const account = page.locator('#ls-step-3');
+  await account.getByLabel('Current password').fill('a');
+  await page.keyboard.press('Enter');
+  await expect(account.getByRole('alert')).toHaveText('Save your changes first.');
+  await page.waitForTimeout(300);
+  await page.keyboard.type('b');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  await expect(account.getByRole('alert')).toBeVisible();
+});
+
+test('an address that cannot be reached or trusted is marked in the step', async ({ page }) => {
+  const answers = ['network.self-signed', 'network.refused'];
+  await openService(page, EMPTY, () => ({ status: 400, json: { error: 'x', kind: 'network', code: answers.shift() } }));
+  const details = await fillService(page);
+  const save = details.getByRole('button', { name: 'Check and Save' });
+  await save.click();
+  await expect(details.getByRole('alert')).toContainText('does not trust');
+  await expect(details.getByLabel('Issuer Address')).toHaveAttribute('aria-invalid', 'true');
+  await save.click();
+  await expect(details.getByRole('alert')).toContainText('refused the connection');
+});
+
+test('Change Service warns that accounts go and needs the password', async ({ page }) => {
   const saves = await openService(page, STORED, body => ({ json: { ...STORED, ...body, accounts: [] } }));
-  await setInlineRow(page, 'ie-ls-client', 'ls-client', 'other');
-  await setInlineRow(page, 'ie-ls-secret', 'ls-secret', 's');
-  await page.locator('#srv-save').click();
-  const dialog = page.getByRole('dialog', { name: 'Remove All Connected Accounts?' });
-  await dialog.getByRole('button', { name: 'Cancel' }).click();
-  await expect(dialog).toBeHidden();
+  await openDetails(page);
+  await page.getByRole('button', { name: 'Change Service…' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Change Service' });
+  await expect(sheet).toContainText('removes them');
+  await expect(sheet.getByLabel('Issuer Address')).toHaveValue(STORED.address);
+  await sheet.getByLabel('Client ID').fill('other');
+  await sheet.getByLabel('Client Secret').fill('s');
+  await sheet.getByRole('button', { name: 'Check and Save' }).click();
+  await expect(sheet.getByRole('alert')).toHaveText('Enter your Stackyard password.');
   expect(saves).toHaveLength(0);
-  await page.locator('#srv-save').click();
-  await dialog.getByLabel('Current password').fill(PASSWORD);
-  await dialog.getByRole('button', { name: 'Save' }).click();
-  await expect(page.locator('#ls-accounts')).toBeHidden();
+  await sheet.getByLabel('Current password').fill(PASSWORD);
+  await sheet.getByRole('button', { name: 'Check and Save' }).click();
+  await expect(sheet).toBeHidden();
   expect(saves).toHaveLength(1);
-  expect(saves[0].currentPassword).toBe(PASSWORD);
+  expect(saves[0]).toMatchObject({ clientId: 'other', name: 'Pocket ID', currentPassword: PASSWORD });
+});
+
+test('a new button name is saved with Save, without a password, and the service stays', async ({ page }) => {
+  const saves = await openService(page, STORED, body => ({ json: { ...STORED, name: body.name } }));
+  await expect(page.locator('#ls-name-tip')).toContainText(/Sign in with \u2068?Pocket ID\u2069?/);
+  await setInlineRow(page, 'ie-ls-name', 'ls-name', 'Home ID');
+  await expect(page.locator('#ls-name-tip')).toContainText(/Sign in with \u2068?Home ID\u2069?/);
+  await page.locator('#srv-save').click();
+  await expect
+    .poll(() => saves)
+    .toEqual([{ name: 'Home ID', address: STORED.address, clientId: STORED.clientId, callback: STORED.callback }]);
+  await expect(page.locator('#srv-save')).toBeDisabled();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('Service Details is one page down, and Back returns to Login Service', async ({ page }) => {
+  await openService(page, STORED);
+  await openDetails(page);
+  await expect(page.locator('#ls-address-v')).toHaveText(STORED.address);
+  await expect(page.locator('#ls-callback-v')).toHaveText(STORED.callback);
+  await page.goBack();
+  await expect(page.locator('#gen-login-service')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Service Details/ })).toBeFocused();
+  await page.goBack();
+  await expect(page.locator('#gen-main')).toBeVisible();
+});
+
+test('leaving General from Service Details comes back to General itself', async ({ page }) => {
+  await openService(page, STORED);
+  await openDetails(page);
+  await page.locator('.nl[data-sec="appearance"]:visible, .mtab[data-sec="appearance"]:visible').first().click();
+  await page.locator('.nl[data-sec="general"]:visible, .mtab[data-sec="general"]:visible').first().click();
+  await expect(page.locator('#gen-main')).toBeVisible();
+  await expect(page.locator('#gen-login-service-details')).toBeHidden();
+});
+
+test('on a page that is not https, set-up cannot start and says why', async ({ page }) => {
+  await pretendHttps(page, false);
+  await openService(page, EMPTY);
+  for (const n of [1, 2, 3]) await expect(stepHead(page, n)).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'I Added It' })).toBeHidden();
+  await expect(page.locator('#ls-http-tip')).toBeVisible();
 });
 
 test('the service is removed with its own button, and the page is empty again', async ({ page }) => {
-  const saves = await openService(page, STORED, () => ({ json: { configured: false, accounts: [] } }));
+  const saves = await openService(page, STORED, () => ({ json: EMPTY }));
   await page.locator('#ls-remove').click();
   const dialog = page.getByRole('dialog', { name: 'Remove Login Service?' });
   await expect(dialog).toContainText('Your password keeps working.');
   await dialog.getByLabel('Current password').fill(PASSWORD);
   await dialog.getByRole('button', { name: 'Remove' }).click();
-  await expect(page.locator('#ls-remove')).toBeHidden();
-  await expect(page.locator('#ie-ls-address-v')).toHaveText('Not set');
-  await expect(page.locator('#ls-connect')).toBeDisabled();
-  await expect(page.locator('#srv-save')).toBeDisabled();
+  await expect(page.locator('#ls-summary')).toBeHidden();
+  await expect(stepHead(page, 1)).toBeFocused();
+  await expect(page.locator('#srv-save')).toBeHidden();
   expect(saves).toEqual([{ address: '', currentPassword: PASSWORD }]);
-});
-
-test('an address that cannot be reached or trusted is marked at its row', async ({ page }) => {
-  const answers = ['network.self-signed', 'network.refused'];
-  await openService(page, { configured: false, accounts: [] }, () => ({
-    status: 400,
-    json: { error: 'x', kind: 'network', code: answers.shift() },
-  }));
-  await setInlineRow(page, 'ie-ls-address', 'ls-address', 'https://id.example.com');
-  await setInlineRow(page, 'ie-ls-client', 'ls-client', 'stackyard');
-  await setInlineRow(page, 'ie-ls-secret', 'ls-secret', 's');
-  await page.locator('#srv-save').click();
-  await expect(page.locator('.field-err')).toContainText('does not trust');
-  await expect(page.locator('#ls-address')).toHaveAttribute('aria-invalid', 'true');
-  await page.locator('#ls-address').press('Enter');
-  await page.locator('#srv-save').click();
-  await expect(page.locator('.field-err')).toContainText('refused the connection');
-});
-
-test('a login service edit does not hold up turning protection on again', async ({ page }) => {
-  await openService(page, { configured: false, accounts: [] });
-  await page.route('**/api/auth/check', route =>
-    route.fulfill({ json: { enabled: false, authenticated: true, passwordSet: false, setupPrompted: true } }),
-  );
-  await page.reload();
-  await page.locator('body.authed').waitFor({ state: 'attached' });
-  await page.locator('#ls-address').evaluate(node => {
-    /** @type {HTMLInputElement} */ (node).value = 'https://left.example.com';
-  });
-  let asked = 0;
-  await page.route('**/api/auth/set-password', route => {
-    asked++;
-    return route.fulfill({ status: 403, json: { error: 'x', kind: 'invalid', code: 'invalid.setup-code' } });
-  });
-  await page.locator('label.tog:has(#sec-en)').click();
-  await setInlineRow(page, 'ie-pw', 'sec-pw', 'copper harbour lamp 99');
-  await setInlineRow(page, 'ie-pw2', 'sec-pw2', 'copper harbour lamp 99');
-  await page.locator('#srv-save').click();
-  const dialog = page.getByRole('dialog', { name: 'Set a password here' });
-  await dialog.locator('input').fill('ABCD');
-  await dialog.getByRole('button', { name: 'Save' }).click();
-  await expect.poll(() => asked).toBe(1);
-  await expect(page.locator('.field-err')).toHaveCount(0);
 });
 
 test.describe('copying the callback address', () => {
@@ -189,6 +315,7 @@ test.describe('copying the callback address', () => {
       });
     }, works);
     await openService(page, STORED);
+    await openDetails(page);
     return page.locator('#ls-copy');
   };
   const copiedCount = page => page.evaluate(() => /** @type {any} */ (window).copied.length);
@@ -223,15 +350,6 @@ test.describe('copying the callback address', () => {
   });
 });
 
-test('a changed callback address alone is not reported as saved', async ({ page }) => {
-  const saves = await openService(page, { configured: false, accounts: [] });
-  await setInlineRow(page, 'ie-ls-callback', 'ls-callback', 'https://other.example.com/api/auth/oidc/callback');
-  await page.locator('#srv-save').click();
-  await expect(page.locator('.field-err')).toContainText('https://');
-  await expect(page.locator('#ls-address')).toHaveAttribute('aria-invalid', 'true');
-  expect(saves).toHaveLength(0);
-});
-
 test('a service that could not be loaded says so and can be tried again', async ({ page }) => {
   await seedConfig(page.request, { items: [] });
   let fail = true;
@@ -242,10 +360,11 @@ test('a service that could not be loaded says so and can be tried again', async 
   await page.locator('body.authed').waitFor({ state: 'attached' });
   await page.getByRole('button', { name: /^Login Service/ }).click();
   await expect(page.locator('#ls-load-status')).toHaveText('Could not load');
-  await expect(page.locator('#ls-body')).toBeHidden();
+  await expect(page.locator('#ls-summary')).toBeHidden();
+  await expect(page.locator('#ls-steps')).toBeHidden();
   fail = false;
   await page.locator('#ls-retry').click();
-  await expect(page.locator('#ie-ls-address-v')).toHaveText(STORED.address);
+  await expect(page.locator('#ie-ls-name-v')).toHaveText(STORED.name);
   await expect(page.locator('#srv-save')).toBeDisabled();
 });
 
@@ -281,6 +400,7 @@ test('Connect asks for the password and goes where the server says', async ({ pa
       ? route.fulfill({ json: { ok: true, url: '/admin/?signin=connected' } })
       : route.fulfill({ status: 403, json: { error: 'x', kind: 'invalid', code: 'invalid.current-password' } }),
   );
+  await expect(page.locator('#ls-connect')).toHaveText('Connect Another Account…');
   await page.locator('#ls-connect').click();
   const dialog = page.getByRole('dialog');
   await dialog.locator('input').fill('wrong');
@@ -314,28 +434,21 @@ test('a click while the login service loads does not light Save', async ({ page 
   await page.waitForTimeout(200);
   await expect(page.locator('#srv-save')).toBeDisabled();
   answer();
-  await expect(page.locator('#ls-body')).toBeVisible();
+  await expect(page.locator('#ls-summary')).toBeVisible();
   await expect(page.locator('#srv-save')).toBeDisabled();
 });
 
-test('a long address keeps its label above and its full width while it is edited on a phone', async ({ page }) => {
+test('a long issuer address shows in full under its label on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const address = 'https://authentication.northwind-industries.example.com/application/o/stackyard-dashboard/';
   await openService(page, { ...STORED, address });
-  const row = page.locator('#ie-ls-address');
-  await expect(row.locator('.rv')).toHaveText(address);
-  await row.locator('.pe').click();
-  const input = page.locator('#ls-address');
-  await expect(input).toHaveValue(address);
-  const [label, field, box] = await Promise.all([
-    row.locator('.rl').boundingBox(),
-    input.boundingBox(),
-    row.boundingBox(),
-  ]);
-  if (!label || !field || !box) throw new Error('the row is not laid out');
-  expect(field.y).toBeGreaterThanOrEqual(label.y + label.height);
-  expect(field.width).toBeGreaterThan(box.width - 40);
-  expect(await input.evaluate(node => node.scrollLeft)).toBe(0);
+  await openDetails(page);
+  const value = page.locator('#ls-address-v');
+  await expect(value).toHaveText(address);
+  const [label, box] = await Promise.all([value.locator('xpath=..').locator('.rl').boundingBox(), value.boundingBox()]);
+  if (!label || !box) throw new Error('the row is not laid out');
+  expect(box.y).toBeGreaterThanOrEqual(label.y + label.height);
+  expect(await value.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
 
 test.describe('signed out', () => {

@@ -112,8 +112,7 @@ function signOutOthers(req, res, cfg, createdAt) {
     );
 }
 
-/** Checks the typed form against the stored service.
-    @param {any} body @param {import('../oidc-store').Service | null} had */
+/** @param {any} body @param {import('../oidc-store').Service | null} had */
 function readForm(body, had) {
   const typed = str(body.address);
   const clientId = str(body.clientId);
