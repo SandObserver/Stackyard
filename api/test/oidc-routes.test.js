@@ -67,6 +67,10 @@ const cookieOf = (r, name) => {
   const c = setCookies(r).find(x => x.startsWith(`${name}=`));
   return c?.split(';')[0];
 };
+const signInCookie = r =>
+  setCookies(r)
+    .map(c => c.split(';')[0])
+    .find(c => /^(__Host-)?sy-signin-[0-9a-f]{16}=./.test(c)) ?? '';
 const post = (p, body, opts = {}) => app.request('POST', p, { body, ...opts });
 const signedIn = async cookie => (await app.request('GET', '/api/config', { cookie })).status === 200;
 
@@ -74,7 +78,7 @@ const signedIn = async cookie => (await app.request('GET', '/api/config', { cook
 async function start({ body = {}, opts = {}, route = 'start' } = {}) {
   const r = await post(`/api/auth/oidc/${route}`, body, opts);
   assert.equal(r.status, 200, r.text);
-  return { url: r.body.url, cookie: cookieOf(r, 'sy-signin') ?? cookieOf(r, '__Host-sy-signin') ?? '' };
+  return { url: r.body.url, cookie: signInCookie(r) };
 }
 const arrive = (back, cookie, opts = {}) =>
   app.request('GET', back.pathname + back.search, { cookie, origin: null, ...opts });
@@ -92,7 +96,7 @@ test('a connected account signs in and gets a working session', async () => {
   const ds = setCookies(r).find(c => c.startsWith('ds='));
   assert.match(ds, /HttpOnly;.*SameSite=Strict/);
   assert.ok(
-    setCookies(r).some(c => /^sy-signin=;.*Max-Age=0/.test(c)),
+    setCookies(r).some(c => /^sy-signin-[0-9a-f]{16}=;.*Max-Age=0/.test(c)),
     'the sign-in cookie is cleared',
   );
   assert.ok(await signedIn(cookieOf(r, 'ds')));
@@ -117,11 +121,11 @@ test('the cookies are Secure and __Host- behind https, from the saved address', 
   const started = await post('/api/auth/oidc/start', {}, opts);
   assert.match(
     setCookies(started)[0],
-    /^__Host-sy-signin=[\w-]+; HttpOnly; Secure; SameSite=Lax; Path=\/; Max-Age=600$/,
+    /^__Host-sy-signin-[0-9a-f]{16}=[\w-]+; HttpOnly; Secure; SameSite=Lax; Path=\/; Max-Age=600$/,
   );
   const back = s.approve(started.body.url);
   assert.equal(back.origin, PUBLIC_ORIGIN);
-  const r = await arrive(back, cookieOf(started, '__Host-sy-signin'), { host: 'stack.example.com' });
+  const r = await arrive(back, signInCookie(started), { host: 'stack.example.com' });
   assert.match(
     setCookies(r).find(c => c.startsWith('__Host-ds=')),
     /^__Host-ds=[\w.]+; HttpOnly; Secure; SameSite=Strict;/,
@@ -167,6 +171,44 @@ test('the callback works once, and only in the browser that began', async () => 
   assert.equal((await arrive(back, cookie)).headers.location, '/admin');
   await ends('expired', { back, cookie });
   assert.equal(s.count('/token'), 1);
+});
+
+test('sign-ins begun in several tabs each finish, in any order', async () => {
+  for (const order of [
+    [0, 1],
+    [1, 0],
+  ]) {
+    const first = await start();
+    const tabs = [first, await start({ opts: { cookie: first.cookie } })];
+    let jar = tabs.map(tab => tab.cookie);
+    for (const i of order) {
+      const r = await arrive(s.approve(tabs[i].url), jar.join('; '));
+      assert.equal(r.headers.location, '/admin');
+      const cleared = setCookies(r).filter(c => /^sy-signin-.*Max-Age=0/.test(c));
+      assert.deepEqual(
+        cleared.map(c => c.split('=')[0]),
+        [tabs[i].cookie.split('=')[0]],
+        'only its own cookie ends',
+      );
+      jar = jar.filter(c => c !== tabs[i].cookie);
+    }
+  }
+});
+
+test('a browser keeps its three newest sign-ins', async () => {
+  const tabs = [];
+  for (let i = 0; i < 3; i++) tabs.push(await start({ opts: { cookie: tabs.map(x => x.cookie).join('; ') } }));
+  const junk = `sy-signin-${'0'.repeat(16)}=AAAA`;
+  const r = await post('/api/auth/oidc/start', {}, { cookie: [junk, ...tabs.map(x => x.cookie)].join('; ') });
+  const cleared = setCookies(r).filter(c => c.includes('Max-Age=0'));
+  assert.deepEqual(cleared.map(c => c.split('=')[0]).sort(), [junk, tabs[0].cookie].map(c => c.split('=')[0]).sort());
+});
+
+test('a sign-in cookie moved under the name of another is refused', async () => {
+  const a = await start();
+  const b = await start();
+  await ends('expired', { back: s.approve(b.url), cookie: `${b.cookie.split('=')[0]}=${a.cookie.split('=')[1]}` });
+  assert.equal(s.count('/token'), 0);
 });
 
 test('a missing, wrong, empty or repeated state is refused before any request', async () => {
@@ -304,7 +346,9 @@ test('floods are limited, and the password still works meanwhile', async () => {
 });
 
 test('requests from another site neither block nor end a sign-in under way', async () => {
-  const { url, cookie } = await start();
+  const { url, cookie: first } = await start();
+  const other = await start({ opts: { cookie: first } });
+  const cookie = `${first}; ${other.cookie}`;
   for (let i = 0; i < 35; i++) await app.request('GET', `${CALLBACK_PATH}?state=junk`, { cookie, origin: null });
   const junk = await app.request('GET', `${CALLBACK_PATH}?state=junk`, { cookie, origin: null });
   assert.deepEqual(setCookies(junk), [], 'the sign-in cookie stays');
@@ -312,6 +356,7 @@ test('requests from another site neither block nor end a sign-in under way', asy
     await post('/api/auth/oidc/start', {}, { host: 'evil.test', origin: 'http://evil.test' });
   await start();
   assert.equal((await arrive(s.approve(url), cookie)).headers.location, '/admin');
+  assert.equal((await arrive(s.approve(other.url), cookie)).headers.location, '/admin');
 });
 
 test('a service that is down is asked once for a burst of sign-ins', async () => {
@@ -843,8 +888,8 @@ function watchLog(t) {
 test('every refused reply is logged with its reason', async t => {
   const text = watchLog(t);
   await arrive(new URL(app.base + CALLBACK_PATH), '');
-  await arrive(new URL(app.base + CALLBACK_PATH), 'sy-signin=AAAA');
   const a = await start();
+  await arrive(s.approve(a.url), `${a.cookie.split('=')[0]}=AAAA`);
   const back = s.approve(a.url);
   const wrong = new URL(back);
   wrong.searchParams.set('state', 'zz-private-zz');

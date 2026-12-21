@@ -43,20 +43,38 @@ const str = v => (typeof v === 'string' ? v.trim() : '');
 const isHttps = callback => callback.startsWith('https:');
 /* The __Host- prefix stops a page on a sibling name from planting its own
    cookie. Browsers accept it only with Secure. */
-const cookieName = callback => (isHttps(callback) ? '__Host-sy-signin' : 'sy-signin');
+const cookieBase = callback => (isHttps(callback) ? '__Host-sy-signin-' : 'sy-signin-');
+const cookieName = (callback, state) =>
+  cookieBase(callback) + crypto.createHash('sha256').update(state).digest('hex').slice(0, 16);
 
-function attemptCookie(callback, value, maxAge) {
+function attemptCookie(callback, name, value, maxAge) {
   const secure = isHttps(callback) ? ' Secure;' : '';
-  return `${cookieName(callback)}=${value}; HttpOnly;${secure} SameSite=Lax; Path=/; Max-Age=${maxAge}`;
+  return `${name}=${value}; HttpOnly;${secure} SameSite=Lax; Path=/; Max-Age=${maxAge}`;
 }
 
-function readAttemptCookie(req, callback) {
-  const want = cookieName(callback);
+/** The sign-ins this browser has under way. @returns {Map<string, string>} sealed attempt by cookie name */
+function attemptCookies(req, callback) {
+  const base = cookieBase(callback);
+  const out = new Map();
   for (const part of (req.headers.cookie || '').split(';')) {
     const at = part.indexOf('=');
-    if (at > 0 && part.slice(0, at).trim() === want) return part.slice(at + 1).trim();
+    const name = part.slice(0, Math.max(at, 0)).trim();
+    if (name.startsWith(base) && /^[0-9a-f]{16}$/.test(name.slice(base.length)) && !out.has(name))
+      out.set(name, part.slice(at + 1).trim());
   }
-  return '';
+  return out;
+}
+
+/* Keep the limit. Too many of these cookies make every request too large for nginx. */
+const ATTEMPTS_MAX = 3;
+/** Every open sign-in but the newest ones, to make room for one more. @returns {string[]} cookie names */
+function surplusAttempts(req, callback, secret) {
+  return [...attemptCookies(req, callback)]
+    .reverse()
+    .map(([name, sealed]) => ({ name, exp: Number(oidc.unseal(sealed, secret)?.exp) || 0 }))
+    .sort((a, b) => b.exp - a.exp)
+    .filter(({ exp }, i) => i >= ATTEMPTS_MAX - 1 || exp <= Date.now())
+    .map(({ name }) => name);
 }
 
 const limited = (req, key) => rateLimit(attemptAddress(getIp(req)), key, PER_MINUTE, 60_000);
@@ -244,7 +262,13 @@ async function begin(req, res, service, { secret, session = null, dashboard = fa
     },
     secret,
   );
-  res.appendHeader('Set-Cookie', attemptCookie(service.callback, sealed, ATTEMPT_MS / 1000));
+  const { callback } = service;
+  for (const name of surplusAttempts(req, callback, secret))
+    res.appendHeader('Set-Cookie', attemptCookie(callback, name, '', 0));
+  res.appendHeader(
+    'Set-Cookie',
+    attemptCookie(callback, cookieName(callback, attempt.state), sealed, ATTEMPT_MS / 1000),
+  );
   json(res, 200, { ok: true, url });
 }
 
@@ -373,17 +397,20 @@ on('GET', CALLBACK_PATH, async (req, res, u) => {
   const cfg = loadConfig();
   const service = storedService(cfg);
   if (!service) return refuse('expired', 'no login service is set up', auditStray);
-  const sealed = readAttemptCookie(req, service.callback);
+  const q = u.searchParams;
+  const state = single(q, 'state');
+  const cookies = attemptCookies(req, service.callback);
+  const name = cookieName(service.callback, state || '');
+  const sealed = cookies.get(name);
   const secret = cfg.settings.auth.secret;
   const attempt = sealed && secret ? oidc.unseal(sealed, secret) : null;
-  const q = u.searchParams;
   /* Keep the cookie and the count when the state is wrong. Any site can send a
      browser here, and must not end or block a sign-in under way. */
-  if (attempt && !oidc.sameText(single(q, 'state'), attempt.state))
+  if (sealed ? attempt && !oidc.sameText(state, attempt.state) : cookies.size)
     return refuse('expired', 'the reply does not belong to this sign-in', auditStray);
   connecting = !!attempt?.connect;
   if (attempt && limited(req, 'oidc-callback')) return refuse('busy', 'too many replies from this address', auditStray);
-  if (sealed) res.appendHeader('Set-Cookie', attemptCookie(service.callback, '', 0));
+  if (sealed) res.appendHeader('Set-Cookie', attemptCookie(service.callback, name, '', 0));
   if (!attempt)
     return refuse('expired', sealed ? 'the sign-in cookie is not valid' : 'no sign-in cookie was sent', auditStray);
   dashboard = attempt.dashboard === true;
