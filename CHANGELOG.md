@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Open a widget's service by clicking its empty area on desktop.
 
+- Sign in with a login service that supports OpenID Connect.
+
 ### Changed
 
 - Keep the Settings header with Back and Save pinned while scrolling on a phone.
@@ -45,6 +47,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show "Paused" in Now Playing when playback is paused.
 
 - Fill the Save button in Settings when it can be used.
+
+- Save settings in a new file format. Version 1.27.0 and earlier cannot read it.
+  To go back, restore `/data/apps.json.bak-schema-11` as `/data/apps.json`.
+
+- Show the password length rule only while a new password is typed.
 
 ### Removed
 
@@ -113,6 +120,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Stop Disk Health from showing a drive as failed when it passes by a Scrutiny
   attribute override.
+
+### Security
+
+- Limit password tries from new addresses after 100 failed tries in an hour.
 
 ## [1.27.0] - 2026-12-12
 
