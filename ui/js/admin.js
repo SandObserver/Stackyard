@@ -1,4 +1,4 @@
-import { checkAuth, requireLogin } from '/js/admin-auth.js?v=e20751c4';
+import { checkAuth, requireLogin } from '/js/admin-auth.js?v=e823a424';
 import {
   editorDirty,
   initEditor,
@@ -6,17 +6,19 @@ import {
   openFolderPicker,
   placeSectionTitles,
   wireListButtons,
-} from '/js/admin-editor.js?v=27defa45';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=bdef82bd';
-import { initGeneralViews } from '/js/admin-general-views.js?v=bafe8def';
-import { createListWrites } from '/js/admin-list-writes.js?v=e4d4d15c';
-import { animateNavIcons, initNav } from '/js/admin-nav.js?v=37245601';
-import { createPageLoad } from '/js/admin-page-load.js?v=e6aff5e7';
-import { settingsDirty } from '/js/admin-settings.js?v=61b69ca1';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=241ac198';
-import { setReauthHandler } from '/js/admin-shared.js?v=9d1c6011';
-import { wireTransfer } from '/js/admin-transfer.js?v=dca9a61a';
-import { recoveryShown } from '/js/config-recovery.js?v=47701cfe';
+} from '/js/admin-editor.js?v=760d6282';
+import { signInResult } from '/js/admin-error.js?v=85192c78';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=75d1244a';
+import { initGeneralViews } from '/js/admin-general-views.js?v=4b15bc1a';
+import { createListWrites } from '/js/admin-list-writes.js?v=db4e3123';
+import { showConnectResult } from '/js/admin-login-service.js?v=f0456a97';
+import { animateNavIcons, initNav } from '/js/admin-nav.js?v=e9986da3';
+import { createPageLoad } from '/js/admin-page-load.js?v=28d25321';
+import { settingsDirty } from '/js/admin-settings.js?v=cf8247d9';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=9be3d0aa';
+import { setReauthHandler } from '/js/admin-shared.js?v=779af5b8';
+import { wireTransfer } from '/js/admin-transfer.js?v=f909e5ca';
+import { recoveryShown } from '/js/config-recovery.js?v=2e93890d';
 import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
 import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { ensureSprite } from '/js/icon-set.js?v=2ca5a7da';
@@ -71,15 +73,24 @@ screen.orientation?.addEventListener('change', page.applyBg);
 
 const returnTo = returnPath(location.search, location.origin);
 
-function dropReturnTarget() {
+/** @param {string} key */
+function dropFromAddress(key) {
   const url = new URL(location.href);
-  url.searchParams.delete('next');
+  if (!url.searchParams.has(key)) return;
+  url.searchParams.delete(key);
   history.replaceState(history.state, '', url.pathname + url.search + url.hash);
 }
 
-checkAuth(returnTo ? () => location.replace(returnTo) : page.loadOrShowFailure).then(ok => {
-  if (ok && returnTo) dropReturnTarget();
-  if (ok) return page.loadOrShowFailure();
+const result = signInResult(location.search);
+dropFromAddress('signin');
+
+checkAuth(returnTo ? () => location.replace(returnTo) : page.loadOrShowFailure, result).then(async ok => {
+  if (ok && returnTo) dropFromAddress('next');
+  if (ok) {
+    await page.loadOrShowFailure();
+    if (result && !document.body.classList.contains('load-failed')) showConnectResult(result);
+    return;
+  }
   document.documentElement.classList.remove('lang-pending');
   document.body.classList.add('load-stopped');
 });

@@ -76,6 +76,22 @@ export const BY_CODE = Object.freeze({
   'upstream.proxmox-refused': 'adminError.proxmoxRefused',
   'upstream.proxmox-permission': 'adminError.proxmoxPermission',
   'upstream.not-proxmox': 'adminError.notProxmox',
+  'invalid.oidc-address': 'adminError.oidcAddress',
+  'upstream.oidc-not-found': 'adminError.oidcNotFound',
+  'upstream.oidc-issuer': 'adminError.oidcIssuer',
+  'upstream.oidc-unsupported': 'adminError.oidcUnsupported',
+  'invalid.oidc-client-id': 'adminError.oidcClientId',
+  'invalid.oidc-secret': 'adminError.oidcSecret',
+  'invalid.oidc-callback': 'adminError.oidcCallback',
+  'invalid.oidc-wrong-address': 'adminError.oidcWrongAddress',
+  'invalid.oidc-too-many': 'adminError.oidcTooMany',
+  'invalid.oidc-missing': 'adminError.oidcMissing',
+  'invalid.oidc-needs-password': 'adminError.oidcNeedsPassword',
+  'invalid.oidc-account': 'adminError.oidcAccount',
+  'invalid.oidc-changed': 'toast.settingsChangedElsewhere',
+  'upstream.oidc-signing-key': 'login.resultSigningKey',
+  'upstream.oidc-algorithm': 'login.resultAlgorithm',
+  'upstream.oidc-down': 'adminError.oidcDown',
 });
 
 const BY_KIND = Object.freeze({
@@ -192,6 +208,64 @@ export function loginErrorAdvice(e) {
   if (code === 'invalid.origin' || code === 'blocked.busy') return { key: BY_CODE[code] };
   if (unanswered(e)) return { key: offlineKey() };
   return { key: 'adminError.genericInternal' };
+}
+
+const UNTRUSTED = new Set(['network.self-signed', 'network.self-signed-public', 'network.tls-untrusted']);
+
+/** @param {unknown} e @returns {{ key: string, vars?: Record<string, unknown> }} */
+export function loginServiceAdvice(e) {
+  if (UNTRUSTED.has(readError(e).code)) return { key: 'adminError.oidcCertificate' };
+  const advice = errorAdvice(e);
+  return advice.key === BY_KIND[KIND.NETWORK] ? { key: 'adminError.oidcUnreachable' } : advice;
+}
+
+/* Only the owner can fix an `owner` problem, and needs the password for it. */
+/** @typedef {{ key: string, vars?: Record<string, unknown>, owner?: boolean }} SignInAdvice */
+
+/** @param {unknown} e @returns {SignInAdvice} */
+export function serviceErrorAdvice(e) {
+  const { kind, code } = readError(e);
+  if (unanswered(e)) return errorAdvice(e);
+  if (UNTRUSTED.has(code) || code === 'network.tls-expired') return { key: 'login.resultCertificate', owner: true };
+  if (
+    kind === KIND.NETWORK ||
+    kind === KIND.TIMEOUT ||
+    code === 'upstream.oidc-not-found' ||
+    code === 'upstream.oidc-down'
+  )
+    return { key: 'login.resultUnreachable' };
+  const advice = errorAdvice(e);
+  return kind === KIND.UPSTREAM ? Object.assign(advice, { owner: true }) : advice;
+}
+
+const SIGN_IN_RESULT = Object.freeze({
+  connected: 'login.resultConnected',
+  cancelled: 'login.resultCancelled',
+  expired: 'login.resultExpired',
+  'not-connected': 'login.resultNotConnected',
+  unreachable: 'login.resultUnreachable',
+  busy: 'toast.tooManyAttempts',
+});
+const OWNER_RESULT = Object.freeze({
+  'signing-key': 'login.resultSigningKey',
+  algorithm: 'login.resultAlgorithm',
+  certificate: 'login.resultCertificate',
+  client: 'login.resultClient',
+  clock: 'login.resultClock',
+  'disk-full': 'adminError.diskFull',
+  'not-writable': 'adminError.configNotWritable',
+  'file-mounted': 'adminError.configFileMounted',
+  'too-many': 'login.resultTooMany',
+  failed: 'login.resultFailed',
+});
+
+/** The message for the word the server put in the address. Any other word is
+    ignored: anyone can write one there.
+    @param {string} search @returns {(SignInAdvice & { ok: boolean }) | null} */
+export function signInResult(search) {
+  const word = new URLSearchParams(search).get('signin') || '';
+  if (Object.hasOwn(OWNER_RESULT, word)) return { key: OWNER_RESULT[word], ok: false, owner: true };
+  return Object.hasOwn(SIGN_IN_RESULT, word) ? { key: SIGN_IN_RESULT[word], ok: word === 'connected' } : null;
 }
 
 const PASSWORD_REFUSAL = Object.freeze({

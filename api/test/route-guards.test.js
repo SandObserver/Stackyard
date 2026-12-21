@@ -23,6 +23,8 @@ const PUBLIC = new Set([
   '/api/auth/login',
   '/api/auth/check',
   '/api/auth/setup-password',
+  '/api/auth/oidc/start',
+  '/api/auth/oidc/callback',
   '/api/csp-report',
 ]);
 /* A browser posts a violation report with no Origin. The route stores nothing. */

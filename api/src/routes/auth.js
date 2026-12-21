@@ -1,11 +1,11 @@
-const { on, json, readBody, checkOrigin, getIp, AUTH_BODY_LIMIT } = require('../router');
+const { on, json, checkOrigin, getIp } = require('../router');
 const { IS_DEMO, DEMO_READONLY_MSG } = require('../demo');
 const { loadConfig, loadConfigForUpdate, saveConfig } = require('../config');
 const log = require('../log');
 const { fail, KIND } = require('../api-error');
 const { normalizeHostList, hostnameOf } = require('../../../ui/js/host-names.js');
 const { newPasswordError } = require('../new-password');
-const { knownHost, refusedHost, proxiedNameLost } = require('../host-check');
+const { refusedHost, proxiedNameLost } = require('../host-check');
 const {
   getOrCreateSecret,
   rotateSessionSecret,
@@ -13,18 +13,14 @@ const {
   newSessionId,
   hashPassword,
   hashQueueFull,
-  verifyPassword,
   matchPassword,
-  attemptAddress,
   makeToken,
   setSessionCookie,
   clearSessionCookie,
   revokeSession,
   isSecureRequest,
-  registerLoginAttempt,
-  loginWaitMinutes,
-  clearAttempts,
   refundLoginAttempt,
+  notePasswordAccepted,
   isAuthenticated,
   hasValidSession,
   stripDisabledCredentials,
@@ -32,11 +28,20 @@ const {
   passwordDamaged,
   needsRehash,
   storePassword,
-  LOGIN_WINDOW_MS,
 } = require('../auth');
+const {
+  readAuthBody,
+  connectionSignal,
+  busy,
+  auditAttempt,
+  attemptKey,
+  refuseAttempt,
+  passwordFailed,
+  refuseWrongCurrentPassword,
+} = require('../sign-in-guard');
 const setupCode = require('../setup-code');
+const { signInOffer } = require('../oidc-store');
 
-const CURRENT_PASSWORD_CODE = 'invalid.current-password';
 /* The last hash this process rewrote at login. It holds the same password. */
 /** @type {{ from: string, to: string } | null} */
 let lastUpgrade = null;
@@ -56,80 +61,16 @@ on('GET', '/api/auth/check', (req, res) => {
   };
   const language = cfg.settings?.language;
   if (typeof language === 'string' && LANGUAGE_TAG.test(language)) body.language = language;
+  if (!authenticated) {
+    const service = signInOffer(req, cfg);
+    if (service) body.signIn = service;
+  }
   if (authenticated) {
     body.passwordSet = !!cfg.settings?.auth?.passwordHash;
     body.setupPrompted = !!cfg.settings?.auth?.setupPrompted;
   }
   json(res, 200, body);
 });
-
-/* Anyone can post to these routes. A body that is too large or not a JSON
-   object gets a 400 with no log line, or strangers can fill the log. */
-async function readAuthBody(req, res) {
-  let body = null;
-  try {
-    body = JSON.parse(await readBody(req, AUTH_BODY_LIMIT));
-  } catch {}
-  if (body && typeof body === 'object' && !Array.isArray(body)) return body;
-  json(res, 400, { error: 'The request body must be a JSON object.', kind: KIND.INVALID });
-  return null;
-}
-
-/** @param {import('http').ServerResponse} res */
-function connectionSignal(res) {
-  const ac = new AbortController();
-  res.once('close', () => ac.abort());
-  return ac.signal;
-}
-
-function busy(res) {
-  return json(res, 503, {
-    error: 'Too many passwords are being checked. Try again in a moment.',
-    kind: KIND.BLOCKED,
-    code: 'blocked.busy',
-  });
-}
-
-/* Anyone can cause these lines. Without a cap, a flood rotates the record of
-   the guessing out of the container log. */
-const AUDIT_PER_MINUTE = 30;
-let _auditMinute = 0;
-let _auditLines = 0;
-let _auditUnlogged = 0;
-/** @type {Map<string, number>} */
-const _blockLogged = new Map();
-
-function flushAudit(now = Date.now()) {
-  if (now - _auditMinute < 60_000) return;
-  if (_auditUnlogged) log.audit('sign-in events not logged one by one', { count: _auditUnlogged });
-  _auditMinute = now;
-  _auditLines = 0;
-  _auditUnlogged = 0;
-}
-setInterval(flushAudit, 60_000).unref();
-
-function auditAttempt(message, fields) {
-  flushAudit();
-  if (_auditLines >= AUDIT_PER_MINUTE) {
-    _auditUnlogged++;
-    return;
-  }
-  _auditLines++;
-  log.audit(message, fields);
-}
-
-function auditBlocked(message, ip, key) {
-  const now = Date.now();
-  const at = _blockLogged.get(key);
-  if (at !== undefined && now - at < LOGIN_WINDOW_MS) {
-    flushAudit(now);
-    _auditUnlogged++;
-    return;
-  }
-  if (_blockLogged.size >= 10_000) _blockLogged.clear();
-  _blockLogged.set(key, now);
-  auditAttempt(message, { ip, reason: 'rate_limit' });
-}
 
 const hostOf = req => String(req.headers.host || '').slice(0, 255);
 
@@ -152,11 +93,7 @@ on('POST', '/api/auth/login', async (req, res) => {
     }
     const hash = cfg.settings.auth.passwordHash;
     const key = attemptKey(req, cfg);
-    const limitErr = registerLoginAttempt(key);
-    if (limitErr) {
-      auditBlocked('login blocked', ip, key);
-      return json(res, 429, rateLimitBody(limitErr, key));
-    }
+    if (refuseAttempt(req, res, key, 'login blocked')) return;
     if (hashQueueFull()) {
       refundLoginAttempt(key);
       return busy(res);
@@ -167,10 +104,10 @@ on('POST', '/api/auth/login', async (req, res) => {
       throw e;
     });
     if (!match) {
-      auditAttempt('login failed', { ip });
+      passwordFailed(ip, 'login failed');
       return json(res, 401, { error: 'Incorrect password.', kind: KIND.AUTH });
     }
-    clearAttempts(key);
+    notePasswordAccepted(key);
     let current = hash;
     /* A failure here must not fail the login. The password is correct either
        way and the old hash still verifies. */
@@ -221,50 +158,6 @@ on('POST', '/api/auth/logout', (req, res) => {
   }
   json(res, 200, { ok: true });
 });
-
-/* Keep unlisted names on a count of their own. A page on another site that
-   points its name at this server could otherwise lock the owner out. */
-function attemptKey(req, cfg) {
-  const ip = attemptAddress(getIp(req));
-  return knownHost(req, cfg) ? ip : `${ip} unlisted`;
-}
-
-function rateLimitBody(error, key) {
-  const minutes = loginWaitMinutes(key);
-  const body = { error, kind: KIND.BLOCKED, code: 'blocked.rate-limit' };
-  return minutes ? { ...body, detail: { minutes } } : body;
-}
-
-/* Keep the lockout count. Without it a session can brute-force the password. */
-async function refuseWrongCurrentPassword(req, res, hash, currentPassword) {
-  const ip = getIp(req);
-  const key = attemptKey(req, loadConfig());
-  const limitErr = registerLoginAttempt(key);
-  if (limitErr) {
-    auditBlocked('password check blocked', ip, key);
-    json(res, 429, rateLimitBody(limitErr, key));
-    return true;
-  }
-  if (hashQueueFull()) {
-    refundLoginAttempt(key);
-    busy(res);
-    return true;
-  }
-  const signal = connectionSignal(res);
-  const matches = await verifyPassword(typeof currentPassword === 'string' ? currentPassword : '', hash, {
-    signal,
-  }).catch(e => {
-    if (e.busy) refundLoginAttempt(key);
-    throw e;
-  });
-  if (!matches) {
-    auditAttempt('password check failed', { ip });
-    json(res, 403, { error: 'Current password is incorrect.', kind: KIND.INVALID, code: CURRENT_PASSWORD_CODE });
-    return true;
-  }
-  clearAttempts(key);
-  return false;
-}
 
 on('POST', '/api/auth/set-password', async (req, res) => {
   if (IS_DEMO) return json(res, 403, { error: DEMO_READONLY_MSG, kind: KIND.BLOCKED, code: 'blocked.read-only' });
@@ -459,9 +352,6 @@ on('POST', '/api/auth/toggle', async (req, res) => {
   }
 });
 
-process.on('exit', () => {
-  flushAudit(Number.MAX_SAFE_INTEGER);
-  flushRejectedCodes(Number.MAX_SAFE_INTEGER);
-});
+process.on('exit', () => flushRejectedCodes(Number.MAX_SAFE_INTEGER));
 
 module.exports = { flushRejectedCodes };

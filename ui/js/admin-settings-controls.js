@@ -1,16 +1,18 @@
-import { wirePasswordStrength } from '/js/admin-auth.js?v=e20751c4';
+import { wirePasswordStrength } from '/js/admin-auth.js?v=e823a424';
+import { wireLoginService } from '/js/admin-login-service.js?v=f0456a97';
 import {
   applyHealthChecks,
   isPastedLink,
   savedWallpaperUrl,
   saveLabelsMode,
+  settingsDirty,
   showBgFields,
   showWallpaperFile,
   wireDockerTest,
   wireProxmox,
   wireShuffle,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=61b69ca1';
+} from '/js/admin-settings.js?v=cf8247d9';
 import {
   apiPost,
   apiUpload,
@@ -20,11 +22,11 @@ import {
   reveal,
   showFieldError,
   toast,
-} from '/js/admin-shared.js?v=9d1c6011';
+} from '/js/admin-shared.js?v=779af5b8';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { LANGUAGES, t } from '/js/i18n.js?v=b85e8a06';
 import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=5f233b2c';
-import { createListbox } from '/js/listbox.js?v=a7f74600';
+import { createListbox } from '/js/listbox.js?v=155dee00';
 import { passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
 import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=91f12746';
 import {
@@ -84,6 +86,7 @@ export function initPasswordRows() {
   const settle = () => {
     el('sec-pw-bars')?.classList.add('d-none');
     el('sec-pw-hint')?.classList.add('d-none');
+    reveal(el('pw-hint-wrap'), false);
     checkMatch();
   };
   initInlineEdit('ie-pw', 'sec-pw', {
@@ -127,6 +130,7 @@ function initAllInlineEdits() {
   el('sec-pw')?.addEventListener('input', () => {
     el('sec-pw-bars')?.classList.remove('d-none');
     el('sec-pw-hint')?.classList.remove('d-none');
+    reveal(el('pw-hint-wrap'), true);
     if (meterWired) return;
     meterWired = true;
     wirePasswordStrength('sec-pw', 'sec-pw-bars', 'sec-pw-hint');
@@ -136,6 +140,7 @@ function initAllInlineEdits() {
   wireShuffle();
   wireProxmox();
   wireDockerTest();
+  wireLoginService(settingsDirty);
 
   const colInp = document.createElement('input');
   colInp.id = 'bg-col-inp';
@@ -161,7 +166,6 @@ function initSecToggle() {
   function apply(on, now = false) {
     reveal(el('ie-pw-wrap'), on, now);
     reveal(el('ie-pw2-wrap'), on && inp('sec-pw')?.value !== '', now);
-    reveal(el('pw-hint-wrap'), on, now);
   }
   apply(en.checked, true);
   en.addEventListener('change', () => apply(en.checked));

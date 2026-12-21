@@ -55,17 +55,23 @@ test('the reveal button shows both fields and keeps the row open', async ({ page
   await expect(eye.locator('use')).toHaveAttribute('href', /-eye-slash$/);
 });
 
-test('the strength meter shows again on every new edit', async ({ page }) => {
+test('the strength meter and the length rule show only while a password is typed', async ({ page }) => {
   const bars = page.locator('#sec-pw-bars');
   const hint = page.locator('#sec-pw-hint');
+  const rule = page.locator('#pw-hint-wrap');
+  await expect(rule).not.toHaveClass(/\bopen\b/);
   await setInlineRow(page, 'ie-pw', 'sec-pw', 'short');
   await expect(bars).toBeHidden();
   await expect(hint).toBeHidden();
+  await expect(rule).not.toHaveClass(/\bopen\b/);
 
   await page.locator('#ie-pw .rv').click();
   await page.locator('#sec-pw').fill(NEW);
   await expect(bars).toBeVisible();
   await expect(hint).toHaveText('Long enough');
+  await expect(rule).toHaveClass(/\bopen\b/);
+  await expect(page.locator('#pw-hint-static')).toBeVisible();
+  await expect(page.locator('#pw-hint-static')).toHaveText('Use at least 15 characters.');
 });
 
 test('a first password asks for the setup code, and a wrong code keeps the dialog open', async ({ page }) => {

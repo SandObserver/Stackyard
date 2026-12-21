@@ -1,4 +1,4 @@
-const { isAuthenticated, refreshSession } = require('./auth');
+const { isAuthenticated, refreshSession } = require('./sessions');
 const { configDamage } = require('./config');
 const { CONFIG_MAX_BYTES } = require('../../ui/js/limits.js');
 const { DAMAGE_CODES, HOST_BLOCKED_CODE } = require('../../ui/js/config-recovery-logic.js');
@@ -8,9 +8,19 @@ const log = require('./log');
 const { tryDecode } = require('./percent-decode');
 const { randomBytes } = require('node:crypto');
 const { viaOwnNginx, proxied } = require('./front-proxy');
+const { CALLBACK_PATH } = require('./oidc-contract');
 
 const SETUP_PATH = '/api/auth/setup-password';
-const PUBLIC_PATHS = new Set(['/health', '/api/auth/login', '/api/auth/check', '/api/csp-report', SETUP_PATH]);
+const PUBLIC_PATHS = new Set([
+  '/health',
+  '/api/auth/login',
+  '/api/auth/check',
+  '/api/auth/oidc/start',
+  CALLBACK_PATH,
+  '/api/csp-report',
+  SETUP_PATH,
+]);
+const isCallback = (method, path) => method === 'GET' && path === CALLBACK_PATH;
 
 const routes = [];
 function on(m, p, h) {
@@ -55,7 +65,7 @@ function route(req, res) {
   const u = new URL(req.url, 'http://x');
   const method = req.method.toUpperCase();
 
-  if (u.pathname !== '/health') {
+  if (u.pathname !== '/health' && !isCallback(method, u.pathname)) {
     const damage = configDamage();
     if (damage) {
       const { reason, ...detail } = damage;
@@ -68,7 +78,7 @@ function route(req, res) {
     }
   }
 
-  if (u.pathname !== '/health' && u.pathname !== SETUP_PATH) {
+  if (u.pathname !== '/health' && u.pathname !== SETUP_PATH && !isCallback(method, u.pathname)) {
     const host = refusedHost(req);
     if (host !== null) {
       setupCode.announce();

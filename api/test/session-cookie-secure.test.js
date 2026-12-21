@@ -45,23 +45,30 @@ test('X-Forwarded-Proto is ignored unless TRUST_PROXY is true', () => {
   assert.equal(out.trim(), 'false');
 });
 
-test('the session cookie is Secure only on a secure request', () => {
-  assert.match(
-    cookieSetBy(res => setSessionCookie(res, 't', true)),
-    /; Secure;/,
-  );
-  assert.doesNotMatch(
-    cookieSetBy(res => setSessionCookie(res, 't', false)),
-    /Secure/,
-  );
+test('the session cookie is Secure and bound to this host only on a secure request', () => {
+  const [set, old] = cookieSetBy(res => setSessionCookie(res, 't', true));
+  assert.match(set, /^__Host-ds=t; HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=\d+$/);
+  assert.match(old, /^ds=;.*; Secure;.*Max-Age=0$/, 'the name an earlier release used is cleared');
+  const plain = cookieSetBy(res => setSessionCookie(res, 't', false));
+  assert.equal(plain.length, 1);
+  assert.match(plain[0], /^ds=t; HttpOnly; SameSite=Strict;/);
 });
 
-test('clearing the cookie keeps its flags and expires it at once', () => {
+test('clearing the cookie keeps its flags and expires both names at once', () => {
   const cleared = cookieSetBy(res => clearSessionCookie(res, true));
-  assert.match(cleared, /^ds=;/);
-  assert.match(cleared, /; Secure;/);
-  assert.match(cleared, /HttpOnly/);
-  assert.match(cleared, /Max-Age=0$/);
+  assert.deepEqual(
+    cleared.map(c => c.split(';')[0]),
+    ['__Host-ds=', 'ds='],
+  );
+  for (const line of cleared) {
+    assert.match(line, /; Secure;/);
+    assert.match(line, /HttpOnly/);
+    assert.match(line, /Max-Age=0$/);
+  }
+  assert.deepEqual(
+    cookieSetBy(res => clearSessionCookie(res, false)).map(c => c.split(';')[0]),
+    ['ds='],
+  );
 });
 
 test('a page loaded over https is secure, by its Origin or its Referer', () => {

@@ -53,16 +53,16 @@ function tooDeep(v, depth = 0) {
   return false;
 }
 
+const PUBLIC_AUTH_FIELDS = new Set(['enabled', 'setupPrompted', 'initialPasswordApplied']);
+
 function scrubSecrets(cfg) {
   const safe = structuredClone(cfg);
   scrubAllSecrets(safe);
   if (safe.settings?.background?.apiKey) delete safe.settings.background.apiKey;
   scrubProxmox(safe.settings?.server);
-  if (safe.settings?.auth) {
-    delete safe.settings.auth.secret;
-    delete safe.settings.auth.passwordHash;
-    delete safe.settings.auth.revoked;
-  }
+  const auth = safe.settings?.auth;
+  /* Keep this a list of what may leave. A new auth field is a secret until it is here. */
+  if (auth) for (const k of Object.keys(auth)) if (!PUBLIC_AUTH_FIELDS.has(k)) delete auth[k];
   return safe;
 }
 

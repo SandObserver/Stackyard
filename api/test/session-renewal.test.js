@@ -111,7 +111,7 @@ test('the reissued cookie keeps the flags the original was set with', () => {
   const secret = authOn();
   const { req, res } = reqRes(tokenAgedBy(RENEW_AFTER_MS + 1000, secret, newSessionId()));
   refreshSession(req, res);
-  const cookie = res.headers['set-cookie'];
+  const [cookie] = res.headers['set-cookie'];
   assert.match(cookie, /HttpOnly/);
   assert.match(cookie, /SameSite=Strict/);
   assert.match(cookie, /Path=\//);

@@ -15,7 +15,7 @@
   <script src="/js/boot-hints.js?v=a802f138"></script>
   <script src="/js/page-zoom.js?v=01ccc9cf"></script>
   <link rel="stylesheet" href="/css/tokens.css?v=6a3c5af4">
-  <link rel="stylesheet" href="/css/admin.css?v=bb8c33d9">
+  <link rel="stylesheet" href="/css/admin.css?v=808d22ea">
   <link rel="stylesheet" href="/css/widget-config-form.css?v=223c09c6">
   <link rel="stylesheet" href="/css/config-recovery.css?v=8796cad7">
 </head>
@@ -93,19 +93,19 @@
         <div class="row"><span class="rl" id="rl-sec-en" data-i18n="general.passwordProtection">Password Protection</span><label class="tog"><input type="checkbox" role="switch" id="sec-en" aria-labelledby="rl-sec-en"><div class="tr"></div></label></div>
         <div class="row-wrap reveal" id="ie-pw-wrap"><div class="reveal-in"><div class="row ie-row" id="ie-pw"><span class="rl" data-i18n="general.password">Password</span><span class="rv is-ph" id="ie-pw-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button><button class="pw-reveal" type="button" aria-pressed="false" aria-label="Show password" title="Show password" data-i18n-al="common.showPassword" data-i18n-title="common.showPassword"><svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-eye"/></svg></button></div></div></div>
         <div class="row-wrap reveal" id="ie-pw2-wrap"><div class="reveal-in"><div class="row ie-row" id="ie-pw2"><span class="rl" data-i18n="general.confirmPassword">Confirm Password</span><span class="rv is-ph" id="ie-pw2-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button><button class="pw-reveal" type="button" aria-pressed="false" aria-label="Show password" title="Show password" data-i18n-al="common.showPassword" data-i18n-title="common.showPassword"><svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-eye"/></svg></button></div></div></div>
-        <div class="row-wrap reveal" id="sec-revoke-wrap"><div class="reveal-in"><div class="row" id="sec-revoke-row"><span class="rl" data-i18n="general.signOutEverywhere">Sign Out All Devices</span><div class="row-btns"><button class="btn bd-btn sm" id="sec-revoke" type="button" data-i18n="general.signOutEverywhereBtn">Sign out all</button></div></div></div></div>
         <input id="sec-user" type="text" name="username" autocomplete="username" hidden>
       </form>
       <div id="sec-pw-bars" class="pw-bars d-none" aria-hidden="true"><div class="pwbar"></div><div class="pwbar"></div><div class="pwbar"></div><div class="pwbar"></div><div class="pwbar"></div></div>
       <div id="sec-pw-hint" class="pw-hint d-none"></div>
-      <div class="reveal" id="revoke-tip-wrap"><div class="reveal-in"><p class="grp-tip" id="revoke-tip" data-i18n="general.signOutEverywhereTip">Signs out every browser and device, including this one. Use it if you think a session may have been left open or compromised. Your password does not change.</p></div></div>
-      <div class="reveal" id="pw-hint-wrap"><div class="reveal-in"><p class="grp-tip" id="pw-hint-static" data-i18n-html="general.passwordTip">Leave blank to keep existing password. Min 15 characters. For stronger protection, consider placing the dashboard behind a <strong>dedicated authentication proxy</strong>. This built-in password is a lightweight gate, not a full authentication layer.</p></div></div>
+      <div class="reveal" id="pw-hint-wrap"><div class="reveal-in"><p class="grp-tip" id="pw-hint-static" data-i18n="general.passwordTip">Use at least 15 characters.</p></div></div>
+      <div class="reveal" id="ls-go-wrap"><div class="reveal-in"><div class="grp"><button class="row row-link row-go" type="button" data-gen-open="login-service" aria-describedby="ls-go-tip"><span class="rl" data-i18n="general.loginService">Login Service</span><span class="rv is-ph" id="go-ls-v" data-i18n="common.notSet">Not set</span><svg class="ract-chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true" focusable="false"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="grp-tip" id="ls-go-tip" data-i18n="general.loginServiceTip">Adds a button to sign in with your login service. Your password keeps working.</p></div></div>
+      <div class="reveal" id="sec-revoke-wrap"><div class="reveal-in"><div class="grp"><div class="row" id="sec-revoke-row"><span class="rl" data-i18n="general.signOutEverywhere">Sign Out All Devices</span><div class="row-btns"><button class="btn bd-btn sm" id="sec-revoke" type="button" aria-describedby="revoke-tip" data-i18n="general.signOutEverywhereBtn">Sign out all</button></div></div></div><p class="grp-tip" id="revoke-tip" data-i18n="general.signOutEverywhereTip">Signs out every browser, including this one.</p></div></div>
       <div class="grp">
         <div class="row ie-row" id="ie-hosts"><span class="rl" data-i18n="general.allowedHosts">Allowed Addresses</span><span class="rv is-ph" id="ie-hosts-v" data-i18n="general.allowedHostsNone">Local addresses only</span><button class="pe" type="button" aria-describedby="hosts-tip"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
         <div class="row-wrap reveal" id="hosts-add-wrap"><div class="reveal-in"><div class="row"><span class="rl" id="hosts-add-name"></span><div class="row-btns"><button class="btn bg sm" id="hosts-add" type="button" aria-describedby="hosts-add-tip" data-i18n="common.add">+ Add</button></div></div></div></div>
       </div>
-      <div class="reveal" id="hosts-add-tip-wrap"><div class="reveal-in"><p class="grp-tip" id="hosts-add-tip" data-i18n="general.allowedHostsAddTip">This page is open on an address that isn’t listed. Add it so a page on another site can’t use up your sign-in attempts.</p></div></div>
-      <p class="grp-tip" id="hosts-tip" data-i18n-html="general.allowedHostsTip">While no password is set, Stackyard answers only on IP addresses, local names such as <code>nas</code> or <code>nas.local</code>, and the addresses listed here. Separate them with commas.</p>
+      <div class="reveal" id="hosts-add-tip-wrap"><div class="reveal-in"><p class="grp-tip" id="hosts-add-tip" data-i18n="general.allowedHostsAddTip">You opened Stackyard on an address that isn’t listed. Add it to protect your sign-in attempts.</p></div></div>
+      <p class="grp-tip" id="hosts-tip" data-i18n="general.allowedHostsTip">With no password, Stackyard opens only on local addresses and the ones listed here. Separate them with commas.</p>
 
       <h2 class="grp-hdr" data-i18n="general.backup">Backup</h2>
       <div class="grp">
@@ -154,6 +154,69 @@
         <div class="row"><span class="rl" data-i18n="general.proxmoxConnection">Connection</span><span id="pve-status" class="row-status end" role="status" data-i18n="general.proxmoxNotTested">Not tested</span><button type="button" class="row-btn" id="pve-test" data-i18n="app.test">Test</button></div>
       </div>
       <p class="grp-tip" id="pve-hint" data-i18n="general.proxmoxTip">For Proxmox checks. Use an API token with the PVEAuditor role.</p>
+      </div>
+
+      <div id="gen-login-service" data-gen-view="login-service" class="d-none">
+      <div class="sec-hdr">
+        <button class="ev-back" type="button" data-gen-back aria-label="Back to General" data-i18n-al="general.backToGeneral"><svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-back"/></svg><span data-i18n="nav.general">General</span></button>
+        <h1 class="sec-title" tabindex="-1" data-i18n="general.loginService">Login Service</h1>
+        <div class="sec-hdr-actions"></div>
+      </div>
+      <div class="grp" id="ls-load">
+        <div class="row"><span class="rl" data-i18n="general.loginService">Login Service</span><span id="ls-load-status" class="row-status end" role="status"></span><button type="button" class="row-btn" id="ls-retry" data-i18n="home.retry" hidden>Try Again</button></div>
+      </div>
+      <div id="ls-steps" hidden>
+        <p class="ls-intro" data-i18n="general.lsEmptyText">Add a sign-in button for a service that supports OpenID Connect. Your password keeps working.</p>
+        <p class="ls-intro" id="ls-http-tip" data-i18n="general.lsHttpTip" hidden>A login service needs https. Open Stackyard at its https address to set it up.</p>
+        <section class="grp ls-step" id="ls-step-1">
+          <h2><button type="button" class="row row-link ls-step-h" id="ls-step-1-h" aria-expanded="false" aria-controls="ls-step-1-b"><span class="ls-step-n" id="ls-step-1-n" aria-hidden="true"></span><span class="rl" data-i18n="general.lsStep1Title">Add Stackyard to your login service</span><span class="visually-hidden" id="ls-step-1-s"></span></button></h2>
+          <div class="reveal" id="ls-step-1-b"><div class="reveal-in"><div class="ls-step-b"><p class="dlg-lead" data-i18n="general.lsStep1Text">In your login service, create a client for Stackyard. When it asks for a redirect or callback address, paste this one.</p><div class="ls-cb"><span class="ls-cb-v" id="ls-cb-v"></span><button type="button" class="row-btn shf cpy" id="ls-cb-copy" aria-describedby="ls-cb-v"><span class="shf-l" data-i18n="general.lsCopy">Copy</span><span class="shf-l shf-done" aria-hidden="true" data-i18n="general.lsCopyDone">Copied</span><span class="shf-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M3 7h6M3 12h6M3 17h4"/><path class="ln" d="M3 7h6"/><path class="ln" d="M3 12h6"/><path class="ln" d="M3 17h4"/></svg></span></button></div><button type="button" class="btn bp" id="ls-added" data-i18n="general.lsAdded">I Added It</button></div></div></div>
+        </section>
+        <section class="grp ls-step" id="ls-step-2">
+          <h2><button type="button" class="row row-link ls-step-h" id="ls-step-2-h" aria-expanded="false" aria-controls="ls-step-2-b"><span class="ls-step-n" id="ls-step-2-n" aria-hidden="true"></span><span class="rl" data-i18n="general.lsStep2Title">Copy its details here</span><span class="visually-hidden" id="ls-step-2-s"></span></button></h2>
+          <div class="reveal" id="ls-step-2-b"><div class="reveal-in"><div class="ls-step-b" id="ls-step-2-f"></div></div></div>
+        </section>
+        <section class="grp ls-step" id="ls-step-3">
+          <h2><button type="button" class="row row-link ls-step-h" id="ls-step-3-h" aria-expanded="false" aria-controls="ls-step-3-b"><span class="ls-step-n" id="ls-step-3-n" aria-hidden="true"></span><span class="rl" data-i18n="general.lsStep3Title">Connect your account</span><span class="visually-hidden" id="ls-step-3-s"></span></button></h2>
+          <div class="reveal" id="ls-step-3-b"><div class="reveal-in"><div class="ls-step-b" id="ls-step-3-f"></div></div></div>
+        </section>
+      </div>
+      <div id="ls-summary" hidden>
+      <div class="grp">
+        <div class="row ie-row" id="ie-ls-name"><span class="rl" data-i18n="general.lsName">Button Name</span><span class="rv" id="ie-ls-name-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
+      </div>
+      <p class="grp-tip" id="ls-name-tip"></p>
+      <h2 class="grp-hdr" id="ls-accounts-hdr" data-i18n="general.lsAccounts">Accounts That Can Sign In</h2>
+      <div class="grp">
+        <div id="ls-accounts" role="list" aria-labelledby="ls-accounts-hdr" hidden></div>
+        <button class="row row-link row-go ls-act" id="ls-connect" type="button" aria-describedby="ls-accounts-tip"><span class="rl" id="ls-connect-l"></span></button>
+      </div>
+      <p class="grp-tip" id="ls-accounts-tip" data-i18n="general.lsAccountsTip">Only these accounts can use the login service. Each one has full access.</p>
+      <div class="grp">
+        <button class="row row-link row-go" type="button" data-gen-open="login-service-details"><span class="rl" data-i18n="general.lsDetails">Service Details</span><span class="rv" id="go-ls-details-v" data-i18n="common.notSet">Not set</span><svg class="ract-chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true" focusable="false"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="grp">
+        <button class="row row-link row-go ls-act ls-danger" id="ls-remove" type="button"><span class="rl" data-i18n="general.lsRemove">Remove Login Service</span></button>
+      </div>
+      </div>
+      </div>
+
+      <div id="gen-login-service-details" data-gen-view="login-service-details" data-gen-parent="login-service" class="d-none">
+      <div class="sec-hdr">
+        <button class="ev-back" type="button" data-gen-back aria-label="Back to Login Service" data-i18n-al="general.backToLoginService"><svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-back"/></svg><span data-i18n="general.loginService">Login Service</span></button>
+        <h1 class="sec-title" tabindex="-1" data-i18n="general.lsDetails">Service Details</h1>
+        <div class="sec-hdr-actions"></div>
+      </div>
+      <div class="grp">
+        <div class="row row-long" id="ls-callback-row"><span class="rl" id="ls-callback-rl" data-i18n="general.lsCallback">Callback Address</span><span class="rv" id="ls-callback-v" data-i18n="common.notSet">Not set</span><button type="button" class="row-btn shf cpy" id="ls-copy" aria-labelledby="ls-copy ls-callback-rl"><span class="shf-l" data-i18n="general.lsCopy">Copy</span><span class="shf-l shf-done" aria-hidden="true" data-i18n="general.lsCopyDone">Copied</span><span class="shf-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M3 7h6M3 12h6M3 17h4"/><path class="ln" d="M3 7h6"/><path class="ln" d="M3 12h6"/><path class="ln" d="M3 17h4"/></svg></span></button></div>
+        <div class="row row-long"><span class="rl" data-i18n="general.lsAddress">Issuer Address</span><span class="rv" id="ls-address-v" data-i18n="common.notSet">Not set</span></div>
+        <div class="row row-long"><span class="rl" data-i18n="general.lsClientId">Client ID</span><span class="rv" id="ls-client-v" data-i18n="common.notSet">Not set</span></div>
+        <div class="row"><span class="rl" data-i18n="general.lsClientSecret">Client Secret</span><span class="rv" data-i18n="common.configured">Configured</span></div>
+      </div>
+      <div class="grp">
+        <button class="row row-link row-go ls-act" id="ls-change" type="button" aria-describedby="ls-change-tip"><span class="rl" data-i18n="general.lsChange">Change Service…</span></button>
+      </div>
+      <p class="grp-tip" id="ls-change-tip" data-i18n="general.lsChangeTip">Changing the service or client removes connected accounts.</p>
       </div>
     </section>
     <section class="sec" id="sec-appearance" hidden>
@@ -306,6 +369,7 @@
 <input id="srv-pve-url" type="url"   class="d-none" autocomplete="off">
 <input id="srv-pve-token" type="text" class="d-none" autocomplete="off" aria-describedby="pve-hint">
 <input id="srv-pve-secret" type="password" class="d-none" autocomplete="new-password" data-1p-ignore data-lpignore="true">
+<input id="ls-name"   type="text"    class="d-none" autocomplete="off" maxlength="40">
 <input id="srv-hosts" type="text"    class="d-none" autocomplete="off" aria-describedby="hosts-tip">
 <input id="sec-pw"    type="password" name="password" class="d-none" autocomplete="new-password" aria-describedby="sec-pw-hint">
 <input id="sec-pw2"   type="password" name="confirm" class="d-none" autocomplete="new-password">
@@ -345,7 +409,9 @@
       <input id="login-pw" name="password" type="password" placeholder="Password" aria-label="Password" data-i18n-ph="login.password" data-i18n-al="login.password" autocomplete="current-password" enterkeyhint="go" class="login-pw" required>
       <button id="login-reveal" class="pw-reveal login-reveal" type="button" aria-pressed="false" aria-label="Show password" title="Show password" data-i18n-al="common.showPassword" data-i18n-title="common.showPassword"><svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-eye"/></svg></button>
     </div>
-    <button id="login-btn" type="submit" class="login-btn" data-i18n="login.signIn">Sign in</button>
+    <button id="login-btn" type="submit" class="login-btn sv-btn"><span class="sv-lbl" data-i18n="login.signIn">Sign in</span><svg class="sv-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="sv-c" cx="6" cy="12.5" r="1.3"/><circle class="sv-c" cx="12" cy="12.5" r="1.3"/><circle class="sv-c" cx="18" cy="12.5" r="1.3"/></svg></button>
+    <button id="login-service" type="button" class="login-btn login-alt sv-btn" hidden><span class="sv-lbl"></span><svg class="sv-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="sv-c" cx="6" cy="12.5" r="1.3"/><circle class="sv-c" cx="12" cy="12.5" r="1.3"/><circle class="sv-c" cx="18" cy="12.5" r="1.3"/></svg></button>
+    <p id="login-service-note" class="login-note" hidden></p>
     <a id="login-forgot" class="login-forgot" href="https://stackyard.sandobserver.com/docs/troubleshooting/#no-password-works" target="_blank" rel="noopener" data-i18n="login.forgot">Forgot your password?</a>
     </form>
   </div>
@@ -358,7 +424,7 @@
     </div>
   </div>
 </noscript>
-<script type="module" src="/js/admin.js?v=94c20cc0"></script>
+<script type="module" src="/js/admin.js?v=f5f04a86"></script>
 
 <template id="shf-die"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="die"><rect x="4.5" y="4.5" width="15" height="15" rx="4"/><g fill="currentColor" stroke="none"><g class="f1"><circle cx="9" cy="9" r="1.5"/><circle cx="15" cy="15" r="1.5"/></g><g class="f2"><circle cx="8.6" cy="8.6" r="1.5"/><circle cx="15.4" cy="8.6" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8.6" cy="15.4" r="1.5"/><circle cx="15.4" cy="15.4" r="1.5"/></g><g class="f3"><circle cx="8.6" cy="8.6" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="15.4" cy="15.4" r="1.5"/></g><g class="f4"><circle cx="9" cy="8.2" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="9" cy="15.8" r="1.5"/><circle cx="15" cy="8.2" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="15" cy="15.8" r="1.5"/></g></g></g></svg></template>
 </body>

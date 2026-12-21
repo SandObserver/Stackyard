@@ -65,6 +65,12 @@ beforeEach(() => {
   dom.document.getElementById('toast-msg').textContent = '';
 });
 
+test('a page whose list was never drawn has nothing unsaved', () => {
+  state.items = [];
+  const writes = createListWrites({ render: () => renders++ });
+  assert.equal(writes.unsaved(), false, 'the sign-in screen would warn about leaving');
+});
+
 test('a save sends the list, and records it as saved', async () => {
   const writes = loadedPage([app('a')]);
   state.items.push(app('b'));

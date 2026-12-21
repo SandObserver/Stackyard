@@ -642,6 +642,7 @@ const ADMIN_LAYERED = [
   ['the forgotten password link', '--ac2', ['--pane', '--scrim-strong', '--glass-bg']],
   ['the sidebar version', '--dm-strong', ['--sb']],
   ['the Retry label', '--tx', ['--cp', '--btn-fill']],
+  ['the number of a set-up step', '--dm-strong', ['--cp', '--btn-fill']],
 ];
 
 for (const light of [false, true]) {
@@ -672,6 +673,8 @@ test('the measured Settings rules name the measured tokens', () => {
     ['.p-hd', 'color', 'var(--chip-hd-fg)'],
     ['.p-hd', 'background', 'var(--chip-hd-bg)'],
     ['.load-fail', 'color', 'var(--dm)'],
+    ['.ls-step-n', 'color', 'var(--dm-strong)'],
+    ['.ls-step-n', 'background', 'var(--btn-fill)'],
     ['.load-fail .retry-btn', 'color', 'var(--tx)'],
     ['.load-fail .retry-btn', 'background', 'var(--btn-fill)'],
     ['.login-wrap', 'background', 'var(--glass-bg)'],

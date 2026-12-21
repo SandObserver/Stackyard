@@ -1,5 +1,5 @@
 const { loadConfig } = require('./config');
-const { authActive } = require('./auth');
+const { authActive } = require('./auth-state');
 const { IS_DEMO } = require('./demo');
 const { hostnameOf, isLocalAddress } = require('../../ui/js/host-names.js');
 const { proxied } = require('./front-proxy');

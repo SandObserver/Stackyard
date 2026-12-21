@@ -8,16 +8,7 @@
 const { json, requestIdOf } = require('./router');
 const log = require('./log');
 const { NET_CODES, TLS_CODES } = require('./net-codes');
-
-const KIND = Object.freeze({
-  NETWORK: 'network',
-  TIMEOUT: 'timeout',
-  BLOCKED: 'blocked',
-  AUTH: 'auth',
-  UPSTREAM: 'upstream',
-  INVALID: 'invalid',
-  INTERNAL: 'internal',
-});
+const { KIND } = require('./error-kinds');
 
 const KINDS = Object.freeze(Object.values(KIND));
 

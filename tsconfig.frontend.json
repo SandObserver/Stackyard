@@ -71,6 +71,12 @@
       "/js/admin-general-views.js?v=*": [
         "./ui/js/admin-general-views.js"
       ],
+      "/js/admin-login-service.js": [
+        "./ui/js/admin-login-service.js"
+      ],
+      "/js/admin-login-service.js?v=*": [
+        "./ui/js/admin-login-service.js"
+      ],
       "/js/admin-logic.js": [
         "./ui/js/admin-logic.js"
       ],

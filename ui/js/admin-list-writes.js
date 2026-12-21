@@ -1,4 +1,4 @@
-import { settleDock } from '/js/admin-logic.js?v=d1020cad';
+import { settleDock } from '/js/admin-logic.js?v=5b48f1a0';
 import {
   afterImport,
   configWrites,
@@ -6,7 +6,7 @@ import {
   restoresSettings,
   revertingSaves,
   snapshotItems,
-} from '/js/admin-save-logic.js?v=60c7bd4e';
+} from '/js/admin-save-logic.js?v=3f17f6b8';
 import {
   apiGet,
   apiPost,
@@ -17,7 +17,7 @@ import {
   ShownError,
   toast,
   withheldText,
-} from '/js/admin-shared.js?v=9d1c6011';
+} from '/js/admin-shared.js?v=779af5b8';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { t } from '/js/i18n.js?v=b85e8a06';
 import { isolate } from '/js/utils.js?v=2e77b757';
@@ -198,9 +198,9 @@ export function createListWrites({ render }) {
     drawn() {
       savedItems = JSON.stringify(state.items);
     },
-    /** @returns {boolean} whether the list holds a change the server does not have */
+    /** @returns {boolean} whether the list holds a change the server does not have. False before it is drawn. */
     unsaved() {
-      return JSON.stringify(state.items) !== savedItems;
+      return savedItems !== '' && JSON.stringify(state.items) !== savedItems;
     },
   };
 }
