@@ -24,88 +24,125 @@
   <DonateText>If Stackyard is useful to you, you can buy me a coffee.</DonateText>
   <DonateLink>https://buymeacoffee.com/sandobserver</DonateLink>
   <Changes>
-### 1.27.0 - 2026-12-12
+### 1.28.0 - 2026-12-21
 
 ### Added
 
-- Keep a copy of the settings file from before a format change, as
-  `apps.json.bak-schema-&lt;version&gt;`.
+- Add a Shuffle button that shows another Unsplash wallpaper photo on every
+  screen.
 
-- Let a widget choose the preset colors of its color field.
+- Open a book directly from the Books widget.
 
-- Follow the Android system text size in Settings in Chrome and Edge.
+- Open a widget's service by clicking its empty area on desktop.
 
-- Show a note in the app editor when the icon is hard to see on the Auto tile.
-
-- Keep the open Settings section in the address, so a reload or a copied link
-  opens it.
-
-- Show paused Backrest plans on the Backup card, with when the pause ends.
+- Sign in with a login service that supports OpenID Connect.
 
 ### Changed
 
-- Keep settings saved by a later release usable when going back, unless the
-  later release marks its format change as one older versions cannot read.
+- Keep the Settings header with Back and Save pinned while scrolling on a phone.
 
-- Match the Dock, search pill and folder glass to iOS, with the glass slider
-  changing only blur.
+- Ask to discard, save or cancel in a sheet from the bottom on a phone when
+  leaving the editor with changes, and confirm Delete the same way.
 
-- Slide Settings screens in and out on a phone.
+- Open lists that take several choices, such as a folder's apps, as their own
+  screen on a phone.
 
-- Show fewer preset colors in every color picker, with the rest under Custom.
+- Return to the dashboard after signing in from it.
 
-- Add a soft glow to the top and bottom edges of the Dock.
+- Name the editor's back button after the Dashboard list.
 
-- Show solid surfaces across the dashboard when the system asks for increased
-  contrast.
+- Match the Dock's corner shape to the iPhone's.
 
-- Match the glass edges, corners and rim light of the Dock, search pill and
-  folders more closely to iOS.
+- Match phone widget corners to the iPhone's.
 
-- Show truer wallpaper colors through Clear icons and widgets.
+- Turn one page by tapping beside the current page dot on a phone.
 
-- Match the phone tab bar's movement, stretch and magnified icons to iOS.
+- Show at most 10 page dots and shrink the outer ones.
 
-- Play a shorter motion on the picked tab bar icon.
+- Reword the folder tip.
 
-- Show the loading spinner after 1 second instead of 0.6 seconds.
+- Show a status symbol on each Backup card.
 
-- Use a sharper and smaller demo wallpaper.
+- Show "Paused" in Now Playing when playback is paused.
+
+- Fill the Save button in Settings when it can be used.
+
+- Save settings in a new file format. Version 1.27.0 and earlier cannot read it.
+  To go back, restore `/data/apps.json.bak-schema-11` as `/data/apps.json`.
+
+- Show the password length rule only while a new password is typed.
+
+### Removed
+
+- Remove the Dashboard list Save button. List changes save as they are made.
 
 ### Fixed
 
-- Keep app icons visible in forced colors.
+- Desktop folders open and close smoothly in Chrome, without a trailing grey
+  panel.
 
-- Draw Settings sliders with a thin track in forced colors.
+- The desktop folder no longer jumps by a pixel when it finishes opening.
 
-- Make the phone Settings tab bar and open folders opaque in forced colors.
+- Safari no longer shows a smudge around a folder tile as the folder opens.
 
-- Read the System Summary network row to screen readers.
+- The desktop folder's background blur grows and fades with the folder instead
+  of popping.
 
-- Keep the phone Search label readable on mid-tone wallpapers.
+- Clicking beside a desktop folder's title closes the folder.
 
-- Make surfaces fully solid with Reduce Transparency on.
+- Pressing a desktop folder tile no longer shows a second outline around it in
+  Safari.
 
-- Match the phone folder open and close motion to iOS.
+- Captain clock no longer shows a light border around its picture.
 
-- Make the whole column of a Dashboard Switch key respond to hover, clicks and
-  taps.
+- Captain clock centres its time and date on the widget.
 
-- Make the Dashboard Switch keyboard focus ring readable in Light.
+- Select the whole setup code with one tap in Safari.
 
-- Keep Save on screen in the phone editor in German, French and Spanish.
+- Keep an app listed once when it is dropped into a folder that was just
+  removed.
 
-- Make the Books card focus ring visible in Light mode.
+- Show the letter tile in Search when an app icon cannot be loaded.
 
-- Stop the app editor from turning apps without a saved color Dark when they
-  are saved.
+- Show GitHub pull request titles in every right-to-left script in the right
+  direction.
 
-- Keep Delete and Save on one row in the phone editor on the narrowest phones.
+- Show a failed Settings load in every section with Try Again, and keep the
+  phone tab bar.
 
-- Read System Summary stats from Glances 5.
+- Start the spoken name of the Choose Files button with its visible text.
 
-- Fit Settings in a short desktop window at 400% zoom without sideways
-  scrolling.
+- Bend the wallpaper correctly in the corners of glass surfaces.
+
+- Keep the chosen Light or Dark theme when Safari's Adaptive Dark Mode is on.
+
+- Give small and medium widgets the same height on the phone home screen.
+
+- Enlarge the hit areas of the Now Playing arrows, the Downloads pager and the
+  Connections map button.
+
+- Show a pressed state on Dashboard Switch keys, GitHub pull request rows and
+  the Connections map button.
+
+- Keep the job name on a Backup card that cannot be read.
+
+- Improve the contrast of the Analog clock date and the configuration recovery
+  text.
+
+- Keep clock dates at a readable size.
+
+- Announce a slow start to screen readers.
+
+- Keep the loading ring moving gently under Reduce Motion.
+
+- Use a square, opaque Home Screen icon.
+
+- Stop Disk Health from showing a drive as failed when it passes by a Scrutiny
+  attribute override.
+
+### Security
+
+- Limit password tries from new addresses after 100 failed tries in an hour.
   </Changes>
   <Config Name="WebUI Port" Target="80" Default="8700" Mode="tcp" Description="Port the dashboard is reached on." Type="Port" Display="always" Required="true" Mask="false">8700</Config>
   <Config Name="Config Storage" Target="/data" Default="/mnt/user/appdata/stackyard/data" Mode="rw" Description="Dashboard configuration. Keep this, or every setting is lost on update." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/stackyard/data</Config>
