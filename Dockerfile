@@ -1,14 +1,14 @@
 # All node stages are pinned by digest. Change them together.
 # Assets are served immutable for a year, so an
 # unstamped tree keeps serving the old file after an upgrade.
-FROM node:26-alpine@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS stamped
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS stamped
 WORKDIR /src
 COPY ui/ ./ui/
 COPY nginx/ ./nginx/
 COPY scripts/bump-cache-busting.js ./scripts/
 RUN node scripts/bump-cache-busting.js --release
 
-FROM node:26-alpine@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS bundler
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS bundler
 WORKDIR /src
 COPY scripts/bundle/package.json scripts/bundle/package-lock.json ./scripts/bundle/
 RUN npm ci --prefix scripts/bundle --ignore-scripts --no-audit --no-fund
@@ -21,7 +21,7 @@ COPY scripts/bundle-pages.js ./scripts/
 RUN node scripts/bundle-pages.js ui && \
     node scripts/bump-cache-busting.js --release
 
-FROM node:26-alpine@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS base
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
 
 # No package manager and no C headers in the runtime image. The check fails the
 # build if a base image change makes a path stop matching.
