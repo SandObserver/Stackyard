@@ -150,7 +150,8 @@ async function fakeLoginService({
       const p = (req.url || '').split('?')[0];
       const body = Buffer.concat(chunks).toString();
       service.requests.push({ method: req.method ?? '', path: p, headers: req.headers, body });
-      if (service.reply[p]) return service.reply[p](req, res);
+      const replaced = Object.entries(service.reply).find(([at]) => at === p)?.[1];
+      if (replaced) return replaced(req, res);
       if (p === '/.well-known/openid-configuration')
         return json(res, 200, {
           issuer: service.issuer,
