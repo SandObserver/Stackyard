@@ -56,7 +56,7 @@
   /* Page neutrals particular to this screen. */
   --icon-ring:rgba(255,255,255,.14);
   --surface-sunken:var(--sy-gray5);       /* recessed well behind the About icon */
-  --tab-pill:rgba(255,255,255,.14);
+  --tab-pill:rgba(0,0,0,.6);
   --tab-pill-flash:rgba(255,255,255,.14);
   --sb-sel:rgba(255,255,255,.14);
   --row-sep:#38383A;
@@ -120,7 +120,7 @@ html[data-theme="light"] {
 
   --icon-ring:rgba(0,0,0,.08);
   --surface-sunken:var(--sy-gray5);
-  --tab-pill:rgba(0,0,0,.07);
+  --tab-pill:rgba(0,0,0,.1);
   --tab-pill-flash:rgba(0,0,0,.07);
   --sb-sel:rgba(0,0,0,.07);
   --row-sep:#E6E6E6;
@@ -178,8 +178,7 @@ button,a,[role="button"]{touch-action:manipulation}
 @media (hover:hover) and (pointer:fine){.nl:hover{background:var(--ov-soft)}}
 .nl:not(.active):active{background:var(--fill-tertiary)}
 .nl.active{background:var(--nav-tint);font-weight:600}
-.mtabbar:not(.glass-lifted.glass-bending) > .mtab.active .ni{opacity:1}
-.ni{flex-shrink:0;opacity:.6}
+.ni{flex-shrink:0}
 .nl .ni{opacity:1;color:var(--dm);margin-inline:7px}
 .nl.active .ni{color:var(--ac)}
 @media (hover:hover) and (pointer:fine){.nl:hover .ni{color:var(--ac)}}
@@ -1089,7 +1088,7 @@ html.is-mobile body.authed .mtabbar{view-transition-name:mtabbar}
 ::view-transition-old(mtabbar),::view-transition-new(mtabbar){animation-duration:.3s;animation-timing-function:ease}
 html[data-transparency="reduce"]::view-transition-group(mtabbar){backdrop-filter:none}
 /* Keep the radius above half the height. Exactly half tears in WebKit on repaint. */
-html.is-mobile .mtab{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:none;border-radius:50px;white-space:nowrap;transition:background var(--t),color var(--t);color:var(--dm);font-size:10px;line-height:12px;letter-spacing:0;font-weight:600;cursor:pointer;padding:7px var(--sp-2) var(--sp-6);min-height:54px;justify-content:center;font-family:inherit}
+html.is-mobile .mtab{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:none;border-radius:50px;white-space:nowrap;transition:background var(--t),color var(--t);color:var(--tx);font-size:10px;line-height:12px;letter-spacing:0;font-weight:600;cursor:pointer;padding:7px var(--sp-2) var(--sp-6);min-height:54px;justify-content:center;font-family:inherit}
 html.is-mobile .mtab .ni{width:26px;height:26px;flex-shrink:0}
 html.is-mobile .mtab.active{background:var(--tab-pill);color:var(--ac2)}
 html.is-mobile .mtab:not(.active):active{background:var(--fill-tertiary)}
