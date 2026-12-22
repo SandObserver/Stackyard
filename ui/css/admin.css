@@ -853,6 +853,16 @@ html.is-mobile body.authed #toast{inset-inline:21px;bottom:95px;max-width:none}
 .dlg-box.closing{animation:pop-out calc(var(--t-reveal) * .6) var(--ease-reveal) forwards;pointer-events:none}
 .dlg-box.closing::backdrop{animation:fade-out calc(var(--t-reveal) * .6) var(--ease-reveal) forwards}
 @keyframes pop-out{to{opacity:0;transform:scale(.97)}}
+@media (prefers-reduced-motion: no-preference){.dlg-box[open]:not(.wide){animation:alert-in .25s linear(0,.277,.478,.622,.727,.803,.857,.897,.926,.946,.961,.972,.98,.985,1),alert-glass-in 60ms linear}}
+.dlg-box[open]:not(.wide,.action-sheet) > *{animation:alert-ink-in 60ms linear}
+.dlg-box.closing:not(.wide){animation:alert-out 85ms linear forwards}
+.dlg-box.closing:not(.wide,.action-sheet) > *{animation:alert-ink-out 85ms linear forwards}
+@keyframes alert-in{from{transform:scale(1.1)}}
+@keyframes alert-glass-in{from{background-color:transparent;backdrop-filter:blur(0) saturate(100%);border-color:transparent;box-shadow:none}}
+@keyframes alert-out{to{background-color:transparent;backdrop-filter:blur(0) saturate(100%);border-color:transparent;box-shadow:none}}
+@keyframes alert-ink-in{from{opacity:0;filter:blur(3px)}}
+@keyframes alert-ink-out{to{opacity:0;filter:blur(3px)}}
+html.is-mobile .dlg-box:not(.wide,.action-sheet){max-width:320px}
 @keyframes fade-out{to{opacity:0}}
 .action-sheet .dlg-foot{flex-direction:column}
 .action-sheet .dlg-foot .btn{flex:none}
