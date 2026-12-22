@@ -781,7 +781,8 @@ function opacityOf(body) {
 
 /* [selector, why it is not measured]. Text or a control dimmed at rest gets a
    grey token instead, which the pairs above measure. */
-const UNMEASURED_DIM = [['.ni', 'a hidden icon beside its own text label in the sidebar']];
+/** @type {[string, string][]} */
+const UNMEASURED_DIM = [];
 
 function dimmedRules() {
   const out = new Set();
