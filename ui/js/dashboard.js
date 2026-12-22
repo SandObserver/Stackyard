@@ -1,5 +1,5 @@
-import { LANG_STORE, boot } from '/js/dashboard-boot.js?v=44f4887e';
-import { startGlass } from '/js/dashboard-glass.js?v=42769b07';
+import { LANG_STORE, boot } from '/js/dashboard-boot.js?v=79973b77';
+import { startGlass } from '/js/dashboard-glass.js?v=e5a85e3c';
 import { showBuildFailed, liftVeil } from '/js/dashboard-screens.js?v=a4a6e770';
 import { createDashboardState } from '/js/dashboard-state.js?v=41ad5eb2';
 import { initI18n, isSupported } from '/js/i18n.js?v=b85e8a06';

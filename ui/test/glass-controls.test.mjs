@@ -64,7 +64,7 @@ globalThis.document = /** @type {any} */ ({
 globalThis.window = /** @type {any} */ (globalThis);
 
 const { glassAllowed, tabBarAllowed } = await import('../js/glass-controls.js');
-const { ownClick, GlassControl, CLICK_WINDOW_MS, pointOver, releasePointer } = await import(
+const { ownClick, GlassControl, CLICK_WINDOW_MS, pointOver, releasePointer, lensLook } = await import(
   '../js/glass-control-base.js'
 );
 const { switchNext } = await import('../js/glass-switch.js');
@@ -780,4 +780,25 @@ test('a slider with marks holds on a mark while the finger crosses it, then lets
   for (let i = 45; i <= 55; i++) assert.equal(held[i], 0.5, `held at ${i / 100}`);
   assert.equal(held[56], 0.56, 'free after the mark');
   assert.equal(magnet(0.3, []), 0.3, 'a slider without marks is never held');
+});
+
+test('only the slider frost reaches the soft rail blur', () => {
+  const gpu = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../js/glass-gpu.js'), 'utf8');
+  const gate = Number(gpu.match(/uMode == 1 && uBlur > ([\d.]+)\) return railScene/)?.[1]);
+  assert.ok(gate > 0, 'the soft rail path has a blur gate');
+  for (const dark of [false, true])
+    for (let i = 0; i <= 100; i++)
+      assert.ok(lensLook(dark, 1, i / 100).blur < gate, `shared lens blur stays below the gate at frost ${i / 100}`);
+});
+
+test('slider labels hide only in the phone layout, and each slider keeps an accessible name', () => {
+  const hides = css.match(/[^}\n]*\.rl\{display:none\}/g) ?? [];
+  assert.ok(
+    hides.some(rule => rule.includes('.slider-wrap') && rule.includes('.hsb-row')),
+    'a rule hides slider row labels',
+  );
+  for (const rule of hides.filter(h => h.includes('.slider-wrap') || h.includes('.hsb-row')))
+    assert.match(rule, /^html\.is-mobile /, `only phones lose the label: ${rule}`);
+  const html = fs.readFileSync(path.join(root, 'admin/index.html'), 'utf8');
+  for (const m of html.matchAll(/<input type="range"[^>]*>/g)) assert.match(m[0], /aria-label(ledby)?="/, m[0]);
 });

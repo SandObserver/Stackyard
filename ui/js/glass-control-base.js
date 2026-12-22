@@ -1,6 +1,6 @@
 // @ts-check
 import { everyFrame } from '/js/frame-motion.js?v=53045133';
-import { lensRelease } from '/js/glass-gpu.js?v=426dc04e';
+import { lensRelease } from '/js/glass-gpu.js?v=afc12405';
 
 /** How long after a gesture the browser's own click for it can still arrive. */
 export const CLICK_WINDOW_MS = 400;
