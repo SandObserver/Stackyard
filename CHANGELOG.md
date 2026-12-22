@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Settings switches now press, slide and settle like iOS 27 switches.
 
+- Settings sliders now press, stretch and settle like iOS 27 sliders.
+
+- Sliders in Settings drop their row label on phones and use the full row width.
+
 ## [1.28.0] - 2026-12-21
 
 ### Added
