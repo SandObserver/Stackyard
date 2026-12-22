@@ -534,6 +534,7 @@ uniform float uRimIn;
 uniform float uRimW;
 uniform float uFloor;
 uniform float uCapIn;
+uniform float uCrisp;
 uniform vec4 uMag;
 uniform vec3 uCell[${CELLS}];
 uniform int uCells;
@@ -542,20 +543,24 @@ float sdf(vec2 p, vec2 h, float r) {
   vec2 q = abs(p) - h + r;
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
-vec3 scene(vec2 p) {
-  if (uMode == 1) {
-    vec2 rh = uRail.zw * 0.5;
-    vec2 rc = uRail.xy + rh;
-    float a = clamp(0.5 - sdf(p - rc, rh, rh.y) * uDpr, 0.0, 1.0);
-    vec3 rail = uGrad > 0.5 ? texture(uScene, vec2(clamp((p.x - uRail.x) / uRail.z, 0.0, 1.0), 0.5)).rgb : uRailCol;
-    if (uGrad < 0.5 && uFill > 0.2) {
-      vec2 fh = vec2(max(uFill, uRail.w) * 0.5, rh.y);
-      rail = mix(rail, uFillCol, clamp(0.5 - sdf(p - vec2(uRail.x + fh.x, rc.y), fh, rh.y) * uDpr, 0.0, 1.0));
-    }
-    vec3 s = mix(uCard, rail, a);
-    float md = min(min(length(p - vec2(uMarks.x, uMarkY)), length(p - vec2(uMarks.y, uMarkY))), length(p - vec2(uMarks.z, uMarkY)));
-    return mix(s, uMarkCol, clamp((1.5 - md) * uDpr * 0.5, 0.0, 1.0) * step(0.0, uMarkY));
+float edge(float e, float soft) {
+  return soft > 0.0 ? smoothstep(soft, -soft, e) : clamp(0.5 - e * uDpr, 0.0, 1.0);
+}
+vec3 railScene(vec2 p, float soft) {
+  vec2 rh = uRail.zw * 0.5;
+  vec2 rc = uRail.xy + rh;
+  float a = edge(sdf(p - rc, rh, rh.y), soft);
+  vec3 rail = uGrad > 0.5 ? texture(uScene, vec2(clamp((p.x - uRail.x) / uRail.z, 0.0, 1.0), 0.5)).rgb : uRailCol;
+  if (uGrad < 0.5 && uFill > 0.2) {
+    vec2 fh = vec2(max(uFill, uRail.w) * 0.5, rh.y);
+    rail = mix(rail, uFillCol, edge(sdf(p - vec2(uRail.x + fh.x, rc.y), fh, rh.y), soft));
   }
+  vec3 s = mix(uCard, rail, a);
+  float md = min(min(length(p - vec2(uMarks.x, uMarkY)), length(p - vec2(uMarks.y, uMarkY))), length(p - vec2(uMarks.z, uMarkY)));
+  return mix(s, uMarkCol, clamp((1.5 - md) * uDpr * 0.5, 0.0, 1.0) * step(0.0, uMarkY));
+}
+vec3 scene(vec2 p) {
+  if (uMode == 1) return railScene(p, 0.0);
   vec2 uv = p / uSize;
   return mix(texture(uScene, uv).rgb, texture(uScene2, uv).rgb, uMix);
 }
@@ -575,6 +580,7 @@ vec4 inkAt(vec2 p, vec2 q) {
 }
 vec3 sceneBlur(vec2 p) {
   if (uBlur < 0.05) return scene(p);
+  if (uMode == 1 && uBlur > 2.5) return railScene(p, uBlur * 0.6);
   vec3 c = vec3(0.0);
   for (int i = -2; i <= 2; i++)
     for (int j = -2; j <= 2; j++) c += scene(p + vec2(float(i), float(j)) * uBlur * 0.5);
@@ -588,7 +594,7 @@ void main() {
   float r = min(h.x, h.y);
   float e = sdf(l, h, r);
   float shadow = uShadow * (1.0 - smoothstep(-0.45 * uShadowShape.y, uShadowShape.y, sdf(l - vec2(0.0, uShadowShape.x), h, r)));
-  float cover = clamp(0.5 - e, 0.0, 1.0);
+  float cover = clamp(0.5 - e * mix(1.0, uDpr, uCrisp), 0.0, 1.0);
   if (cover <= 0.0) {
     o = vec4(0.0, 0.0, 0.0, shadow);
     return;
@@ -630,13 +636,14 @@ void main() {
     col.r = sceneBlur(at + g * pull * uDisp).r;
     col.b = sceneBlur(at - g * pull * uDisp).b;
   }
-  float line = 1.0 - smoothstep(0.0, 1.6, d);
+  float dk = d * mix(1.0, uDpr, uCrisp);
+  float line = 1.0 - smoothstep(0.0, 1.6, dk);
   col = pow(col, vec3(1.0 + 1.4 * line * uLine)) * (1.0 - 0.25 * line * uLine);
   col *= 1.0 - 0.09 * (1.0 - smoothstep(0.0, 7.0, d)) * uLine;
   col = mix(col, vec3(1.0), uLift * uLine);
   col = max(col, vec3(uFloor));
   col *= 1.0 - 0.06 * (1.0 - smoothstep(0.0, h.y * 0.9, l.y + h.y)) * uLine;
-  float rimZone = (1.0 - smoothstep(0.5, 3.5, d)) * smoothstep(0.0, 0.8, d);
+  float rimZone = (1.0 - smoothstep(0.5, 3.5, dk)) * smoothstep(0.0, 0.8, dk);
   float lit = max(dot(g, normalize(vec2(-0.6, -0.8))), 0.0) + 0.7 * max(dot(g, normalize(vec2(0.6, 0.8))), 0.0);
   col = mix(col, vec3(1.0), clamp(rimZone * lit * uRim, 0.0, 1.0));
   col = mix(col, uVeil, uFrost);
@@ -645,7 +652,7 @@ void main() {
 
 /** @typedef {{ x: number, y: number, w: number, h: number, mix?: number, bevel?: number, depth?: number, frost?: number,
                veil?: number[], blur?: number, line?: number, rim?: number, shadow?: number, shadowShape?: number[], disp?: number,
-               lift?: number, iso?: number, cap?: number, rimIn?: number, rimW?: number, floor?: number, capIn?: number, ink?: boolean, slab?: { side: number, bend: number, vert?: number },
+               lift?: number, iso?: number, cap?: number, rimIn?: number, rimW?: number, floor?: number, capIn?: number, crisp?: number, ink?: boolean, slab?: { side: number, bend: number, vert?: number },
                mag?: { by: number, mid: number, split: number, base: number, cells: number[][] }, squeeze?: number, squeezeBand?: number,
                rail?: { card: number[], x: number, y: number, w: number, h: number, rail: number[], fill: number[], fillW: number, grad: boolean,
                        marks?: number[], markY?: number, markCol?: number[] } }} LensLook */
@@ -848,6 +855,7 @@ export function lensFrame(s, a, b, w, h, dpr, look) {
   gl.uniform1f(u.uRimW, look.rimW ?? 1);
   gl.uniform1f(u.uFloor, look.floor ?? 0);
   gl.uniform1f(u.uCapIn, look.capIn ?? 0);
+  gl.uniform1f(u.uCrisp, look.crisp ?? 0);
   const mg = look.mag;
   const cells = mg && mg.cells.length <= CELLS ? mg.cells : [];
   gl.uniform1i(u.uCells, cells.length);
