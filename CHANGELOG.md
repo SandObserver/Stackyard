@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Darken the selected tab pill and show unselected tabs at full strength on
   phones.
 
+- Grow menus out of their button as glass and dissolve them after a pick
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
