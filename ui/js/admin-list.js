@@ -11,9 +11,9 @@ import {
   topLevelRows,
 } from '/js/admin-logic.js?v=cfbda526';
 import { snapshotItems } from '/js/admin-save-logic.js?v=5c84e291';
-import { announce, paintIcon, toast } from '/js/admin-shared.js?v=4e04ff27';
+import { announce, paintIcon, toast } from '/js/admin-shared.js?v=bc71c418';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=e4f03c7d';
+import { sizeLabel } from '/js/admin-widget-form.js?v=661d0673';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=b85e8a06';

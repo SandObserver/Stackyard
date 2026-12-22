@@ -12,11 +12,11 @@ import {
   openGeneralAt,
   reveal,
   toast,
-} from '/js/admin-shared.js?v=4e04ff27';
+} from '/js/admin-shared.js?v=bc71c418';
 import { clockDateWithYear } from '/js/clock-date.js?v=e9eb38ad';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { currentLang, t } from '/js/i18n.js?v=b85e8a06';
-import { confirmText, openModal, promptModal, slideBlock, uniqueId } from '/js/modal.js?v=ff4836c0';
+import { confirmText, openModal, promptModal, slideBlock, uniqueId } from '/js/modal.js?v=03fe4790';
 import {
   el,
   inp,

@@ -17,7 +17,7 @@ import {
   ShownError,
   toast,
   withheldText,
-} from '/js/admin-shared.js?v=4e04ff27';
+} from '/js/admin-shared.js?v=bc71c418';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { t } from '/js/i18n.js?v=b85e8a06';
 import { isolate } from '/js/utils.js?v=2e77b757';

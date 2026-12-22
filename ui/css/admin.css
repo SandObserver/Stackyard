@@ -872,6 +872,10 @@ html.is-mobile .dlg-box.action-sheet.closing{animation:sheet-down calc(var(--t-r
 @media (prefers-reduced-motion: reduce){.swapping > :not(.add-new-card,:has(> .segr)){animation-name:swap-in;animation-duration:var(--t-reveal)!important}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:ease}
 .dlg-box.wide{max-width:560px;max-height:min(80dvh,calc(100dvh - var(--kb-top,0px) - var(--kb-bottom,0px) - var(--sp-32)))}
+html.is-mobile .dlg-box.sheet{margin:auto auto calc(var(--kb-bottom,0px) + var(--sp-10));top:auto;bottom:0;width:calc(100% - 2 * var(--sp-10));max-width:none;max-height:calc(100dvh - 62px - var(--kb-bottom,0px))}
+html.is-mobile .dlg-box.sheet::backdrop{background:none}
+html.is-mobile .dlg-box.sheet.sheet-grow{animation:none}
+html.is-mobile .dlg-box.sheet.sheet-closing{pointer-events:none;background:color-mix(in srgb,var(--glass-bg) calc(var(--sheet-a,1) * 100%),transparent);backdrop-filter:blur(calc(32px * var(--sheet-a,1))) saturate(calc(100% + 80% * var(--sheet-a,1)));border-color:transparent;box-shadow:none}
 .dlg-hdr{overflow-wrap:anywhere;min-width:0;padding:22px 22px var(--sp-12);font-size:var(--fs-headline);line-height:var(--lh-headline);letter-spacing:var(--tr-headline);font-weight:var(--fw-headline)}
 /* flex:1 sets flex-basis:0, so the body contributes nothing to a dialog that
    is sizing to its content and WebKit collapses it to a clipped row.
