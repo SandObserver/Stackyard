@@ -18,9 +18,8 @@ const LAND_NEAR = 0.06;
 const PAD = 24;
 
 const SEGMENTED = {
-  pressDelay: 0,
   liftAny: false,
-  tap: /** @type {readonly [number, number]} */ ([0.34, 0.9]),
+  tap: /** @type {readonly [number, number]} */ ([0.24, 0.9]),
   tapLiftMin: LIFT_MIN_MS,
   widen: 1.094,
   taller: 17,
@@ -36,11 +35,11 @@ const SEGMENTED = {
   follow: /** @type {const} */ ([0.12, 0.9]),
   growIn: /** @type {readonly [number, number]} */ ([0.2, 0.9]),
   frostIn: /** @type {readonly [number, number]} */ ([0.12, 1]),
-  shrink: /** @type {readonly [number, number]} */ ([0.18, 1]),
-  frostOut: /** @type {const} */ ([0.2, 1]),
-  swell: 0,
-  swellIn: /** @type {const} */ ([0.26, 0.68]),
-  swellOut: /** @type {const} */ ([0.26, 0.72]),
+  shrink: /** @type {readonly [number, number]} */ ([0.26, 1]),
+  frostOut: /** @type {readonly [number, number]} */ ([0.26, 1]),
+  swell: 0.024,
+  swellIn: /** @type {readonly [number, number]} */ ([0.1, 1]),
+  swellOut: /** @type {readonly [number, number]} */ ([0.14, 0.85]),
   drag: 0,
   dragStretch: 0,
   bend: 0,
@@ -76,6 +75,9 @@ const TAB_BAR = {
   land: /** @type {readonly [number, number]} */ ([0.436, 0.81]),
   growIn: /** @type {readonly [number, number]} */ ([0.295, 1]),
   shrink: /** @type {readonly [number, number]} */ ([0.304, 0.86]),
+  frostOut: /** @type {readonly [number, number]} */ ([0.2, 1]),
+  swellIn: /** @type {readonly [number, number]} */ ([0.26, 0.68]),
+  swellOut: /** @type {readonly [number, number]} */ ([0.26, 0.72]),
   frostIn: /** @type {readonly [number, number]} */ ([0.25, 1]),
   tapLiftMin: 240,
   near: 0.5,
@@ -286,8 +288,10 @@ export class GlassBar extends GlassControl {
       if (this.plain) this.flash.snap(1);
       if (Math.round(this.pos.t) !== hit) this.pos.to(hit, this.plain ? this.P.plainTap : this.P.tap);
       this.wake();
-    } else if (hit === this.kind.selected()) this.later('lift', () => this.lift(), this.P.pressDelay);
-    else this.clear('lift');
+    } else {
+      this.lift();
+      this.render(false);
+    }
   }
   lift() {
     this.clear('lift');

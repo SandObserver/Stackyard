@@ -802,3 +802,30 @@ test('slider labels hide only in the phone layout, and each slider keeps an acce
   const html = fs.readFileSync(path.join(root, 'admin/index.html'), 'utf8');
   for (const m of html.matchAll(/<input type="range"[^>]*>/g)) assert.match(m[0], /aria-label(ledby)?="/, m[0]);
 });
+
+test('a press on any segment lifts the lens over the selection and swells the control; the release moves it', () => {
+  const nav = tabNav();
+  const opts = [0, 1, 2].map(() => ({ contains: () => false }));
+  const bar = new GlassBar(/** @type {any} */ (nav), {
+    ...segmented(/** @type {any} */ (nav)),
+    items: () => /** @type {any} */ (opts),
+    selected: () => 0,
+    choose() {},
+  });
+  bar.wake = () => {};
+  bar.render = () => {};
+  bar.hold = () => {};
+  bar.box = { left: 0, w: 180, h: 32, dx: 0, dy: 0, pw: 180 };
+  bar.measure = () => {
+    bar.rects = LTR;
+  };
+  opts[2].contains = () => true;
+  bar.down(/** @type {any} */ ({ target: {}, clientX: 150, pointerId: 3 }));
+  assert.equal(bar.lifted, true, 'the lens lifts on the press, not only on the selected segment');
+  assert.equal(bar.grow.t, 1);
+  assert.equal(bar.swell.t, 1, 'the control swells while pressed');
+  assert.equal(bar.pos.t, 0, 'the lens stays over the selection until the release');
+  bar.end(false);
+  assert.equal(bar.pos.t, 2);
+  assert.equal(bar.swell.t, 0);
+});

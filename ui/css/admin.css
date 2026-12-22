@@ -529,6 +529,8 @@ html.is-mobile .hsb-row > .hsb-track{grid-column:1/-1}
 @media (forced-colors: active){.segr.glass-moving > .segr-pill{display:none}}
 .segr > .glass-lens{position:absolute;inset-inline-start:-24px;top:-24px;pointer-events:none;display:none}
 .segr.glass-on > .glass-lens{display:block}
+.segr:has(> .glass-lens) > .segr-opt{transition:color var(--t)}
+.segr:has(> .glass-lens) > .segr-opt:active{opacity:1}
 .glass-lens[hidden]{display:none!important}
 .segr.glass-on > .segr-pill,.mtabbar.glass-on > .gs-pill{opacity:0}
 .mtab-lens{position:absolute;top:0;border-radius:999px;pointer-events:none;display:none}
@@ -835,7 +837,7 @@ html.is-mobile body.authed #toast{inset-inline:21px;bottom:95px;max-width:none}
 /* Drop the clip once open, or it cuts off a menu opened from a revealed row. */
 .reveal.open.reveal-done > .reveal-in{overflow:visible}
 
-.swapping > :not(.add-new-card){animation:swap-rise var(--t-reveal) var(--ease-reveal)}
+.swapping > :not(.add-new-card,:has(> .segr)){animation:swap-rise var(--t-reveal) var(--ease-reveal)}
 @keyframes swap-in{from{opacity:0}to{opacity:1}}
 @keyframes swap-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
@@ -867,7 +869,7 @@ html.is-mobile .dlg-box.action-sheet.closing{animation:sheet-down calc(var(--t-r
 @media (prefers-reduced-motion: reduce){.dlg-box.closing{animation-name:fade-out;animation-duration:.12s!important}}
 @media (prefers-reduced-motion: reduce){html.is-mobile .dlg-box.action-sheet.closing{animation-name:fade-out;animation-duration:.12s!important}}
 @media (prefers-reduced-motion: reduce){.dlg-box[open]::backdrop{animation-duration:.18s!important}.dlg-box.closing::backdrop{animation-duration:.12s!important}}
-@media (prefers-reduced-motion: reduce){.swapping > :not(.add-new-card){animation-name:swap-in;animation-duration:var(--t-reveal)!important}}
+@media (prefers-reduced-motion: reduce){.swapping > :not(.add-new-card,:has(> .segr)){animation-name:swap-in;animation-duration:var(--t-reveal)!important}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:ease}
 .dlg-box.wide{max-width:560px;max-height:min(80dvh,calc(100dvh - var(--kb-top,0px) - var(--kb-bottom,0px) - var(--sp-32)))}
 .dlg-hdr{overflow-wrap:anywhere;min-width:0;padding:22px 22px var(--sp-12);font-size:var(--fs-headline);line-height:var(--lh-headline);letter-spacing:var(--tr-headline);font-weight:var(--fw-headline)}
