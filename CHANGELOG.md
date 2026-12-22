@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Open settings forms on phones as a sheet that grows out of its button
 
+- Open alerts slightly large and settle them into place, and dissolve them on
+  close
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
