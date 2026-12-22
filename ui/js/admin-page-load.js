@@ -1,9 +1,9 @@
-import { initAboutLogo, initVersion } from '/js/admin-about.js?v=93c44403';
-import { render } from '/js/admin-list.js?v=75d1244a';
-import { titleSettingsPage } from '/js/admin-nav.js?v=e9986da3';
-import { loadSettings } from '/js/admin-settings.js?v=cf8247d9';
-import { syncPickerLabels } from '/js/admin-settings-controls.js?v=9be3d0aa';
-import { announce, apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=779af5b8';
+import { initAboutLogo, initVersion } from '/js/admin-about.js?v=880eb10b';
+import { render } from '/js/admin-list.js?v=48b534d9';
+import { titleSettingsPage } from '/js/admin-nav.js?v=9db7d41d';
+import { loadSettings } from '/js/admin-settings.js?v=6fb904a5';
+import { syncPickerLabels } from '/js/admin-settings-controls.js?v=010019c5';
+import { announce, apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=4e04ff27';
 import { collapsedFolders, state } from '/js/admin-state.js?v=064b9b85';
 import {
   applyBackground,
@@ -83,7 +83,7 @@ export function createPageLoad({ writes }) {
   function showFailure(message) {
     qa('.load-fail').forEach(n => n.remove());
     for (const hdr of qa(
-      '#gen-main > .sec-hdr, #sec-appearance > .sec-hdr, #dash-list-view > .sec-hdr, #sec-about > .sec-hdr',
+      '#gen-main > .sec-hdr, #sec-display > .sec-hdr, #dash-list-view > .sec-hdr, #sec-about > .sec-hdr',
     )) {
       const box = document.createElement('div');
       box.className = 'load-fail';

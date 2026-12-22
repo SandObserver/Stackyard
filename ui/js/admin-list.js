@@ -1,6 +1,6 @@
 // @ts-check
-import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=f3558432';
-import { listGroup } from '/js/admin-drag-logic.js?v=364e3285';
+import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=5e58635e';
+import { listGroup } from '/js/admin-drag-logic.js?v=e93d6116';
 import {
   filterActive,
   folderChildren,
@@ -9,11 +9,11 @@ import {
   reorderItems,
   shownChildren,
   topLevelRows,
-} from '/js/admin-logic.js?v=5b48f1a0';
-import { snapshotItems } from '/js/admin-save-logic.js?v=3f17f6b8';
-import { announce, paintIcon, toast } from '/js/admin-shared.js?v=779af5b8';
+} from '/js/admin-logic.js?v=cfbda526';
+import { snapshotItems } from '/js/admin-save-logic.js?v=5c84e291';
+import { announce, paintIcon, toast } from '/js/admin-shared.js?v=4e04ff27';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=bba88f98';
+import { sizeLabel } from '/js/admin-widget-form.js?v=cb13506d';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=b85e8a06';

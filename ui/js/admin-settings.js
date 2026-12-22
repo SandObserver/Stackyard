@@ -1,4 +1,4 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=e4ef9a85';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=8ea04209';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=85192c78';
 import {
   BLOCK,
@@ -9,14 +9,14 @@ import {
   settingsSaveBlocker,
   shouldWritePassword,
   wallpaperFileName,
-} from '/js/admin-logic.js?v=5b48f1a0';
+} from '/js/admin-logic.js?v=cfbda526';
 import {
   hasConnectedAccounts,
   loadLoginService,
   loginServiceConfigured,
   loginServiceEdit,
   writeLoginService,
-} from '/js/admin-login-service.js?v=f0456a97';
+} from '/js/admin-login-service.js?v=3f632718';
 import {
   advancedBase,
   applyGeneralFields,
@@ -25,7 +25,7 @@ import {
   labelsFromMode,
   labelsMode,
   planFieldSave,
-} from '/js/admin-save-logic.js?v=3f17f6b8';
+} from '/js/admin-save-logic.js?v=5c84e291';
 import {
   announce,
   apiGet,
@@ -44,8 +44,8 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=779af5b8';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=4b15bc1a';
+} from '/js/admin-shared.js?v=4e04ff27';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=087b4652';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BACKDROP } from '/js/background.js?v=4672fdaf';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
@@ -194,7 +194,7 @@ function trackSave(buttonId, read) {
   };
 }
 
-/** Whether General or Appearance holds edits their Save has not written. */
+/** Whether General or Display holds edits their Save has not written. */
 export function settingsDirty() {
   return !!(_srvTrack?.dirty() || _bgTrack?.dirty());
 }

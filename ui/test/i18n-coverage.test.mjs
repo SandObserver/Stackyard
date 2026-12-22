@@ -27,6 +27,7 @@ const SAME_ON_PURPOSE = {
     'about.version',
     'appearance.sourceUnsplash',
     'nav.dashboard',
+    'nav.dashboardTab',
     'about.support',
     'dashboard.filterApps',
     'dashboard.filterWidgets',

@@ -435,7 +435,7 @@ test('a failed config load shows the message and Try Again in every section, and
 }) => {
   await failConfigLoad(page);
   await page.goto('/admin/');
-  for (const sec of ['general', 'appearance', 'dashboard', 'about']) {
+  for (const sec of ['general', 'display', 'dashboard', 'about']) {
     await page.locator(`.nl[data-sec="${sec}"]`).click();
     const section = page.locator(`#sec-${sec}`);
     await expect(section.locator('.load-fail')).toContainText('Could not load your settings.');
@@ -465,7 +465,7 @@ test('two quick switch changes in Settings both save', async ({ page, request })
   });
   await page.goto('/admin/');
   await page.locator('body.authed').waitFor({ state: 'attached' });
-  await page.locator('.nl[data-sec="appearance"]').click();
+  await page.locator('.nl[data-sec="display"]').click();
   const awake = page.locator('#set-awake');
   const typeSearch = page.locator('#set-type-search');
   await awake.focus();
@@ -489,7 +489,7 @@ test('the App Names menu shows the saved choice and saves a new one', async ({ p
   });
   await page.goto('/admin/');
   await page.locator('body.authed').waitFor({ state: 'attached' });
-  await page.locator('.nl[data-sec="appearance"]').click();
+  await page.locator('.nl[data-sec="display"]').click();
   const btn = page.locator('#labels-btn');
   await expect(btn).toHaveAccessibleName('Show App Names Phones Only');
   await btn.click();
@@ -506,7 +506,7 @@ test('a failed App Names save puts the previous choice back', async ({ page }) =
   );
   await page.goto('/admin/');
   await page.locator('body.authed').waitFor({ state: 'attached' });
-  await page.locator('.nl[data-sec="appearance"]').click();
+  await page.locator('.nl[data-sec="display"]').click();
   const btn = page.locator('#labels-btn');
   await btn.click();
   await page.locator('#labels-list li[data-val="always"]').click();

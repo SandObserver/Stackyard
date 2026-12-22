@@ -62,7 +62,7 @@ test('a wheel over the sign-in screen shown mid-session leaves the page behind s
   });
   await page.goto('/admin/');
   await page.locator('body.authed').waitFor({ state: 'attached' });
-  await page.locator('.nl[data-sec="appearance"]').click();
+  await page.locator('.nl[data-sec="display"]').click();
   await page.locator('#set-awake').focus();
   await page.keyboard.press('Space');
   await expect(page.locator('#login-pw')).toBeFocused();

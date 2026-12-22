@@ -487,7 +487,7 @@ test('widgetConfigMode tolerates a missing registry', () => {
    localStorage and survives an upgrade, so a fallback must cover a stale value
    and not only a missing one. */
 
-const SECTIONS = ['general', 'appearance', 'dashboard', 'about'];
+const SECTIONS = ['general', 'display', 'dashboard', 'about'];
 
 test('a known section is used as asked', () => {
   for (const s of SECTIONS) assert.equal(resolveAdminSection(s, SECTIONS), s);
@@ -512,7 +512,8 @@ test('junk falls back rather than throwing', () => {
 /* The fallback is the first section present, not a hard-coded name, so renaming
    or reordering the sections cannot reintroduce this. */
 test('the fallback follows the sections that exist', () => {
-  assert.equal(resolveAdminSection('nope', ['appearance', 'general']), 'appearance');
+  assert.equal(resolveAdminSection('nope', ['display', 'general']), 'display');
+  assert.equal(resolveAdminSection('appearance', SECTIONS), 'display', 'an old #appearance link opens Display');
   assert.equal(resolveAdminSection('nope', ['solo']), 'solo');
 });
 

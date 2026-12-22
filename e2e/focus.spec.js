@@ -241,7 +241,7 @@ test('signing in again mid-session returns focus to the control that asked', asy
   });
   await page.goto('/admin/');
   await page.locator('body.authed').waitFor({ state: 'attached' });
-  await page.locator('.nl[data-sec="appearance"]').click();
+  await page.locator('.nl[data-sec="display"]').click();
   const awake = page.locator('#set-awake');
   await awake.focus();
   await page.keyboard.press('Space');

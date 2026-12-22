@@ -1,7 +1,7 @@
 /* Stateless helpers shared by the admin modules. Mutable state stays out. */
 
 import { errorAdvice } from '/js/admin-error.js?v=85192c78';
-import { recoversSession, toastHoldMs } from '/js/admin-logic.js?v=5b48f1a0';
+import { recoversSession, toastHoldMs } from '/js/admin-logic.js?v=cfbda526';
 import { blockingScreenFor, recoveryShown, showBlockingScreen } from '/js/config-recovery.js?v=2e93890d';
 import { formatList, formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';

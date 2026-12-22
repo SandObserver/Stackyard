@@ -127,7 +127,7 @@ function painted(p, x, y) {
   return x >= 12 && Math.hypot(x - 12, y - 12) <= 6;
 }
 const grid = Array.from({ length: 48 * 48 }, (_, i) => [(i % 48) / 2 + 0.13, Math.floor(i / 48) / 2 + 0.11]);
-const PICK_ICON = { about: 'info' };
+const PICK_ICON = { about: 'info', display: 'appearance' };
 
 test('every pick draws its tab icon exactly when it starts', () => {
   for (const [id, shapes] of Object.entries(PICK)) {
@@ -470,7 +470,7 @@ test('a pick under a held bar waits for the lens to clear, and only the last one
   const second = pickSvg();
   const bar = { contains: n => n === first || n === second };
   holdIcons(bar, true);
-  pickIcon(first, 'appearance');
+  pickIcon(first, 'display');
   pickIcon(second, 'dashboard');
   assert.equal(first.children.length + second.children.length, 2, 'nothing plays under the lens');
   playHeldPick({ contains: () => false });

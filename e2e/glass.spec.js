@@ -32,7 +32,7 @@ test('the page turn belongs to whichever draws the glass', async ({ page }) => {
 
 test('Reduce Transparency on this device gives solid surfaces on both pages', async ({ page }) => {
   await page.goto('/admin/');
-  await page.locator('.nl[data-sec="appearance"]').click();
+  await page.locator('.nl[data-sec="display"]').click();
   const toggle = page.locator('label.tog:has(#dev-transparency)');
   await toggle.scrollIntoViewIfNeeded();
   await toggle.click();
@@ -50,7 +50,7 @@ test('Reduce Transparency on this device gives solid surfaces on both pages', as
   ).toBe('none');
 
   await page.goto('/admin/');
-  await page.locator('.nl[data-sec="appearance"]').click();
+  await page.locator('.nl[data-sec="display"]').click();
   await page.locator('label.tog:has(#dev-transparency)').click();
   await expect(page.locator('html')).not.toHaveAttribute('data-transparency', 'reduce');
 });

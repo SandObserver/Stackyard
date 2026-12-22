@@ -442,7 +442,7 @@ test('Service Details is one page down, and Back returns to Login Service', asyn
 test('leaving General from Service Details comes back to General itself', async ({ page }) => {
   await openService(page, STORED);
   await openDetails(page);
-  await page.locator('.nl[data-sec="appearance"]:visible, .mtab[data-sec="appearance"]:visible').first().click();
+  await page.locator('.nl[data-sec="display"]:visible, .mtab[data-sec="display"]:visible').first().click();
   await page.locator('.nl[data-sec="general"]:visible, .mtab[data-sec="general"]:visible').first().click();
   await expect(page.locator('#gen-main')).toBeVisible();
   await expect(page.locator('#gen-login-service-details')).toBeHidden();

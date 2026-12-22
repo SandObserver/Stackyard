@@ -408,7 +408,7 @@ export const PICK = {
       ['i', bit(5, 16, 6, 2, k)],
     ];
   },
-  appearance: k => [
+  display: k => [
     ['i', ring(k)],
     ['a', half(k)],
   ],

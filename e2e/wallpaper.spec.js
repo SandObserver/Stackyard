@@ -20,15 +20,15 @@ test.beforeEach(async ({ request }) => {
 
 /* The page fills these fields from the config after it loads. A click before
    that lands is overwritten. */
-async function openAppearance(page) {
+async function openDisplay(page) {
   await page.goto('/admin/');
-  await page.locator('.nl[data-sec="appearance"]').click();
+  await page.locator('.nl[data-sec="display"]').click();
   await page.locator('#bg-fit-btn').waitFor({ state: 'visible' });
   await expect(page.locator('#ie-bgurl-v')).toContainText('/icons/wallpaper/');
 }
 
 test('choosing Fit stores it with no Save press', async ({ page, request }) => {
-  await openAppearance(page);
+  await openDisplay(page);
   await expect(page.locator('#bg-save')).toHaveCount(0);
   const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
   await page.locator('#bg-fit-btn').click();
@@ -41,7 +41,7 @@ test('choosing Fit stores it with no Save press', async ({ page, request }) => {
 });
 
 test('choosing Fit from the keyboard stores it with no further input', async ({ page, request }) => {
-  await openAppearance(page);
+  await openDisplay(page);
   const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
   await page.locator('#bg-fit-btn').focus();
   await page.keyboard.press('Enter');
@@ -53,14 +53,14 @@ test('choosing Fit from the keyboard stores it with no further input', async ({ 
 
 test('the saved choice is shown again when the page is reopened', async ({ page, request }) => {
   await seedConfig(request, { items: [], settings: { background: { ...WALLPAPER, fit: 'fit' } } });
-  await openAppearance(page);
+  await openDisplay(page);
   await expect(page.locator('#bg-fit-list li[data-val="fit"]')).toHaveAttribute('aria-selected', 'true');
 });
 
 test('the settings pages show the wallpaper the same way the dashboard does', async ({ page, request }) => {
   const sizeOnAdmin = async () => {
     await page.goto('/admin/');
-    await page.locator('.nl[data-sec="appearance"]').click();
+    await page.locator('.nl[data-sec="display"]').click();
     await expect(page.locator('#ie-bgurl-v')).toContainText('/icons/wallpaper/');
     return page.evaluate(() => getComputedStyle(document.documentElement, '::before').backgroundSize);
   };
@@ -105,7 +105,7 @@ test('a failed wallpaper link goes back to the last saved wallpaper, not the one
   await page.route('**/api/wallpaper/fetch', route =>
     ++fetches === 1 ? route.fulfill({ json: { url: '/icons/wallpaper/saved-later.png' } }) : route.abort(),
   );
-  await openAppearance(page);
+  await openDisplay(page);
   const posted = [];
   page.on('request', r => {
     if (r.url().endsWith('/api/config') && r.method() === 'POST') posted.push(JSON.parse(r.postData() || '{}'));
@@ -135,7 +135,7 @@ const PNG = { name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('png
 
 test('an uploaded wallpaper is saved with no further input', async ({ page, request }) => {
   await slowUpload(page);
-  await openAppearance(page);
+  await openDisplay(page);
 
   const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
   await page.locator('#bg-upload').setInputFiles(PNG);
@@ -151,7 +151,7 @@ test('an upload that lands while a wallpaper save runs is saved after it', async
     if (route.request().method() === 'POST') await new Promise(r => setTimeout(r, 3000));
     await route.continue();
   });
-  await openAppearance(page);
+  await openDisplay(page);
   const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
   await page.locator('#bg-fit-btn').click();
   await page.locator('#bg-fit-list li[data-val="fit"]').click();
@@ -184,7 +184,7 @@ test.describe('Unsplash key', () => {
       route.fulfill({ body: PIXEL, contentType: 'image/png', headers: { 'Access-Control-Allow-Origin': '*' } }),
     );
     await page.goto('/admin/');
-    await page.locator('.nl[data-sec="appearance"]').click();
+    await page.locator('.nl[data-sec="display"]').click();
     await expect(page.locator('#ie-apikey-v')).toHaveText('Configured');
   });
 
@@ -224,7 +224,7 @@ test('a pasted link that lands after a newer upload does not replace it', async 
   await page.route('**/api/wallpaper/upload', route =>
     route.fulfill({ json: { url: '/icons/wallpaper/uploaded.png' } }),
   );
-  await openAppearance(page);
+  await openDisplay(page);
   const linkDone = page.waitForResponse(r => r.url().includes('/api/wallpaper/fetch'));
   await setInlineRow(page, 'ie-bgurl', 'bg-url-inp', 'https://example.invalid/slow.jpg');
   const saved = page.waitForResponse(r => r.url().includes('/api/config') && r.request().method() === 'POST');
@@ -249,7 +249,7 @@ test.describe('Shuffle', () => {
       route.fulfill({ body: PIXEL, contentType: 'image/png', headers: { 'Access-Control-Allow-Origin': '*' } }),
     );
     await page.goto('/admin/');
-    await page.locator('.nl[data-sec="appearance"]').click();
+    await page.locator('.nl[data-sec="display"]').click();
     await page.locator('#bg-shuffle').waitFor({ state: 'visible' });
   });
 

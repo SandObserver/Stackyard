@@ -80,7 +80,7 @@ async function run(origin) {
   for (const view of [VIEWS[0], VIEWS[3]]) {
     const { ctx, page } = await open(view);
     await page.goto(`${origin}/admin`, { waitUntil: 'networkidle' });
-    for (const sec of ['general', 'appearance', 'about', 'dashboard']) {
+    for (const sec of ['general', 'display', 'about', 'dashboard']) {
       await page
         .locator(`[data-sec="${sec}"]:visible`)
         .first()

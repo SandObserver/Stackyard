@@ -133,8 +133,8 @@ test('a section picked while the editor is open stays after the editor closes', 
   await rowByName(page, 'Alpha').getByRole('button', { name: /^Edit/ }).click();
   await expect(page.locator('#dash-edit-view')).toBeVisible();
   const tab = name => page.locator(`.nl[data-sec="${name}"]:visible, .mtab[data-sec="${name}"]:visible`).first();
-  await tab('appearance').click();
-  await expect(page.locator('#sec-appearance')).toBeVisible();
+  await tab('display').click();
+  await expect(page.locator('#sec-display')).toBeVisible();
   await tab('dashboard').click();
   await page.locator('#ev-back').click();
   await expect(page.locator('#dash-edit-view')).toBeHidden();
