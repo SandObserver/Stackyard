@@ -1,7 +1,7 @@
 // @ts-check
 import { rubber, Spring } from '/js/frame-motion.js?v=53045133';
-import { AT_REST, GlassControl, knobShadow, lensLook } from '/js/glass-control-base.js?v=2224f8cd';
-import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=62e002b5';
+import { AT_REST, GlassControl, knobShadow, lensLook } from '/js/glass-control-base.js?v=5324bda0';
+import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=426dc04e';
 import { behind, clamp, css, dpr, isDark, mix, over, pill, sized, token, unit } from '/js/glass-paint.js?v=4efda7c8';
 import { contrastMore } from '/js/glass-prefs.js?v=b53a71ac';
 
@@ -12,11 +12,17 @@ const TRAVEL = SW.W - 4 - SW.KW;
 const DRAG_SLOP = 3;
 const P = {
   pressDelay: 150,
-  holdMin: 200,
-  travelLead: 45,
+  holdMin: 180,
+  travelLead: 100,
   hysteresis: 0.55,
   rubber: 2.2,
   depth: 7.6,
+  rimIn: 20,
+  rimWidth: 1.6,
+  topBottom: 0.6,
+  endSqueeze: 0.7,
+  floor: 0.16,
+  rim: 0.2,
   bevel: 20,
   squashPerSpeed: 0.00045,
   squashMax: 0.04,
@@ -24,12 +30,12 @@ const P = {
   squashTall: 0.55,
   wobble: /** @type {const} */ ([0.18, 1]),
   follow: /** @type {const} */ ([0.16, 0.85]),
-  travel: /** @type {const} */ ([0.26, 0.9]),
-  tone: /** @type {const} */ ([0.26, 1]),
-  growIn: /** @type {const} */ ([0.22, 0.9]),
+  travel: /** @type {const} */ ([0.12, 1]),
+  tone: /** @type {const} */ ([0.2, 1]),
+  growIn: /** @type {const} */ ([0.15, 0.9]),
   frostIn: /** @type {const} */ ([0.14, 1]),
-  shrink: /** @type {const} */ ([0.18, 1]),
-  frostOut: /** @type {const} */ ([0.2, 1]),
+  shrink: /** @type {const} */ ([0.3, 1]),
+  frostOut: /** @type {const} */ ([0.38, 1]),
 };
 
 /** On or off after a gesture. A drag goes by where the finger ended, not where
@@ -265,6 +271,14 @@ export class GlassSwitch extends GlassControl {
       bevel: P.bevel,
       depth: P.depth * g,
       iso: 1,
+      cap: P.topBottom,
+      rimIn: P.rimIn,
+      rimW: P.rimWidth,
+      capIn: P.endSqueeze,
+      floor: P.floor * g,
+      lift: 0,
+      line: 0,
+      rim: P.rim * g,
       veil: unit(this.col.knob),
       ...knobShadow(look.shadow, g),
     });

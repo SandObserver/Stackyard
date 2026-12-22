@@ -529,6 +529,11 @@ uniform float uVert;
 uniform float uSqueeze;
 uniform float uSqueezeBand;
 uniform float uIso;
+uniform float uCap;
+uniform float uRimIn;
+uniform float uRimW;
+uniform float uFloor;
+uniform float uCapIn;
 uniform vec4 uMag;
 uniform vec3 uCell[${CELLS}];
 uniform int uCells;
@@ -593,7 +598,8 @@ void main() {
                 sdf(l + vec2(0.0, 0.5), h, r) - sdf(l - vec2(0.0, 0.5), h, r));
   g = length(g) > 0.0 ? normalize(g) : vec2(0.0);
   float t = clamp(1.0 - d / uBevel, 0.0, 1.0);
-  float pull = pow(t, ${RIM_CURVE.toFixed(2)}) * uDepth * mix(g.x * g.x, 1.0, uIso);
+  float pull = pow(t, ${RIM_CURVE.toFixed(2)}) * uDepth * mix(g.x * g.x, 1.0, uIso) * mix(1.0, g.y * g.y, uCap)
+             - uRimIn * (1.0 - smoothstep(0.0, uRimW, d));
   if (uMode == 2) {
     float pr = 0.0;
     if (uSlab > 0.0) {
@@ -616,15 +622,19 @@ void main() {
     o = k * cover;
     return;
   }
-  vec3 col = sceneBlur(p + g * pull);
+  float sy = max(0.25, 1.0 - uCapIn * abs(g.x) * pow(t, ${RIM_CURVE.toFixed(2)}));
+  vec2 at = p + g * pull;
+  at.y = c.y + (at.y - c.y) * sy;
+  vec3 col = sceneBlur(at);
   if (abs(pull * uDisp) * uDpr >= (uBlur >= 1.0 ? 0.02 : 0.005)) {
-    col.r = sceneBlur(p + g * pull * (1.0 + uDisp)).r;
-    col.b = sceneBlur(p + g * pull * (1.0 - uDisp)).b;
+    col.r = sceneBlur(at + g * pull * uDisp).r;
+    col.b = sceneBlur(at - g * pull * uDisp).b;
   }
   float line = 1.0 - smoothstep(0.0, 1.6, d);
   col = pow(col, vec3(1.0 + 1.4 * line * uLine)) * (1.0 - 0.25 * line * uLine);
   col *= 1.0 - 0.09 * (1.0 - smoothstep(0.0, 7.0, d)) * uLine;
   col = mix(col, vec3(1.0), uLift * uLine);
+  col = max(col, vec3(uFloor));
   col *= 1.0 - 0.06 * (1.0 - smoothstep(0.0, h.y * 0.9, l.y + h.y)) * uLine;
   float rimZone = (1.0 - smoothstep(0.5, 3.5, d)) * smoothstep(0.0, 0.8, d);
   float lit = max(dot(g, normalize(vec2(-0.6, -0.8))), 0.0) + 0.7 * max(dot(g, normalize(vec2(0.6, 0.8))), 0.0);
@@ -635,7 +645,7 @@ void main() {
 
 /** @typedef {{ x: number, y: number, w: number, h: number, mix?: number, bevel?: number, depth?: number, frost?: number,
                veil?: number[], blur?: number, line?: number, rim?: number, shadow?: number, shadowShape?: number[], disp?: number,
-               lift?: number, iso?: number, ink?: boolean, slab?: { side: number, bend: number, vert?: number },
+               lift?: number, iso?: number, cap?: number, rimIn?: number, rimW?: number, floor?: number, capIn?: number, ink?: boolean, slab?: { side: number, bend: number, vert?: number },
                mag?: { by: number, mid: number, split: number, base: number, cells: number[][] }, squeeze?: number, squeezeBand?: number,
                rail?: { card: number[], x: number, y: number, w: number, h: number, rail: number[], fill: number[], fillW: number, grad: boolean,
                        marks?: number[], markY?: number, markCol?: number[] } }} LensLook */
@@ -833,6 +843,11 @@ export function lensFrame(s, a, b, w, h, dpr, look) {
   gl.uniform1f(u.uSqueeze, look.squeeze ?? 0);
   gl.uniform1f(u.uSqueezeBand, look.squeezeBand ?? 1);
   gl.uniform1f(u.uIso, look.iso ?? 0);
+  gl.uniform1f(u.uCap, look.cap ?? 0);
+  gl.uniform1f(u.uRimIn, look.rimIn ?? 0);
+  gl.uniform1f(u.uRimW, look.rimW ?? 1);
+  gl.uniform1f(u.uFloor, look.floor ?? 0);
+  gl.uniform1f(u.uCapIn, look.capIn ?? 0);
   const mg = look.mag;
   const cells = mg && mg.cells.length <= CELLS ? mg.cells : [];
   gl.uniform1i(u.uCells, cells.length);

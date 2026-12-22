@@ -48,7 +48,7 @@ import {
   requestFrame,
   stopGlide,
 } from '/js/frame-motion.js?v=53045133';
-import { openFolderGlass } from '/js/dashboard-glass.js?v=1dc84538';
+import { openFolderGlass } from '/js/dashboard-glass.js?v=42769b07';
 import {
   dotStep,
   fitDots,

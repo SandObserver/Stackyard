@@ -1,9 +1,9 @@
 // @ts-check
-import { MAX_SCALE } from '/js/glass-gpu.js?v=62e002b5';
+import { MAX_SCALE } from '/js/glass-gpu.js?v=426dc04e';
 
-/** @typedef {import('/js/glass-gpu.js?v=62e002b5').GlassLook} GlassLook */
-/** @typedef {import('/js/glass-gpu.js?v=62e002b5').GlassItem} GlassItem */
-/** @typedef {import('/js/glass-gpu.js?v=62e002b5').GlassRenderer|null} Renderer */
+/** @typedef {import('/js/glass-gpu.js?v=426dc04e').GlassLook} GlassLook */
+/** @typedef {import('/js/glass-gpu.js?v=426dc04e').GlassItem} GlassItem */
+/** @typedef {import('/js/glass-gpu.js?v=426dc04e').GlassRenderer|null} Renderer */
 
 /** Frames with nothing moving before the layer stops measuring. */
 const STILL_FRAMES = 8;
