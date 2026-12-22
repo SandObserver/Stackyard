@@ -14,6 +14,7 @@ import { t } from '/js/i18n.js?v=b85e8a06';
 import { pageDir, qa } from '/js/utils.js?v=2e77b757';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
+import { growMenu } from '/js/glass-menu.js?v=66b1aa77';
 
 const CHEV = iconSvg('chevrons', 22, 'solid', 'dd-chev');
 const BACK = iconSvg('back', 18, 'solid');
@@ -244,15 +245,8 @@ export function createListbox(
     left = Math.min(Math.max(edge('left'), left), vw - pr.width - edge('right'));
     list.style.top = `${Math.round(top)}px`;
     list.style.left = `${Math.round(left)}px`;
-    fromButton(r, top, left, pr);
     list.style.touchAction = list.scrollHeight > list.clientHeight + 1 ? '' : 'none';
-  }
-  function fromButton(r, top, left, pr) {
-    const rad = Math.min(r.height / 2, 22);
-    list.style.setProperty(
-      '--dd-from',
-      `inset(${r.top - top}px ${left + pr.width - r.right}px ${top + pr.height - r.bottom}px ${r.left - left}px round ${rad}px)`,
-    );
+    return { left: Math.round(left), top: Math.round(top), width: pr.width, height: pr.height };
   }
 
   const setActive = i => {
@@ -281,23 +275,23 @@ export function createListbox(
     closeOpen = instant => close({ instant });
     endGrow?.();
     const leaving = list.classList.contains('dd-out');
-    list.classList.remove('dd-out', 'dd-grow', 'dd-wide');
+    list.classList.remove('dd-out', 'dd-grow');
     list.hidden = false;
     open_ = true;
     btn.setAttribute('aria-expanded', 'true');
-    place();
+    const at = place();
     outside = new AbortController();
     /* The visible area resizes a frame after the menu opens. */
     visualViewport?.addEventListener('resize', place, { signal: outside.signal });
     visualViewport?.addEventListener('scroll', place, { signal: outside.signal });
     /* A scroll event lands a frame late. Close only when the button moved. */
-    const at = btn.getBoundingClientRect();
+    const from = btn.getBoundingClientRect();
     document.addEventListener(
       'scroll',
       e => {
         if (list.contains(/** @type {Node} */ (e.target))) return;
         const r = btn.getBoundingClientRect();
-        if (Math.abs(r.top - at.top) > 1 || Math.abs(r.left - at.left) > 1) close();
+        if (Math.abs(r.top - from.top) > 1 || Math.abs(r.left - from.left) > 1) close();
       },
       { capture: true, signal: outside.signal },
     );
@@ -313,7 +307,13 @@ export function createListbox(
     const o = items();
     const first = o.findIndex(li => li.getAttribute('aria-selected') === 'true');
     setActive(Math.max(first, 0));
-    if (animate && !leaving) {
+    const stop = animate && !leaving ? growMenu(list, btn, at) : null;
+    if (stop) {
+      endGrow = () => {
+        endGrow = null;
+        stop();
+      };
+    } else if (animate && !leaving) {
       list.classList.add('dd-pre');
       void list.offsetWidth;
       list.classList.replace('dd-pre', 'dd-grow');
@@ -354,7 +354,7 @@ export function createListbox(
       screen,
       html`<div class="ck-hdr"><button class="ev-back" type="button" aria-label="${from ? t('nav.backToNamed', { name: from }) : label}">${raw(BACK)}</button></div><h1 class="sec-title" id="${listId}-title">${label}</h1>`,
     );
-    list.classList.remove('dd-pre', 'dd-grow', 'dd-out', 'dd-wide');
+    list.classList.remove('dd-pre', 'dd-grow', 'dd-out');
     list.style.top = '';
     list.style.left = '';
     list.style.touchAction = '';
@@ -438,26 +438,24 @@ export function createListbox(
   function leave(node, instant) {
     if (instant || node.hidden || !node.isConnected) {
       node.hidden = true;
-      node.classList.remove('dd-out', 'dd-grow', 'dd-wide');
+      node.classList.remove('dd-out', 'dd-grow');
       return;
     }
+    endGrow?.();
     const r = btn.getBoundingClientRect();
     const L = node.getBoundingClientRect();
-    if (r.width) fromButton(r, L.top, L.left, L);
-    endGrow?.();
-    node.style.transition = 'none';
-    node.classList.add('dd-wide');
-    void node.offsetWidth;
-    node.style.transition = '';
+    const rtl = getComputedStyle(node).direction === 'rtl';
+    node.style.transformOrigin = `${rtl ? 0 : L.width}px ${L.top < r.top ? L.height : 0}px`;
     node.classList.add('dd-out');
     let timer = 0;
     const hide = e => {
-      if (e && (e.target !== node || (e.propertyName !== 'clip-path' && e.propertyName !== 'opacity'))) return;
+      if (e && (e.target !== node || (e.propertyName !== 'transform' && e.propertyName !== 'opacity'))) return;
       clearTimeout(timer);
       node.removeEventListener('transitionend', hide);
       if (open_) return;
       node.hidden = true;
-      node.classList.remove('dd-out', 'dd-grow', 'dd-wide');
+      node.classList.remove('dd-out', 'dd-grow');
+      node.style.transformOrigin = '';
     };
     node.addEventListener('transitionend', hide);
     /* transitionend never fires if the transition is dropped. */

@@ -1,11 +1,11 @@
 // @ts-check
 import { onFrame, requestFrame, setScripted } from '/js/frame-motion.js?v=53045133';
-import { createGlass } from '/js/glass-backdrop.js?v=8a7dbe9b';
-import { createGlassContext } from '/js/glass-gpu.js?v=afc12405';
+import { createGlass } from '/js/glass-backdrop.js?v=27e8d7ee';
+import { createGlassContext } from '/js/glass-gpu.js?v=57d419f6';
 import { loadSamplingImage } from '/js/label-contrast.js?v=c9de6ce5';
 
 /** The dashboard's glass surfaces, for the glass layer.
-    @type {import('/js/glass-backdrop.js?v=8a7dbe9b').GlassSite} */
+    @type {import('/js/glass-backdrop.js?v=27e8d7ee').GlassSite} */
 export const DASHBOARD_GLASS = {
   /* Keep in step with the rim list in dashboard.css. */
   surfaces:

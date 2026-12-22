@@ -381,7 +381,7 @@ test('the menu is anchored at every size, never a sheet', () => {
   try {
     const box = picker();
     placeBox(box, { button: { top: 100, left: 600, width: 120, height: 36 }, list: { width: 200, height: 120 } });
-    box.button.click();
+    fire(box.button, 'click', { detail: 0 });
     assert.equal(box.list.style.top, '140px', 'a phone gets something other than the anchored menu');
     for (const gone of ['dd-sheet', 'dd-title', 'dd-grab']) {
       assert.equal(document.querySelector(`.${gone}`), null, `${gone} is back`);
@@ -426,30 +426,32 @@ test('a required select lands on its first option', () => {
 });
 
 /* A menu opened from the keyboard shows at once. A pointer open grows out of
-   the trigger button and shrinks back into it. */
+   the trigger as glass and dissolves where it stands. */
 test('only a pointer open animates, out of the trigger', () => {
   const keyed = picker();
   fire(keyed.button, 'click', { detail: 0 });
-  assert.ok(!keyed.list.classList.contains('dd-grow'), 'a keyboard open animates');
+  assert.ok(!/dd-(grow|morph)/.test(keyed.list.className), 'a keyboard open animates');
   keyed.close();
   const pointed = picker();
   placeBox(pointed, { button: { top: 100, left: 600, width: 120, height: 36 }, list: { width: 200, height: 120 } });
   fire(pointed.button, 'click', { detail: 1 });
-  assert.ok(pointed.list.classList.contains('dd-grow'), 'a pointer open does not grow out of the button');
+  assert.match(pointed.list.className, /dd-morph/, 'a pointer open does not grow out of the button');
   assert.equal(
-    pointed.list.style['--dd-from'],
-    'inset(-40px 0px 124px 80px round 18px)',
-    'the closed shape is not taken where the list lands',
+    pointed.list.style.clipPath,
+    'inset(20px 8px 56px 148px round 22px)',
+    'the growth does not start as a round seed inside the trailing corner',
   );
   fire(pointed.button, 'click', { detail: 1 });
-  assert.ok(pointed.list.classList.contains('dd-out'), 'a pointer close does not shrink back');
+  assert.doesNotMatch(pointed.list.className, /dd-morph/, 'a close leaves the growth running');
+  assert.equal(pointed.list.style.clipPath, '');
+  assert.ok(pointed.list.classList.contains('dd-out'), 'a pointer close does not dissolve');
   assert.equal(pointed.list.hidden, false);
-  assert.match(css, /\.row-dd-list\.dd-pre\{clip-path:var\(--dd-from,inset\(0 round 34px\)\);transition:none\}/);
   assert.doesNotMatch(css, /dd-out\{animation/, 'a keyframe cannot be caught mid-way');
-  assert.match(
-    css,
-    /\.row-dd-list\.dd-out\{clip-path:var\(--dd-from,inset\(0 round 34px\)\);[^}]*transition-duration:\.14s/,
-  );
+  const out = css.match(/\.row-dd-list\.dd-out\{[^}]*\}/)[0];
+  assert.match(out, /transform:translateY\(4px\) scale\(\.9\)/);
+  assert.match(out, /backdrop-filter:blur\(0\)/);
+  assert.doesNotMatch(out, /opacity/, 'Safari drops the glass blur below full opacity');
+  assert.match(css, /\.row-dd-list:is\(\.dd-morph,\.dd-morph-plain\)\{transition:none\}/);
 });
 
 test('drop-down width limit does not use a percentage of its own wrapper', () => {
