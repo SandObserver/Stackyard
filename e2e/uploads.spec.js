@@ -108,9 +108,9 @@ async function openAppEditor(page) {
 }
 
 /** @param {import('@playwright/test').Page} page */
-async function openAppearance(page) {
+async function openDisplay(page) {
   await page.goto('/admin/');
-  await page.locator('.nl[data-sec="appearance"]').click();
+  await page.locator('.nl[data-sec="display"]').click();
   await expect(page.locator('#ie-bgurl-v')).toContainText('/icons/wallpaper/none.png');
 }
 
@@ -168,7 +168,7 @@ for (const [limit, name, bytes, status] of [
 
 test('an uploaded wallpaper is stored, served and shown on the dashboard', async ({ page, request }, testInfo) => {
   const png = encodePng(320, 200, [180, 90, 30]);
-  await openAppearance(page);
+  await openDisplay(page);
   const saving = page.waitForResponse(r => r.url().endsWith('/api/config') && r.request().method() === 'POST');
   const res = await upload(page, '#bg-upload-lbl', writeFile(testInfo, 'e2e-wall.png', png), '/api/wallpaper/upload');
   expect(res.status()).toBe(200);
@@ -203,7 +203,7 @@ test('a wallpaper over the limit the API sets is refused with the API error shap
 });
 
 test('a wallpaper over the limit is refused with a message before it is sent', async ({ page, request }, testInfo) => {
-  await openAppearance(page);
+  await openDisplay(page);
   const file = oversizePng(testInfo, 'e2e-big-wall.png', UPLOAD_MAX_BYTES + 1);
   expect(await pickRefused(page, '#bg-upload-lbl', file, '/api/wallpaper/upload')).toBe(false);
   await expect(page.locator('#toast')).toHaveText(`Could not save the wallpaper. ${TOO_LARGE}`);

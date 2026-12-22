@@ -172,6 +172,8 @@ export function widgetConfigMode(type, reg) {
   return type === 'custom' ? 'custom' : 'unavailable';
 }
 
+const RENAMED_SECTIONS = /** @type {Record<string, string>} */ ({ appearance: 'display' });
+
 /** Which admin section to show. Exactly one must always show, and the requested
     id comes from localStorage, so it can name a section an older version had.
 
@@ -181,7 +183,14 @@ export function widgetConfigMode(type, reg) {
 export function resolveAdminSection(requested, available) {
   const list = Array.isArray(available) ? available.filter(s => typeof s === 'string' && s) : [];
   if (!list.length) return null;
-  return list.includes(String(requested ?? '')) ? String(requested) : list[0];
+  const id = currentSectionId(requested);
+  return list.includes(id) ? id : list[0];
+}
+
+/** @param {string|null|undefined} id */
+export function currentSectionId(id) {
+  const s = String(id ?? '');
+  return Object.hasOwn(RENAMED_SECTIONS, s) ? RENAMED_SECTIONS[s] : s;
 }
 
 /* The limit is a parameter. This module must not import. An import here breaks

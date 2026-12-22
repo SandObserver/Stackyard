@@ -46,7 +46,7 @@ test('with Type to Search off, typing does not open search', async ({ page, requ
 test('the Type to Search switch in Settings stores the choice', async ({ page, request }) => {
   await page.goto('/admin/');
   await page.locator('body.authed').waitFor({ state: 'attached' });
-  await page.locator('.nl[data-sec="appearance"]').click();
+  await page.locator('.nl[data-sec="display"]').click();
   const sw = page.getByRole('switch', { name: 'Type to Search' });
   await expect(sw).toBeChecked();
   await sw.focus();

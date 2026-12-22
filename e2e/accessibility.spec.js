@@ -67,7 +67,7 @@ for (const theme of ['light', 'dark']) {
       expect(await serious(page)).toEqual([]);
     });
 
-    for (const section of ['general', 'appearance', 'dashboard', 'about']) {
+    for (const section of ['general', 'display', 'dashboard', 'about']) {
       test(`the ${section} section of Settings has no serious accessibility findings`, async ({ page }) => {
         await page.goto('/admin/');
         await page.locator('body.authed').waitFor({ state: 'attached' });

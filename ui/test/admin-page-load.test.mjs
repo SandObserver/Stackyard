@@ -60,7 +60,7 @@ test('a failed load says so and offers a retry that reloads the page', async () 
   fetch.routes['/api/config'] = { status: 500, body: { error: 'down', kind: 'internal' } };
   await page.loadOrShowFailure();
   await settle();
-  for (const sec of ['general', 'appearance', 'dashboard', 'about']) {
+  for (const sec of ['general', 'display', 'dashboard', 'about']) {
     assert.ok(dom.document.querySelector(`#sec-${sec} .load-fail .retry-btn`), `no retry button in ${sec}`);
   }
   assert.ok(dom.document.body.classList.contains('load-failed'));
@@ -103,11 +103,11 @@ test('Display Mode offers only light and dark, and Clear is its own list', () =>
   assert.ok(!dom.document.documentElement.hasAttribute('data-clear'));
 });
 
-test('the Appearance tab groups its rows by purpose, with Reduce Transparency under Accessibility', () => {
-  const sec = dom.document.getElementById('sec-appearance');
+test('the Display tab groups its rows by purpose, with Reduce Transparency under Accessibility', () => {
+  const sec = dom.document.getElementById('sec-display');
   const heads = sec.querySelectorAll('h2.grp-hdr').map(h => h.getAttribute('data-i18n'));
   assert.deepEqual(heads, [
-    'appearance.display',
+    'appearance.appearance',
     'home.homeScreen',
     'appearance.wallpaper',
     'appearance.accessibility',

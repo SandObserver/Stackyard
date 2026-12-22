@@ -52,7 +52,7 @@ test.describe('forced colors', () => {
     await seedConfig(request, { items: [app('alpha', 'Alpha')] });
     await page.goto('/admin/');
     await page.locator('body.authed').waitFor({ state: 'attached' });
-    await page.locator('.nl[data-sec="appearance"]').click();
+    await page.locator('.nl[data-sec="display"]').click();
     const slider = page.locator('#bg-br');
     await slider.scrollIntoViewIfNeeded();
     expect((await styleOf(slider, ['border-top-style']))['border-top-style']).toBe('none');
@@ -135,7 +135,7 @@ test.describe('forced colors', () => {
 
   test('a Settings slider focus ring takes the system highlight', async ({ page, request }) => {
     await seedConfig(request, { items: [app('alpha', 'Alpha')] });
-    await page.goto('/admin/#appearance');
+    await page.goto('/admin/#display');
     await page.locator('body.authed').waitFor({ state: 'attached' });
     const slider = page.locator('#bg-br');
     await slider.scrollIntoViewIfNeeded();

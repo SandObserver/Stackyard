@@ -1,8 +1,8 @@
-import { resolveAdminSection } from '/js/admin-logic.js?v=5b48f1a0';
-import { fadeOpacity } from '/js/admin-shared.js?v=779af5b8';
+import { currentSectionId, resolveAdminSection } from '/js/admin-logic.js?v=cfbda526';
+import { fadeOpacity } from '/js/admin-shared.js?v=4e04ff27';
 import { initGlideSelect, syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { t } from '/js/i18n.js?v=b85e8a06';
-import { animateIcon, pickIcon } from '/js/icon-motion.js?v=08b569d4';
+import { animateIcon, pickIcon } from '/js/icon-motion.js?v=b0d235df';
 import { el, qa, storeGet, storeSet } from '/js/utils.js?v=2e77b757';
 
 const STORE = 'admin_sec';
@@ -23,11 +23,14 @@ export function scrollSettingsTop() {
   scrollTo(0, 0);
 }
 
+/** @param {string} sec */
+const navIcon = sec => (sec === 'display' ? 'appearance' : sec);
+
 /** Give each sidebar and tab bar icon its motion. */
 export function animateNavIcons() {
   for (const b of document.querySelectorAll('.nl[data-sec], .mtab[data-sec]')) {
     const svg = b.querySelector('svg.ni');
-    if (svg instanceof SVGSVGElement) animateIcon(svg, /** @type {HTMLElement} */ (b).dataset.sec || '', b);
+    if (svg instanceof SVGSVGElement) animateIcon(svg, navIcon(/** @type {HTMLElement} */ (b).dataset.sec || ''), b);
   }
 }
 
@@ -42,7 +45,8 @@ export function initNav() {
   function show(requested, picked, ev, from) {
     const id = resolveAdminSection(requested, sections);
     if (id === null) return;
-    if (requested && id !== requested) console.warn('admin: unknown section', requested, '- showing', id);
+    if (requested && id !== currentSectionId(requested))
+      console.warn('admin: unknown section', requested, '- showing', id);
     const changed = id !== shown;
     shown = id;
     qa('.sec', document).forEach(s => {
@@ -83,7 +87,15 @@ export function initNav() {
   addEventListener('popstate', () => {
     if (unwritten) writeHash();
   });
-  addEventListener('hashchange', () => show(location.hash.slice(1), true));
+  const renamedHash = () => {
+    const h = location.hash.slice(1);
+    if (h && currentSectionId(h) !== h) writeHash();
+  };
+  addEventListener('hashchange', () => {
+    show(location.hash.slice(1), true);
+    renamedHash();
+  });
   show(location.hash.slice(1) || storeGet(STORE));
+  renamedHash();
   initGlideSelect();
 }

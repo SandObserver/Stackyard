@@ -52,9 +52,9 @@ test('a section picked in the sidebar or tab bar leaves the second screen', asyn
   await openGeneral(page);
   await page.getByRole('button', { name: /^Proxmox/ }).click();
   await expect(page.locator('#gen-proxmox')).toBeVisible();
-  await page.locator('.nl[data-sec="appearance"]:visible, .mtab[data-sec="appearance"]:visible').first().click();
-  await expect(page).toHaveURL(/#appearance$/);
-  await expect(page.locator('#sec-appearance')).toBeVisible();
+  await page.locator('.nl[data-sec="display"]:visible, .mtab[data-sec="display"]:visible').first().click();
+  await expect(page).toHaveURL(/#display$/);
+  await expect(page.locator('#sec-display')).toBeVisible();
   await expect(page.locator('#sec-general')).toBeHidden();
   await page.locator('.nl[data-sec="general"]:visible, .mtab[data-sec="general"]:visible').first().click();
   await expect(page.locator('#gen-main')).toBeVisible();

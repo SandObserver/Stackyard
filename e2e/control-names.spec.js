@@ -28,7 +28,7 @@ test('a picker is named by its setting and its value', async ({ page }) => {
 });
 
 test('the wallpaper file input is not a separate unnamed stop', async ({ page }) => {
-  await openSection(page, 'appearance');
+  await openSection(page, 'display');
   await expect(page.locator('#bg-upload')).toHaveAttribute('tabindex', '-1');
   await expect(page.locator('#bg-upload')).toHaveAttribute('aria-hidden', 'true');
 });
@@ -46,7 +46,7 @@ test('the custom widget fullscreen switch is named', async ({ page }) => {
 });
 
 test('settings toggles are switches, named by their row', async ({ page }) => {
-  await openSection(page, 'appearance');
+  await openSection(page, 'display');
   await expect(page.locator('#set-awake')).toHaveRole('switch');
   await expect(page.getByRole('switch', { name: 'Bildschirm aktiv lassen' })).toHaveCount(1);
 });
@@ -80,7 +80,7 @@ test('every toggle in Settings and the editors is a switch', async ({ page, requ
 });
 
 test('the wallpaper brightness is spoken as a percentage', async ({ page }) => {
-  await openSection(page, 'appearance');
+  await openSection(page, 'display');
   const br = page.locator('#bg-br');
   await expect(br).toHaveAttribute('aria-valuetext', /^\d+\s?%$/);
   await br.evaluate((/** @type {HTMLInputElement} */ e) => {
@@ -91,7 +91,7 @@ test('the wallpaper brightness is spoken as a percentage', async ({ page }) => {
 });
 
 test('the colour sliders are spoken in degrees and percent, and follow the slider', async ({ page }) => {
-  await openSection(page, 'appearance');
+  await openSection(page, 'display');
   const h = page.locator('#bg-color-h');
   const s = page.locator('#bg-color-s');
   const v = page.locator('#bg-color-v');
@@ -119,7 +119,7 @@ test('the health check type radios are grouped under their label', async ({ page
 });
 
 test('picker names start with the label shown beside them', async ({ page }) => {
-  await openSection(page, 'appearance');
+  await openSection(page, 'display');
   await expect(page.locator('#bg-type-btn')).toHaveAccessibleName(/^Quelle /);
 });
 
@@ -141,9 +141,9 @@ test('the import buttons show a focus ring', async ({ page, browserName }) => {
 });
 
 test('the current Settings section is marked current', async ({ page }) => {
-  await openSection(page, 'appearance');
-  await expect(page.locator('.nl[data-sec="appearance"]')).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('.mtab[data-sec="appearance"]')).toHaveAttribute('aria-current', 'page');
+  await openSection(page, 'display');
+  await expect(page.locator('.nl[data-sec="display"]')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.mtab[data-sec="display"]')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.nl[data-sec="general"]')).not.toHaveAttribute('aria-current');
 });
 

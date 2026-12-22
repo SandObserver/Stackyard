@@ -13,9 +13,9 @@ import {
   REQ_MARKS_CHANGED,
   reveal,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=779af5b8';
-import { createListbox } from '/js/listbox.js?v=155dee00';
-import { renderColorControl } from '/js/admin-color-control.js?v=e4ef9a85';
+} from '/js/admin-shared.js?v=4e04ff27';
+import { createListbox } from '/js/listbox.js?v=79d877ae';
+import { renderColorControl } from '/js/admin-color-control.js?v=8ea04209';
 import {
   seedCarried,
   applyOptionSet,
@@ -23,7 +23,7 @@ import {
   requiredFieldMissing,
   groupBounds,
   isPlainField,
-} from '/js/admin-logic.js?v=5b48f1a0';
+} from '/js/admin-logic.js?v=cfbda526';
 import { optionsErrorAdvice, TONE } from '/js/admin-error.js?v=85192c78';
 import { qi } from '/js/utils.js?v=2e77b757';
 import { formatNumber } from '/js/format-number.js?v=263fa390';

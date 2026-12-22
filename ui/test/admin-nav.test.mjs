@@ -215,15 +215,23 @@ test('a picked section goes into the address, so a reload or a copied link opens
   assert.equal(history.length, 1, 'switching sections adds no Back step');
 });
 
+test('an old #appearance link opens Display and the address moves to #display', async () => {
+  const { dom } = await openSettings({ hash: '#appearance' });
+  const doc = dom.document;
+  assert.equal(doc.getElementById('sec-display').hidden, false);
+  assert.equal(location.hash, '#display');
+  assert.equal(history.length, 1, 'the rename adds no Back step');
+});
+
 test('a section picked over a Back step goes into the address once the step is gone', async () => {
   const { dom } = await openSettings({ hash: '#general' });
   const doc = dom.document;
   history.pushState({ step: 1 }, '');
-  doc.querySelector('.nl[data-sec="appearance"]').click();
+  doc.querySelector('.nl[data-sec="display"]').click();
   assert.equal(location.hash, '#general', 'the step entry keeps the address of the entry below it');
   assert.deepEqual(history.state, { step: 1 }, 'an open step keeps its history entry');
   history.back();
   await new Promise(r => setTimeout(r));
-  assert.equal(location.hash, '#appearance');
+  assert.equal(location.hash, '#display');
   assert.equal(history.length, 2, 'switching sections adds no Back step');
 });

@@ -1,4 +1,4 @@
-import { checkAuth, requireLogin } from '/js/admin-auth.js?v=e823a424';
+import { checkAuth, requireLogin } from '/js/admin-auth.js?v=d0780e16';
 import {
   editorDirty,
   initEditor,
@@ -6,25 +6,25 @@ import {
   openFolderPicker,
   placeSectionTitles,
   wireListButtons,
-} from '/js/admin-editor.js?v=760d6282';
+} from '/js/admin-editor.js?v=355ba99b';
 import { signInResult } from '/js/admin-error.js?v=85192c78';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=75d1244a';
-import { initGeneralViews } from '/js/admin-general-views.js?v=4b15bc1a';
-import { createListWrites } from '/js/admin-list-writes.js?v=db4e3123';
-import { showConnectResult } from '/js/admin-login-service.js?v=f0456a97';
-import { animateNavIcons, initNav } from '/js/admin-nav.js?v=e9986da3';
-import { createPageLoad } from '/js/admin-page-load.js?v=28d25321';
-import { settingsDirty } from '/js/admin-settings.js?v=cf8247d9';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=9be3d0aa';
-import { setReauthHandler } from '/js/admin-shared.js?v=779af5b8';
-import { wireTransfer } from '/js/admin-transfer.js?v=f909e5ca';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=48b534d9';
+import { initGeneralViews } from '/js/admin-general-views.js?v=087b4652';
+import { createListWrites } from '/js/admin-list-writes.js?v=0777970e';
+import { showConnectResult } from '/js/admin-login-service.js?v=3f632718';
+import { animateNavIcons, initNav } from '/js/admin-nav.js?v=9db7d41d';
+import { createPageLoad } from '/js/admin-page-load.js?v=90bf7b75';
+import { settingsDirty } from '/js/admin-settings.js?v=6fb904a5';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=010019c5';
+import { setReauthHandler } from '/js/admin-shared.js?v=4e04ff27';
+import { wireTransfer } from '/js/admin-transfer.js?v=3b17a09a';
 import { recoveryShown } from '/js/config-recovery.js?v=2e93890d';
 import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
 import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { ensureSprite } from '/js/icon-set.js?v=2ca5a7da';
 import { isMobileLayout, onLayoutChange } from '/js/layout.js?v=7d6c5dd2';
 import { returnPath } from '/js/utils.js?v=2e77b757';
-import { initGlassControls } from '/js/glass-controls.js?v=8facd588';
+import { initGlassControls } from '/js/glass-controls.js?v=5e7ef15c';
 
 /** @type {any} */ (window).__bootStarted = true;
 

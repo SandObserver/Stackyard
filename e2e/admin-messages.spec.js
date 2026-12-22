@@ -117,7 +117,7 @@ test('the notice Close button returns focus and leaves the tab order with the no
   );
   await page.goto('/admin/');
   await page.locator('body.authed').waitFor({ state: 'attached' });
-  await page.locator('.nl[data-sec="appearance"]').click();
+  await page.locator('.nl[data-sec="display"]').click();
   const awake = page.locator('#set-awake');
   await awake.focus();
   await page.keyboard.press('Space');
