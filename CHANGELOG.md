@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Sliders in Settings drop their row label on phones and use the full row width.
 
+- Segmented controls now press, swell and settle like iOS 27 segmented controls.
+
+### Fixed
+
+- Fix the health check type control flickering when a different type is picked.
+
 ## [1.28.0] - 2026-12-21
 
 ### Added
