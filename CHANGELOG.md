@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Shorten the French Dashboard tab label on phones.
 
+- Darken the selected tab pill and show unselected tabs at full strength on
+  phones.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
