@@ -548,6 +548,12 @@
       "/js/glass-switch.js?v=*": [
         "./ui/js/glass-switch.js"
       ],
+      "/js/glass-menu.js": [
+        "./ui/js/glass-menu.js"
+      ],
+      "/js/glass-menu.js?v=*": [
+        "./ui/js/glass-menu.js"
+      ],
       "/js/glass-gpu.js": [
         "./ui/js/glass-gpu.js"
       ],

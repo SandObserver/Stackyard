@@ -317,20 +317,21 @@ html.is-mobile .row-long .rv{white-space:normal;overflow-wrap:anywhere;text-alig
 @media (hover:hover) and (pointer:fine){.row-dd-btn:hover{color:var(--tx)}}
 .row-dd-btn:active{opacity:var(--press-dim)}
 .dd-chev{flex-shrink:0;width:18px;height:18px;color:inherit}
-.row-dd-list{position:fixed;inset:auto;margin:0;top:-9999px;z-index:9000;background:var(--menu-bg);backdrop-filter:blur(32px) saturate(180%);border:0.5px solid var(--menu-rim);border-radius:34px;list-style:none;min-width:250px;max-width:min(320px,calc(100vw - 16px));max-height:min(360px,60dvh);overflow-y:auto;overscroll-behavior:contain;box-shadow:var(--shadow-pop);padding:var(--sp-10) 0;transition:clip-path .2s cubic-bezier(.23,1,.32,1),opacity .15s ease,box-shadow .3s ease-out}
+.row-dd-list{position:fixed;inset:auto;margin:0;top:-9999px;z-index:9000;background:var(--menu-bg);backdrop-filter:blur(32px) saturate(180%);border:0.5px solid var(--menu-rim);border-radius:34px;list-style:none;min-width:250px;max-width:min(320px,calc(100vw - 16px));max-height:min(360px,60dvh);overflow-y:auto;overscroll-behavior:contain;box-shadow:var(--shadow-pop);padding:var(--sp-10) 0;transition:opacity .15s ease,box-shadow .3s ease-out}
 html[data-transparency="reduce"] .row-dd-list{background:var(--bg-outer)}
 /* Off screen until place() sets the real position, so a frame drawn before it
    lands is not a flash somewhere else. 9000 clears the phone tab bar at 8000. */
 .row-dd-list[hidden]{display:none}
-.row-dd-list:is(.dd-pre,.dd-grow,.dd-out){box-shadow:none}
-.row-dd-list.dd-grow{clip-path:inset(0 round 34px)}
-.row-dd-list.dd-wide{clip-path:inset(-24px round 58px)}
-.row-dd-list.dd-pre{clip-path:var(--dd-from,inset(0 round 34px));transition:none}
-.row-dd-list.dd-pre > li{opacity:0;filter:blur(3px);transition:none}
+.row-dd-list:is(.dd-pre,.dd-grow,.dd-out,.dd-morph,.dd-morph-plain){box-shadow:none}
+.row-dd-list:is(.dd-morph,.dd-morph-plain){transition:none}
+.row-dd-list.dd-morph > li{opacity:0;transition:none}
+.row-dd-list.dd-morph-plain > li{filter:blur(var(--dd-ink-blur,0px));transition:none}
+.dd-ink{position:fixed;z-index:9001;pointer-events:none}
+.row-dd-list.dd-pre{opacity:0;transition:none}
 /* Pointer events off while leaving, or a click lands on a closing list. */
-.row-dd-list.dd-out{clip-path:var(--dd-from,inset(0 round 34px));pointer-events:none;transition-duration:.14s;transition-timing-function:cubic-bezier(.4,0,.2,1)}
-.row-dd-list.dd-out > li{opacity:0;filter:blur(3px);transition-duration:.1s}
-@media (prefers-reduced-motion: reduce){.row-dd-list:is(.dd-pre,.dd-out){clip-path:none;opacity:0}.row-dd-list:is(.dd-pre,.dd-out) > li{filter:none;opacity:1}}
+.row-dd-list.dd-out{transform:translateY(4px) scale(.9);background-color:transparent;backdrop-filter:blur(0) saturate(100%);border-color:transparent;pointer-events:none;transition:transform .1s cubic-bezier(.4,0,1,1),background-color .1s linear,backdrop-filter .1s linear,border-color .1s linear}
+.row-dd-list.dd-out > li{opacity:0;filter:blur(3px);transition:opacity 60ms linear,filter 60ms linear}
+@media (prefers-reduced-motion: reduce){.row-dd-list.dd-out{transform:none;opacity:0;transition:opacity .15s ease}.row-dd-list:is(.dd-pre,.dd-out) > li{filter:none;opacity:1}}
 .ck-view{position:fixed;inset:0;z-index:9000;overflow-y:auto;overscroll-behavior:contain;background:var(--pane);padding-block:calc(var(--safe-top) + var(--sp-10)) calc(var(--safe-bottom) + var(--sp-32));padding-inline:max(var(--sp-16),var(--safe-left)) max(var(--sp-16),var(--safe-right))}
 .ck-hdr{display:flex;align-items:center;padding-block:var(--sp-10)}
 .ck-view .sec-title{margin-block:var(--sp-6) var(--sp-16)}

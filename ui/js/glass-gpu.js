@@ -536,6 +536,10 @@ uniform float uFloor;
 uniform float uCapIn;
 uniform float uCrisp;
 uniform vec4 uMag;
+uniform float uCorner;
+uniform vec4 uInkAt;
+uniform float uInkScale;
+uniform vec4 uInkRim;
 uniform vec3 uCell[${CELLS}];
 uniform int uCells;
 uniform float uProfile[${LUT}];
@@ -575,6 +579,10 @@ vec2 unmagnify(vec2 q) {
 }
 vec4 inkAt(vec2 p, vec2 q) {
   if (uCells > 0) q = unmagnify(q);
+  if (uInkScale > 0.0) {
+    vec2 m = (uInkAt.zw + (q - uInkAt.xy) / uInkScale) / uSize;
+    return mix(texture(uScene, m), texture(uScene2, m), uMix);
+  }
   vec4 i = texture(uScene, q / uSize);
   return i + texture(uScene2, p / uSize) * uMix * (1.0 - i.a);
 }
@@ -591,7 +599,7 @@ void main() {
   vec2 h = uLens.zw * 0.5;
   vec2 c = uLens.xy + h;
   vec2 l = p - c;
-  float r = min(h.x, h.y);
+  float r = uCorner > 0.0 ? min(uCorner, min(h.x, h.y)) : min(h.x, h.y);
   float e = sdf(l, h, r);
   float shadow = uShadow * (1.0 - smoothstep(-0.45 * uShadowShape.y, uShadowShape.y, sdf(l - vec2(0.0, uShadowShape.x), h, r)));
   float cover = clamp(0.5 - e * mix(1.0, uDpr, uCrisp), 0.0, 1.0);
@@ -625,7 +633,8 @@ void main() {
       vec4 kb = inkAt(p - g * pr * (1.0 - uDisp), p - g * inkPull * (1.0 - uDisp));
       k = vec4(kr.r, k.g, kb.b, max(k.a, max(kr.a, kb.a)));
     }
-    o = k * cover;
+    float rimLine = 1.0 - smoothstep(0.0, 1.5, d);
+    o = (k + uInkRim * rimLine * (1.0 - k.a)) * cover;
     return;
   }
   float sy = max(0.25, 1.0 - uCapIn * abs(g.x) * pow(t, ${RIM_CURVE.toFixed(2)}));
@@ -652,7 +661,7 @@ void main() {
 
 /** @typedef {{ x: number, y: number, w: number, h: number, mix?: number, bevel?: number, depth?: number, frost?: number,
                veil?: number[], blur?: number, line?: number, rim?: number, shadow?: number, shadowShape?: number[], disp?: number,
-               lift?: number, iso?: number, cap?: number, rimIn?: number, rimW?: number, floor?: number, capIn?: number, crisp?: number, ink?: boolean, slab?: { side: number, bend: number, vert?: number },
+               lift?: number, iso?: number, cap?: number, rimIn?: number, rimW?: number, floor?: number, capIn?: number, crisp?: number, ink?: boolean, corner?: number, inkAt?: number[], inkScale?: number, inkRim?: number[], slab?: { side: number, bend: number, vert?: number },
                mag?: { by: number, mid: number, split: number, base: number, cells: number[][] }, squeeze?: number, squeezeBand?: number,
                rail?: { card: number[], x: number, y: number, w: number, h: number, rail: number[], fill: number[], fillW: number, grad: boolean,
                        marks?: number[], markY?: number, markCol?: number[] } }} LensLook */
@@ -856,6 +865,12 @@ export function lensFrame(s, a, b, w, h, dpr, look) {
   gl.uniform1f(u.uFloor, look.floor ?? 0);
   gl.uniform1f(u.uCapIn, look.capIn ?? 0);
   gl.uniform1f(u.uCrisp, look.crisp ?? 0);
+  gl.uniform1f(u.uCorner, look.corner ?? 0);
+  const ia = look.inkAt ?? [0, 0, 0, 0];
+  gl.uniform4f(u.uInkAt, ia[0], ia[1], ia[2], ia[3]);
+  gl.uniform1f(u.uInkScale, look.inkScale ?? 0);
+  const ir = look.inkRim ?? [0, 0, 0, 0];
+  gl.uniform4f(u.uInkRim, ir[0], ir[1], ir[2], ir[3]);
   const mg = look.mag;
   const cells = mg && mg.cells.length <= CELLS ? mg.cells : [];
   gl.uniform1i(u.uCells, cells.length);
