@@ -1,6 +1,7 @@
 // @ts-check
 /* Structure only; callers fill the body. */
 
+import { presentSheet } from '/js/glass-sheet.js?v=d1cb9f1a';
 import { trackKeyboard } from '/js/keyboard-inset.js?v=04c6fe98';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { plainInput, setLiveText } from '/js/utils.js?v=2e77b757';
@@ -73,6 +74,11 @@ function redrawnTwin(el) {
 export function openModal({ title, className, onClose }) {
   const box = /** @type {HTMLDialogElement} */ (document.createElement('dialog'));
   box.className = 'dlg-box' + (className ? ' ' + className : '');
+  const asSheet =
+    /(^|\s)wide(\s|$)/.test(className || '') && document.documentElement?.classList?.contains('is-mobile') === true;
+  if (asSheet) box.classList.add('sheet');
+  /** @type {ReturnType<typeof presentSheet>|null} */
+  let sheet = null;
 
   const hdr = document.createElement('h2');
   hdr.className = 'dlg-hdr';
@@ -99,6 +105,7 @@ export function openModal({ title, className, onClose }) {
       clearTimeout(timer);
       if (box.open) box.close();
     };
+    if (sheet?.close(done)) return;
     box.addEventListener('animationend', done, { once: true });
     /* animationend never fires if the animation is dropped. */
     timer = setTimeout(done, 250);
@@ -122,6 +129,7 @@ export function openModal({ title, className, onClose }) {
   box.addEventListener('keydown', shut, true);
   box.addEventListener('close', () => {
     closed = true;
+    sheet?.stop();
     box.remove();
     /* Keep. The list redraws during the close animation, and focus is lost. */
     if (opener && !opener.isConnected) redrawnTwin(opener)?.focus();
@@ -157,6 +165,7 @@ export function openModal({ title, className, onClose }) {
   document.body.appendChild(box);
   box.showModal();
   box.addEventListener('close', trackKeyboard(box), { once: true });
+  if (asSheet) sheet = presentSheet(box, opener);
 
   /* The element worth focusing is usually one the caller appends after opening,
      so showModal's own choice is corrected here. */

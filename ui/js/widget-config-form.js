@@ -13,9 +13,9 @@ import {
   REQ_MARKS_CHANGED,
   reveal,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=4e04ff27';
+} from '/js/admin-shared.js?v=bc71c418';
 import { createListbox } from '/js/listbox.js?v=b70e38e8';
-import { renderColorControl } from '/js/admin-color-control.js?v=1503a379';
+import { renderColorControl } from '/js/admin-color-control.js?v=f4a9658a';
 import {
   seedCarried,
   applyOptionSet,
@@ -29,7 +29,7 @@ import { qi } from '/js/utils.js?v=2e77b757';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { SAVED_ROW } from '/js/saved-row.js?v=44039df6';
 import { visibleFieldFlags } from '/js/widget-types.js?v=8f176790';
-import { slideBlock, uniqueId } from '/js/modal.js?v=ff4836c0';
+import { slideBlock, uniqueId } from '/js/modal.js?v=03fe4790';
 
 function _tag(field) {
   return field.optional ? html` <span class="opt-span">(${t('app.optional')})</span>` : REQ_MARK;

@@ -1,4 +1,4 @@
-import { checkAuth, requireLogin } from '/js/admin-auth.js?v=d0780e16';
+import { checkAuth, requireLogin } from '/js/admin-auth.js?v=cf2cb5f9';
 import {
   editorDirty,
   initEditor,
@@ -6,18 +6,18 @@ import {
   openFolderPicker,
   placeSectionTitles,
   wireListButtons,
-} from '/js/admin-editor.js?v=16644a0f';
+} from '/js/admin-editor.js?v=71088d55';
 import { signInResult } from '/js/admin-error.js?v=85192c78';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=de8e642e';
-import { initGeneralViews } from '/js/admin-general-views.js?v=087b4652';
-import { createListWrites } from '/js/admin-list-writes.js?v=0777970e';
-import { showConnectResult } from '/js/admin-login-service.js?v=3f632718';
-import { animateNavIcons, initNav } from '/js/admin-nav.js?v=9db7d41d';
-import { createPageLoad } from '/js/admin-page-load.js?v=21cebbd8';
-import { settingsDirty } from '/js/admin-settings.js?v=16eaddea';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=3c54d532';
-import { setReauthHandler } from '/js/admin-shared.js?v=4e04ff27';
-import { wireTransfer } from '/js/admin-transfer.js?v=3b17a09a';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=1d6a69e0';
+import { initGeneralViews } from '/js/admin-general-views.js?v=4a595738';
+import { createListWrites } from '/js/admin-list-writes.js?v=dbe4a040';
+import { showConnectResult } from '/js/admin-login-service.js?v=139298d2';
+import { animateNavIcons, initNav } from '/js/admin-nav.js?v=2ec854ec';
+import { createPageLoad } from '/js/admin-page-load.js?v=c690929f';
+import { settingsDirty } from '/js/admin-settings.js?v=6edacdcd';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=af49f6f8';
+import { setReauthHandler } from '/js/admin-shared.js?v=bc71c418';
+import { wireTransfer } from '/js/admin-transfer.js?v=c8baa719';
 import { recoveryShown } from '/js/config-recovery.js?v=2e93890d';
 import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
 import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
