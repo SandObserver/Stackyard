@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Settings switches now press, slide and settle like iOS 27 switches.
+
 ## [1.28.0] - 2026-12-21
 
 ### Added
