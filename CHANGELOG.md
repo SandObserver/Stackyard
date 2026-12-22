@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Grow menus out of their button as glass and dissolve them after a pick
 
+- Open settings forms on phones as a sheet that grows out of its button
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
