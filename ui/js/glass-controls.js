@@ -1,5 +1,5 @@
 // @ts-check
-import { GlassBar, segmented, tabBar } from '/js/glass-bar.js?v=92ded610';
+import { GlassBar, segmented, tabBar } from '/js/glass-bar.js?v=a1073874';
 import { cancelAll, releasePointer } from '/js/glass-control-base.js?v=93fb35d3';
 import { lensSupported } from '/js/glass-gpu.js?v=afc12405';
 import { wantsPlain, wantsSolid } from '/js/glass-prefs.js?v=b53a71ac';

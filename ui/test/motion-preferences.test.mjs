@@ -158,7 +158,7 @@ test('reduced motion keeps every keyframe fade at its own duration', () => {
   assert.match(admin, /\.dlg-box\.closing::backdrop\{animation-duration:\.12s!important\}/);
   assert.match(
     admin,
-    /\.swapping > :not\(\.add-new-card\)\{animation-name:swap-in;animation-duration:var\(--t-reveal\)!important\}/,
+    /\.swapping > :not\(\.add-new-card,:has\(> \.segr\)\)\{animation-name:swap-in;animation-duration:var\(--t-reveal\)!important\}/,
   );
   assert.match(
     admin,

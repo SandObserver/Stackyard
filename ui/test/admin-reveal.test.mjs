@@ -214,7 +214,7 @@ test('the swap always releases the height it pinned', () => {
 test('it reuses the disclosure timing rather than inventing its own', () => {
   assert.match(
     css,
-    /\.swapping > :not\(\.add-new-card\)\{animation:swap-rise var\(--t-reveal\) var\(--ease-reveal\)\}/,
+    /\.swapping > :not\(\.add-new-card,:has\(> \.segr\)\)\{animation:swap-rise var\(--t-reveal\) var\(--ease-reveal\)\}/,
   );
   assert.match(
     css,
