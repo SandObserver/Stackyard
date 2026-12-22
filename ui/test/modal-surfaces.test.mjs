@@ -62,6 +62,23 @@ test('nothing keeps its own copy of the trap', () => {
 
 /* modal.js closes the dialog when a click lands on the dialog element itself,
    which is also where padding on it would be clicked. */
+test('an alert settles down from a larger size and dissolves in place, keeping its blur', () => {
+  const css = read('css/admin.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const open =
+    /@media \(prefers-reduced-motion: no-preference\)\{\.dlg-box\[open\]:not\(\.wide\)\{animation:([^}]*)\}\}/.exec(
+      css,
+    );
+  assert.ok(open, 'the alert open must sit behind no-preference so Reduce Motion keeps the fade');
+  assert.match(open[1], /^alert-in \.25s linear\(0,[^)]*,1\),alert-glass-in 60ms linear$/);
+  assert.match(css, /@keyframes alert-in\{from\{transform:scale\(1\.1\)\}\}/);
+  const out = /\.dlg-box\.closing:not\(\.wide\)\{animation:alert-out 85ms linear forwards\}/.exec(css);
+  assert.ok(out);
+  const frames = /@keyframes alert-out\{to\{([^}]*)\}\}/.exec(css)[1];
+  assert.doesNotMatch(frames, /opacity|transform/, 'Safari drops the backdrop blur below opacity 1');
+  assert.match(frames, /backdrop-filter:blur\(0\)/);
+  assert.match(css, /html\.is-mobile \.dlg-box:not\(\.wide,\.action-sheet\)\{max-width:320px\}/);
+});
+
 test('the admin dialog box has no padding of its own', () => {
   const rule = /\.dlg-box\{([^}]*)\}/.exec(read('css/admin.css').replace(/\/\*[\s\S]*?\*\//g, ''));
   assert.ok(rule, 'the .dlg-box rule is gone');
