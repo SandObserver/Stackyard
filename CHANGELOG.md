@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Show a default wallpaper, with light, dark and phone versions, when none is
+  set.
+
 ### Changed
 
 - Settings switches now press, slide and settle like iOS 27 switches.
@@ -32,9 +37,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Open alerts slightly large and settle them into place, and dissolve them on
   close
 
+- Hide Brightness while no wallpaper is set.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
+
+- Turn Unsplash on when an API key is the first wallpaper setting saved.
+
+- Keep the import link on the empty dashboard readable on any wallpaper.
 
 ## [1.28.0] - 2026-12-21
 
