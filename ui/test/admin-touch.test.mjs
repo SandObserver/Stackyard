@@ -66,7 +66,8 @@ test('a selected or keyboard state is not tied to the hover gate', () => {
 
 test('rows, pencils, pickers and tabs press differently from how they hover', () => {
   assert.match(css, /\.nl:not\(\.active\):active\{background:var\(--fill-tertiary\)\}/);
-  assert.match(css, /\.row-link:active\{background:var\(--fill-tertiary\)\}/);
+  assert.match(css, /\.row-link:active\{background:var\(--row-press\);transition:none\}/);
+  assert.match(css, /\.ck-view \.row-dd-list li\[role="option"\]:active\{background:var\(--row-press\)\}/);
   assert.match(css, /\.pe:active\{[^}]*background:var\(--fill-tertiary\)/);
   assert.match(css, /\.row-dd-btn:active\{opacity:var\(--press-dim\)\}/);
   assert.match(css, /html\.is-mobile \.mtab:not\(\.active\):active\{background:var\(--fill-tertiary\)\}/);
