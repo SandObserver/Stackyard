@@ -44,6 +44,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Hide Brightness while no wallpaper is set.
 
+- Make Settings rows on phones the iOS 27 height, and draw multi-select lists
+  and row presses like iOS.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
