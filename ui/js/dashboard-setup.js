@@ -2,7 +2,7 @@ import { setupErrorKey } from '/js/admin-error.js?v=85192c78';
 import { landingAfterSetup } from '/js/dashboard-logic.js?v=50623f7d';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=b85e8a06';
-import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
+import { iconSvg } from '/js/icon-set.js?v=d884fa54';
 import {
   contextWords,
   meterColor,

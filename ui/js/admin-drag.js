@@ -6,10 +6,10 @@ import {
   edgeScrollSpeed,
   folderRowZone,
   pastLiftSlop,
-} from '/js/admin-drag-logic.js?v=e93d6116';
+} from '/js/admin-drag-logic.js?v=a8f9a3db';
 import { DOCK_MAX } from '/js/limits.js?v=5f233b2c';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { snapshotItems } from '/js/admin-save-logic.js?v=5c84e291';
+import { snapshotItems } from '/js/admin-save-logic.js?v=82a7db99';
 import { qa } from '/js/utils.js?v=2e77b757';
 
 /** @type {(before: unknown) => void} */

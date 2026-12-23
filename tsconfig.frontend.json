@@ -96,6 +96,18 @@
       "/js/admin-about.js?v=*": [
         "./ui/js/admin-about.js"
       ],
+      "/js/row-swipe.js": [
+        "./ui/js/row-swipe.js"
+      ],
+      "/js/row-swipe.js?v=*": [
+        "./ui/js/row-swipe.js"
+      ],
+      "/js/bar-title.js": [
+        "./ui/js/bar-title.js"
+      ],
+      "/js/bar-title.js?v=*": [
+        "./ui/js/bar-title.js"
+      ],
       "/js/admin-editor.js": [
         "./ui/js/admin-editor.js"
       ],

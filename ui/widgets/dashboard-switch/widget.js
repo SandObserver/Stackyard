@@ -1,4 +1,4 @@
-  import { widgetId, getConfig, loadStrings, wt, errorState, raw, setHtml } from '/js/widget-toolbox.js?v=3dad2038';
+  import { widgetId, getConfig, loadStrings, wt, errorState, raw, setHtml } from '/js/widget-toolbox.js?v=b96edecf';
   import { buildModel, fitName, textDirection } from '/js/dashboard-switch-model.js?v=a2176749';
   await loadStrings();
 

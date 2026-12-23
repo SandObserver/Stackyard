@@ -1,7 +1,7 @@
 // @ts-check
 
 import { parseMarkup, raw } from '/js/html.js?v=48f9dc21';
-import { ICONS, symbol } from '/js/icon-set.js?v=2ca5a7da';
+import { ICONS, symbol } from '/js/icon-set.js?v=d884fa54';
 import { EASE_OUT } from '/js/motion-curve.js?v=d3ff7fc5';
 
 const IN_OUT = 'cubic-bezier(.77,0,.175,1)';

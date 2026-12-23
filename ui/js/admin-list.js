@@ -1,29 +1,44 @@
 // @ts-check
-import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=5e58635e';
-import { listGroup } from '/js/admin-drag-logic.js?v=e93d6116';
+import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=178cfa73';
+import { listGroup } from '/js/admin-drag-logic.js?v=a8f9a3db';
 import {
   filterActive,
   folderChildren,
+  isDockBlocked,
   isShownChild,
   itemMatchesFilter,
+  moveApp,
+  moveChoices,
   reorderItems,
   shownChildren,
+  toggleDocked,
   topLevelRows,
-} from '/js/admin-logic.js?v=cfbda526';
-import { snapshotItems } from '/js/admin-save-logic.js?v=5c84e291';
-import { announce, paintIcon, toast } from '/js/admin-shared.js?v=bc71c418';
+} from '/js/admin-logic.js?v=303aa7c5';
+import { removeItem, snapshotItems } from '/js/admin-save-logic.js?v=82a7db99';
+import { announce, paintIcon, toast } from '/js/admin-shared.js?v=958128b9';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=661d0673';
+import { sizeLabel } from '/js/admin-widget-form.js?v=00dd2d34';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=b85e8a06';
-import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
+import { iconSvg } from '/js/icon-set.js?v=d884fa54';
 import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=5f233b2c';
+import { actionSheet, openModal } from '/js/modal.js?v=03fe4790';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
+import { wireRowSwipe } from '/js/row-swipe.js?v=cb74aefc';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
-import { el, focusFirst, initial, isolate, paintSolidTile, qa, setUserLine } from '/js/utils.js?v=2e77b757';
-import { widgetGlyph } from '/js/widget-glyphs.js?v=6baad6d4';
+import {
+  el,
+  focusFirst,
+  initial,
+  isolate,
+  paintSolidTile,
+  qa,
+  setUserLine,
+  setUserText,
+} from '/js/utils.js?v=2e77b757';
+import { widgetGlyph } from '/js/widget-glyphs.js?v=3c61a323';
 
 /** @type {{ openModal: (id: string|null) => void,
              openFolderPicker: (folderId: string) => void,
@@ -81,6 +96,64 @@ function moveRow(item, dir, opts = {}) {
   render();
   announceSpot(item, opts.folderId);
   _page.save(before, false);
+}
+
+/** @param {any} item */
+function toggleDock(item) {
+  const before = snapshotItems(state.items);
+  if (!toggleDocked(state.items, item, DOCK_MAX)) {
+    toast(t('app.dockFull', { max: formatNumber(DOCK_MAX) }));
+    return;
+  }
+  _slideNext = true;
+  _slideSkip = null;
+  render();
+  _page.save(before, false);
+}
+
+/** @param {any} item */
+function moveToFolder(item) {
+  const dlg = openModal({ title: t('list.moveTitle'), className: 'wide' });
+  for (const { folder, current } of moveChoices(state.items, item)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'fp-row';
+    b.disabled = current;
+    const ic = document.createElement('span');
+    ic.className = 'fp-ic';
+    if (folder) paintSolidTile(ic, folder.color);
+    setHtml(ic, raw(iconSvg(folder ? 'folder' : 'dashboard', 18)));
+    const nm = document.createElement('span');
+    nm.className = 'fp-nm';
+    setUserText(nm, folder ? folder.label || folder.id : t('home.homeScreen'));
+    b.append(ic, nm);
+    b.onclick = () => {
+      const before = snapshotItems(state.items);
+      moveApp(state.items, item, folder);
+      _slideNext = true;
+      _slideSkip = null;
+      render();
+      _page.save(before, false);
+      dlg.close();
+    };
+    dlg.body.append(b);
+  }
+  dlg.addAction(t('common.cancel'), 'bg sm', dlg.close);
+}
+
+/** @param {any} item */
+async function deleteRow(item) {
+  const choice = await actionSheet({
+    title: t('confirm.deleteTitle', { name: isolate(item.label || item.id) }),
+    text: item.type === 'folder' ? t('confirm.deleteFolder') : '',
+    cancelLabel: t('common.cancel'),
+    actions: [{ label: t('common.delete'), value: 'delete', destructive: true }],
+  });
+  if (choice !== 'delete') return;
+  const before = snapshotItems(state.items);
+  if (!removeItem(state.items, item.id)) return;
+  render();
+  _page.save(before, t('toast.deleted'));
 }
 
 /** @param {any} item @param {string|null|undefined} folderId */
@@ -333,6 +406,27 @@ function mkRow(item, { indent = false, childIdx = null, folderId = null, top = {
   });
   row.append(handle, ico, inf, pb, ac);
   wireRowDrag(row, handle, { item, indent, folderId, childIdx });
+  if (item.system !== 'settings')
+    wireRowSwipe(row, {
+      start:
+        item.type === 'app' && !item.hidden
+          ? [
+              {
+                label: t(item.dock ? 'list.swipeUndock' : 'list.swipeDock'),
+                icon: item.dock ? 'unpin' : 'pin',
+                tone: 'dock',
+                run: () => toggleDock(item),
+                disabled: !item.dock && isDockBlocked(state.items, item, DOCK_MAX),
+              },
+            ]
+          : [],
+      end: [
+        ...(item.type === 'app'
+          ? [{ label: t('list.swipeMove'), icon: 'folder-tile', tone: 'move', run: () => moveToFolder(item) }]
+          : []),
+        { label: t('common.delete'), icon: 'trash', tone: 'delete', run: () => deleteRow(item) },
+      ],
+    });
   return row;
 }
 

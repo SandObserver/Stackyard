@@ -6,14 +6,14 @@
    Do not use popover. The top layer makes iOS collapse its browser toolbar,
    which exposes a strip of page canvas and misplaces the menu. */
 
-import { nextActiveIndex, singleChoice } from '/js/admin-logic.js?v=cfbda526';
+import { nextActiveIndex, singleChoice } from '/js/admin-logic.js?v=303aa7c5';
 import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=69494d88';
 import { formatList } from '/js/format-number.js?v=263fa390';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=b85e8a06';
 import { pageDir, qa } from '/js/utils.js?v=2e77b757';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
-import { iconSvg } from '/js/icon-set.js?v=2ca5a7da';
+import { iconSvg } from '/js/icon-set.js?v=d884fa54';
 import { growMenu } from '/js/glass-menu.js?v=66b1aa77';
 
 const CHEV = iconSvg('chevrons', 22, 'solid', 'dd-chev');

@@ -267,6 +267,29 @@ export function settleDock(items) {
   }
 }
 
+/** @param {any[]} items @param {any} app @returns {{ folder: any, current: boolean }[]} */
+export function moveChoices(items, app) {
+  const folders = items.filter(i => i.type === 'folder');
+  const home = app.dock ? undefined : folders.find(f => folderChildren(f).includes(app.id));
+  return [{ folder: null, current: !app.dock && !home }, ...folders.map(f => ({ folder: f, current: f === home }))];
+}
+
+/** Mutates `items` in place.
+    @param {any[]} items @param {any} app @param {any} folder */
+export function moveApp(items, app, folder) {
+  for (const f of items) if (f.type === 'folder') f.children = folderChildren(f).filter(id => id !== app.id);
+  if (folder) folder.children.push(app.id);
+  app.dock = false;
+}
+
+/** Mutates `items` in place. @param {any[]} items @param {any} app @param {number} max @returns {boolean} */
+export function toggleDocked(items, app, max) {
+  if (!app.dock && isDockBlocked(items, app, max)) return false;
+  app.dock = !app.dock;
+  settleDock(items);
+  return true;
+}
+
 /* Mutates `items` in place. A top-level row moves only within its group. */
 export function reorderItems(items, item, dir, { folderId = null, childIdx = null } = {}) {
   if (folderId != null) {

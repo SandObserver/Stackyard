@@ -1,6 +1,6 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=f4a9658a';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=5aeb65dd';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=85192c78';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=4a595738';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=c9ee7ecd';
 import {
   BLOCK,
   clearsStoredPassword,
@@ -10,14 +10,14 @@ import {
   settingsSaveBlocker,
   shouldWritePassword,
   wallpaperFileName,
-} from '/js/admin-logic.js?v=cfbda526';
+} from '/js/admin-logic.js?v=303aa7c5';
 import {
   hasConnectedAccounts,
   loadLoginService,
   loginServiceConfigured,
   loginServiceEdit,
   writeLoginService,
-} from '/js/admin-login-service.js?v=139298d2';
+} from '/js/admin-login-service.js?v=dff37a24';
 import {
   advancedBase,
   applyGeneralFields,
@@ -26,7 +26,7 @@ import {
   labelsFromMode,
   labelsMode,
   planFieldSave,
-} from '/js/admin-save-logic.js?v=5c84e291';
+} from '/js/admin-save-logic.js?v=82a7db99';
 import {
   announce,
   apiGet,
@@ -45,7 +45,7 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=bc71c418';
+} from '/js/admin-shared.js?v=958128b9';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BACKDROP } from '/js/background.js?v=5d50435a';
 import { formatNumber } from '/js/format-number.js?v=263fa390';

@@ -17,6 +17,8 @@ import {
   isDockBlocked,
   isPlainField,
   isPlainTextKey,
+  moveApp,
+  moveChoices,
   needsCurrentPassword,
   needsSetupCode,
   nextActiveIndex,
@@ -32,6 +34,7 @@ import {
   singleChoice,
   toastHoldMs,
   toastMs,
+  toggleDocked,
   topLevelRows,
   urlHasLogin,
   widgetConfigMode,
@@ -227,6 +230,50 @@ test('isDockBlocked blocks a new app once the dock is full', () => {
   const items = [1, 2, 3, 4].map(n => ({ id: `a${n}`, type: 'app', dock: true }));
   assert.equal(isDockBlocked(items, { id: 'new', type: 'app' }, DOCK_MAX), true);
   assert.equal(isDockBlocked(items.slice(0, 3), { id: 'new', type: 'app' }, DOCK_MAX), false);
+});
+
+test('moveChoices lists the Home Screen first and marks where the app is', () => {
+  const app = { id: 'a', type: 'app' };
+  const f = { id: 'f', type: 'folder', children: ['a'] };
+  const g = { id: 'g', type: 'folder', children: [] };
+  const items = [app, f, g];
+  assert.deepEqual(
+    moveChoices(items, app).map(c => [c.folder?.id ?? null, c.current]),
+    [
+      [null, false],
+      ['f', true],
+      ['g', false],
+    ],
+  );
+  f.children = [];
+  assert.equal(moveChoices(items, app)[0].current, true);
+  app.dock = true;
+  assert.ok(moveChoices(items, app).every(c => !c.current));
+});
+
+test('moveApp leaves the Dock and every other folder', () => {
+  const app = { id: 'a', type: 'app', dock: true };
+  const f = { id: 'f', type: 'folder', children: ['a', 'b'] };
+  const g = { id: 'g', type: 'folder', children: ['c'] };
+  moveApp([app, f, g], app, g);
+  assert.equal(app.dock, false);
+  assert.deepEqual(f.children, ['b']);
+  assert.deepEqual(g.children, ['c', 'a']);
+  moveApp([app, f, g], app, null);
+  assert.deepEqual(g.children, ['c']);
+});
+
+test('toggleDocked refuses a full Dock and takes a docked app out of its folder', () => {
+  const full = [1, 2, 3, 4].map(n => ({ id: `a${n}`, type: 'app', dock: true }));
+  const extra = { id: 'x', type: 'app' };
+  assert.equal(toggleDocked([...full, extra], extra, DOCK_MAX), false);
+  assert.equal(extra.dock, undefined);
+  const f = { id: 'f', type: 'folder', children: ['x'] };
+  assert.equal(toggleDocked([extra, f], extra, DOCK_MAX), true);
+  assert.equal(extra.dock, true);
+  assert.deepEqual(f.children, []);
+  assert.equal(toggleDocked([extra, f], extra, DOCK_MAX), true);
+  assert.equal(extra.dock, false);
 });
 
 test('isDockBlocked never blocks an app already in the dock', () => {

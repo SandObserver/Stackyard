@@ -6,7 +6,7 @@ import { behind, clamp, colour, css, dpr, isDark, over, pill, sized, unit } from
 import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
 import { drawTabInks, pillPath, tabCells, tabInks } from '/js/glass-tabs.js?v=25ec5f26';
 import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
-import { holdIcons, playHeldPick } from '/js/icon-motion.js?v=b0d235df';
+import { holdIcons, playHeldPick } from '/js/icon-motion.js?v=9e755088';
 
 /** Pointer travel in px before a press becomes a drag. */
 const DRAG_SLOP = 4;

@@ -580,6 +580,10 @@
     "clearLoginService": "Der Anmeldedienst und seine verbundenen Konten werden ebenfalls gelöscht."
   },
   "list": {
+    "swipeDock": "Ins Dock",
+    "swipeUndock": "Aus Dock",
+    "swipeMove": "Bewegen",
+    "moveTitle": "In Ordner bewegen",
     "matchCount_one": "{count} Treffer",
     "matchCount_other": "{count} Treffer",
     "empty": "Noch keine Apps. Füge mit der Plus-Taste eine hinzu.",

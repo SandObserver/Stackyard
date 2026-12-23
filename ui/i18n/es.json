@@ -588,6 +588,10 @@
     "clearLoginService": "También se eliminarán el servicio de inicio de sesión y sus cuentas conectadas."
   },
   "list": {
+    "swipeDock": "Al Dock",
+    "swipeUndock": "Quitar",
+    "swipeMove": "Mover",
+    "moveTitle": "Mover a carpeta",
     "matchCount_one": "{count} coincidencia",
     "matchCount_many": "{count} de coincidencias",
     "matchCount_other": "{count} coincidencias",

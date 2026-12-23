@@ -188,6 +188,7 @@ const EYE = 'M3 12s4-7 9-7 9 7 9 7-4 7-9 7-9-7-9-7z';
 export const ripple = (a = 2) => `M7 12c1.5-${a} 3.5-${a} 5 0s3.5 ${a} 5 0`;
 const DROP = 'M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z';
 const RAYS = 'M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1';
+const PIN = 'M8 4h8l-1 6 3 4H6l3-4z';
 const PENCIL = 'M15 4l5 5L9 20H4v-5z';
 const TRIANGLE = 'M12 3l9 16H3z';
 const PLAY = 'M10 9v6l5-3z';
@@ -220,6 +221,15 @@ export const ICONS = {
     rect(4, 13, 7, 7, T.R_SM, 'ink', { part: 'bl' }),
     rect(13, 13, 7, 7, T.R_SM, 'ink', { part: 'br' }),
   ),
+  'folder-tile': free(
+    frame(3, 3, 18, 18, T.R_LG),
+    detail(7, 7, 4, 4, 1, 'accent'),
+    detail(13, 7, 4, 4, 1),
+    detail(7, 13, 4, 4, 1),
+    detail(13, 13, 4, 4, 1),
+  ),
+  pin: { shapes: [shape(PIN), line('M12 15v7')] },
+  unpin: { shapes: [shape(PIN), line('M12 15v7'), SLASH()] },
   widget: free(frame(3, 5, 18, 14), { ...bar(6, 9, 8, 'accent'), part: 'line' }, bar(6, 13, 12, 'ink')),
 
   small: free(frame(6, 6, 12, 12), bar(9, 9, 6, 'accent'), bar(9, 13, 6, 'ink')),

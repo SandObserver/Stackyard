@@ -1,4 +1,4 @@
-import { checkAuth, requireLogin } from '/js/admin-auth.js?v=cf2cb5f9';
+import { checkAuth, requireLogin } from '/js/admin-auth.js?v=e42ef7fc';
 import {
   editorDirty,
   initEditor,
@@ -6,24 +6,25 @@ import {
   openFolderPicker,
   placeSectionTitles,
   wireListButtons,
-} from '/js/admin-editor.js?v=71088d55';
+} from '/js/admin-editor.js?v=4ecfe859';
 import { signInResult } from '/js/admin-error.js?v=85192c78';
-import { initGeneralViews } from '/js/admin-general-views.js?v=4a595738';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=1d6a69e0';
-import { createListWrites } from '/js/admin-list-writes.js?v=dbe4a040';
-import { showConnectResult } from '/js/admin-login-service.js?v=139298d2';
-import { animateNavIcons, initNav } from '/js/admin-nav.js?v=2ec854ec';
-import { createPageLoad } from '/js/admin-page-load.js?v=ca77641c';
-import { settingsDirty } from '/js/admin-settings.js?v=5bb79fee';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=94faad03';
-import { setReauthHandler } from '/js/admin-shared.js?v=bc71c418';
-import { wireTransfer } from '/js/admin-transfer.js?v=c8baa719';
+import { initGeneralViews } from '/js/admin-general-views.js?v=c9ee7ecd';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=39f48eea';
+import { createListWrites } from '/js/admin-list-writes.js?v=f5ebb447';
+import { showConnectResult } from '/js/admin-login-service.js?v=dff37a24';
+import { animateNavIcons, initNav } from '/js/admin-nav.js?v=a648f3c3';
+import { createPageLoad } from '/js/admin-page-load.js?v=d37c02d6';
+import { settingsDirty } from '/js/admin-settings.js?v=a0757198';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=ecd6e04a';
+import { setReauthHandler } from '/js/admin-shared.js?v=958128b9';
+import { wireTransfer } from '/js/admin-transfer.js?v=9700a1c4';
 import { watchDefaultWallpaper } from '/js/background.js?v=5d50435a';
-import { recoveryShown } from '/js/config-recovery.js?v=2e93890d';
+import { wireBarTitles } from '/js/bar-title.js?v=c597afa8';
+import { recoveryShown } from '/js/config-recovery.js?v=3594a292';
 import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
-import { initGlassControls } from '/js/glass-controls.js?v=0b9b2c7a';
+import { initGlassControls } from '/js/glass-controls.js?v=6b645b70';
 import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
-import { ensureSprite } from '/js/icon-set.js?v=2ca5a7da';
+import { ensureSprite } from '/js/icon-set.js?v=d884fa54';
 import { isMobileLayout, onLayoutChange } from '/js/layout.js?v=165f6c8c';
 import { returnPath } from '/js/utils.js?v=2e77b757';
 
@@ -42,6 +43,7 @@ function _syncMobile(mobile) {
 }
 initFluidHover();
 initGlassControls();
+wireBarTitles();
 
 const _mobileAtLoad = isMobileLayout();
 _syncMobile(_mobileAtLoad);
