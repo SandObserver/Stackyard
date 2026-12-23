@@ -26,7 +26,7 @@ import {
   setCentredText,
   setUserText,
 } from '/js/utils.js?v=2e77b757';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=04822760';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=84d99aad';
 import { t, currentLang } from '/js/i18n.js?v=b85e8a06';
 import { applyFolderTones } from '/js/label-contrast.js?v=c9de6ce5';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';

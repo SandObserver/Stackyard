@@ -580,6 +580,10 @@
     "clearLoginService": "The login service and its connected accounts are deleted too."
   },
   "list": {
+    "swipeDock": "Dock",
+    "swipeUndock": "Undock",
+    "swipeMove": "Move",
+    "moveTitle": "Move to Folder",
     "matchCount_one": "{count} match",
     "matchCount_other": "{count} matches",
     "empty": "No apps yet. Use the plus button to add one.",

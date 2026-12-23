@@ -580,6 +580,10 @@
     "clearLoginService": "سرویس ورود و حساب‌های متصل آن هم حذف می‌شوند."
   },
   "list": {
+    "swipeDock": "به داک",
+    "swipeUndock": "از داک",
+    "swipeMove": "انتقال",
+    "moveTitle": "انتقال به پوشه",
     "matchCount_one": "{count} نتیجه",
     "matchCount_other": "{count} نتیجه",
     "empty": "هنوز برنامه‌ای وجود ندارد. برای افزودن، از دکمه به‌علاوه استفاده کنید.",

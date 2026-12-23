@@ -588,6 +588,10 @@
     "clearLoginService": "Le service de connexion et ses comptes associés seront aussi supprimés."
   },
   "list": {
+    "swipeDock": "Au Dock",
+    "swipeUndock": "Retirer",
+    "swipeMove": "Déplacer",
+    "moveTitle": "Déplacer vers un dossier",
     "matchCount_one": "{count} correspondance",
     "matchCount_many": "{count} de correspondances",
     "matchCount_other": "{count} correspondances",

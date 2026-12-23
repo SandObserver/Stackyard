@@ -1,5 +1,5 @@
 // @ts-check
-import { folderChildren } from '/js/admin-logic.js?v=cfbda526';
+import { folderChildren } from '/js/admin-logic.js?v=303aa7c5';
 import { BADGE_DEFAULT, MAX_LABELS } from '/js/badge-logic.js?v=89dda50d';
 import { generalKeysIn, SERVER, TOP } from '/js/settings-schema.js?v=8486d522';
 

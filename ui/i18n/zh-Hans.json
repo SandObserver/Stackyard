@@ -572,6 +572,10 @@
     "clearLoginService": "登录服务及其已连接的账户也会被删除。"
   },
   "list": {
+    "swipeDock": "加入程序坞",
+    "swipeUndock": "移出程序坞",
+    "swipeMove": "移动",
+    "moveTitle": "移到文件夹",
     "matchCount_other": "{count} 个匹配项",
     "empty": "还没有应用。使用加号按钮添加一个。",
     "noMatches": "没有匹配项。",

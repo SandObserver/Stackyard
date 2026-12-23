@@ -1,8 +1,8 @@
-import { currentSectionId, resolveAdminSection } from '/js/admin-logic.js?v=cfbda526';
-import { fadeOpacity } from '/js/admin-shared.js?v=bc71c418';
+import { currentSectionId, resolveAdminSection } from '/js/admin-logic.js?v=303aa7c5';
+import { fadeOpacity } from '/js/admin-shared.js?v=958128b9';
 import { initGlideSelect, syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { t } from '/js/i18n.js?v=b85e8a06';
-import { animateIcon, pickIcon } from '/js/icon-motion.js?v=b0d235df';
+import { animateIcon, pickIcon } from '/js/icon-motion.js?v=9e755088';
 import { el, qa, storeGet, storeSet } from '/js/utils.js?v=2e77b757';
 
 const STORE = 'admin_sec';

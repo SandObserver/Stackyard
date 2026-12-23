@@ -1,4 +1,4 @@
-import { settleDock } from '/js/admin-logic.js?v=cfbda526';
+import { settleDock } from '/js/admin-logic.js?v=303aa7c5';
 import {
   afterImport,
   configWrites,
@@ -6,7 +6,7 @@ import {
   restoresSettings,
   revertingSaves,
   snapshotItems,
-} from '/js/admin-save-logic.js?v=5c84e291';
+} from '/js/admin-save-logic.js?v=82a7db99';
 import {
   apiGet,
   apiPost,
@@ -17,7 +17,7 @@ import {
   ShownError,
   toast,
   withheldText,
-} from '/js/admin-shared.js?v=bc71c418';
+} from '/js/admin-shared.js?v=958128b9';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { t } from '/js/i18n.js?v=b85e8a06';
 import { isolate } from '/js/utils.js?v=2e77b757';
