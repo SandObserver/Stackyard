@@ -27,8 +27,11 @@ function rule(css, selector) {
   return found.map(r => r.body).join(';');
 }
 
-test('a row is 52, and a row carrying two lines is 68', () => {
-  assert.match(rule(admin, '.row'), /--row-h:52px;.*min-height:var\(--row-h\)/);
+test('a row is 52, 55 on a phone, and a row carrying two lines is 68', () => {
+  assert.match(rule(admin, '.row'), /--row-h:var\(--row-h-base\);.*min-height:var\(--row-h\)/);
+  assert.match(admin, /--row-h-base:52px;/);
+  assert.match(rule(admin, 'html.is-mobile'), /--row-h-base:55px/);
+  assert.match(rule(admin, '.ck-view .row-dd-list li[role="option"]'), /min-height:var\(--row-h-base\)/);
   assert.match(rule(admin, '.row.drow'), /min-height:68px/);
 });
 
