@@ -8,23 +8,24 @@ import {
   wireListButtons,
 } from '/js/admin-editor.js?v=71088d55';
 import { signInResult } from '/js/admin-error.js?v=85192c78';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=1d6a69e0';
 import { initGeneralViews } from '/js/admin-general-views.js?v=4a595738';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=1d6a69e0';
 import { createListWrites } from '/js/admin-list-writes.js?v=dbe4a040';
 import { showConnectResult } from '/js/admin-login-service.js?v=139298d2';
 import { animateNavIcons, initNav } from '/js/admin-nav.js?v=2ec854ec';
-import { createPageLoad } from '/js/admin-page-load.js?v=c690929f';
-import { settingsDirty } from '/js/admin-settings.js?v=6edacdcd';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=af49f6f8';
+import { createPageLoad } from '/js/admin-page-load.js?v=ca77641c';
+import { settingsDirty } from '/js/admin-settings.js?v=5bb79fee';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=94faad03';
 import { setReauthHandler } from '/js/admin-shared.js?v=bc71c418';
 import { wireTransfer } from '/js/admin-transfer.js?v=c8baa719';
+import { watchDefaultWallpaper } from '/js/background.js?v=5d50435a';
 import { recoveryShown } from '/js/config-recovery.js?v=2e93890d';
 import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
+import { initGlassControls } from '/js/glass-controls.js?v=0b9b2c7a';
 import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { ensureSprite } from '/js/icon-set.js?v=2ca5a7da';
-import { isMobileLayout, onLayoutChange } from '/js/layout.js?v=7d6c5dd2';
+import { isMobileLayout, onLayoutChange } from '/js/layout.js?v=165f6c8c';
 import { returnPath } from '/js/utils.js?v=2e77b757';
-import { initGlassControls } from '/js/glass-controls.js?v=0b9b2c7a';
 
 /** @type {any} */ (window).__bootStarted = true;
 
@@ -70,6 +71,7 @@ initSettingsControls();
 setReauthHandler(requireLogin);
 
 screen.orientation?.addEventListener('change', page.applyBg);
+watchDefaultWallpaper(page.applyBg);
 
 const returnTo = returnPath(location.search, location.origin);
 

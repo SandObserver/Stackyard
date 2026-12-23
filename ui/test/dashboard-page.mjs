@@ -44,6 +44,13 @@ export function installDashboard(opts = {}) {
     reduceMotion: opts.reduceMotion,
     location: 'http://nas.local/',
   });
+  globalThis.Image ??= /** @type {any} */ (
+    class {
+      decode() {
+        return Promise.reject(new Error('no pictures here'));
+      }
+    }
+  );
   after(() => {
     dom.document.hidden = true;
     dom.document.dispatchEvent({ type: 'visibilitychange' });

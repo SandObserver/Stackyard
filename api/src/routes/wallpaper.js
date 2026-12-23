@@ -194,6 +194,7 @@ on('GET', '/api/wallpaper', async (_, res) => {
   const cfg = loadConfig(),
     bg = cfg.settings?.background || {};
   if (bg.type !== 'unsplash') return json(res, 200, { url: null });
+  if (!bg.apiKey) return json(res, 200, { url: null, noKey: true });
   try {
     json(res, 200, await randomPhoto(bg, pickOf(cfg.settings)));
   } catch (e) {

@@ -6,7 +6,7 @@ import {
   rememberBackground,
   resolveBackground,
   showBackground,
-} from '/js/background.js?v=4672fdaf';
+} from '/js/background.js?v=5d50435a';
 import { glassWallpaper } from '/js/dashboard-glass.js?v=f7a57758';
 import {
   addressNamesPicture,
