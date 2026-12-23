@@ -1,5 +1,6 @@
 import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=f4a9658a';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=85192c78';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=4a595738';
 import {
   BLOCK,
   clearsStoredPassword,
@@ -45,9 +46,8 @@ import {
   toast,
   wireInlineEdit,
 } from '/js/admin-shared.js?v=bc71c418';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=4a595738';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { BACKDROP } from '/js/background.js?v=4672fdaf';
+import { BACKDROP } from '/js/background.js?v=5d50435a';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import {
   ALLOWED_HOSTS_MAX,
@@ -76,6 +76,7 @@ let _srvBase = { form: {}, server: {} };
 /** @type {{ form: Record<string, unknown>, server: Record<string, unknown> }} */
 let _bgBase = { form: {}, server: {} };
 let _unsplashKeySet = false;
+let _unsplashKeyKnown = false;
 let _pveSecretSet = false;
 /** @type {{ applyBg: () => unknown }} */
 let _page = { applyBg: () => {} };
@@ -435,6 +436,17 @@ export function showWallpaperFile(url) {
     setUserLine(node, t('appearance.noImage'));
     node.classList.add('is-ph');
   }
+  showBrightnessRow();
+}
+
+/** Brightness has no effect on a color or on the default wallpaper.
+    @param {string} [type] */
+function showBrightnessRow(type = inp('bg-type')?.value) {
+  const noPicture =
+    type === 'color' ||
+    (type === 'url' && !inp('bg-url-inp')?.value.trim()) ||
+    (type === 'unsplash' && _unsplashKeyKnown && !_unsplashKeySet);
+  el('bg-brightness-row')?.classList.toggle('d-none', noPicture);
 }
 
 export function applyHealthChecks(on, now = false) {
@@ -534,8 +546,10 @@ const unsplashKeyLabel = () => t(_unsplashKeySet ? 'common.configured' : 'common
 
 function showUnsplashKeyState(set) {
   _unsplashKeySet = set;
+  _unsplashKeyKnown = true;
   const vEl = el('ie-apikey-v');
   if (vEl) vEl.textContent = unsplashKeyLabel();
+  showBrightnessRow();
 }
 
 /** The field opens empty. A blank field keeps the stored key. */
@@ -612,8 +626,7 @@ export function showBgFields(type) {
       const node = el(`bg-${kind}-fields`);
       if (node) node.classList.toggle('d-none', kind !== type);
     });
-    const brRow = el('bg-brightness-row');
-    if (brRow) brRow.classList.toggle('d-none', type === 'color');
+    showBrightnessRow(type);
     el('bgcol-hint')?.classList.toggle('d-none', type !== 'unsplash');
     el('bg-shuffle-hint')?.classList.toggle('d-none', type !== 'unsplash');
     el('bg-url-hint')?.classList.toggle('d-none', type !== 'url');
@@ -723,7 +736,8 @@ async function writeWallpaper(sent, form) {
     const type = bg.type;
     const c = await apiGet('/api/config');
     c.settings = c.settings || {};
-    let written = fieldsToWrite(_bgBase, form, { background: storedBackground(c.settings) }).length > 0;
+    const firstKey = type === 'unsplash' && !c.settings.background?.type && !!sent.at(-1)?.trim();
+    let written = fieldsToWrite(_bgBase, form, { background: storedBackground(c.settings) }).length > 0 || firstKey;
     if (written) {
       c.settings.background = bg;
       await apiPost('/api/config', c);
@@ -731,6 +745,7 @@ async function writeWallpaper(sent, form) {
       state._settings = c.settings;
     }
     if (type === 'url') _savedWallpaperUrl = bg.url || '';
+    showBrightnessRow(inp('bg-type')?.value);
     /* After the main config. GET /api/config strips the key, so a config write
        that follows would overwrite it with nothing. */
     if (type === 'unsplash') {

@@ -6,6 +6,13 @@
   try {
     const hint = JSON.parse(localStorage.getItem('sy-boot') || '{}');
     const root = document.documentElement;
+    /* Keep the names in step with ui/js/background.js. The theme script runs first. */
+    if (/^\/default-wallpaper-/.test(hint.url)) {
+      const phone = window.matchMedia('(orientation:portrait)').matches;
+      const url = `/default-wallpaper-${phone ? 'phone-' : ''}${root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'}.avif`;
+      if (url !== hint.url) delete hint.color;
+      hint.url = url;
+    }
     if (typeof hint.color === 'string' && /^(#[0-9a-f]{3,8}|rgb\(\d+,\d+,\d+\))$/i.test(hint.color)) {
       root.style.setProperty('--boot-bg', hint.color);
     }

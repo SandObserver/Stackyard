@@ -67,6 +67,12 @@ beforeEach(() => {
   clock += 1000;
 });
 
+test('Unsplash with no key answers noKey and sends nothing to Unsplash', async () => {
+  unsplash({ apiKey: undefined });
+  assert.deepEqual(await getWallpaper(), { url: null, noKey: true });
+  assert.equal(calls.length, 0);
+});
+
 test('repeated requests share one Unsplash call for a day', async () => {
   const first = await getWallpaper();
   for (let i = 0; i < 5; i++) assert.deepEqual(await getWallpaper(), first);

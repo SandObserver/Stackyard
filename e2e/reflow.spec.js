@@ -228,6 +228,12 @@ async function openFolder(page, request, count, width) {
   await page.getByRole('button', { name: 'Box folder' }).click();
   await page.locator('.folder-dot').first().waitFor({ state: 'visible' });
   await animationsDone(page);
+  /* Over a picture a script opens the folder, and animationsDone cannot see it. */
+  await expect(async () => {
+    const before = await box(page.locator('.folder-dots'));
+    await page.waitForTimeout(150);
+    expect(await box(page.locator('.folder-dots'))).toEqual(before);
+  }).toPass();
 }
 
 for (const width of [320, 390]) {

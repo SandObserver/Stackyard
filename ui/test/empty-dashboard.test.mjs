@@ -148,13 +148,13 @@ test('the placard text takes the tone measured on the wallpaper, not the theme',
   }
 });
 
-test('the placard title and explanation keep 4.5:1 on any single-colour wallpaper', () => {
+test('the placard title, explanation and import link keep 4.5:1 on any single-colour wallpaper', () => {
   const css = read('css/dashboard.css');
   const token = name => new RegExp(`${name}:\\s*(#[0-9A-Fa-f]{6});`).exec(css)?.[1];
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const ink = { light: token('--label-text'), dark: token('--label-text-dark') };
   assert.ok(ink.light && ink.dark, 'the placard text tones must be opaque');
-  for (const part of ['title', 'sub']) {
+  for (const part of ['title', 'sub', 'hint']) {
     assert.match(css, new RegExp(`\\.empty-state-${part} \\{[^}]*color: var\\(--label-text\\);`));
     assert.match(
       css,

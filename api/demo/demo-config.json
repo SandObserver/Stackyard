@@ -1,11 +1,6 @@
 {
   "_schemaVersion": 1,
   "settings": {
-    "background": {
-      "type": "url",
-      "url": "/demo-wallpaper.avif",
-      "brightness": 0.4
-    },
     "auth": {
       "enabled": false,
       "setupPrompted": true
@@ -54,13 +49,11 @@
       "color": "#18BCF2"
     },
     {
-      "id": "app-vaultwarden",
+      "id": "settings",
       "type": "app",
-      "label": "Vaultwarden",
-      "href": "https://vault.example.com",
-      "iconUrl": "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/vaultwarden-light.svg",
-      "dock": true,
-      "color": "#175DDC"
+      "system": "settings",
+      "label": "Settings",
+      "dock": true
     },
     {
       "id": "w-clock",
@@ -301,6 +294,14 @@
         "app-qbittorrent",
         "app-sabnzbd"
       ]
+    },
+    {
+      "id": "app-vaultwarden",
+      "type": "app",
+      "label": "Vaultwarden",
+      "href": "https://vault.example.com",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/vaultwarden-light.svg",
+      "color": "#175DDC"
     },
     {
       "id": "app-sonarr",

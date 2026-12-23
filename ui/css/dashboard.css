@@ -1120,8 +1120,6 @@
 :root {
   --label-color-2:      rgba(235,235,245,.70);
   --label-color-2-dark: rgba(60,60,67,.85);
-  --label-link:         #00D2E0;
-  --label-link-dark:    #00587E;
   /* Opaque. A translucent tone falls under 4.5:1 on a mid-grey wallpaper. */
   --label-text:         #FFFFFF;
   --label-text-dark:    #000000;
@@ -1162,16 +1160,13 @@
 .empty-state-mark[data-tone="dark"] { color: var(--label-color-dark) }
 .empty-state-title[data-tone="dark"] { color: var(--label-text-dark); text-shadow: var(--label-shadow-dark) }
 .empty-state-sub[data-tone="dark"] { color: var(--label-text-dark); text-shadow: var(--label-shadow-dark) }
-.empty-state-hint[data-tone="dark"] { color: var(--label-link-dark) }
+.empty-state-hint[data-tone="dark"] { color: var(--label-text-dark); text-shadow: var(--label-shadow-dark) }
 .empty-state-btn[data-tone="dark"] {
   background: var(--glass-fill-light); color: var(--label-color-dark);
 }
 .empty-state-hint {
-  margin-block-start: var(--sp-20); color: var(--label-link); text-decoration: none;
+  margin-block-start: var(--sp-20); color: var(--label-text); text-shadow: var(--label-shadow); text-decoration: underline;
   font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote);
-}
-@media (hover:hover) and (pointer:fine) {
-  .empty-state-hint:hover { text-decoration: underline }
 }
 @media (max-height: 480px) {
   .empty-state-mark { display: none }

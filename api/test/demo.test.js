@@ -66,25 +66,25 @@ test('demo config has the expected showcase shape', () => {
     return a;
   }, {});
   assert.equal(types.widget, 6);
-  assert.equal(types.app, 24);
+  assert.equal(types.app, 25);
   assert.equal(types.folder, 2);
-  assert.equal(demo.settings.background.url, '/demo-wallpaper.avif');
-  assert.equal(demo.settings.background.brightness, 0.4);
-  assert.equal(demo.items.filter(i => i.dock).length, 4);
+  assert.equal(demo.settings.background, undefined, 'the demo shows the default wallpaper');
+  const dock = demo.items.filter(i => i.dock).map(i => i.id);
+  assert.equal(dock.length, 4);
+  assert.ok(dock.includes('settings'), 'the Dock holds Settings');
   assert.equal(demo.settings.auth.enabled, false);
   /* Distinct widget types only (no duplicated widget shown twice). */
   const wtypes = demo.items.filter(i => i.type === 'widget').map(i => i.widgetType);
   assert.equal(new Set(wtypes).size, wtypes.length);
 });
 
-/* The grid is six fixed columns. A medium widget spans two, and the Settings
-   tile is an extra cell, so a total that is not a multiple of six leaves the
+/* The grid is six fixed columns. A medium widget spans two, so a total that is not a multiple of six leaves the
    last row short. */
 test('the demo fills whole grid rows', () => {
   const children = new Set(demo.items.flatMap(i => i.children || []));
   const cells = demo.items
     .filter(i => !i.dock && !children.has(i.id))
-    .reduce((n, i) => n + (i.widgetSize === 'medium' ? 2 : 1), 1);
+    .reduce((n, i) => n + (i.widgetSize === 'medium' ? 2 : 1), 0);
   assert.equal(cells % 6, 0, `${cells} cells does not fill the last row`);
 });
 
@@ -92,7 +92,7 @@ test('the demo fills whole grid rows', () => {
    keep the default dark plate and a few carry a brand color. A folder draws its
    own plate, and the Settings tile is not configurable. */
 test('every app tile names a color', () => {
-  const apps = demo.items.filter(i => i.type === 'app');
+  const apps = demo.items.filter(i => i.type === 'app' && !i.system);
   assert.deepEqual(
     apps.filter(i => !i.color).map(i => i.id),
     [],
@@ -122,7 +122,7 @@ test('a brand-colored tile carries a white icon', () => {
 
 test('loadConfig serves the bundled demo config in demo mode', () => {
   const cfg = loadConfig();
-  assert.equal(cfg.settings.background.url, '/demo-wallpaper.avif');
+  assert.equal(cfg.settings.auth.setupPrompted, true);
   assert.ok(cfg.items.some(i => i.id === 'w-stats'));
 });
 

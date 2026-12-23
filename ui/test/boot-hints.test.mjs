@@ -90,3 +90,37 @@ test('no page module writes its own literal timeout', () => {
     assert.doesNotMatch(fs.readFileSync(path.join(dir, f), 'utf8'), /AbortSignal\.timeout\(\d/, f);
   }
 });
+
+/** Runs the boot script with a saved hint and returns the picture it preloads. */
+function hinted(hint, { theme = 'dark', portrait = false } = {}) {
+  const props = {};
+  const window = { matchMedia: () => ({ matches: portrait }) };
+  vm.runInNewContext(src, {
+    window,
+    localStorage: { getItem: () => JSON.stringify(hint) },
+    document: {
+      currentScript: { dataset: {} },
+      documentElement: {
+        style: { setProperty: (k, v) => (props[k] = v) },
+        classList: { add() {} },
+        getAttribute: () => theme,
+      },
+    },
+    Image: class {
+      decode() {
+        return Promise.resolve();
+      }
+    },
+    setTimeout() {},
+  });
+  return { url: window.__wallpaperHint?.src, color: props['--boot-bg'] };
+}
+
+test('the preloaded default wallpaper matches the theme and shape of this visit', () => {
+  const saved = { url: '/default-wallpaper-dark.avif', color: 'rgb(1,2,3)' };
+  assert.deepEqual(hinted(saved), { url: '/default-wallpaper-dark.avif', color: 'rgb(1,2,3)' });
+  assert.deepEqual(hinted(saved, { theme: 'light' }), { url: '/default-wallpaper-light.avif', color: undefined });
+  assert.equal(hinted(saved, { portrait: true }).url, '/default-wallpaper-phone-dark.avif');
+  assert.equal(hinted(saved, { theme: 'light', portrait: true }).url, '/default-wallpaper-phone-light.avif');
+  assert.equal(hinted({ url: '/mine.jpg' }, { theme: 'light' }).url, '/mine.jpg');
+});

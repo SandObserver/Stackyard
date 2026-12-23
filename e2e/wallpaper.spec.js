@@ -296,3 +296,50 @@ test.describe('Shuffle', () => {
     await expect(page.locator('#bg-shuffle')).not.toHaveClass(/\bbusy\b/);
   });
 });
+
+test('a dashboard with no wallpaper shows the default one and follows the theme and rotation', async ({
+  page,
+  request,
+}) => {
+  await seedConfig(request, { items: [], settings: {} });
+  const shown = () => page.evaluate(() => document.documentElement.style.getPropertyValue('--bg-image'));
+  await page.emulateMedia({ colorScheme: 'dark' });
+  for (const path of ['/', '/admin/']) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(path);
+    await expect.poll(shown).toContain('/default-wallpaper-dark.avif');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect.poll(shown).toContain('/default-wallpaper-light.avif');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(shown).toContain('/default-wallpaper-phone-light.avif');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect.poll(shown).toContain('/default-wallpaper-phone-dark.avif');
+  }
+});
+
+test('a key added while nothing is set turns Unsplash on', async ({ page, request }) => {
+  await request.post('/api/settings/unsplash-key', { data: { apiKey: '' }, headers: { Origin: BASE_URL } });
+  await seedConfig(request, { items: [], settings: {} });
+  await page.route('**/api/wallpaper', route =>
+    route.fulfill({ json: { url: 'https://images.unsplash.com/photo-1?ixid=x&w=2880&h=1800' } }),
+  );
+  await page.goto('/admin/');
+  await page.locator('.nl[data-sec="display"]').click();
+  await expect(page.locator('#ie-apikey-v')).toHaveText('Not set');
+  await setInlineRow(page, 'ie-apikey', 'bg-apikey-inp', 'first-key');
+  await expect(page.locator('#ie-apikey-v')).toHaveText('Configured');
+  await expect(page.locator('#bg-brightness-row')).toBeVisible();
+  expect((await readConfig(request)).settings.background.type).toBe('unsplash');
+});
+
+test('Brightness appears only when there is a picture to dim', async ({ page, request }) => {
+  /* An earlier test can leave a key. The server keeps it through a config write. */
+  await request.post('/api/settings/unsplash-key', { data: { apiKey: '' }, headers: { Origin: BASE_URL } });
+  await seedConfig(request, { items: [], settings: {} });
+  await page.goto('/admin/');
+  await page.locator('.nl[data-sec="display"]').click();
+  await expect(page.locator('#bg-brightness-row')).toBeHidden();
+  await seedConfig(request, { items: [], settings: { background: { ...WALLPAPER } } });
+  await openDisplay(page);
+  await expect(page.locator('#bg-brightness-row')).toBeVisible();
+});

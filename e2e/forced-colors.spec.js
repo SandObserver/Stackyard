@@ -12,6 +12,9 @@ const styleOf = (loc, props, pseudo = null) =>
     /** @type {[string[], string|null]} */ ([props, pseudo]),
   );
 
+/* The Brightness slider shows only with a picture. */
+const PICTURE = { type: 'url', url: '/icons/wallpaper/none.png', brightness: 0.62, fit: 'fill' };
+
 test.describe('forced colors', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium emulates forced colors');
   test.beforeEach(async ({ page }) => {
@@ -49,7 +52,7 @@ test.describe('forced colors', () => {
   });
 
   test('a Settings slider keeps its track and thumb', async ({ page, request }) => {
-    await seedConfig(request, { items: [app('alpha', 'Alpha')] });
+    await seedConfig(request, { items: [app('alpha', 'Alpha')], settings: { background: PICTURE } });
     await page.goto('/admin/');
     await page.locator('body.authed').waitFor({ state: 'attached' });
     await page.locator('.nl[data-sec="display"]').click();
@@ -134,7 +137,7 @@ test.describe('forced colors', () => {
   });
 
   test('a Settings slider focus ring takes the system highlight', async ({ page, request }) => {
-    await seedConfig(request, { items: [app('alpha', 'Alpha')] });
+    await seedConfig(request, { items: [app('alpha', 'Alpha')], settings: { background: PICTURE } });
     await page.goto('/admin/#display');
     await page.locator('body.authed').waitFor({ state: 'attached' });
     const slider = page.locator('#bg-br');

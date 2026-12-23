@@ -384,7 +384,7 @@ test('reduced motion drops the press scale', () => {
 
 test('hover effects need a real pointer', () => {
   assert.doesNotMatch(css, /@media \(hover:hover\) \{/);
-  for (const sel of ['.sr:hover', '#photo-credit a:hover', '.empty-state-hint:hover', '.setup-reveal:hover']) {
+  for (const sel of ['.sr:hover', '#photo-credit a:hover', '.setup-reveal:hover']) {
     const at = css.indexOf(sel);
     assert.ok(at > -1, sel);
     assert.ok(css.slice(css.lastIndexOf('@media', at), at).startsWith('@media (hover:hover) and (pointer:fine)'), sel);

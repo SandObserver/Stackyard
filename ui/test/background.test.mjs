@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { register } from 'node:module';
 
 register('./js-root-hooks.mjs', import.meta.url);
@@ -137,4 +138,124 @@ test('an address the URL parser rejects decodes to nothing instead of throwing',
     assert.equal(parseWallpaperUrl(bad), null);
     assert.equal(await decoded(bad), null);
   }
+});
+
+/** A page with a theme and a shape. Change `theme` or `portrait` to switch it. */
+async function themedPage({ theme = 'dark', portrait = false, reply = { url: null } } = {}) {
+  const keep = {};
+  const names = ['document', 'matchMedia', 'MutationObserver', 'fetch', 'localStorage'];
+  for (const n of names) keep[n] = Object.getOwnPropertyDescriptor(globalThis, n);
+  const set = {};
+  const page = { theme, portrait, set, turned: [], themed: [], fetched: 0 };
+  const define = (n, value) => Object.defineProperty(globalThis, n, { value, configurable: true, writable: true });
+  define('document', {
+    documentElement: { getAttribute: () => page.theme, style: { getPropertyValue: k => set[k] ?? '' } },
+  });
+  define('matchMedia', () => ({
+    get matches() {
+      return page.portrait;
+    },
+    addEventListener: (_, fn) => page.turned.push(fn),
+  }));
+  define(
+    'MutationObserver',
+    class {
+      constructor(fn) {
+        page.themed.push(fn);
+      }
+      observe() {}
+    },
+  );
+  define('localStorage', { getItem: () => null, setItem() {} });
+  define('fetch', async () => {
+    page.fetched++;
+    return { json: async () => reply };
+  });
+  page.restore = () => {
+    for (const n of names) {
+      if (keep[n]) Object.defineProperty(globalThis, n, keep[n]);
+      else delete globalThis[n];
+    }
+  };
+  page.mod = await import(`../js/background.js?page=${Math.random()}`);
+  return page;
+}
+
+test('a dashboard with no wallpaper set shows the default one for its theme and shape', async () => {
+  const page = await themedPage();
+  try {
+    const shown = async bg => (await page.mod.resolveBackground(bg)).url;
+    for (const bg of [undefined, null, {}, { pick: '' }, { type: 'url' }, { type: 'url', url: '', brightness: 0.3 }])
+      assert.equal(await shown(bg), '/default-wallpaper-dark.avif', JSON.stringify(bg));
+    const dimmed = await page.mod.resolveBackground({ type: 'url', brightness: 0.3 });
+    assert.equal(dimmed.brightness, '1');
+    assert.equal(dimmed.image, "url('/default-wallpaper-dark.avif')");
+    page.portrait = true;
+    assert.equal(await shown({}), '/default-wallpaper-phone-dark.avif');
+    page.theme = 'light';
+    assert.equal(await shown({}), '/default-wallpaper-phone-light.avif');
+    page.portrait = false;
+    assert.equal(await shown({}), '/default-wallpaper-light.avif');
+    assert.equal(page.fetched, 0, 'the default needs no request to the API');
+  } finally {
+    page.restore();
+  }
+});
+
+test('Unsplash without a key shows the default wallpaper, a failed photo does not', async () => {
+  const noKey = await themedPage({ reply: { url: null, noKey: true } });
+  try {
+    assert.equal((await noKey.mod.resolveBackground({ type: 'unsplash' })).url, '/default-wallpaper-dark.avif');
+  } finally {
+    noKey.restore();
+  }
+  const failed = await themedPage({ reply: { url: null, error: 'No image returned' } });
+  try {
+    assert.equal(await failed.mod.resolveBackground({ type: 'unsplash' }), null);
+  } finally {
+    failed.restore();
+  }
+});
+
+test('a chosen wallpaper or color never becomes the default one', async () => {
+  const page = await themedPage();
+  try {
+    assert.equal((await page.mod.resolveBackground({ type: 'url', url: '/mine.jpg' })).url, '/mine.jpg');
+    const color = await page.mod.resolveBackground({ type: 'color', color: '#123456' });
+    assert.equal(color.url, null);
+    assert.equal(color.color, '#123456');
+  } finally {
+    page.restore();
+  }
+});
+
+test('the default wallpaper follows a theme change and a rotation, and only the default one', async () => {
+  const page = await themedPage();
+  try {
+    let applied = 0;
+    page.mod.watchDefaultWallpaper(() => applied++);
+    const change = () => {
+      for (const fn of [...page.turned, ...page.themed]) fn();
+    };
+    page.set['--bg-image'] = "url('/default-wallpaper-dark.avif')";
+    change();
+    assert.equal(applied, 0, 'nothing changed');
+    page.theme = 'light';
+    page.themed[0]();
+    assert.equal(applied, 1);
+    page.theme = 'dark';
+    page.portrait = true;
+    page.turned[0]();
+    assert.equal(applied, 2);
+    page.set['--bg-image'] = "url('/mine.jpg')";
+    change();
+    assert.equal(applied, 2);
+  } finally {
+    page.restore();
+  }
+});
+
+test('the app ships every default wallpaper it can name', () => {
+  for (const name of ['dark', 'light', 'phone-dark', 'phone-light'])
+    assert.ok(fs.existsSync(new URL(`../default-wallpaper-${name}.avif`, import.meta.url)), name);
 });

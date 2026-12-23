@@ -1,16 +1,17 @@
-import { firstViewWait } from '/js/background.js?v=4672fdaf';
+import { watchDefaultWallpaper } from '/js/background.js?v=5d50435a';
+import { firstViewWait } from '/js/background.js?v=5d50435a';
 import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=2e93890d';
 import { createBadges } from '/js/dashboard-badges.js?v=530847ec';
 import { createDesktopGrid } from '/js/dashboard-grid.js?v=f38bdb5a';
 import { wirePageInput, wireTileSettle } from '/js/dashboard-input.js?v=3ac4f245';
-import { createLayout } from '/js/dashboard-layout.js?v=048b7836';
+import { createLayout } from '/js/dashboard-layout.js?v=aeccba2d';
 import { configChanged, withKnownSizes } from '/js/dashboard-logic.js?v=50623f7d';
 import { createPager } from '/js/dashboard-pager.js?v=6295de2a';
 import { createPolling } from '/js/dashboard-polling.js?v=7a4206da';
 import { liftVeil, showApiDown } from '/js/dashboard-screens.js?v=a4a6e770';
 import { showSetupPrompt } from '/js/dashboard-setup.js?v=ce339442';
 import { wireThemeChanges } from '/js/dashboard-theme.js?v=485ebcac';
-import { createWallpaper } from '/js/dashboard-wallpaper.js?v=3b9b7b0a';
+import { createWallpaper } from '/js/dashboard-wallpaper.js?v=c3bb22be';
 import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
 import { currentLang, initI18n, isSupported } from '/js/i18n.js?v=b85e8a06';
 import { loadLocalIcons } from '/js/icons.js?v=76c29d43';
@@ -153,6 +154,8 @@ export async function boot(dash) {
   layout.buildLayout();
 
   if (dash.S.background?.type === 'unsplash') screen.orientation?.addEventListener('change', applyBg);
+
+  watchDefaultWallpaper(applyBg);
 
   wirePageInput({ dash, goTo });
 
