@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show a default wallpaper, with light, dark and phone versions, when none is
   set.
 
+- Show the page name in the phone top bar once the large title scrolls away.
+
+- Swipe a Dashboard row on a phone to move it to a folder, delete it, or add it
+  to the Dock.
+
 ### Changed
 
 - Settings switches now press, slide and settle like iOS 27 switches.
