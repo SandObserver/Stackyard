@@ -5,7 +5,7 @@ import {
   captureActLabels,
   serializeKvRows,
 } from '/js/admin-app-form.js?v=498742a0';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=39f48eea';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=54c8f5ff';
 import { folderChildren } from '/js/admin-logic.js?v=303aa7c5';
 import { scrollSettingsTop } from '/js/admin-nav.js?v=a648f3c3';
 import {

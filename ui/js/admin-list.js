@@ -26,7 +26,7 @@ import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=5f233b2c';
 import { actionSheet, openModal } from '/js/modal.js?v=03fe4790';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
-import { wireRowSwipe } from '/js/row-swipe.js?v=cb74aefc';
+import { wireRowSwipe } from '/js/row-swipe.js?v=58f03226';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
 import {
   el,

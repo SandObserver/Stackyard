@@ -56,7 +56,6 @@ function buildSide(actions, atEnd, done) {
   if (!actions.length) return null;
   const box = document.createElement('div');
   box.className = `rswipe ${atEnd ? 'end' : 'start'}`;
-  box.inert = true;
   /** @type {Side} */
   const side = {
     box,
@@ -100,7 +99,7 @@ function paintSide(side, o, dt) {
   const n = side.btns.length;
   const still = prefersReducedMotion();
   let moving = false;
-  side.box.inert = o < side.width / 2;
+  side.box.inert = o > 0 && o < side.width / 2;
   for (let i = 0; i < n; i++) {
     const fromEdge = side.atEnd ? n - 1 - i : i;
     const want = o >= popMark(side.width, fromEdge);
