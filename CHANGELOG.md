@@ -79,6 +79,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Delete in an editor is now a red row at the bottom of the form.
 
+- Weather picks its place from one Location row that searches as you type.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
