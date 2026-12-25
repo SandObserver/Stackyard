@@ -241,7 +241,7 @@ new MutationObserver(()=>{
 }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-glass']});
 async function boot(){
   const [toolbox, dates] = await Promise.all([
-    import('/js/widget-toolbox.js?v=40865db3'),
+    import('/js/widget-toolbox.js?v=3a08795f'),
     import('/js/clock-date.js?v=e9eb38ad'),
   ]);
   _theme=toolbox.theme;

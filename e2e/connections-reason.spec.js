@@ -78,7 +78,7 @@ test('a failed service names its kind and opens its reason without covering itse
   await expect(pop.locator('.pop-kind')).toHaveText('Key rejected');
   await expect(pop.locator('.pop-msg')).toHaveText('Auth rejected, check the password');
   await expect(pop.locator('.pop-msg')).toHaveAttribute('lang', 'en');
-  await expect(pop.getByRole('button', { name: 'open admin' })).toBeVisible();
+  await expect(pop.getByRole('button', { name: 'Open Umami' })).toBeVisible();
 
   const a = await item.boundingBox();
   const b = await pop.boundingBox();
@@ -103,7 +103,7 @@ test('Escape closes the reason and puts focus back on its item', async ({ page }
   await page.keyboard.press('Enter');
   await expect(pop).toBeVisible();
 
-  await pop.getByRole('button', { name: 'open admin' }).focus();
+  await pop.getByRole('button', { name: 'Open Umami' }).focus();
   await page.keyboard.press('Escape');
   await expect(pop).toBeHidden();
   await expect(item).toBeFocused();
@@ -118,7 +118,7 @@ test('the reason stays open on its item across a refresh and shows the new readi
   await item.focus();
   await page.keyboard.press('Enter');
   await expect(pop.locator('.pop-msg')).toHaveText('Auth rejected, check the password');
-  const admin = pop.getByRole('button', { name: 'open admin' });
+  const admin = pop.getByRole('button', { name: 'Open Umami' });
   await admin.focus();
 
   await frame.locator('html').evaluate(() => {

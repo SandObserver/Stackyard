@@ -1,5 +1,5 @@
 // @ts-check
-import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=c73b0233';
+import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=3d6b62bb';
 import { listGroup } from '/js/admin-drag-logic.js?v=a8f9a3db';
 import {
   filterActive,
@@ -15,15 +15,15 @@ import {
   topLevelRows,
 } from '/js/admin-logic.js?v=303aa7c5';
 import { removeItem, snapshotItems } from '/js/admin-save-logic.js?v=82a7db99';
-import { announce, paintIcon, toast } from '/js/admin-shared.js?v=021917bc';
+import { announce, paintIcon, toast } from '/js/admin-shared.js?v=6e5b9627';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=835f1dc3';
+import { sizeLabel } from '/js/admin-widget-form.js?v=0d80e7b9';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
 import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=5f233b2c';
-import { actionSheet, openModal } from '/js/modal.js?v=07b5dc15';
+import { actionSheet, openModal } from '/js/modal.js?v=ee7c0ff6';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { wireRowSwipe } from '/js/row-swipe.js?v=9a5f61a9';
@@ -37,7 +37,7 @@ import {
   qa,
   setUserLine,
   setUserText,
-} from '/js/utils.js?v=1ab11ef0';
+} from '/js/utils.js?v=f54a2639';
 import { widgetGlyph } from '/js/widget-glyphs.js?v=75c325d5';
 
 /** @type {{ openModal: (id: string|null) => void,

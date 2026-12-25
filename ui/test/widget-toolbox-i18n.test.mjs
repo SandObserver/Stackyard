@@ -4,7 +4,14 @@ import { register } from 'node:module';
 
 register('./js-root-hooks.mjs', import.meta.url);
 
-const CORE = { widget: { justNow: 'à l’instant', describeFailure: '{since} : {text}' } };
+const CORE = {
+  widget: {
+    justNow: 'à l’instant',
+    describeFailure: '{since} : {text}',
+    episode: 'S{season}, É{episode}',
+    episodes: 'S{season}, É{first}–{last}',
+  },
+};
 const OWN = {
   'ui.items_one': '{count} élément',
   'ui.items_many': '{count} d’éléments',
@@ -22,9 +29,8 @@ globalThis.fetch = async url => {
   return { ok: !!body, json: async () => body };
 };
 
-const { loadStrings, wt, wtCount, relativeTime, sinceLabel, formatNumber, readerHourCycle, failureName } = await import(
-  '../js/widget-toolbox.js'
-);
+const { loadStrings, wt, wtCount, relativeTime, sinceLabel, formatNumber, readerHourCycle, failureName, episodeCode } =
+  await import('../js/widget-toolbox.js');
 
 test('loadStrings waits for the shared strings as well as the widget catalog', async () => {
   let done = false;
@@ -42,6 +48,12 @@ test('a failure name adds the time since the last data in the reader language', 
   assert.equal(failureName('Hors de portée', 'il y a 5 min'), 'il y a 5 min : Hors de portée');
   assert.equal(failureName('Hors de portée', ''), 'Hors de portée', 'no data yet, so no time');
   assert.equal(failureName('Hors de portée'), 'Hors de portée');
+});
+
+test('an episode code reads in the widget language, alone or as a run', () => {
+  assert.equal(episodeCode(1, 3), 'S1, É3');
+  assert.equal(episodeCode(2, 4, 6), 'S2, É4–6');
+  assert.equal(episodeCode(2, 4, 4), 'S2, É4', 'a run of one is one episode');
 });
 
 test('a counted message takes the category of the widget language', () => {

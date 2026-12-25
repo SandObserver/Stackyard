@@ -81,6 +81,15 @@ test('each field has a visible label and is required', () => {
   }
 });
 
+test('the strength meter sits in the New password group, above the other fields', () => {
+  const group = $('setup-pw').closest('.setup-group');
+  assert.equal(group.querySelector('label').getAttribute('for'), 'setup-pw');
+  assert.ok(group.contains($('setup-bars')), 'the bars are away from the field they measure');
+  assert.ok(group.contains($('setup-hint')), 'the strength text is away from the field it measures');
+  assert.equal($('setup-code-help').textContent, t('setup.codeHelp'));
+  assert.equal($('setup-set').textContent, t('setup.set'));
+});
+
 test('the meter draws as many bars as the rules fill, and its hint is read once per band', async () => {
   assert.equal(ov.querySelectorAll('#setup-bars .pwbar').length, passwordMeter(STRONG).lit);
   assert.equal($('setup-hint').getAttribute('role'), null, 'a status hint is read after every character');

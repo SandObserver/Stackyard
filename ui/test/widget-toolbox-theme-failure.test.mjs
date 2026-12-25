@@ -110,7 +110,7 @@ test('a theme change keeps the shared failure caption on a stale widget', async 
   assert.equal(cap.hidden, false, 'the failure is not shown before the theme change');
   assert.ok(content.classList.contains('wt-inert'));
   const line = cap.textContent;
-  assert.match(line, /·/, 'the caption does not say how old the reading is');
+  assert.match(line, /, updated /, 'the caption does not say how old the reading is');
 
   changeTheme();
   p.stop();

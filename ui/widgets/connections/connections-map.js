@@ -1,10 +1,10 @@
-import { poll, fetchData, openUrl, html, setHtml, colorOrFallback, rgbOf, loadStrings, wt, errorState, theme, formatNumber, formatList, cssZoom, linkTo, whileOnScreen, reducedMotion, errorLine, errorGlyph, widgetId } from '/js/widget-toolbox.js?v=40865db3';
+import { poll, fetchData, openUrl, html, setHtml, colorOrFallback, rgbOf, loadStrings, wt, errorState, theme, formatNumber, formatList, cssZoom, linkTo, whileOnScreen, reducedMotion, errorLine, errorGlyph, widgetId } from '/js/widget-toolbox.js?v=3a08795f';
 import * as M from './world-map.js';
 await loadStrings();
 document.getElementById('c').setAttribute('aria-label', wt('ui.worldMap', 'World map of connections'));
 const D=M.WORLD;
 const id=widgetId();
-let reduce=reducedMotion(v=>{reduce=v;kick();});
+let reduce=reducedMotion(v=>{reduce=v;});
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const keyEl=document.getElementById('key'), srEl=document.getElementById('sr');
 const PITCH=3.4, TOP=13.6;
@@ -17,20 +17,10 @@ const fmtName=cc=>{try{return new Intl.DisplayNames([lang(),'en'],{type:'region'
 const byName=(a,b)=>String(a.name).localeCompare(String(b.name),lang(),{numeric:true,sensitivity:'base'});
 
 let lit=new Map(), points=[], legend=[], showLegend=true, emphasis=null;
-/* One frame pending at most. Each poll and resize asks for a frame; queuing
-   a new one each time stacks endless animation loops. */
 let raf=0;
-const PULSE_MS=66, PULSE_MIN_PITCH=5;
-let repaint=false, lastDraw=-Infinity;
-const pulsing=()=>!reduce&&!!L&&L.p>=PULSE_MIN_PITCH;
-function kick(){repaint=true;if(!raf)raf=requestAnimationFrame(frame);}
-function frame(now){
-  raf=0;
-  if(repaint||now-lastDraw>=PULSE_MS){repaint=false;lastDraw=now;draw(now);}
-  if(pulsing()&&points.length&&onScreen&&!raf)raf=requestAnimationFrame(frame);
-}
-let onScreen=false;
-whileOnScreen(cv,v=>{onScreen=v;if(v)kick();});
+function kick(){if(!raf)raf=requestAnimationFrame(frame);}
+function frame(){raf=0;draw();}
+whileOnScreen(cv,v=>{if(v)kick();});
 
 function computeLayers(data){
   lit=new Map();points=[];legend=[];
@@ -144,7 +134,7 @@ function popRow(l){
     const act=document.createElement('button');
     act.type='button';
     act.className='pop-act';
-    act.textContent=wt('ui.openAdmin','open admin');
+    act.textContent=wt('ui.openService','Open {service}',{service:l.name});
     act.addEventListener('click',()=>openUrl(l.adminUrl));
     row.append(act);
   }
@@ -268,7 +258,7 @@ function renderLegend(){
         it.setAttribute('aria-describedby',desc.id);
         popButton(it,()=>[popRow(l)]);
       } else {
-        it.setAttribute('aria-label',formatList([l.name,wt('ui.openAdmin','open admin')],'plain'));
+        it.setAttribute('aria-label',wt('ui.openService','Open {service}',{service:l.name}));
         it.addEventListener('click',()=>openUrl(l.adminUrl));
       }
       it.addEventListener('focus',()=>setEmphasis(l.role));
@@ -356,8 +346,7 @@ function drawBase(light){
   for(const pt of points)if(shown(pt))dot(cx(pt.cell[0]),cy(pt.cell[1]),p);
 }
 
-let t0=performance.now();
-function draw(now){
+function draw(){
   if(!L)relayout();
   const {W,H,p}=L, light=theme()==='light';
   if(!baseKey||baseKey.L!==L||baseKey.lit!==lit||baseKey.emphasis!==emphasis||baseKey.light!==light){
@@ -366,11 +355,10 @@ function draw(now){
   }
   ctx.clearRect(0,0,W,H);
   ctx.drawImage(base,0,0);
-  const pulse=pulsing()?(0.82+0.18*Math.sin((now-t0)/1500)):1;
   for(const pt of points){
     if(!shown(pt))continue;
     ctx.fillStyle=rgbCss(pt.col);
-    disc(cx(pt.cell[0]),cy(pt.cell[1]),p*2/3*pulse);
+    disc(cx(pt.cell[0]),cy(pt.cell[1]),p*2/3);
   }
 }
 function redraw(){relayout();kick();if(openFor)placePop(openFor);}

@@ -33,6 +33,8 @@
   "ui.lastYear": "یک سال اخیر",
   "ui.noPrs": "درخواست ادغام بازی نیست",
   "ui.contributionsAria": "مشارکت‌ها: {total} در یک سال اخیر",
+  "ui.dayContributions_one": "{count} مشارکت در {day}",
+  "ui.dayContributions_other": "{count} مشارکت در {day}",
   "ui.viewAll": "مشاهده همه",
   "ui.mergeRequests": "درخواست‌های ادغام",
   "ui.noMrs": "درخواست ادغام بازی نیست"

@@ -37,6 +37,8 @@
   "ui.failed": "Con fallos",
   "ui.bay": "Bahía {n}",
   "ui.bayEmpty": "Bahía {n}: vacía",
+  "ui.bayLoading": "Bahía {n}: cargando",
+  "ui.joined": "{text}, {part}",
   "ui.baysFailed_one": "Fallo en la bahía {list}",
   "ui.baysFailed_many": "Fallo en las bahías {list}",
   "ui.baysFailed_other": "Fallo en las bahías {list}",

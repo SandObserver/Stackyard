@@ -33,6 +33,9 @@
   "ui.lastYear": "Último año",
   "ui.noPrs": "No hay pull requests abiertas",
   "ui.contributionsAria": "Contribuciones: {total} en el último año",
+  "ui.dayContributions_one": "{count} contribución el {day}",
+  "ui.dayContributions_many": "{count} contribuciones el {day}",
+  "ui.dayContributions_other": "{count} contribuciones el {day}",
   "ui.viewAll": "ver todo",
   "ui.mergeRequests": "Solicitudes de fusión",
   "ui.noMrs": "No hay solicitudes de fusión abiertas"

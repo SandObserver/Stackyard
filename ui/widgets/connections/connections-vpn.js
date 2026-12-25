@@ -1,7 +1,6 @@
-import { readableInk, rgbOf, poll, fetchData, linkTo, esc, raw, setHtml, loadStrings, wt, wtCount, formatNumber, errorLine, placeholder, whileOnScreen, softwareRendering, html, widgetId } from '/js/widget-toolbox.js?v=40865db3';
+import { readableInk, rgbOf, poll, fetchData, linkTo, esc, raw, setHtml, loadStrings, wt, wtCount, formatNumber, errorLine, placeholder, whileOnScreen, html, widgetId } from '/js/widget-toolbox.js?v=3a08795f';
 import { cellsOf, toGrid } from './world-map.js';
 await loadStrings();
-if(softwareRendering())document.documentElement.classList.add('soft');
 document.getElementById('wrap').setAttribute('aria-label', wt('ui.vpnStatus', 'VPN status'));
 const params=new URLSearchParams(location.search);
 const id=widgetId();
@@ -9,21 +8,16 @@ const size=params.get('size')==='small'?'small':'medium';
 document.body.classList.add('size-'+size);
 const wrap=document.getElementById('wrap');
 let raf=0;
-const GLOW_CYCLE_MS=4084;
 
 const rgba=(c,a)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';
 const trimOrg=o=>o?String(o).replace(/^AS\d+\s+/i,'').trim():'';
 
-const I_GLOBE='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.4 2.3 2.4 14.5 0 16.8M12 3.6c-2.4 2.3-2.4 14.5 0 16.8"/></svg>';
-const I_LAYERS='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.5l8.5 4.3-8.5 4.3L3.5 7.8 12 3.5z"/><path d="M3.7 12.3l8.3 4.2 8.3-4.2"/></svg>';
-const I_PEERS='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3.6 19a5.4 5.4 0 0 1 10.8 0"/><path d="M16 6.6a3 3 0 0 1 0 5.8M21 19a5 5 0 0 0-4-4.9"/></svg>';
-
-function metricRow(icon,label,value,cls){
-  return html`<div class="metric${cls?' '+cls:''}"><span class="ic">${raw(icon)}</span>${label?html`<span class="lbl">${label}</span>`:''}<span class="val">${value}</span></div>`;
+function metricRow(label,value){
+  return html`<div class="metric"><span class="lbl">${label}</span><span class="val">${value}</span></div>`;
 }
 
-let cv=null, geoState=null, shown=false;
-whileOnScreen(wrap,v=>{shown=v;document.getElementById('glow')?.classList.toggle('off',!v);if(v&&geoState)paintSoon();});
+let cv=null, geoState=null;
+whileOnScreen(wrap,v=>{if(v&&geoState)paintSoon();});
 addEventListener('resize',()=>{if(geoState)paintSoon();});
 const base=document.createElement('canvas');
 let baseFor=null, geo=null;
@@ -61,18 +55,12 @@ function paintGeo(){
   if(!list||!list.length) return;
   if(baseFor!==geoState||base.width!==W||base.height!==H){drawBase(W,H);baseFor=geoState;}
   ctx.drawImage(base,0,0);
-  const glow=document.getElementById('glow'), pin=document.getElementById('pin');
+  const pin=document.getElementById('pin');
   pin.width=W;pin.height=H;
-  glow.hidden=!(connected&&city);
   if(connected&&city){
     const {ox,oy,cell,r}=geo;
     const [col,row]=toGrid(city[1],city[0]);
     const x=ox+(col+0.5)*cell, y=oy+(row+0.5)*cell;
-    const size=2*r*5/RES;
-    Object.assign(glow.style,{left:x/RES-size/2+'px',top:y/RES-size/2+'px',width:size+'px',height:size+'px',
-      background:'radial-gradient(closest-side,'+rgba(color,0.65)+','+rgba(color,0)+')',
-      animationDelay:-(performance.now()%GLOW_CYCLE_MS)+'ms'});
-    glow.classList.toggle('off',!shown);
     const pctx=pin.getContext('2d');
     pctx.beginPath();pctx.arc(x,y,r*1.5,0,2*Math.PI);pctx.fillStyle='#fff';pctx.fill();
     pctx.beginPath();pctx.arc(x,y,r*1.5,0,2*Math.PI);pctx.strokeStyle=rgba(color,0.9);pctx.lineWidth=r*0.5;pctx.stroke();
@@ -86,7 +74,6 @@ function render(d){
   const color=rgbOf(d.color)||rgbOf(on?'#30D158':'#8E8E93');
   document.documentElement.style.setProperty('--accent', rgba(color,1));
   document.documentElement.style.setProperty('--accentink', readableInk('#'+color.map(v=>v.toString(16).padStart(2,'0')).join('')));
-  document.documentElement.style.setProperty('--accentglow', rgba(color,.8));
 
   /* Never draw d.error. It names hosts and status codes. */
   const errLine=isErr?errorLine({ kind:d.errorKind, code:d.errorCode }):'';
@@ -111,21 +98,20 @@ function render(d){
   let metrics='';
   if(isErr){}
   else if(svc==='netbird'){
-    metrics+=metricRow(I_PEERS,wt('ui.peersLabel','Peers'),(d.peersConnected!=null?wtCount('ui.peersOnline',d.peersConnected,{one:'{count} online',other:'{count} online'}):'\u2014'));
-    if(d.hostname) metrics+=metricRow(I_LAYERS,'',d.hostname);
+    if(d.hostname&&d.hostname!==place) metrics+=metricRow(wt('ui.hostLabel','Hostname'),d.hostname);
   }else{
-    if(d.ip) metrics+=metricRow(I_GLOBE,'IP',d.ip);
+    if(d.ip) metrics+=metricRow(wt('ui.ipLabel','IP address'),d.ip);
     const org=trimOrg(d.org);
-    if(org) metrics+=metricRow(I_LAYERS,'',org);
+    if(org) metrics+=metricRow(wt('ui.providerLabel','Provider'),org);
   }
 
   setHtml(wrap,raw(
     '<div class="pad"><div class="info">'+
-      '<div class="eyebrow"><span class="vpn-tag">'+esc(name).toUpperCase()+'</span>'+
+      '<div class="top"><span class="vpn-name" dir="auto">'+esc(name)+'</span>'+
         '<span class="state '+stateCls+'"><span class="dot"></span>'+esc(stateTxt)+'</span></div>'+
       '<div class="hero"><span class="place">'+esc(place)+'</span></div>'+
       (metrics?'<div class="metrics">'+metrics+'</div>':'')+
-    '</div><div class="geo"><canvas id="map"></canvas><div class="glow" id="glow" hidden></div><canvas id="pin"></canvas></div></div>'));
+    '</div><div class="geo"><canvas id="map"></canvas><canvas id="pin"></canvas></div></div>'));
 
   cv=document.getElementById('map');
   const list=cellsOf(cc);
@@ -141,11 +127,12 @@ function renderPlaceholder(){
   const small=size==='small';
   const pad=document.createElement('div'); pad.className='pad';
   const info=document.createElement('div'); info.className='info';
-  const eyebrow=document.createElement('div'); eyebrow.className='eyebrow';
-  eyebrow.append(placeholder(30,9),placeholder(48,9));
+  const top=document.createElement('div'); top.className='top';
+  if(small) top.append(placeholder(48,9));
+  else top.append(placeholder(30,9),placeholder(48,9));
   const hero=document.createElement('div'); hero.className='hero';
   hero.append(placeholder(small?96:130,small?12:18));
-  info.append(eyebrow,hero);
+  info.append(top,hero);
   if(!small){
     const metrics=document.createElement('div'); metrics.className='metrics';
     metrics.append(placeholder(104,10),placeholder(78,10));

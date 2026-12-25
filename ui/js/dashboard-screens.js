@@ -29,7 +29,7 @@ export function showApiDown() {
 
 export function showBuildFailed() {
   showErrorScreen(
-    html`<h2 class="api-error-title">${t('home.loadFailed')}</h2><a class="api-error-btn" href="/admin/">${t('home.emptyAction')}</a>`,
+    html`<h2 class="api-error-title">${t('home.loadFailed')}</h2><a class="api-error-btn" href="/admin/">${t('home.openSettings')}</a>`,
   );
 }
 

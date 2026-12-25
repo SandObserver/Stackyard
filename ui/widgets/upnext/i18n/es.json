@@ -21,8 +21,6 @@
   "unmonitored.label": "Incluir no monitorizados",
   "ui.today": "Hoy",
   "ui.todayShort": "Hoy",
-  "ui.episode": "T{season} · E{episode}",
-  "ui.episodes": "T{season} · E{first}–{last}",
   "ui.special": "Especial",
   "ui.premiere": "Estreno",
   "ui.seasonFinale": "Final de temporada",
@@ -32,6 +30,7 @@
   "ui.ep": "EP",
   "ui.single": "Sencillo",
   "ui.nothing": "Nada en los próximos {days} días",
-  "ui.appProblem": "{app} · {problem}",
+  "ui.appProblem": "{app}: {problem}",
+  "ui.detailPart": "{text}, {part}",
   "ui.sayItem": "{title}, {detail}, {when}"
 }

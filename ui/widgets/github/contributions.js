@@ -1,4 +1,4 @@
-import { poll, fetchData, linkTo, loadStrings, wt, formatNumber, errorState, fitText, cssZoom, failureName } from '/js/widget-toolbox.js?v=40865db3';
+import { poll, fetchData, linkTo, loadStrings, wt, wtCount, formatNumber, errorState, fitText, cssZoom, failureName } from '/js/widget-toolbox.js?v=3a08795f';
 import { slotWeeks, isoDay } from '/js/contribution-calendar.js?v=8ea71e8f';
 await loadStrings();
 
@@ -110,7 +110,7 @@ function hover(e) {
   marked?.classList.remove('on');
   marked = hit;
   hit.classList.add('on');
-  tip.textContent = `${dayName(day.date)} · ${formatNumber(day.count)}`;
+  tip.textContent = wtCount('ui.dayContributions', day.count, { one: '{count} contribution on {day}', other: '{count} contributions on {day}' }, { day: dayName(day.date) });
   tip.hidden = false;
   const r = hit.getBoundingClientRect();
   const t = tip.getBoundingClientRect();

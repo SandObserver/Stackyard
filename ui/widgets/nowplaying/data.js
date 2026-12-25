@@ -1,5 +1,5 @@
-/* Returns { provider, link, sessions: [{ id, title, subtitle, progress, state,
-   type, player, link }] }. progress is 0..1, or null when the source has no
+/* Returns { provider, link, sessions: [{ id, title, subtitle, season, episode,
+   progress, state, type, player, link }] }. progress is 0..1, or null when the source has no
    duration. id is '' when the source names no session, and unique within one
    reply. */
 
@@ -115,11 +115,15 @@ async function jellyfinLike(ctx, provider) {
     const ps = s.PlayState || {};
     const t = np.Type || '';
     let title = np.Name || '',
-      subtitle = '';
+      subtitle = '',
+      season = null,
+      episode = null;
     if (t === 'Episode') {
       subtitle = np.SeriesName || '';
-      if (np.ParentIndexNumber != null && np.IndexNumber != null)
-        subtitle = (np.SeriesName ? np.SeriesName + ' · ' : '') + `S${np.ParentIndexNumber}E${np.IndexNumber}`;
+      if (np.ParentIndexNumber != null && np.IndexNumber != null) {
+        season = np.ParentIndexNumber;
+        episode = np.IndexNumber;
+      }
     } else if (t === 'Audio') {
       subtitle = np.AlbumArtist || np.Album || '';
     }
@@ -129,6 +133,8 @@ async function jellyfinLike(ctx, provider) {
       id: sessionId(s.Id),
       title,
       subtitle,
+      season,
+      episode,
       progress: run > 0 ? Math.min(1, pos / run) : null,
       state: ps.IsPaused ? 'paused' : 'playing',
       type: t.toLowerCase(),

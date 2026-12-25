@@ -17,10 +17,10 @@ import {
   ShownError,
   toast,
   withheldText,
-} from '/js/admin-shared.js?v=021917bc';
+} from '/js/admin-shared.js?v=6e5b9627';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { t } from '/js/i18n.js?v=6224d6b3';
-import { isolate } from '/js/utils.js?v=1ab11ef0';
+import { isolate } from '/js/utils.js?v=f54a2639';
 
 /** @param {unknown} url @returns {Promise<boolean>} whether `url` names an uploaded wallpaper the server answers 404 for */
 async function wallpaperMissing(url) {

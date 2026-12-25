@@ -21,8 +21,6 @@
   "unmonitored.label": "شامل موارد پایش‌نشده",
   "ui.today": "امروز",
   "ui.todayShort": "امروز",
-  "ui.episode": "فصل {season} · قسمت {episode}",
-  "ui.episodes": "فصل {season} · قسمت {first}–{last}",
   "ui.special": "ویژه",
   "ui.premiere": "قسمت اول",
   "ui.seasonFinale": "پایان فصل",
@@ -32,6 +30,7 @@
   "ui.ep": "EP",
   "ui.single": "تک‌آهنگ",
   "ui.nothing": "چیزی در {days} روز آینده نیست",
-  "ui.appProblem": "{app} · {problem}",
+  "ui.appProblem": "{app}: {problem}",
+  "ui.detailPart": "{text}، {part}",
   "ui.sayItem": "{title}، {detail}، {when}"
 }

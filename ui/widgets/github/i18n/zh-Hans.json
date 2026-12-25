@@ -33,6 +33,7 @@
   "ui.lastYear": "过去 12 个月",
   "ui.noPrs": "没有打开的拉取请求",
   "ui.contributionsAria": "贡献：过去 12 个月 {total} 次",
+  "ui.dayContributions_other": "{day} {count} 次贡献",
   "ui.viewAll": "查看全部",
   "ui.mergeRequests": "合并请求",
   "ui.noMrs": "没有打开的合并请求"

@@ -33,6 +33,8 @@
   "ui.lastYear": "Past 12 months",
   "ui.noPrs": "No open pull requests",
   "ui.contributionsAria": "Contributions: {total} in the past 12 months",
+  "ui.dayContributions_one": "{count} contribution on {day}",
+  "ui.dayContributions_other": "{count} contributions on {day}",
   "ui.viewAll": "view all",
   "ui.mergeRequests": "Merge requests",
   "ui.noMrs": "No open merge requests"

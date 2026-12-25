@@ -37,6 +37,8 @@
   "ui.failed": "خراب",
   "ui.bay": "محفظه {n}",
   "ui.bayEmpty": "محفظه {n}: خالی",
+  "ui.bayLoading": "محفظه {n}: در حال بارگذاری",
+  "ui.joined": "{text}، {part}",
   "ui.baysFailed_one": "محفظه {list} خراب است",
   "ui.baysFailed_other": "محفظه‌های {list} خراب‌اند",
   "ui.noDrives": "هیچ دیسکی گزارش نشد",
