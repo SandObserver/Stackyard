@@ -77,6 +77,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Backup has separate Export Backup and Import Backup rows.
 
+- Delete in an editor is now a red row at the bottom of the form.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
@@ -86,6 +88,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep the import link on the empty dashboard readable on any wallpaper.
 
 - Folders on a sideways phone no longer open too large for the screen.
+
+- The small title in an editor's top bar no longer runs under Save.
 
 ## [1.28.0] - 2026-12-21
 
