@@ -81,6 +81,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Weather picks its place from one Location row that searches as you type.
 
+- Settings tab bar on phones now moves, stretches and settles like the iOS 27
+  tab bar.
+
+- Settings tabs on phones now switch pages at once, with no fade or icon
+  animation.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
