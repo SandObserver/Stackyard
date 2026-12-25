@@ -28,8 +28,6 @@
   "unraidHref.hint": "Leer lassen, um die URL oben zu öffnen.",
   "bays.label": "Schächte",
   "bays.rowLabel": "Schacht",
-  "bays.fetchLabel": "Laufwerke abrufen",
-  "bays.hint": "Oben die URL eingeben, dann die Liste laden und jedem Schacht ein Laufwerk zuweisen.",
   "ui.diskHealth": "Laufwerkszustand",
   "ui.noSmart": "Keine SMART-Daten",
   "ui.healthy": "In Ordnung",

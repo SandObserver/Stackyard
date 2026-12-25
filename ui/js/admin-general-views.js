@@ -1,8 +1,9 @@
-import { syncLoginServiceRow } from '/js/admin-login-service.js?v=c5f44b5f';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=60861434';
-import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=2b997379';
+import { adminHash, parseAdminHash } from '/js/admin-logic.js?v=09756602';
+import { syncLoginServiceRow } from '/js/admin-login-service.js?v=b4c55502';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=507a5948';
+import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=2f56ea8a';
 import { t } from '/js/i18n.js?v=6224d6b3';
-import { el, inp, qa } from '/js/utils.js?v=f54a2639';
+import { el, inp, qa } from '/js/utils.js?v=0382af3e';
 
 const STEP = 'sy-general';
 /** @returns {string} */
@@ -39,8 +40,11 @@ export function syncConnectionRows() {
   syncLoginServiceRow();
 }
 
-/** @param {string} name @param {{ push?: boolean, focus?: Element|null, still?: boolean }} [opts] */
-function showView(name, { push = false, focus = null, still = keyboardPress } = {}) {
+/** @param {string} name */
+const viewHash = name => (name === 'main' ? '#general' : adminHash('general', [name]));
+
+/** @param {string} name @param {{ push?: boolean, focus?: Element|null, still?: boolean, quiet?: boolean }} [opts] */
+function showView(name, { push = false, focus = null, still = keyboardPress, quiet = false } = {}) {
   const next = view(name);
   if (!next) return;
   const slide = !still && document.documentElement.classList.contains('is-mobile');
@@ -54,8 +58,12 @@ function showView(name, { push = false, focus = null, still = keyboardPress } = 
   const slot = next.querySelector('.sec-hdr-actions');
   if (save && slot && save.parentElement !== slot) slot.append(save);
   if (name === 'main') syncConnectionRows();
-  if (push && stepName() !== name) history.pushState({ [STEP]: name }, '');
-  if (from === name) return;
+  if (push && stepName() !== name) {
+    if (!step() && location.hash !== '#general') history.replaceState(null, '', '#general');
+    history.pushState({ [STEP]: name }, '', viewHash(name));
+  } else if (!step() && parseAdminHash(location.hash).section === 'general' && location.hash !== viewHash(name))
+    history.replaceState(null, '', viewHash(name));
+  if (from === name || quiet) return;
   if (!slide) {
     scrollSettingsTop();
     if (!still) fadeIn(next);
@@ -102,8 +110,29 @@ function resetView() {
   syncConnectionRows();
 }
 
+/** Open the page the address names. A reload keeps its Back step; a copied
+    link gets one for each page above it. */
+function restoreView() {
+  const route = parseAdminHash(location.hash);
+  if (route.section !== 'general') {
+    if (step()) history.replaceState(null, '');
+    return;
+  }
+  const name = route.path[0] ?? '';
+  const known = name !== '' && name !== 'main' && !!view(name);
+  if (known && step() && stepName() === name) {
+    showView(name, { still: true, quiet: true });
+    return;
+  }
+  history.replaceState(null, '', '#general');
+  if (!known) return;
+  const chain = [];
+  for (let n = name; n !== 'main'; n = parentOf(n)) chain.unshift(n);
+  for (const n of chain) showView(n, { push: true, still: true, quiet: true });
+}
+
 export function initGeneralViews() {
-  if (step()) history.replaceState(null, '');
+  restoreView();
   setRowRevealer(revealGeneralRow);
   document.addEventListener(
     'click',

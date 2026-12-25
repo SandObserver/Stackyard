@@ -108,7 +108,7 @@ test('a mouse drop redraws the list as soon as the drag ends', async () => {
 test('a row opens its editor by item id, never by its position', async () => {
   const fs = await import('node:fs');
   const list = fs.readFileSync(new URL('../js/admin-list.js', import.meta.url), 'utf8');
-  const opens = list.match(/_page\.openModal\([^)]*\)/g) || [];
+  const opens = (list.match(/_page\.openModal\([^)]*\)/g) || []).filter(c => c !== '_page.openModal(null)');
   assert.equal(opens.length, 2);
   for (const call of opens) assert.equal(call, '_page.openModal(item.id)');
   assert.doesNotMatch(list, /state\.items\.indexOf\(/);

@@ -115,3 +115,30 @@ test('the download keeps the filename users already know', async () => {
   assert.equal(saved.clicks[0].download, 'stackyard-config.json');
   assert.equal(saved.clicks[0].attached, true, 'the anchor is clicked while outside the page');
 });
+
+test('Backup offers Export and Import as two full-row actions, each named by its own text', () => {
+  const exp = dom.document.getElementById('btn-exp');
+  const imp = dom.document.getElementById('imp');
+  assert.equal(exp.tagName, 'BUTTON');
+  assert.match(exp.className, /\brow\b.*\brow-go\b.*\brow-act\b/);
+  assert.equal(exp.textContent.trim(), t('general.exportBackup'));
+  const importRow = imp.closest('.row');
+  assert.equal(importRow.tagName, 'LABEL');
+  assert.match(importRow.className, /\brow-go\b.*\brow-act\b/);
+  assert.equal(importRow.textContent.trim(), t('general.importBackup'));
+  assert.equal(imp.getAttribute('aria-label'), null, 'a name that differs from the visible text');
+});
+
+test('a slow export shows Working in its own row', async () => {
+  let open;
+  fetch.routes['/api/config/export'] = () =>
+    new Promise(r => {
+      open = () => r({ items: [], settings: {} });
+    });
+  exportButton.click();
+  await settle(500);
+  assert.equal(exportButton.querySelector('.row-status')?.textContent, t('common.working'));
+  open();
+  await settle(5);
+  assert.equal(exportButton.querySelector('.row-status'), null);
+});

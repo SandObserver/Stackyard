@@ -1,6 +1,6 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=5004b1de';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=68209076';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=85192c78';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=269d7f6f';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=5a28b1a1';
 import {
   BLOCK,
   clearsStoredPassword,
@@ -10,14 +10,14 @@ import {
   settingsSaveBlocker,
   shouldWritePassword,
   wallpaperFileName,
-} from '/js/admin-logic.js?v=303aa7c5';
+} from '/js/admin-logic.js?v=09756602';
 import {
   hasConnectedAccounts,
   loadLoginService,
   loginServiceConfigured,
   loginServiceEdit,
   writeLoginService,
-} from '/js/admin-login-service.js?v=c5f44b5f';
+} from '/js/admin-login-service.js?v=b4c55502';
 import {
   advancedBase,
   applyGeneralFields,
@@ -26,7 +26,7 @@ import {
   labelsFromMode,
   labelsMode,
   planFieldSave,
-} from '/js/admin-save-logic.js?v=82a7db99';
+} from '/js/admin-save-logic.js?v=4b116314';
 import {
   announce,
   apiGet,
@@ -45,9 +45,9 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=2b997379';
+} from '/js/admin-shared.js?v=2f56ea8a';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { BACKDROP } from '/js/background.js?v=c0238234';
+import { BACKDROP } from '/js/background.js?v=398c817c';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import {
   ALLOWED_HOSTS_MAX,
@@ -57,10 +57,10 @@ import {
   parseHostList,
 } from '/js/host-names.js?v=98bf44d7';
 import { t } from '/js/i18n.js?v=6224d6b3';
-import { confirmText, promptModal } from '/js/modal.js?v=ee7c0ff6';
+import { confirmText, promptModal } from '/js/modal.js?v=f36ad622';
 import { contextWords, passwordMeter, passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
-import { setRevealed } from '/js/password-reveal.js?v=4af52264';
-import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=f54a2639';
+import { setRevealed } from '/js/password-reveal.js?v=8a7d608d';
+import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=0382af3e';
 
 /* Mirrors the server's rule: auth cannot be switched on with no password. */
 let _passwordSet = false;

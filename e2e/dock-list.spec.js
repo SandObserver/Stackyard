@@ -191,13 +191,14 @@ test('Settings can be hidden and shown again from its editor', async ({ page, re
   await rowByName(page, 'Settings').getByRole('button', { name: 'Edit' }).click();
   await flip(page, 'f-shown');
   await saveEditor(page);
-  await expect(rowByName(page, 'Settings').locator('.p-hd')).toBeVisible();
+  await expect(rowByName(page, 'Settings').getByRole('img', { name: 'Hidden' })).toBeVisible();
   expect((await readConfig(request)).items.find(i => i.system === 'settings').hidden).toBe(true);
 
   await rowByName(page, 'Settings').getByRole('button', { name: 'Edit' }).click();
   await expect(page.locator('#f-shown')).not.toBeChecked();
   await flip(page, 'f-shown');
   await saveEditor(page);
+  await expect(rowByName(page, 'Settings').getByRole('img', { name: 'Hidden' })).toHaveCount(0);
   expect((await readConfig(request)).items.find(i => i.system === 'settings').hidden).toBeUndefined();
 });
 

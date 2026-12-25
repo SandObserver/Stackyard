@@ -11,8 +11,8 @@ import {
   passwordProblem,
   REFUSAL_KEYS,
 } from '/js/password-policy.js?v=e16ebd1a';
-import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=4af52264';
-import { q, qa, qi, setLiveText } from '/js/utils.js?v=f54a2639';
+import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=8a7d608d';
+import { q, qa, qi, setLiveText } from '/js/utils.js?v=0382af3e';
 
 /** @param {import('/js/dashboard-state.js?v=41ad5eb2').DashboardState} dash
     @returns {Promise<void>} */

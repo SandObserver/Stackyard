@@ -136,7 +136,7 @@ test('the import buttons show a focus ring', async ({ page, browserName }) => {
   await page.locator('#imp').focus();
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
-  const outline = await page.locator('#imp').evaluate(e => getComputedStyle(e.closest('.btn')).outlineStyle);
+  const outline = await page.locator('#imp').evaluate(e => getComputedStyle(e.closest('.btn, .row')).outlineStyle);
   expect(outline).toBe('solid');
 });
 

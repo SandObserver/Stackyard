@@ -28,8 +28,6 @@
   "unraidHref.hint": "留空则打开上方的地址。",
   "bays.label": "硬盘位",
   "bays.rowLabel": "硬盘位",
-  "bays.fetchLabel": "获取硬盘",
-  "bays.hint": "在上方填入地址，然后载入列表并为每个硬盘位指定硬盘。",
   "ui.diskHealth": "磁盘健康",
   "ui.noSmart": "无 SMART 数据",
   "ui.healthy": "健康",

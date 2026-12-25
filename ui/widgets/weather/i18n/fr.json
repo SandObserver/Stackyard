@@ -11,7 +11,6 @@
   "cityQuery.label": "Rechercher",
   "cityQuery.placeholder": "p. ex. Ottawa",
   "city.label": "Lieu",
-  "city.hint": "Saisissez une ville ci-dessus, cliquez sur Récupérer, puis choisissez le lieu correspondant.",
   "units.label": "Unités",
   "units.opt.c": "°C",
   "units.opt.f": "°F",

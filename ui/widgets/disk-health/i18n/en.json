@@ -28,8 +28,6 @@
   "unraidHref.hint": "Leave blank to open the URL above.",
   "bays.label": "Bays",
   "bays.rowLabel": "Bay",
-  "bays.fetchLabel": "Fetch Drives",
-  "bays.hint": "Enter the URL above, then load the list and assign each bay.",
   "ui.diskHealth": "Disk health",
   "ui.noSmart": "No SMART data",
   "ui.healthy": "Healthy",

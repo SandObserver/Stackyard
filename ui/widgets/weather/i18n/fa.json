@@ -11,7 +11,6 @@
   "cityQuery.label": "جستجو",
   "cityQuery.placeholder": "مثلا تهران",
   "city.label": "موقعیت",
-  "city.hint": "نام شهری را بالا بنویسید، سپس دریافت را بزنید و مورد درست را انتخاب کنید.",
   "units.label": "واحد",
   "units.opt.c": "°C",
   "units.opt.f": "°F",

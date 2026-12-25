@@ -226,7 +226,7 @@ test('removing a group row keeps the stored secret of the row that stays', async
   expect(saved.widgetConfig.services[0]).not.toHaveProperty('savedRow');
 });
 
-test("a saved widget's Fetch sends its id and shows the server's advice", async ({ page, request }) => {
+test("a saved widget's place search sends its id and shows the server's advice", async ({ page, request }) => {
   await seedConfig(request, {
     items: [
       {
@@ -246,12 +246,12 @@ test("a saved widget's Fetch sends its id and shows the server's advice", async 
   });
   await openDashboardList(page);
   await rowByName(page, 'Weather').getByRole('button', { name: /^Edit/ }).first().click();
-  await page.locator('#ev-body').getByRole('button', { name: 'Fetch' }).first().click();
+  await page.locator('#ev-body').getByRole('button', { name: 'Search', exact: true }).click();
   await expect.poll(() => sent).toEqual(['/api/widget-options/wx']);
   await expect(page.locator('#ev-body')).toContainText('the stored credential was not used');
 });
 
-test('a Fetch whose list was cut short says so', async ({ page, request }) => {
+test('a place search whose list was cut short says so', async ({ page, request }) => {
   await seedConfig(request, {
     items: [
       {
@@ -277,7 +277,7 @@ test('a Fetch whose list was cut short says so', async ({ page, request }) => {
   );
   await openDashboardList(page);
   await rowByName(page, 'Weather').getByRole('button', { name: /^Edit/ }).first().click();
-  await page.locator('#ev-body').getByRole('button', { name: 'Fetch' }).first().click();
+  await page.locator('#ev-body').getByRole('button', { name: 'Search', exact: true }).click();
   const status = page.locator('#ev-body .row-status', { hasText: 'Showing the first 2 options. The server has more.' });
   await expect(status).toHaveClass(/\bwarn\b/);
 });
@@ -438,7 +438,7 @@ test('a failed config load shows the message and Try Again in every section, and
   for (const sec of ['general', 'display', 'dashboard', 'about']) {
     await page.locator(`.nl[data-sec="${sec}"]`).click();
     const section = page.locator(`#sec-${sec}`);
-    await expect(section.locator('.load-fail')).toContainText('Could not load your settings.');
+    await expect(section.locator('.load-fail').filter({ visible: true })).toContainText('Could not load your settings.');
     await expect(section.getByRole('button', { name: 'Try Again' })).toBeVisible();
     await expect(section.locator('.sec-title').first()).toBeVisible();
     await expect(section.locator('.sec-hdr-actions').first()).toBeHidden();

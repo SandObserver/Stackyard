@@ -152,7 +152,7 @@ test('a missing name shows under its row, marks the field and clears once it is 
   await expect(field).not.toHaveAttribute('aria-invalid');
 });
 
-test('a required picker is marked invalid and clears once Fetch fills it', async ({ page }) => {
+test('a required picker is marked invalid and clears once its loaded list fills it', async ({ page }) => {
   await page.route('**/api/widget-options/**', route =>
     route.fulfill({ json: { options: [{ value: 'Paris', label: 'Paris', lat: 48.85, lon: 2.35 }] } }),
   );
@@ -170,7 +170,7 @@ test('a required picker is marked invalid and clears once Fetch fills it', async
   await expect(picker).toHaveAttribute('aria-invalid', 'true');
   await expect(picker).toHaveAttribute('aria-describedby', new RegExp(`\\b${await note.getAttribute('id')}\\b`));
 
-  await page.getByRole('button', { name: 'Fetch' }).click();
+  await picker.click();
   await expect(page.locator('.field-err')).toHaveCount(0);
   await expect(page.locator('.row-dd-btn[aria-invalid]')).toHaveCount(0);
 });

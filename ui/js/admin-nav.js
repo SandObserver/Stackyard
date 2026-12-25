@@ -1,14 +1,22 @@
-import { currentSectionId, resolveAdminSection } from '/js/admin-logic.js?v=303aa7c5';
-import { fadeOpacity } from '/js/admin-shared.js?v=2b997379';
+import { currentSectionId, parseAdminHash, resolveAdminSection } from '/js/admin-logic.js?v=09756602';
+import { fadeOpacity } from '/js/admin-shared.js?v=2f56ea8a';
 import { initGlideSelect, syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { animateIcon, pickIcon } from '/js/icon-motion.js?v=9900e03c';
-import { el, qa, storeGet, storeSet } from '/js/utils.js?v=f54a2639';
+import { el, qa, storeGet, storeSet } from '/js/utils.js?v=0382af3e';
 
 const STORE = 'admin_sec';
 
 let shown = '';
 let titled = false;
+/** @type {Map<string, () => string>} */
+const sectionHashes = new Map();
+
+/** The address a section writes when it is picked, for a section that keeps
+    more than its name there. @param {string} section @param {() => string} hashOf */
+export function setSectionHash(section, hashOf) {
+  sectionHashes.set(section, hashOf);
+}
 
 /** Call once the catalog has loaded. */
 export function titleSettingsPage() {
@@ -75,7 +83,8 @@ export function initNav() {
   function writeHash() {
     if (history.state !== null) return;
     unwritten = false;
-    if (shown && location.hash !== `#${shown}`) history.replaceState(null, '', `#${shown}`);
+    const want = sectionHashes.get(shown)?.() ?? `#${shown}`;
+    if (shown && location.hash !== want) history.replaceState(null, '', want);
   }
   links.forEach(l =>
     l.addEventListener('click', e => {
@@ -88,14 +97,16 @@ export function initNav() {
     if (unwritten) writeHash();
   });
   const renamedHash = () => {
-    const h = location.hash.slice(1);
+    const h = parseAdminHash(location.hash).section;
     if (h && currentSectionId(h) !== h) writeHash();
   };
-  addEventListener('hashchange', () => {
-    show(location.hash.slice(1), true);
+  addEventListener('hashchange', e => {
+    const next = parseAdminHash(location.hash).section;
+    const oldURL = /** @type {HashChangeEvent} */ (e).oldURL;
+    if (!oldURL || !next || currentSectionId(next) !== shown) show(next, true);
     renamedHash();
   });
-  show(location.hash.slice(1) || storeGet(STORE));
+  show(parseAdminHash(location.hash).section || storeGet(STORE));
   renamedHash();
   initGlideSelect();
 }

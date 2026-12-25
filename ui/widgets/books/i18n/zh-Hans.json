@@ -26,7 +26,6 @@
   "source.opt.unread": "未读 / 继续阅读",
   "source.opt.list": "自定义列表",
   "listId.label": "列表",
-  "listId.hint": "在上方填入地址和密钥，然后点击获取以载入你的合集和阅读列表。",
   "href.label": "链接地址",
   "href.placeholder": "https://…",
   "href.hint": "留空则打开上方的地址。",

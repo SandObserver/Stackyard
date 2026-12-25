@@ -142,3 +142,24 @@ test('a section picked while the editor is open stays after the editor closes', 
   await expect(page.locator('#sec-dashboard')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('admin_sec'))).toBe('dashboard');
 });
+
+test('a reload or a copied link opens the editor the address names', async ({ page, context }) => {
+  await openAlpha(page);
+  await expect(page).toHaveURL(/#dashboard\/edit\/alpha$/);
+  await page.reload();
+  await expect(page.locator('#dash-edit-view')).toBeVisible();
+  await expect(page.locator('#ie-name .rv')).toHaveText('Alpha');
+  await page.goBack();
+  await expect(page.locator('#dash-edit-view')).toBeHidden();
+  await expect(page).toHaveURL(/#dashboard$/);
+
+  const copy = await context.newPage();
+  await copy.goto('/admin/#dashboard/edit/alpha');
+  await expect(copy.locator('#dash-edit-view')).toBeVisible();
+  await copy.goBack();
+  await expect(copy.locator('#dash-list-view')).toBeVisible();
+  const stale = await context.newPage();
+  await stale.goto('/admin/#dashboard/edit/gone');
+  await expect(stale.locator('#dash-list-view')).toBeVisible();
+  await expect(stale).toHaveURL(/#dashboard$/);
+});

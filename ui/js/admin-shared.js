@@ -1,16 +1,16 @@
 /* Stateless helpers shared by the admin modules. Mutable state stays out. */
 
 import { errorAdvice } from '/js/admin-error.js?v=85192c78';
-import { recoversSession, toastHoldMs } from '/js/admin-logic.js?v=303aa7c5';
-import { blockingScreenFor, recoveryShown, showBlockingScreen } from '/js/config-recovery.js?v=7fc699ec';
+import { recoversSession, toastHoldMs } from '/js/admin-logic.js?v=09756602';
+import { blockingScreenFor, recoveryShown, showBlockingScreen } from '/js/config-recovery.js?v=2f479e71';
 import { formatList, formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
-import { iconChain } from '/js/icons.js?v=76c29d43';
-import { slideBlock } from '/js/modal.js?v=ee7c0ff6';
+import { iconChain } from '/js/icons.js?v=3f5b5a25';
+import { slideBlock } from '/js/modal.js?v=f36ad622';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
-import { el, isolate, pageDir, plainInput, q, qa, userDir } from '/js/utils.js?v=f54a2639';
+import { el, isolate, pageDir, plainInput, q, qa, userDir } from '/js/utils.js?v=0382af3e';
 
 const API = '';
 
@@ -174,7 +174,10 @@ export function rowBusy(node, run) {
       status = line;
       line.className = 'row-status end';
       line.setAttribute('role', 'status');
-      node.closest('.row')?.querySelector('.row-btns')?.before(line);
+      const row = node.closest('.row');
+      const btns = row?.querySelector('.row-btns');
+      if (btns) btns.before(line);
+      else row?.append(line);
       /* Keep the delay. Text present when the region is inserted is not announced. */
       fill = setTimeout(() => {
         line.textContent = t('common.working');

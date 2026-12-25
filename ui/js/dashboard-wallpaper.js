@@ -8,7 +8,7 @@ import {
   resolveBackground,
   showBackground,
   usesDefaultWallpaper,
-} from '/js/background.js?v=c0238234';
+} from '/js/background.js?v=398c817c';
 import { glassWallpaper } from '/js/dashboard-glass.js?v=5607efb0';
 import {
   addressNamesPicture,
@@ -27,7 +27,7 @@ import {
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { creditPlacement, showPhotoCredit } from '/js/photo-credit.js?v=eab7b82f';
-import { el, storeGet, storeSet, titleWhenTruncated } from '/js/utils.js?v=f54a2639';
+import { el, storeGet, storeSet, titleWhenTruncated } from '/js/utils.js?v=0382af3e';
 import { saveBootHint, wallpaperSettings } from '/js/wallpaper-cache.js?v=fe279172';
 
 const CREDIT_EDGE = 20;

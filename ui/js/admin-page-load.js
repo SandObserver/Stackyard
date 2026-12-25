@@ -1,9 +1,9 @@
-import { initAboutLogo, initVersion } from '/js/admin-about.js?v=0061ccf7';
-import { render } from '/js/admin-list.js?v=2f70eaa1';
-import { titleSettingsPage } from '/js/admin-nav.js?v=60861434';
-import { loadSettings } from '/js/admin-settings.js?v=daaf9222';
-import { syncPickerLabels } from '/js/admin-settings-controls.js?v=bd6cd3ee';
-import { announce, apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=2b997379';
+import { initAboutLogo, initVersion } from '/js/admin-about.js?v=10b6f43f';
+import { render } from '/js/admin-list.js?v=ed3083a6';
+import { titleSettingsPage } from '/js/admin-nav.js?v=507a5948';
+import { loadSettings } from '/js/admin-settings.js?v=87d0c817';
+import { syncPickerLabels } from '/js/admin-settings-controls.js?v=837e8a4b';
+import { announce, apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=2f56ea8a';
 import { collapsedFolders, state } from '/js/admin-state.js?v=064b9b85';
 import {
   applyBackground,
@@ -11,16 +11,16 @@ import {
   rememberBackground,
   resolveBackground,
   showBackground,
-} from '/js/background.js?v=c0238234';
+} from '/js/background.js?v=398c817c';
 import { html, setHtml } from '/js/html.js?v=48f9dc21';
 import { initI18n, t } from '/js/i18n.js?v=6224d6b3';
-import { loadLocalIcons } from '/js/icons.js?v=76c29d43';
-import { q, qa, within } from '/js/utils.js?v=f54a2639';
+import { loadLocalIcons } from '/js/icons.js?v=3f5b5a25';
+import { q, qa, within } from '/js/utils.js?v=0382af3e';
 import { bootHintLang, saveBootHint, wallpaperSettings } from '/js/wallpaper-cache.js?v=fe279172';
 
 /** Load the config into the admin page, and show the wallpaper behind it.
-    @param {{ writes: { loaded: (items: any[]) => void, drawn: () => void } }} page */
-export function createPageLoad({ writes }) {
+    @param {{ writes: { loaded: (items: any[]) => void, drawn: () => void }, restore?: () => void }} page */
+export function createPageLoad({ writes, restore }) {
   let bgCall = 0;
   let bgShown = false;
   let translated = false;
@@ -72,6 +72,7 @@ export function createPageLoad({ writes }) {
     document.body.classList.add('authed');
     render();
     writes.drawn();
+    restore?.();
     loadSettings(c, { applyBg });
     syncPickerLabels();
     await within(applyBg(), firstViewWait());
@@ -83,7 +84,7 @@ export function createPageLoad({ writes }) {
   function showFailure(message) {
     qa('.load-fail').forEach(n => n.remove());
     for (const hdr of qa(
-      '#gen-main > .sec-hdr, #sec-display > .sec-hdr, #dash-list-view > .sec-hdr, #sec-about > .sec-hdr',
+      '[data-gen-view] > .sec-hdr, #sec-display > .sec-hdr, #dash-list-view > .sec-hdr, #sec-about > .sec-hdr',
     )) {
       const box = document.createElement('div');
       box.className = 'load-fail';

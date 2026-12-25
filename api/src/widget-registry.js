@@ -183,6 +183,20 @@ function _validateShowIfTargets(fields, where) {
   return errs;
 }
 
+/* The form wires `opens` on top-level fields only. */
+function _validateOpens(fields, where, nested) {
+  const errs = [];
+  for (const f of fields) {
+    if (!f || f.opens === undefined) continue;
+    const target = fields.find(o => o && o.key === f.opens);
+    if (nested || f.type !== 'text' || !target || target.type !== 'select' || typeof target.optionsFrom !== 'string')
+      errs.push(
+        `${where}: field "${f.key}" may set "opens" only on a top-level text field, to a sibling select with "optionsFrom"`,
+      );
+  }
+  return errs;
+}
+
 function _validateField(f, where, depth = 0) {
   const errs = [];
   if (!f || typeof f !== 'object') {
@@ -234,6 +248,7 @@ function _validateField(f, where, depth = 0) {
       f.fields.forEach((sf, i) => errs.push(..._validateField(sf, `${where}.${f.key}[${i}]`, depth + 1)));
       errs.push(..._validateSiblingKeys(f.fields, `${where}.${f.key}`));
       errs.push(..._validateShowIfTargets(f.fields, `${where}.${f.key}`));
+      errs.push(..._validateOpens(f.fields, `${where}.${f.key}`, true));
     }
   }
   return errs;
@@ -286,6 +301,7 @@ function validateManifest(name, m) {
       m.fields.forEach((f, i) => errs.push(..._validateField(f, `fields[${i}]`)));
       errs.push(..._validateSiblingKeys(m.fields, 'fields'));
       errs.push(..._validateShowIfTargets(m.fields, 'fields'));
+      errs.push(..._validateOpens(m.fields, 'fields', false));
     }
   }
 

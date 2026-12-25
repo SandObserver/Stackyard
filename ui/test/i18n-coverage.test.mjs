@@ -34,19 +34,15 @@ const SAME_ON_PURPOSE = {
     'type.widget',
     'app.name',
     'app.url',
-    /* "System" is the German word too. */
-    'pill.system',
     /* "Optional" is the German word too. */
     'app.optional',
     'app.badge',
     'app.container',
     'app.ping',
     'app.dockPill',
-    'app.badgePill',
     'home.dock',
     'status.containerState',
     'widgetCfg.name',
-    'general.importExport',
     /* German software says Details for this disclosure. */
     'common.details',
     /* German software says Backup, as the Backup widget does. */
@@ -105,7 +101,6 @@ const SAME_ON_PURPOSE = {
     'app.secret',
     'general.proxmoxSecret',
     'app.dockPill',
-    'app.badgePill',
     'home.dock',
     /* "Saturation" is the French word too. */
     'appearance.saturation',

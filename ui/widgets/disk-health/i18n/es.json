@@ -28,8 +28,6 @@
   "unraidHref.hint": "Déjalo en blanco para abrir la URL de arriba.",
   "bays.label": "Bahías",
   "bays.rowLabel": "Bahía",
-  "bays.fetchLabel": "Obtener unidades",
-  "bays.hint": "Introduce arriba la URL, carga la lista y asigna cada bahía.",
   "ui.diskHealth": "Estado de los discos",
   "ui.noSmart": "Sin datos SMART",
   "ui.healthy": "Correcto",

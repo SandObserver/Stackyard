@@ -115,7 +115,7 @@ test('a saved service with no account reopens at the last step until Later', asy
   await expect(page.locator('#ls-summary')).toBeVisible();
   await page.reload();
   await page.locator('body.authed').waitFor({ state: 'attached' });
-  await page.getByRole('button', { name: /^Login Service/ }).click();
+  await expect(page.locator('#gen-login-service')).toBeVisible();
   await expect(page.locator('#ls-summary')).toBeVisible();
   await expect(page.locator('#ls-steps')).toBeHidden();
 });
@@ -289,7 +289,7 @@ test('Change Service keeps the stored callback address and says so', async ({ pa
   await openService(page, { ...STORED, callback: here });
   await page.reload();
   await page.locator('body.authed').waitFor({ state: 'attached' });
-  await page.getByRole('button', { name: /^Login Service/ }).click();
+  await expect(page.locator('#gen-login-service')).toBeVisible();
   await expect(await openChange(page)).not.toContainText('The callback URL stays');
 });
 
@@ -340,7 +340,7 @@ test('the steps come back for a new service, not after the last account is remov
   );
   await page.reload();
   await page.locator('body.authed').waitFor({ state: 'attached' });
-  await page.getByRole('button', { name: /^Login Service/ }).click();
+  await expect(page.locator('#gen-login-service')).toBeVisible();
   await expect(page.locator('#ls-summary')).toBeVisible();
 
   await page.locator('#ls-remove').click();

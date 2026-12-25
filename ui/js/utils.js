@@ -1,4 +1,4 @@
-import { iconChain } from '/js/icons.js?v=76c29d43';
+import { iconChain } from '/js/icons.js?v=3f5b5a25';
 import { toneForColor } from '/js/label-contrast.js?v=cbe9bac7';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
 import { t } from '/js/i18n.js?v=6224d6b3';

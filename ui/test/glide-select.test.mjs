@@ -145,21 +145,17 @@ test('the sidebar fill gives way only while its pill exists', () => {
   assert.match(css, /\.mtabbar:has\(> \.gs-pill\.on\) \.mtab\.active\{background:transparent\}/);
 });
 
-test('the label ink waits for the pill', () => {
+test('the icon tint waits for the pill, and selection keeps the label weight', () => {
   const css = fs.readFileSync(path.join(root, 'css/admin.css'), 'utf8');
-  const rule = /\.sb-nav\.gs-moving \.nl\{([^}]*)\}/.exec(css);
-  assert.ok(rule, 'the ink hold must be declared');
-  const delay = /font-weight\s+[\d.]+m?s\s+[a-z-]+\s+([\d.]+)s/.exec(rule[1]);
-  assert.ok(delay, 'the weight transition must carry a delay');
-  assert.ok(Number(delay[1]) >= 0.15, `the delay must cover the glide, got ${delay[1]}s`);
+  assert.doesNotMatch(css, /\.nl\.active\{[^}]*font-weight/);
+  assert.doesNotMatch(css, /\.sb-nav\.gs-moving \.nl\{/);
   const icon = /\.sb-nav\.gs-moving \.nl \.ni\{transition:color\s+[\d.]+m?s\s+[a-z-]+\s+([\d.]+)s\}/.exec(css);
-  assert.ok(icon && Number(icon[1]) >= 0.15, 'the icon tint must wait for the glide too');
+  assert.ok(icon && Number(icon[1]) >= 0.15, 'the icon tint must wait for the glide');
 });
 
 test('reduced motion drops the hold as well as the glide', () => {
   const css = fs.readFileSync(path.join(root, 'css/admin.css'), 'utf8');
   const block = css.slice(css.lastIndexOf('prefers-reduced-motion'));
   assert.match(block, /\.mp,\.mp\.on\{transition:none\}/);
-  assert.match(block, /\.sb-nav\.gs-moving \.nl\{transition:background var\(--t\),font-weight var\(--t\)\}/);
   assert.match(block, /\.sb-nav\.gs-moving \.nl \.ni\{transition:color var\(--t\)\}/);
 });

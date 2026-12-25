@@ -42,7 +42,8 @@
       "label": "cityQuery.label",
       "placeholder": "cityQuery.placeholder",
       "optional": true,
-      "transient": true
+      "transient": true,
+      "opens": "city"
     },
     {
       "key": "city",
@@ -54,7 +55,6 @@
         "lon",
         "countryCode"
       ],
-      "hint": "city.hint",
       "cosmetic": true
     },
     {

@@ -100,6 +100,28 @@ function proxiedCdnUrl(url) {
   return '';
 }
 
+/** The catalogue name and slug of a stored icon, when the stored text is a
+    catalogue address or a prefixed reference rather than a name.
+    @param {unknown} raw @returns {{ name: string, source: string }|null} */
+export function iconRefLabel(raw) {
+  const s = typeof raw === 'string' ? raw.trim() : '';
+  if (!s) return null;
+  if (s.startsWith('https://')) {
+    for (const source of SOURCES) {
+      const base = `${CDN_BASE[source]}/`;
+      if (!s.startsWith(base)) continue;
+      const rest = s.slice(base.length);
+      const svgOnly = source === 'simple' || source === 'lobe';
+      const m = svgOnly ? /^([^/?#]+)\.svg$/.exec(rest) : /^(?:svg|png|webp)\/([^/?#]+)\.(?:svg|png|webp)$/.exec(rest);
+      return m ? { name: m[1], source } : null;
+    }
+    return null;
+  }
+  if (s.includes('/') || !s.includes(':')) return null;
+  const { source, slug } = splitIconRef(s);
+  return slug && s.startsWith(`${source}:`) ? { name: slug, source } : null;
+}
+
 /** Load catalogue files through the server. A direct load tells the CDN which
     services this dashboard shows.
     @param {string} url @returns {string} */

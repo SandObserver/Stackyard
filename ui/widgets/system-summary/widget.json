@@ -109,7 +109,6 @@
       "type": "select",
       "label": "beszelSystem.label",
       "optionsFrom": "systems",
-      "hint": "beszelSystem.hint",
       "showIf": {
         "field": "statProvider",
         "equals": "beszel"
@@ -178,7 +177,6 @@
       "type": "select",
       "label": "proxmoxNode.label",
       "optionsFrom": "nodes",
-      "hint": "network.interface.hint",
       "showIf": {
         "field": "statProvider",
         "equals": "proxmox"
@@ -326,7 +324,6 @@
             }
           ],
           "optionsFrom": "sensors",
-          "hint": "slots.sensor.localHint",
           "showIf": {
             "field": "type",
             "equals": "temp"
@@ -416,7 +413,6 @@
           "type": "select",
           "label": "slots.sensor.label",
           "optionsFrom": "sensors",
-          "hint": "slots.sensor.hint",
           "showIf": {
             "field": "type",
             "equals": "temp"
@@ -502,7 +498,6 @@
           "type": "select",
           "label": "slots.sensor.label",
           "optionsFrom": "sensors",
-          "hint": "slots.sensor.hint",
           "showIf": {
             "field": "type",
             "equals": "temp"
@@ -587,7 +582,6 @@
           "type": "select",
           "label": "slots.sensor.label",
           "optionsFrom": "sensors",
-          "hint": "slots.sensor.hint",
           "showIf": {
             "field": "type",
             "equals": "temp"
@@ -889,7 +883,6 @@
           "type": "select",
           "label": "network.interface.label",
           "optionsFrom": "interfaces",
-          "hint": "network.interface.hint",
           "showIf": {
             "field": "mode",
             "equals": "throughput"
@@ -997,7 +990,6 @@
           "type": "select",
           "label": "network.interface.label",
           "optionsFrom": "interfaces",
-          "hint": "network.interface.hint",
           "showIf": {
             "field": "mode",
             "equals": "throughput"
@@ -1105,7 +1097,6 @@
           "type": "select",
           "label": "network.interface.label",
           "optionsFrom": "interfaces",
-          "hint": "network.interface.hint",
           "showIf": {
             "field": "mode",
             "equals": "throughput"

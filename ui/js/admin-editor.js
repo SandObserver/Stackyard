@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=74c3b062';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=2f70eaa1';
-import { folderChildren } from '/js/admin-logic.js?v=303aa7c5';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=60861434';
+} from '/js/admin-app-form.js?v=a90cb2c2';
+import { dashboardHash, focusRow, isReordering, restoreFilter, setReordering } from '/js/admin-list.js?v=ed3083a6';
+import { folderChildren, parseAdminHash } from '/js/admin-logic.js?v=09756602';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=507a5948';
 import {
   applyEdit,
   buildAppItem,
@@ -17,7 +17,7 @@ import {
   POLL_MIN,
   removeItem,
   snapshotItems,
-} from '/js/admin-save-logic.js?v=82a7db99';
+} from '/js/admin-save-logic.js?v=4b116314';
 import {
   busyPress,
   clearFieldErrors,
@@ -31,9 +31,9 @@ import {
   showFieldError,
   swapContent,
   toast,
-} from '/js/admin-shared.js?v=2b997379';
+} from '/js/admin-shared.js?v=2f56ea8a';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=60cd62d5';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=7bfa58f7';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
@@ -41,8 +41,8 @@ import { t } from '/js/i18n.js?v=6224d6b3';
 import { animateIcon } from '/js/icon-motion.js?v=9900e03c';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
 import { clampName } from '/js/limits.js?v=5f233b2c';
-import { actionSheet, openModal as openDialog } from '/js/modal.js?v=ee7c0ff6';
-import { el, focusFirst, initial, inp, isolate, paintSolidTile, q, qa, setUserText } from '/js/utils.js?v=f54a2639';
+import { actionSheet, openModal as openDialog } from '/js/modal.js?v=f36ad622';
+import { el, focusFirst, initial, inp, isolate, paintSolidTile, q, qa, setUserText } from '/js/utils.js?v=0382af3e';
 
 /** @typedef {{ saveOrRevert: (before: any[], done?: string|false) => Promise<boolean> }} EditorPage */
 
@@ -88,6 +88,17 @@ export function editorDirty() {
 
 const EDITOR_STEP = 'sy-editor';
 const editorStep = () => history.state?.[EDITOR_STEP] === true;
+const editorHash = () => dashboardHash(state.eid == null ? ['new'] : ['edit', state.eid]);
+
+/** The editor the address names: an item id, null for a new item, or undefined.
+    @returns {string|null|undefined} */
+function editorRoute() {
+  const route = parseAdminHash(location.hash);
+  if (route.section !== 'dashboard') return undefined;
+  const [kind, id] = route.path;
+  if (kind === 'new' && id === undefined) return null;
+  return kind === 'edit' && id !== undefined && route.path.length === 2 ? id : undefined;
+}
 let _asking = false;
 let _droppingStep = false;
 
@@ -123,7 +134,7 @@ function onHistoryBack(e) {
     return;
   }
   if (el('dash-edit-view').classList.contains('d-none')) return;
-  history.pushState({ [EDITOR_STEP]: true }, '');
+  history.pushState({ [EDITOR_STEP]: true }, '', editorHash());
   if (_asking) return;
   const still = e.hasUAVisualTransition === true && !editorDirty();
   mayLeave().then(leave => {
@@ -142,7 +153,7 @@ function dropEditorStep() {
     @param {EditorPage} page */
 export function initEditor(page) {
   _page = page;
-  if (editorStep()) history.replaceState(null, '');
+  if (editorStep() && editorRoute() === undefined) history.replaceState(null, '');
   addEventListener('popstate', onHistoryBack);
   document.addEventListener(
     'click',
@@ -195,16 +206,32 @@ function showListView(focusId = null, still = _keyboardPress) {
   if (!focusRow(focusId)) focusFirst(el('btn-add'));
 }
 
-function showEditView() {
+/** Open the list filter and the editor the address names, once the items are
+    in. An unknown item opens the list. */
+export function restoreDashboardRoute() {
+  const route = parseAdminHash(location.hash);
+  if (route.section !== 'dashboard') return;
+  restoreFilter(route.query);
+  const id = editorRoute();
+  const known = id === null || (id !== undefined && state.items.some(i => i?.id === id));
+  if (!known || !editorStep()) {
+    const base = dashboardHash();
+    if (location.hash !== base || editorStep()) history.replaceState(null, '', base);
+  }
+  if (known) openEditor(id ?? null, { still: true });
+}
+
+/** @param {boolean} [still] */
+function showEditView(still = false) {
   setReordering(false);
-  const slide = !_keyboardPress && slides();
+  const slide = !still && !_keyboardPress && slides();
   if (slide) pushViews(el('dash-list-view'), el('dash-edit-view'), { top: true });
   else {
     settlePush();
     el('dash-list-view').classList.add('d-none');
     el('dash-edit-view').classList.remove('d-none');
     scrollSettingsTop();
-    if (!_keyboardPress) fadeIn(el('dash-edit-view'));
+    if (!still && !_keyboardPress) fadeIn(el('dash-edit-view'));
   }
 }
 
@@ -279,8 +306,8 @@ function renderEditBody(focusKind) {
 }
 
 /** Open the editor for an item, or for a new one when `id` is null.
-    @param {string|null} id */
-export function openEditor(id) {
+    @param {string|null} id @param {{ still?: boolean }} [opts] */
+export function openEditor(id, { still = false } = {}) {
   const editing = id != null ? state.items.find(i => i?.id === id) : null;
   if (id != null && !editing) {
     toast(t('toast.dashboardChangedElsewhere'), 'err');
@@ -354,8 +381,12 @@ export function openEditor(id) {
   state._evSession += 1;
   renderEditBody();
 
-  showEditView();
-  if (!editorStep()) history.pushState({ [EDITOR_STEP]: true }, '');
+  showEditView(still);
+  if (!editorStep()) {
+    const base = dashboardHash();
+    if (location.hash !== base) history.replaceState(null, '', base);
+    history.pushState({ [EDITOR_STEP]: true }, '', editorHash());
+  }
 }
 
 /** @param {any} item the item the editor was opened on */

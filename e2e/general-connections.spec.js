@@ -151,3 +151,14 @@ test('Back pressed with the keyboard shows General without motion', async ({ pag
   await expect(page.locator('#gen-main')).toBeVisible();
   expect(await page.evaluate(() => document.getElementById('gen-main')?.getAnimations().length)).toBe(0);
 });
+
+test('a reload on a second screen stays there, and Back still returns to General', async ({ page }) => {
+  await openGeneral(page);
+  await page.getByRole('button', { name: /^Docker Socket/ }).click();
+  await expect(page).toHaveURL(/#general\/docker$/);
+  await page.reload();
+  await expect(page.locator('#gen-docker')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#gen-main')).toBeVisible();
+  await expect(page).toHaveURL(/#general$/);
+});

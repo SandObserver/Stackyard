@@ -196,12 +196,6 @@ const REQUIRED = [
    composite on its own. The pane and the card are the two backdrops. */
 const TINTED = [
   ['--chip-dk-fg', '--chip-dk-bg', 'the dashboard-type pill'],
-  ['--chip-wg-fg', '--chip-wg-bg', 'the widget-type pill'],
-  ['--chip-hl-fg', '--chip-hl-bg', 'the hidden-item pill'],
-  ['--chip-bg-fg', '--chip-bg-bg', 'the badge pill'],
-  ['--chip-fl-fg', '--chip-fl-bg', 'the folder-type pill'],
-  ['--chip-sy-fg', '--chip-sy-bg', 'the system-item pill'],
-  ['--chip-hd-fg', '--chip-hd-bg', 'the hidden pill'],
   ['--chip-text', '--btn-fill', 'an unselected filter chip'],
   ['--btn-danger-ink', '--btn-danger-fill', 'a destructive button'],
 ];
@@ -670,8 +664,8 @@ test('the measured Settings rules name the measured tokens', () => {
     ['.login-sub', 'color', 'var(--dm-strong)'],
     ['.login-forgot', 'color', 'var(--ac2)'],
     ['.sb-ver', 'color', 'var(--dm-strong)'],
-    ['.p-hd', 'color', 'var(--chip-hd-fg)'],
-    ['.p-hd', 'background', 'var(--chip-hd-bg)'],
+    ['.row.drow.is-hidden .rnm', 'color', 'var(--dm)'],
+    ['.rhid', 'color', 'var(--dm)'],
     ['.load-fail', 'color', 'var(--dm)'],
     ['.ls-step-n', 'color', 'var(--dm-strong)'],
     ['.ls-step-n', 'background', 'var(--btn-fill)'],
@@ -782,7 +776,9 @@ function opacityOf(body) {
 /* [selector, why it is not measured]. Text or a control dimmed at rest gets a
    grey token instead, which the pairs above measure. */
 /** @type {[string, string][]} */
-const UNMEASURED_DIM = [];
+const UNMEASURED_DIM = [
+  ['.row.drow.is-hidden .rico', 'the app icon of a hidden item; its name beside it keeps a measured grey'],
+];
 
 function dimmedRules() {
   const out = new Set();
@@ -824,7 +820,7 @@ test('nothing is dimmed at rest unless listed with its reason', () => {
 test('every chip fill Settings declares is measured as a tinted label', () => {
   const fills = new Set([...admin.matchAll(/(--chip-[\w-]+-bg)\s*:/g)].map(m => m[1]));
   const measured = new Set(TINTED.map(([, fill]) => fill));
-  assert.ok(fills.size >= 7, `only ${fills.size} chip fills found`);
+  assert.ok(fills.size >= 1, 'no chip fills found');
   assert.deepEqual(
     [...fills].filter(f => !measured.has(f)),
     [],

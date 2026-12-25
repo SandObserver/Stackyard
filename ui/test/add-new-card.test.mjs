@@ -50,6 +50,11 @@ test('the type and size choosers are radio groups', () => {
     /<input type="radio" name="wsize" value="\$\{s\}"\$\{raw\(s === state\._wsize \? ' checked' : ''\)\}>/,
   );
   assert.doesNotMatch(form, /aria-pressed/);
+  assert.match(
+    form,
+    /if \(_sizeOpts\.length > 1\) \{\n\s+const sizeHdr = /,
+    'a widget with one size shows the Size group',
+  );
   const editor = read('js/admin-editor.js');
   assert.match(editor, /document\.createElement\('fieldset'\)/);
   assert.match(editor, /document\.createElement\('legend'\)/);

@@ -26,7 +26,6 @@
   "source.opt.unread": "Ungelesen / Weiterlesen",
   "source.opt.list": "Eigene Liste",
   "listId.label": "Liste",
-  "listId.hint": "Oben URL und Schlüssel eingeben, dann auf „Abrufen“ klicken, um Sammlungen und Leselisten zu laden.",
   "href.label": "Link-URL",
   "href.placeholder": "https://…",
   "href.hint": "Leer lassen, um die URL oben zu öffnen.",
