@@ -152,9 +152,11 @@ test('a missing name shows under its row, marks the field and clears once it is 
   await expect(field).not.toHaveAttribute('aria-invalid');
 });
 
-test('a required picker is marked invalid and clears once its loaded list fills it', async ({ page }) => {
+test('a required place is marked invalid and clears once a search result is picked', async ({ page }) => {
   await page.route('**/api/widget-options/**', route =>
-    route.fulfill({ json: { options: [{ value: 'Paris', label: 'Paris', lat: 48.85, lon: 2.35 }] } }),
+    route.fulfill({
+      json: { options: [{ value: 'Paris, France', label: 'Paris, France', set: { lat: 48.85, lon: 2.35 } }] },
+    }),
   );
   await openDashboardList(page);
   await page.locator('#btn-add').click();
@@ -171,8 +173,11 @@ test('a required picker is marked invalid and clears once its loaded list fills 
   await expect(picker).toHaveAttribute('aria-describedby', new RegExp(`\\b${await note.getAttribute('id')}\\b`));
 
   await picker.click();
+  await page.getByRole('combobox', { name: 'Location' }).fill('Paris');
+  await page.getByRole('option', { name: 'Paris, France' }).click();
   await expect(page.locator('.field-err')).toHaveCount(0);
   await expect(page.locator('.row-dd-btn[aria-invalid]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Location Paris, France' })).toBeVisible();
 });
 
 test('a colour code that is not a colour is announced and clears when a swatch is picked', async ({ page }) => {

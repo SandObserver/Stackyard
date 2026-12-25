@@ -39,11 +39,10 @@
     {
       "key": "cityQuery",
       "type": "text",
-      "label": "cityQuery.label",
       "placeholder": "cityQuery.placeholder",
       "optional": true,
       "transient": true,
-      "opens": "city"
+      "searches": "city"
     },
     {
       "key": "city",

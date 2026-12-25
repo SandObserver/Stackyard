@@ -5,9 +5,9 @@ import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';
-import { createListbox } from '/js/listbox.js?v=9e15a508';
+import { createListbox } from '/js/listbox.js?v=4742f370';
 import { focusFirst, q, qa, qi } from '/js/utils.js?v=0382af3e';
-import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=62128f50';
+import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=426215b2';
 
 const SIZES = ['small', 'medium', 'large', 'xlarge'];
 

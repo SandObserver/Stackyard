@@ -13,7 +13,14 @@ test('the config rows draw the pencil from the icon set', () => {
 
 test('the options load is built once, and every picker loads as it opens', () => {
   assert.equal(form.match(/t\('widgetCfg\.fetching'\)/g)?.length, 1);
-  assert.equal(form.match(/await fetchFieldOptions\(field, ctx\)/g)?.length, 1);
+  const callers = [...form.matchAll(/await fetchFieldOptions\(field, ctx\)/g)].map(m =>
+    form
+      .slice(0, m.index)
+      .match(/\nfunction (\w+)\(/g)
+      .pop()
+      .trim(),
+  );
+  assert.deepEqual(callers, ['function _optionsLoader(', 'function _searchSelect(']);
   assert.doesNotMatch(form, /fetchLabel|widgetCfg\.fetch'/);
   for (const picker of ['_picklist', '_select']) {
     const start = form.indexOf(`function ${picker}(`);

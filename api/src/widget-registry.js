@@ -183,15 +183,25 @@ function _validateShowIfTargets(fields, where) {
   return errs;
 }
 
-/* The form wires `opens` on top-level fields only. */
-function _validateOpens(fields, where, nested) {
+/* The form wires `searches` on top-level fields only. */
+function _validateSearches(fields, where, nested) {
   const errs = [];
   for (const f of fields) {
-    if (!f || f.opens === undefined) continue;
-    const target = fields.find(o => o && o.key === f.opens);
-    if (nested || f.type !== 'text' || !target || target.type !== 'select' || typeof target.optionsFrom !== 'string')
+    if (!f || f.searches === undefined) continue;
+    const target = fields.find(o => o && o.key === f.searches);
+    if (
+      nested ||
+      f.type !== 'text' ||
+      f.transient !== true ||
+      !target ||
+      target.type !== 'select' ||
+      target.variant !== undefined ||
+      target.optional === true ||
+      typeof target.optionsFrom !== 'string' ||
+      fields.some(o => o && o !== f && o.searches === f.searches)
+    )
       errs.push(
-        `${where}: field "${f.key}" may set "opens" only on a top-level text field, to a sibling select with "optionsFrom"`,
+        `${where}: field "${f.key}" may set "searches" only on a top-level transient text field, to a sibling required select with "optionsFrom" that no other field searches`,
       );
   }
   return errs;
@@ -206,7 +216,8 @@ function _validateField(f, where, depth = 0) {
   if (typeof f.key !== 'string' || !f.key) errs.push(`${where}: field needs a non-empty "key"`);
   errs.push(..._validateShowIf(f, where));
   if (!VALID_FIELDTYPES.has(f.type)) errs.push(`${where}: field "${f.key}" has unknown type "${f.type}"`);
-  if (typeof f.label !== 'string' || !f.label) errs.push(`${where}: field "${f.key}" needs a "label"`);
+  if ((typeof f.label !== 'string' || !f.label) && f.searches === undefined)
+    errs.push(`${where}: field "${f.key}" needs a "label"`);
   if (
     (f.type === 'select' || f.type === 'multiselect' || f.type === 'picklist') &&
     !Array.isArray(f.options) &&
@@ -248,7 +259,7 @@ function _validateField(f, where, depth = 0) {
       f.fields.forEach((sf, i) => errs.push(..._validateField(sf, `${where}.${f.key}[${i}]`, depth + 1)));
       errs.push(..._validateSiblingKeys(f.fields, `${where}.${f.key}`));
       errs.push(..._validateShowIfTargets(f.fields, `${where}.${f.key}`));
-      errs.push(..._validateOpens(f.fields, `${where}.${f.key}`, true));
+      errs.push(..._validateSearches(f.fields, `${where}.${f.key}`, true));
     }
   }
   return errs;
@@ -301,7 +312,7 @@ function validateManifest(name, m) {
       m.fields.forEach((f, i) => errs.push(..._validateField(f, `fields[${i}]`)));
       errs.push(..._validateSiblingKeys(m.fields, 'fields'));
       errs.push(..._validateShowIfTargets(m.fields, 'fields'));
-      errs.push(..._validateOpens(m.fields, 'fields', false));
+      errs.push(..._validateSearches(m.fields, 'fields', false));
     }
   }
 

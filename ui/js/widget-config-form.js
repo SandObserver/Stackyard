@@ -13,8 +13,8 @@ import {
   wireInlineEdit,
 } from '/js/admin-shared.js?v=2f56ea8a';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
-import { createListbox } from '/js/listbox.js?v=9e15a508';
-import { renderColorControl } from '/js/admin-color-control.js?v=68209076';
+import { createListbox, pickerButton } from '/js/listbox.js?v=4742f370';
+import { renderColorControl } from '/js/admin-color-control.js?v=fddf5765';
 import {
   seedCarried,
   applyOptionSet,
@@ -22,15 +22,21 @@ import {
   requiredFieldMissing,
   groupBounds,
   isPlainField,
+  nextActiveIndex,
 } from '/js/admin-logic.js?v=09756602';
 import { optionsErrorAdvice, TONE } from '/js/admin-error.js?v=85192c78';
-import { qi } from '/js/utils.js?v=0382af3e';
+import { qa, qi } from '/js/utils.js?v=0382af3e';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { SAVED_ROW } from '/js/saved-row.js?v=44039df6';
 import { visibleFieldFlags } from '/js/widget-types.js?v=8f176790';
 import { slideBlock, uniqueId } from '/js/modal.js?v=f36ad622';
 
-const SEARCH_SVG = iconSvg('search', 15);
+const SEARCH_ICON = iconSvg('search', 17);
+const CLEAR_ICON = iconSvg('failure', 20);
+const CHECK_ICON = iconSvg('check', 20);
+const SEARCH_MIN_CHARS = 2;
+const SEARCH_WAIT_MS = 350;
+const STATUS_FILL_MS = 100;
 
 function _tag(field) {
   return field.optional ? html` <span class="opt-span">(${t('app.optional')})</span>` : '';
@@ -61,16 +67,6 @@ function _ieRow(field, value, inputType) {
   );
   const inp = qi('.row-inp', row);
   if (inputType === 'number') inp.setAttribute('inputmode', 'decimal');
-  /** @type {HTMLButtonElement|null} */
-  let action = null;
-  if (field.opens) {
-    action = document.createElement('button');
-    action.type = 'button';
-    action.className = 'row-btn';
-    action.setAttribute('aria-label', t('widgetCfg.search'));
-    setHtml(action, raw(SEARCH_SVG));
-    row.appendChild(action);
-  }
   wireInlineEdit(row, inp, {
     type: inputType,
     placeholder: ph,
@@ -91,9 +87,9 @@ function _ieRow(field, value, inputType) {
     const w = document.createElement('div');
     w.appendChild(row);
     _hint(w, field.hint, [inp, row.querySelector('.pe')]);
-    return { el: w, get, control: inp, liveValue: () => inp.value, action };
+    return { el: w, get, control: inp, liveValue: () => inp.value };
   }
-  return { el: row, get, control: inp, liveValue: () => inp.value, action };
+  return { el: row, get, control: inp, liveValue: () => inp.value };
 }
 
 function _secret(field, isSet, typed) {
@@ -342,7 +338,219 @@ function _select(field, value, ctx, config = {}) {
   if (field.hint) _hint(wrap, field.hint, [lb.button]);
 
   const get = () => [field.key, chosen, carryKeys.length ? carried : null];
-  return { el: wrap, get, control: wrap, liveValue: () => chosen, pick: () => lb.open() };
+  return { el: wrap, get, control: wrap, liveValue: () => chosen };
+}
+
+/** @param {string} label @returns {[string, string]} */
+export function splitOptionLabel(label) {
+  const at = label.indexOf(', ');
+  return at > 0 ? [label.slice(0, at), label.slice(at + 2)] : [label, ''];
+}
+
+function _searchSelect(field, value, ctx, config, query) {
+  const wrap = document.createElement('div');
+  wrap.className = 'srch';
+  const carryKeys = Array.isArray(field.carries) ? field.carries : [];
+  let carried = seedCarried(config, carryKeys);
+  let chosen = value != null ? String(value) : '';
+  let chosenLabel = chosen;
+  /** @type {any[]} */
+  let found = [];
+  let active = -1;
+  let searching = false;
+  let wait = 0;
+  let fill = 0;
+  let seq = 0;
+  const id = uniqueId('wcf-srch');
+
+  const row = document.createElement('div');
+  row.className = 'row srch-row';
+  setHtml(
+    row,
+    html`<span class="rl" id="${id}-name">${field.label}${_tag(field)}</span><span class="srch-ico">${raw(SEARCH_ICON)}</span><input class="srch-inp" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-list" aria-label="${field.label}"${_ariaRequired(!field.optional)} placeholder="${query.placeholder || ''}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="srch-clear" type="button" aria-label="${t('home.searchClear')}">${raw(CLEAR_ICON)}</button><button class="srch-cancel" type="button">${t('common.cancel')}</button>`,
+  );
+  const { el: picker, button: btn, text } = pickerButton(`${id}-name`, `${id}-value`);
+  row.querySelector('.rl').after(picker);
+  const inp = qi('.srch-inp', row);
+  const clear = /** @type {HTMLButtonElement} */ (row.querySelector('.srch-clear'));
+  const cancel = /** @type {HTMLButtonElement} */ (row.querySelector('.srch-cancel'));
+  const status = document.createElement('p');
+  status.className = 'grp-tip in-card srch-status';
+  status.setAttribute('role', 'status');
+  const list = document.createElement('ul');
+  list.className = 'srch-list';
+  list.id = `${id}-list`;
+  list.setAttribute('role', 'listbox');
+  list.setAttribute('aria-label', field.label);
+  list.hidden = true;
+  wrap.append(row, status, list);
+
+  const paintValue = () => {
+    text.textContent = chosen ? chosenLabel || chosen : t('common.notSet');
+  };
+  paintValue();
+
+  /** @param {string} msg @param {{ tone?: string, shown?: boolean, error?: unknown }} [o] */
+  const say = (msg, { tone = '', shown = true, error } = {}) => {
+    clearTimeout(fill);
+    status.className = `grp-tip in-card srch-status${tone ? ` ${tone}` : ''}${shown ? '' : ' visually-hidden'}`;
+    status.textContent = '';
+    if (!msg) return;
+    fill = setTimeout(() => {
+      status.textContent = msg;
+      if (error) appendReference(status, error);
+    }, STATUS_FILL_MS);
+  };
+
+  const options = () => qa('[role="option"]', list);
+
+  /** @param {number} i */
+  const setActive = i => {
+    active = i;
+    options().forEach((o, n) => o.classList.toggle('kb-active', n === i));
+    const on = options()[i];
+    if (on) {
+      inp.setAttribute('aria-activedescendant', on.id);
+      on.scrollIntoView?.({ block: 'nearest' });
+    } else inp.removeAttribute('aria-activedescendant');
+  };
+
+  const paintList = () => {
+    setHtml(
+      list,
+      html`${found.map((o, i) => {
+        const label = o.label != null ? String(o.label) : String(o.value);
+        const [name, rest] = splitOptionLabel(label);
+        const on = String(o.value) === chosen;
+        return html`<li class="srch-opt" role="option" id="${id}-o${i}" data-i="${i}" aria-label="${label}" aria-selected="${on ? 'true' : 'false'}"><span class="srch-txt"><span class="srch-name">${name}</span>${rest ? html`<span class="srch-sub">${rest}</span>` : ''}</span>${on ? raw(CHECK_ICON) : ''}</li>`;
+      })}`,
+    );
+    list.hidden = !found.length;
+    inp.setAttribute('aria-expanded', String(found.length > 0));
+    setActive(-1);
+  };
+
+  const run = async () => {
+    const mine = ++seq;
+    say(t('widgetCfg.searching'), { shown: !found.length });
+    try {
+      const got = await fetchFieldOptions(field, ctx);
+      if (mine !== seq || !searching) return;
+      found = got.options;
+      paintList();
+      const count = found.length;
+      if (!count) say(t('widgetCfg.noResults'));
+      else if (got.truncated) say(t('widgetCfg.loadedSome', { count }), { tone: 'warn' });
+      else say(t('widgetCfg.resultCount', { count }), { shown: false });
+    } catch (e) {
+      if (mine !== seq || !searching) return;
+      found = [];
+      paintList();
+      const advice = optionsErrorAdvice(e);
+      say(t(advice.key, advice.vars), { tone: advice.tone === TONE.WARN ? 'warn' : 'err', error: e });
+    }
+  };
+
+  const onType = () => {
+    clearTimeout(wait);
+    clear.classList.toggle('on', inp.value !== '');
+    if (inp.value.trim().length < SEARCH_MIN_CHARS) {
+      seq++;
+      found = [];
+      paintList();
+      say('');
+      return;
+    }
+    wait = setTimeout(run, SEARCH_WAIT_MS);
+  };
+
+  const open = () => {
+    if (searching) return;
+    searching = true;
+    row.classList.add('searching');
+    inp.value = '';
+    onType();
+    inp.focus();
+  };
+
+  /** @param {boolean} focusBtn */
+  const close = focusBtn => {
+    if (!searching) return;
+    searching = false;
+    clearTimeout(wait);
+    seq++;
+    inp.value = '';
+    found = [];
+    paintList();
+    say('');
+    clear.classList.remove('on');
+    row.classList.remove('searching');
+    if (focusBtn) btn.focus();
+  };
+
+  /** @param {number} i */
+  const pick = i => {
+    const o = found[i];
+    if (!o) return;
+    const next = String(o.value);
+    const changed = next !== chosen;
+    chosen = next;
+    chosenLabel = o.label != null ? String(o.label) : next;
+    carried = applyOptionSet(carried, o, carryKeys);
+    paintValue();
+    close(true);
+    if (changed) row.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  btn.addEventListener('click', open);
+  cancel.addEventListener('click', () => close(true));
+  clear.addEventListener('click', () => {
+    inp.value = '';
+    onType();
+    inp.focus();
+  });
+  inp.addEventListener('input', e => {
+    if (!(/** @type {InputEvent} */ (e).isComposing)) onType();
+  });
+  inp.addEventListener('compositionend', onType);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const next = nextActiveIndex(e.key, active, found.length);
+      if (next != null) setActive(next);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (active >= 0 && !e.isComposing) pick(active);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      close(true);
+    }
+  });
+  list.addEventListener('mousedown', e => e.preventDefault());
+  list.addEventListener('click', e => {
+    const li = /** @type {HTMLElement|null} */ (/** @type {HTMLElement} */ (e.target).closest?.('[role="option"]'));
+    if (li) pick(Number(li.dataset.i));
+  });
+  wrap.addEventListener('focusout', e => {
+    const to = /** @type {Node|null} */ (e.relatedTarget);
+    if (searching && to && !wrap.contains(to)) close(false);
+  });
+
+  if (field.hint) _hint(wrap, field.hint, [btn, inp]);
+
+  const get = () => [field.key, chosen, carryKeys.length ? carried : null];
+  const queryEntry = {
+    field: query,
+    el: document.createElement('div'),
+    get: () => {
+      const v = inp.value.trim();
+      return searching && v ? [query.key, v] : null;
+    },
+    control: null,
+    liveValue: () => inp.value,
+  };
+  return { el: wrap, get, control: wrap, liveValue: () => chosen, query: queryEntry };
 }
 
 function _pills(field, value) {
@@ -757,8 +965,9 @@ export function renderWidgetConfigForm(container, fields, config = {}, opts = {}
   const flush = () => {
     card = null;
   };
+  const searchers = new Map(fields.filter(f => f?.searches).map(f => [f.searches, f]));
   for (const f of fields) {
-    if (!f || !f.key) continue;
+    if (!f || !f.key || f.searches) continue;
     if (f.type === 'group' || f.type === 'object' || f.type === 'picklist') {
       flush();
       const b =
@@ -772,8 +981,10 @@ export function renderWidgetConfigForm(container, fields, config = {}, opts = {}
       built.push(b);
       continue;
     }
-    const b = _buildSimple(f, config, ctx);
+    const query = f.type === 'select' && f.optionsFrom ? searchers.get(f.key) : undefined;
+    const b = query ? _searchSelect(f, config[f.key], ctx, config, query) : _buildSimple(f, config, ctx);
     b.field = f;
+    if (b.query) built.push(b.query);
     if (!card) {
       card = document.createElement('div');
       card.className = 'grp';
@@ -786,10 +997,6 @@ export function renderWidgetConfigForm(container, fields, config = {}, opts = {}
   }
 
   _wireShowIf(built);
-  for (const b of built) {
-    const target = b.action && built.find(x => x.field.key === b.field.opens);
-    if (target?.pick) b.action.addEventListener('click', () => target.pick());
-  }
 
   const api = {
     root: container,

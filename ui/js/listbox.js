@@ -120,6 +120,20 @@ export function dropMultiClick() {
   const timer = setTimeout(stop, MULTI_CLICK_MS);
 }
 
+/** @param {string} nameId @param {string} valueId
+    @returns {{ el: HTMLElement, button: HTMLButtonElement, text: HTMLElement }} */
+export function pickerButton(nameId, valueId) {
+  const el = document.createElement('div');
+  el.className = 'row-dd';
+  setHtml(
+    el,
+    html`<button class="row-dd-btn" type="button" aria-labelledby="${nameId} ${valueId}"><span class="row-dd-text" id="${valueId}"></span>${raw(CHEV)}</button>`,
+  );
+  const button = /** @type {HTMLButtonElement} */ (el.querySelector('.row-dd-btn'));
+  const text = /** @type {HTMLElement} */ (el.querySelector('.row-dd-text'));
+  return { el, button, text };
+}
+
 /** The close of the list that is open, so opening another closes it.
     @type {((instant: boolean) => void) | null} */
 let closeOpen = null;
