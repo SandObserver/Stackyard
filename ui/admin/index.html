@@ -15,7 +15,7 @@
   <script src="/js/boot-hints.js?v=4769b56e"></script>
   <script src="/js/page-zoom.js?v=01ccc9cf"></script>
   <link rel="stylesheet" href="/css/tokens.css?v=6a3c5af4">
-  <link rel="stylesheet" href="/css/admin.css?v=c82f0933">
+  <link rel="stylesheet" href="/css/admin.css?v=46e1d5cb">
   <link rel="stylesheet" href="/css/widget-config-form.css?v=223c09c6">
   <link rel="stylesheet" href="/css/config-recovery.css?v=8796cad7">
 </head>
@@ -108,8 +108,8 @@
 
       <h2 class="grp-hdr" data-i18n="general.backup">Backup</h2>
       <div class="grp">
-        <button class="row row-link row-go row-act" id="btn-exp" type="button"><span class="rl" data-i18n="general.exportBackup">Export Backup</span></button>
-        <label class="row row-link row-go row-act"><span class="rl" data-i18n="general.importBackup">Import Backup</span><input type="file" id="imp" accept=".json" class="file-hidden"></label>
+        <div class="row"><span class="rl" id="rl-exp" data-i18n="general.exportBackup">Export Backup</span><div class="row-btns"><button class="btn bg sm" id="btn-exp" type="button" aria-describedby="rl-exp" data-i18n="common.export">Export</button></div></div>
+        <div class="row"><span class="rl" id="rl-imp" data-i18n="general.importBackup">Import Backup</span><div class="row-btns"><label class="btn bg sm cursor-ptr"><span data-i18n="common.chooseFile">Choose File</span><input type="file" id="imp" accept=".json" class="file-hidden" aria-describedby="rl-imp"></label></div></div>
         <div class="row"><span class="rl" data-i18n="general.importForeign">Import from Another Dashboard</span><div class="row-btns"><label class="btn bg sm cursor-ptr"><span data-i18n="common.chooseFiles">Choose Files</span><input type="file" id="imp-foreign" accept=".yml,.yaml" multiple class="file-hidden" aria-label="Choose Files to import from Homepage or Dashy" data-i18n-al="general.importForeignFiles"></label></div></div>
         <div class="row"><span class="rl" id="rl-imp-docker" data-i18n="general.importDocker">Import from Docker Labels</span><div class="row-btns"><button class="btn bg sm" id="btn-imp-docker" type="button" aria-labelledby="rl-imp-docker" data-i18n="common.import">Import</button></div></div>
       </div>

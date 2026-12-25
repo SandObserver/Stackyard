@@ -271,7 +271,6 @@ html.is-mobile .row-long .rv{white-space:normal;overflow-wrap:anywhere;text-alig
 .row-go .ract-chev{flex:none;color:var(--dm)}
 .row-go:active{background:var(--row-press);transition:none}
 .row-go:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
-.row-act .rl{color:var(--ac2)}
 .row-go:has(> .file-hidden:focus-visible){outline:2px solid var(--ac);outline-offset:-2px}
 .row-go:has(> .file-hidden:disabled){pointer-events:none}
 .rl{flex:0 1 auto;min-width:0;margin-inline-end:auto;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body);color:var(--tx);font-weight:400}

@@ -438,7 +438,9 @@ test('a failed config load shows the message and Try Again in every section, and
   for (const sec of ['general', 'display', 'dashboard', 'about']) {
     await page.locator(`.nl[data-sec="${sec}"]`).click();
     const section = page.locator(`#sec-${sec}`);
-    await expect(section.locator('.load-fail').filter({ visible: true })).toContainText('Could not load your settings.');
+    await expect(section.locator('.load-fail').filter({ visible: true })).toContainText(
+      'Could not load your settings.',
+    );
     await expect(section.getByRole('button', { name: 'Try Again' })).toBeVisible();
     await expect(section.locator('.sec-title').first()).toBeVisible();
     await expect(section.locator('.sec-hdr-actions').first()).toBeHidden();
