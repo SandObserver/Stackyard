@@ -85,8 +85,9 @@ test('the GPU layer stays out of reach of the pointer', () => {
   assert.match(read('css/dashboard.css'), /\.glass-canvas, \.glass-folder-canvas \{[^}]*pointer-events:none/);
 });
 
-/** A WebGL2 stand-in: every call succeeds, and texImage2D reports the error given. */
-function fakeGl(uploadError = 0) {
+/** A WebGL2 stand-in: every call succeeds, and texImage2D reports the error given.
+    `status` counts shader and program status reads and sets their answer. */
+function fakeGl(uploadError = 0, status = { reads: 0, ok: true }) {
   let pending = 0;
   const constants = { NO_ERROR: 0, INVALID_VALUE: 0x501, MAX_TEXTURE_SIZE: 0xd33 };
   return new Proxy(constants, {
@@ -95,8 +96,8 @@ function fakeGl(uploadError = 0) {
       if (key === 'getParameter') return () => 4096;
       if (key === 'getError') return () => [pending, (pending = 0)][0];
       if (key === 'texImage2D') return () => (pending = uploadError);
-      if (key === 'getProgramParameter') return (_p, what) => (what === undefined ? 0 : true);
-      if (key === 'getShaderParameter') return () => true;
+      if (key === 'getProgramParameter') return (_p, what) => (what === undefined ? 0 : (status.reads++, status.ok));
+      if (key === 'getShaderParameter') return () => (status.reads++, status.ok);
       if (key === 'getActiveUniform') return () => null;
       if (key === 'isContextLost') return () => false;
       if (key === 'getExtension') return () => null;
@@ -204,6 +205,30 @@ test('the renderer draws at most two canvas pixels per CSS px and frees memory a
       globalThis.devicePixelRatio = before;
     }
   });
+});
+
+test('the main shader compiles in the background and is read only when a picture arrives', async () => {
+  const status = { reads: 0, ok: true };
+  await withOffscreen(fakeGl(0, status), ({ ctx }) => {
+    const layer = ctx?.layer(/** @type {any} */ (pageCanvas()));
+    assert.ok(layer);
+    assert.equal(status.reads, 0, 'making the context and a layer does not wait for the compile');
+    assert.equal(layer.setWallpaper(/** @type {any} */ ({ width: 100, height: 100 }), [0, 0, 1, 1], 0), true);
+    assert.ok(status.reads > 0);
+  });
+});
+
+test('a shader that fails to compile leaves the glass to CSS', async () => {
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    await withOffscreen(fakeGl(0, { reads: 0, ok: false }), ({ ctx }) => {
+      const layer = ctx?.layer(/** @type {any} */ (pageCanvas()));
+      assert.equal(layer?.setWallpaper(/** @type {any} */ ({ width: 100, height: 100 }), [0, 0, 1, 1], 0), false);
+    });
+  } finally {
+    console.warn = warn;
+  }
 });
 
 test('the renderer refuses a picture the GPU cannot take', async () => {
@@ -766,14 +791,37 @@ test('in Clear mode a glass icon is the plate material', async () => {
   assert.equal(gpu.draws.at(-1)[0].kind, 'plate');
 });
 
-test('while glass moves the base canvas only grows, and it shrinks back once still', async () => {
+test('moving glass grows the base canvas to the viewport once, and it shrinks a second after it stops', async () => {
   const { h, el, gpu } = await withGlass({ left: 0, top: 0, width: 100, height: 50 });
   el.getBoundingClientRect = () => ({ left: 0, top: 300, width: 100, height: 50, right: 100, bottom: 350 });
   h.tick();
-  assert.deepEqual(gpu.sizes.at(-1), [128, 384, 0, 0], 'grown to hold both places');
+  assert.deepEqual(gpu.sizes.at(-1), [400, 800, 0, 0], 'grown to the whole viewport in one step');
+  const sized = gpu.sizes.length;
+  el.getBoundingClientRect = () => ({ left: 0, top: 500, width: 100, height: 50, right: 100, bottom: 550 });
+  h.tick();
+  assert.equal(gpu.sizes.length, sized, 'no new size while it keeps moving');
   for (let i = 0; i < 8; i++) h.tick();
-  assert.deepEqual(gpu.sizes.at(-1), [128, 128, 0, 256], 'fitted to where the glass came to rest');
+  assert.equal(gpu.sizes.length, sized, 'still the same size right after it stops');
+  h.runTimers();
+  h.tick();
+  assert.deepEqual(gpu.sizes.at(-1), [128, 128, 0, 448], 'fitted to where the glass came to rest');
   assert.ok(gpu.draws.at(-1).length > 0, 'the cleared canvas is redrawn');
+});
+
+test('movement before the shrink keeps the large canvas', async () => {
+  const { h, el, gpu } = await withGlass({ left: 0, top: 0, width: 100, height: 50 });
+  el.getBoundingClientRect = () => ({ left: 0, top: 300, width: 100, height: 50, right: 100, bottom: 350 });
+  h.tick();
+  for (let i = 0; i < 8; i++) h.tick();
+  el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 50, right: 100, bottom: 50 });
+  h.runTimers();
+  h.tick();
+  assert.deepEqual(gpu.sizes.at(-1), [400, 800, 0, 0], 'a shrink planned before the move is dropped');
+  for (let i = 0; i < 8; i++) h.tick();
+  assert.deepEqual(gpu.sizes.at(-1), [400, 800, 0, 0], 'the next rest waits its own second');
+  h.runTimers();
+  h.tick();
+  assert.deepEqual(gpu.sizes.at(-1), [128, 64, 0, 0], 'then it shrinks');
 });
 
 test('the folder layer holds memory only while a folder is open', async () => {

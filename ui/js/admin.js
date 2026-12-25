@@ -6,23 +6,23 @@ import {
   openFolderPicker,
   placeSectionTitles,
   wireListButtons,
-} from '/js/admin-editor.js?v=e3e64bd5';
+} from '/js/admin-editor.js?v=97a60821';
 import { signInResult } from '/js/admin-error.js?v=85192c78';
 import { initGeneralViews } from '/js/admin-general-views.js?v=c9ee7ecd';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=54c8f5ff';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=56f49734';
 import { createListWrites } from '/js/admin-list-writes.js?v=f5ebb447';
 import { showConnectResult } from '/js/admin-login-service.js?v=dff37a24';
 import { animateNavIcons, initNav } from '/js/admin-nav.js?v=a648f3c3';
-import { createPageLoad } from '/js/admin-page-load.js?v=a1a901fd';
-import { settingsDirty } from '/js/admin-settings.js?v=21d339f6';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=82441ec7';
+import { createPageLoad } from '/js/admin-page-load.js?v=65681f94';
+import { settingsDirty } from '/js/admin-settings.js?v=f73ce3d5';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=e9745838';
 import { setReauthHandler } from '/js/admin-shared.js?v=958128b9';
 import { wireTransfer } from '/js/admin-transfer.js?v=9700a1c4';
 import { watchDefaultWallpaper } from '/js/background.js?v=461601e7';
 import { wireBarTitles } from '/js/bar-title.js?v=c597afa8';
 import { recoveryShown } from '/js/config-recovery.js?v=3594a292';
 import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
-import { initGlassControls } from '/js/glass-controls.js?v=6b645b70';
+import { initGlassControls } from '/js/glass-controls.js?v=044f34c3';
 import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { ensureSprite } from '/js/icon-set.js?v=d884fa54';
 import { isMobileLayout, onLayoutChange } from '/js/layout.js?v=165f6c8c';

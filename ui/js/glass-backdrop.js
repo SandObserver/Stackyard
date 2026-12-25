@@ -1,9 +1,9 @@
 // @ts-check
-import { MAX_SCALE } from '/js/glass-gpu.js?v=57d419f6';
+import { MAX_SCALE } from '/js/glass-gpu.js?v=5663c6d6';
 
-/** @typedef {import('/js/glass-gpu.js?v=57d419f6').GlassLook} GlassLook */
-/** @typedef {import('/js/glass-gpu.js?v=57d419f6').GlassItem} GlassItem */
-/** @typedef {import('/js/glass-gpu.js?v=57d419f6').GlassRenderer|null} Renderer */
+/** @typedef {import('/js/glass-gpu.js?v=5663c6d6').GlassLook} GlassLook */
+/** @typedef {import('/js/glass-gpu.js?v=5663c6d6').GlassItem} GlassItem */
+/** @typedef {import('/js/glass-gpu.js?v=5663c6d6').GlassRenderer|null} Renderer */
 
 /** Frames with nothing moving before the layer stops measuring. */
 const STILL_FRAMES = 8;
@@ -11,6 +11,7 @@ const STILL_FRAMES = 8;
 const GPU_BLUR_SCALE = 0.4;
 const RESIZE_SETTLE_MS = 150;
 const BOX_STEP = 64;
+const SHRINK_AFTER_MS = 1000;
 
 /** @param {number} w @param {number} h @param {string} size @param {number} vw @param {number} vh */
 export function wallpaperBox(w, h, size, vw, vh) {
@@ -212,6 +213,10 @@ export function createGlass(env) {
     return right > left && bottom > top ? [left, top, right - left, bottom - top] : [0, 0, 0, 0];
   }
 
+  function viewportBox() {
+    return [0, 0, doc.documentElement.clientWidth, win.innerHeight];
+  }
+
   /** @param {number[]} a @param {number[]} b */
   function unionOf(a, b) {
     if (!a[2] || !a[3]) return b;
@@ -295,7 +300,12 @@ export function createGlass(env) {
     if (sig === lastSig) return false;
     lastSig = sig;
     const need = boundsOf(items);
-    place(base, base.fitted ? unionOf(base.box, need) : need, true);
+    let box = need;
+    if (base.fitted) {
+      const grown = unionOf(base.box, need);
+      box = grown.every((v, i) => v === base.box[i]) ? base.box : viewportBox();
+    }
+    place(base, box, true);
     base.fitted = true;
     drawLayer(base, items, look);
     return true;
@@ -335,17 +345,36 @@ export function createGlass(env) {
     lastSig = '';
   }
 
+  /** @type {ReturnType<typeof setTimeout>|undefined} */
+  let shrinkTimer;
+  let shrinkDue = false;
+
   function frame() {
     if (!wallpaper) return;
     if (resized) fitLayers();
     paintFolder();
-    if (paintBase()) still = 0;
-    else if (++still === STILL_FRAMES) settleBase();
+    if (paintBase()) {
+      still = 0;
+      shrinkDue = false;
+      win.clearTimeout(shrinkTimer);
+    } else if (++still === STILL_FRAMES) {
+      win.clearTimeout(shrinkTimer);
+      shrinkTimer = win.setTimeout(() => {
+        shrinkDue = true;
+        env.requestFrame();
+      }, SHRINK_AFTER_MS);
+    }
+    if (shrinkDue && still >= STILL_FRAMES) {
+      shrinkDue = false;
+      settleBase();
+    }
     if (still < STILL_FRAMES) env.requestFrame();
   }
 
   function wake() {
     still = 0;
+    shrinkDue = false;
+    win.clearTimeout(shrinkTimer);
     env.requestFrame();
   }
 

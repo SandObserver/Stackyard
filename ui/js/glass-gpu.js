@@ -243,12 +243,17 @@ function linearTexture(gl) {
 
 /** @param {WebGL2RenderingContext} gl */
 function setUp(gl) {
-  const main = compile(gl, VS, FS);
+  const mainStarted = startCompile(gl, VS, FS);
   const quad = unitQuad(gl);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  /** @type {ReturnType<typeof compile>|undefined} */
+  let main;
   return {
-    main,
+    get main() {
+      if (main === undefined) main = finishCompile(gl, mainStarted);
+      return main;
+    },
     quad,
     /** @type {number} */
     maxSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
@@ -267,7 +272,6 @@ export function createGlassContext() {
   );
   if (!gl) return null;
   let s = setUp(gl);
-  if (!s.main) return null;
   const parallel = gl.getExtension('KHR_parallel_shader_compile');
   /** @type {Map<ImageBitmap, { tex: WebGLTexture, users: number }>} */
   const pictures = new Map();
@@ -369,7 +373,7 @@ export function createGlassContext() {
   /** A glass layer drawn into `canvas`. Null after the context was lost and not restored.
       @param {HTMLCanvasElement} canvas @param {{ blur?: boolean }} [options] */
   function layer(canvas, options = {}) {
-    if (gl.isContextLost() || !s.main) return null;
+    if (gl.isContextLost()) return null;
     const out = canvas.getContext('bitmaprenderer');
     if (!out) return null;
     views.add(canvas);
@@ -397,6 +401,7 @@ export function createGlassContext() {
       setWallpaper(bitmap, box, blurPx) {
         drop();
         if (!bitmap) return true;
+        if (!s.main) return false;
         if (bitmap.width > s.maxSize || bitmap.height > s.maxSize) return false;
         const src = hold(bitmap);
         if (!src) return false;
