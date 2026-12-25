@@ -49,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Theme changes crossfade without a stutter while the new wallpaper loads.
 
+- Glass on page swipes and opening folders moves more smoothly.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
