@@ -9,7 +9,7 @@ import {
   showBackground,
   usesDefaultWallpaper,
 } from '/js/background.js?v=dfacc926';
-import { glassWallpaper } from '/js/dashboard-glass.js?v=203bf5eb';
+import { glassWallpaper } from '/js/dashboard-glass.js?v=5607efb0';
 import {
   addressNamesPicture,
   applyLabelTones,

@@ -12,7 +12,7 @@ import {
   wireProxmox,
   wireShuffle,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=5926c027';
+} from '/js/admin-settings.js?v=2d08b0a4';
 import {
   apiPost,
   apiUpload,
@@ -26,7 +26,7 @@ import {
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { LANGUAGES, t } from '/js/i18n.js?v=b85e8a06';
 import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=5f233b2c';
-import { createListbox } from '/js/listbox.js?v=1dd1f864';
+import { createListbox } from '/js/listbox.js?v=c68b76be';
 import { passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
 import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=7fc0c160';
 import {

@@ -1,4 +1,4 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=cff7d8dc';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=77b21f85';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=85192c78';
 import { syncConnectionRows } from '/js/admin-general-views.js?v=8f60286f';
 import {

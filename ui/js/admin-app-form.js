@@ -1,4 +1,4 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=cff7d8dc';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=77b21f85';
 import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=85192c78';
 import {
   clearsStoredSecret,
@@ -50,7 +50,7 @@ import {
 } from '/js/icons.js?v=76c29d43';
 import { iconFadesOn } from '/js/label-contrast.js?v=cbe9bac7';
 import { DOCK_MAX, ICON_MAX_BYTES, URL_MAX } from '/js/limits.js?v=5f233b2c';
-import { createListbox } from '/js/listbox.js?v=1dd1f864';
+import { createListbox } from '/js/listbox.js?v=c68b76be';
 import { slideBlock } from '/js/modal.js?v=bc2f12e8';
 import { defaultTileColor, tileColor } from '/js/palette.js?v=8406ec36';
 import {

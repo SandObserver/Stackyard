@@ -217,11 +217,6 @@ function finishCompile(gl, { program, shaders }) {
   return { program, u, aPos: gl.getAttribLocation(program, 'aPos') };
 }
 
-/** @param {WebGL2RenderingContext} gl @param {string} vs @param {string} fs */
-function compile(gl, vs, fs) {
-  return finishCompile(gl, startCompile(gl, vs, fs));
-}
-
 /** @param {WebGL2RenderingContext} gl */
 function unitQuad(gl) {
   const quad = gl.createBuffer();
@@ -247,7 +242,7 @@ function setUp(gl) {
   const quad = unitQuad(gl);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  /** @type {ReturnType<typeof compile>|undefined} */
+  /** @type {ReturnType<typeof finishCompile>|undefined} */
   let main;
   return {
     get main() {
@@ -259,7 +254,7 @@ function setUp(gl) {
     maxSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
     /** @type {ReturnType<typeof startCompile>|null} */
     blurStarted: null,
-    /** @type {ReturnType<typeof compile>|undefined} */
+    /** @type {ReturnType<typeof finishCompile>|undefined} */
     blur: undefined,
   };
 }
@@ -672,7 +667,7 @@ void main() {
                        marks?: number[], markY?: number, markCol?: number[] } }} LensLook */
 
 /** @typedef {{ cv: HTMLCanvasElement, gl: WebGL2RenderingContext, started: ReturnType<typeof startCompile>|null,
-               prog: ReturnType<typeof compile>,
+               prog: ReturnType<typeof finishCompile>,
                owner: object|null, copy: HTMLCanvasElement|null, size: [number, number],
                pics: Map<string, WebGLTexture> }} LensSlot */
 

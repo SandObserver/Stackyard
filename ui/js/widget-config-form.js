@@ -14,8 +14,8 @@ import {
   reveal,
   wireInlineEdit,
 } from '/js/admin-shared.js?v=b1b80239';
-import { createListbox } from '/js/listbox.js?v=1dd1f864';
-import { renderColorControl } from '/js/admin-color-control.js?v=cff7d8dc';
+import { createListbox } from '/js/listbox.js?v=c68b76be';
+import { renderColorControl } from '/js/admin-color-control.js?v=77b21f85';
 import {
   seedCarried,
   applyOptionSet,
