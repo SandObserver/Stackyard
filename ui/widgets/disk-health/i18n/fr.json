@@ -37,6 +37,8 @@
   "ui.failed": "En échec",
   "ui.bay": "Baie {n}",
   "ui.bayEmpty": "Baie {n} : vide",
+  "ui.bayLoading": "Baie {n} : chargement",
+  "ui.joined": "{text}, {part}",
   "ui.baysFailed_one": "Baie {list} en échec",
   "ui.baysFailed_many": "Baies {list} en échec",
   "ui.baysFailed_other": "Baies {list} en échec",

@@ -217,7 +217,10 @@ test('a mouse drag inside an open overlay turns no page', () => {
   assert.deepEqual(turns, []);
 });
 
-const spotItems = [{ id: 'nas', type: 'app', label: 'NAS', href: 'https://nas.example.org/' }];
+const spotItems = [
+  { id: 'nas', type: 'app', label: 'NAS', href: 'https://nas.example.org/' },
+  { id: 'nas2', type: 'app', label: 'NAS', href: 'https://nas2.example.org/' },
+];
 initSpotlight({
   getItems: () => spotItems,
   isMob: () => false,
@@ -332,7 +335,7 @@ test('the Search pill is toned from the wallpaper in both themes', () => {
   );
 });
 
-test('a search address is isolated from a right-to-left page', () => {
+test('a shared name shows its address, isolated from a right-to-left page', () => {
   const input = doc.getElementById('sin');
   input.value = 'nas';
   fire(input, 'input');

@@ -21,8 +21,6 @@
   "unmonitored.label": "包含未监控项",
   "ui.today": "今天",
   "ui.todayShort": "今天",
-  "ui.episode": "第{season}季 · 第{episode}集",
-  "ui.episodes": "第{season}季 · 第{first}–{last}集",
   "ui.special": "特别篇",
   "ui.premiere": "首播",
   "ui.seasonFinale": "季终",
@@ -32,6 +30,7 @@
   "ui.ep": "EP",
   "ui.single": "单曲",
   "ui.nothing": "未来 {days} 天内没有内容",
-  "ui.appProblem": "{app} · {problem}",
+  "ui.appProblem": "{app}：{problem}",
+  "ui.detailPart": "{text}，{part}",
   "ui.sayItem": "{title}，{detail}，{when}"
 }

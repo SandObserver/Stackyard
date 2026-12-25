@@ -28,17 +28,27 @@ function creditLink(text, href) {
   return a;
 }
 
-/** Shows the photographer and Unsplash links, or hides the element.
+/** Shows "Photo by {name} on {site}" with both links, or hides the element.
 
     @param {HTMLElement|null} el
     @param {{ name: string, profile: string, site: string }|null} credit
+    @param {string} [pattern] the translated line, with {name} and {site}
     @returns {void} */
-export function showPhotoCredit(el, credit) {
+export function showPhotoCredit(el, credit, pattern = 'Photo by {name} on {site}') {
   if (!el) return;
   el.replaceChildren();
   el.hidden = !credit;
   if (!credit) return;
-  const sep = document.createElement('span');
-  sep.textContent = '/';
-  el.append(creditLink(credit.name, credit.profile), sep, creditLink('Unsplash', credit.site));
+  for (const part of pattern.split(/(\{name\}|\{site\})/)) {
+    if (part === '{name}') {
+      const who = creditLink(credit.name, credit.profile);
+      who.className = 'credit-name';
+      el.append(who);
+    } else if (part === '{site}') el.append(creditLink('Unsplash', credit.site));
+    else if (part.trim()) {
+      const words = document.createElement('span');
+      words.textContent = part.trim();
+      el.append(words);
+    }
+  }
 }

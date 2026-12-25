@@ -128,16 +128,19 @@ test('Dashboard Switch draws its failure and empty states in the shared caption'
   assert.doesNotMatch(src, /\.kc:focus-visible \.key/);
 });
 
-test('the VPN name truncates on one line and the place clamps on a small card', () => {
+test('the VPN name truncates on one line, and a small card shows the state and place', () => {
   const src = read('connections/connections-vpn.html');
   const rule = selector => src.match(new RegExp(`(?:^|\\n)\\s*${selector}\\{([^}]*)\\}`))?.[1] ?? '';
-  const tag = rule('\\.vpn-tag');
+  const tag = rule('\\.vpn-name');
   for (const decl of ['min-width:0', 'overflow:hidden', 'text-overflow:ellipsis', 'white-space:nowrap']) {
-    assert.ok(tag.includes(decl), `.vpn-tag has ${decl}`);
+    assert.ok(tag.includes(decl), `.vpn-name has ${decl}`);
   }
   assert.ok(rule('\\.state').includes('flex:none'), 'the state keeps its width');
   assert.ok(rule('body\\.size-small \\.info').includes('align-self:stretch'), 'text is bounded by the card');
-  assert.ok(rule('body\\.size-small \\.vpn-tag').includes('align-self:stretch'), 'the name is bounded by the card');
+  assert.ok(
+    rule('body\\.size-small \\.vpn-name').includes('display:none'),
+    'a small card leaves the name to the state line',
+  );
   const place = rule('body\\.size-small \\.place');
   assert.doesNotMatch(place, /display|line-clamp|overflow/, 'a small card keeps the two-line clamp');
   assert.ok(rule('\\.place').includes('overflow-wrap:anywhere'), 'a long host name breaks inside the clamp');
@@ -225,7 +228,7 @@ test('hidden tabs skip the minute timers', () => {
 
 function liftDetailLine() {
   const src = read('upnext/index.html');
-  const fn = src.match(/ {2}function detailLine\(i, sub\) \{[\s\S]*?\n {2}\}/);
+  const fn = src.match(/ {2}function detailLine\(\{ text, name \}\) \{[\s\S]*?\n {2}\}/);
   assert.ok(fn, 'detailLine is defined in the widget');
   const el = (tag, cls, text) => {
     const node = { tag, className: cls, textContent: text ?? '', children: [], dir: '' };
@@ -237,18 +240,18 @@ function liftDetailLine() {
 
 test('Up Next truncates an episode name at its own end, in any script', () => {
   const detailLine = liftDetailLine();
-  const line = detailLine({ kind: 'episode', name: 'A Very Long Name' }, 'فصل ۱ · قسمت ۲ · A Very Long Name');
+  const line = detailLine({ text: 'فصل ۱، قسمت ۲، A Very Long Name', name: 'A Very Long Name' });
   assert.equal(line.className, 'sub split');
   const [lead, name] = line.children;
-  assert.equal(lead.textContent, 'فصل ۱ · قسمت ۲ · ');
+  assert.equal(lead.textContent, 'فصل ۱، قسمت ۲، ');
   assert.equal(name.textContent, 'A Very Long Name');
   assert.equal(name.dir, 'auto');
 });
 
 test('Up Next keeps one plain line when no name is shown', () => {
   const detailLine = liftDetailLine();
-  assert.equal(detailLine({ kind: 'episode', name: 'Pilot' }, 'S1 · E1 · Premiere').className, 'sub');
-  assert.equal(detailLine({ kind: 'film' }, 'Digital release').className, 'sub');
+  assert.equal(detailLine({ text: 'S1, E1, Premiere', name: '' }).className, 'sub');
+  assert.equal(detailLine({ text: 'Digital release', name: '' }).className, 'sub');
 });
 
 test('the pull-request filter label wraps to two lines before it truncates', () => {
@@ -256,4 +259,22 @@ test('the pull-request filter label wraps to two lines before it truncates', () 
   const rule = src.match(/ {2}\.sub \{[^}]*\}/)?.[0] ?? '';
   assert.match(rule, /-webkit-line-clamp: 2;/);
   assert.doesNotMatch(rule, /white-space: nowrap|[^-]height: 18px/);
+});
+
+test('Dashboard Switch names keep one weight in every state', () => {
+  const src = read('dashboard-switch/index.html');
+  assert.equal(
+    src.match(/font-weight/g)?.length,
+    1,
+    'a state changes the weight, so the fitted name runs past its slot',
+  );
+});
+
+test('Disk Health draws faded bays while it loads, and an empty bay only after a reply', () => {
+  const src = read('disk-health/index.html');
+  assert.match(src, /let loading {3}= true;/);
+  assert.match(src, /\.bay\.loading \{ opacity:0\.45; \}/);
+  assert.match(src, /bay\.classList\.toggle\('loading', loading\);\n\s+if \(loading\) \{/);
+  assert.match(src, /bayData = bayData\.slice\(0, BAY_COUNT\);\n\s+loading = false;/);
+  assert.doesNotMatch(src, /toUpperCase\(\)/, 'a device name is shown in its own case');
 });

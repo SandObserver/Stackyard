@@ -4,8 +4,14 @@
 import { esc, html, parseMarkup, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { isSafeLinkUrl } from '/js/link-url.js?v=0bffa1dd';
 import { jitter } from '/js/jitter.js?v=087a1fcf';
-import { errorState as _errorState, errorCopyFor, errorGlyphFor } from '/js/widget-error.js?v=23f8756a';
-import { formatNumber, numberSymbols, setNumberLanguage } from '/js/format-number.js?v=66b1a56b';
+import {
+  errorState as _errorState,
+  errorCopyFor,
+  errorGlyphFor,
+  FAILED_SINCE,
+  failedSince,
+} from '/js/widget-error.js?v=91b2a3b8';
+import { formatNumber, localiseDigits, numberSymbols, setNumberLanguage } from '/js/format-number.js?v=66b1a56b';
 
 export { esc, html, parseMarkup, raw, setHtml };
 export { toneForColor } from '/js/label-contrast.js?v=cbe9bac7';
@@ -895,10 +901,20 @@ export function errorLine(err) {
   return _t(key, text);
 }
 
-/** A failure line with the time since the last good data, for a screen reader.
+/** A failure line with the time since the last good data.
     @param {string} line @param {string} [since] @returns {string} */
 export function failureName(line, since) {
-  return since ? _fill(_t('describeFailure', '{text}, {since}'), { text: line, since }) : line;
+  return failedSince(_t('describeFailure', FAILED_SINCE), line, since);
+}
+
+/** An episode code in the reader's language: "S1, E3", or "S1, E3–5" for a run.
+    @param {number} season @param {number} episode @param {number} [last]
+    @returns {string} */
+export function episodeCode(season, episode, last) {
+  const n = v => localiseDigits(String(v));
+  return last > episode
+    ? _fill(_t('episodes', 'S{season}, E{first}–{last}'), { season: n(season), first: n(episode), last: n(last) })
+    : _fill(_t('episode', 'S{season}, E{episode}'), { season: n(season), episode: n(episode) });
 }
 
 /** The glyph the shared error caption draws for a failure.

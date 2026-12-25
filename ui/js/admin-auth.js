@@ -1,10 +1,10 @@
-import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=021917bc';
+import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=6e5b9627';
 import { initI18n, t } from '/js/i18n.js?v=6224d6b3';
 import { loginErrorAdvice, serviceErrorAdvice } from '/js/admin-error.js?v=85192c78';
 import { passwordMeter, contextWords, meterColor } from '/js/password-policy.js?v=e16ebd1a';
-import { el, inp as inpById, isolate, qa, returnPath, setLiveText } from '/js/utils.js?v=1ab11ef0';
-import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=b5697406';
-import { fillUsernames, setRevealed, wireReveal } from '/js/password-reveal.js?v=6225d202';
+import { el, inp as inpById, isolate, qa, returnPath, setLiveText } from '/js/utils.js?v=f54a2639';
+import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=71d864a9';
+import { fillUsernames, setRevealed, wireReveal } from '/js/password-reveal.js?v=4af52264';
 import { trackKeyboard } from '/js/keyboard-inset.js?v=04c6fe98';
 
 /** @typedef {{ name: string, elsewhere?: boolean }} Service */

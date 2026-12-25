@@ -123,13 +123,12 @@ test('the placard strings exist in every catalog', () => {
   }
 });
 
-test('the placard draws the logo from the icon set in the label colour', () => {
+test('the placard opens on its title, with no logo above it', () => {
   build([]);
-  const mark = doc.querySelector('.empty-state > svg');
-  assert.equal(mark.getAttribute('class'), 'sy-icon empty-state-mark');
-  assert.equal(mark.getAttribute('aria-hidden'), 'true');
-  assert.equal(mark.querySelector('use').getAttribute('href'), '#sy-solid-logo');
-  assert.match(read('css/dashboard.css'), /\.empty-state-mark\s*\{[^}]*color:\s*var\(--label-color\)/);
+  const box = doc.querySelector('.empty-state');
+  assert.equal(box.children[0].className, 'empty-state-title');
+  assert.equal(doc.querySelector('.empty-state svg'), null);
+  assert.doesNotMatch(read('css/dashboard.css'), /empty-state-mark/);
 });
 
 /* The placard sits on the wallpaper. A theme ink is black in a light system
@@ -138,7 +137,7 @@ test('the placard text takes the tone measured on the wallpaper, not the theme',
   const css = read('css/dashboard.css');
   const selector = /const LABEL_SELECTOR =\s*'([^']+)'/.exec(read('js/label-contrast.js'))[1];
   assert.ok(selector.split(/,\s*/).includes('.empty-state > *'), 'the placard is not toned');
-  for (const part of ['mark', 'title', 'sub', 'btn', 'hint']) {
+  for (const part of ['title', 'sub', 'btn', 'hint']) {
     const cls = `.empty-state-${part}`;
     assert.match(css, new RegExp(`\\${cls}\\[data-tone="dark"\\]\\s*\\{[^}]*color:`), `${cls} has no dark tone`);
     assert.doesNotMatch(css, new RegExp(`html\\[data-theme="light"\\][^{]*\\${cls}\\b`), `${cls} follows the theme`);
@@ -231,14 +230,18 @@ test('the bottom reserve clears the page dots', () => {
   assert.ok(68 > noDock + pad * 2 + 8 + 2);
 });
 
-test('the import link opens the settings section that holds import', () => {
+test('the placard links open the settings sections they name', () => {
   build([]);
   assert.equal(
     doc.querySelector('.empty-state-hint').getAttribute('href'),
     '/admin/#general',
     'it lands wherever settings was left',
   );
-  assert.equal(doc.querySelector('.empty-state-btn').getAttribute('href'), '/admin/');
+  assert.equal(
+    doc.querySelector('.empty-state-btn').getAttribute('href'),
+    '/admin/#dashboard',
+    'Add Apps opens the Dashboard section',
+  );
   /* The section switch itself is checked in admin-nav.test.mjs. */
 });
 

@@ -354,26 +354,19 @@ export function renderEmptyState(items) {
 
   const box = mk('div');
   box.className = 'empty-state';
-  const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  mark.setAttribute('class', 'sy-icon empty-state-mark');
-  mark.setAttribute('aria-hidden', 'true');
-  mark.setAttribute('focusable', 'false');
-  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', '#sy-solid-logo');
-  mark.append(use);
   const title = mk('h2');
   title.className = 'empty-state-title';
   title.textContent = t('home.emptyTitle');
   const sub = mk('p');
   sub.className = 'empty-state-sub';
   sub.textContent = t('home.emptyBody');
-  const btn = mk('a', { href: '/admin/' });
+  const btn = mk('a', { href: '/admin/#dashboard' });
   btn.className = 'empty-state-btn';
   btn.textContent = t('home.emptyAction');
   const hint = mk('a', { href: '/admin/#general' });
   hint.className = 'empty-state-hint';
   hint.textContent = t('home.emptyImportLink');
-  box.append(mark, title, sub, btn, hint);
+  box.append(title, sub, btn, hint);
   document.body.appendChild(box);
 }
 

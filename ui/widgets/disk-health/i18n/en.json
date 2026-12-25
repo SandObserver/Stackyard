@@ -37,6 +37,8 @@
   "ui.failed": "Failed",
   "ui.bay": "Bay {n}",
   "ui.bayEmpty": "Bay {n}: empty",
+  "ui.bayLoading": "Bay {n}: loading",
+  "ui.joined": "{text}, {part}",
   "ui.baysFailed_one": "Bay {list} failed",
   "ui.baysFailed_other": "Bays {list} failed",
   "ui.noDrives": "No drives reported",

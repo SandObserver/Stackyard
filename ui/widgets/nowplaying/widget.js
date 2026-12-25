@@ -1,4 +1,4 @@
-import { poll, fetchData, getConfig, reducedMotion, softwareRendering, linkTo, parseMarkup, raw, loadStrings, wt, wtCount, errorState, errorLine, localiseDigits, placeholder, whileOnScreen, failureName } from '/js/widget-toolbox.js?v=40865db3';
+import { poll, fetchData, getConfig, reducedMotion, softwareRendering, linkTo, parseMarkup, raw, loadStrings, wt, wtCount, errorState, errorLine, localiseDigits, placeholder, whileOnScreen, failureName, episodeCode } from '/js/widget-toolbox.js?v=3a08795f';
 import { CENTRE, FLANGE_R, HUB_TURN_MS, LEADER_R, PACK_MAX, REEL_BOX, Winding, packRadius, pickIndex, reelMarkup, reelRate, sessionKey, shouldAnnounce, spokenKey, stepsPerTurn, strandPath, transitionKind, withKeys } from './reel-logic.js';
 
 await loadStrings();
@@ -173,7 +173,13 @@ function describe(s) {
 function subline(s) {
   const subtitle = (s && s.subtitle) || '';
   if (!s || s.state !== 'paused') return subtitle;
-  return subtitle ? wt('ui.pausedSubtitle', 'Paused · {subtitle}', { subtitle: `\u2068${subtitle}\u2069` }) : wt('ui.paused', 'Paused');
+  return subtitle ? wt('ui.pausedSubtitle', 'Paused, {subtitle}', { subtitle: `\u2068${subtitle}\u2069` }) : wt('ui.paused', 'Paused');
+}
+function withCode(s) {
+  if (s.season == null || s.episode == null) return s;
+  const code = episodeCode(s.season, s.episode);
+  const subtitle = s.subtitle ? wt('ui.seriesEpisode', '{series}, {code}', { series: s.subtitle, code }) : code;
+  return { ...s, subtitle };
 }
 function name(text) {
   wEl.setAttribute('aria-label', text);
@@ -266,7 +272,7 @@ function scheduleRedraw() {
 function apply(d) {
   provider = d.provider || provider;
   baseLink = d.link || '';
-  const list = withKeys(Array.isArray(d.sessions) ? d.sessions : []);
+  const list = withKeys(Array.isArray(d.sessions) ? d.sessions.map(withCode) : []);
   if (d !== lastData) winding.observe(list, performance.now());
   lastData = d;
   index = pickIndex(shown && shown.key, list, index);

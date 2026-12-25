@@ -101,8 +101,8 @@ const BESPOKE = new Map(
     '#E4E4EC': 'connections map, land dots in the dark theme',
     '#1E1E22': 'connections map, detail card',
     '#AEAEB2': 'connections map, reason text on #2C2C2E, 6.3:1',
-    '#409CFF': 'connections map, Open admin on #2C2C2E, 4.9:1',
-    '#0066CC': 'connections map, Open admin on white, 5.6:1',
+    '#409CFF': 'connections map, Open button on #2C2C2E, 4.9:1',
+    '#0066CC': 'connections map, Open button on white, 5.6:1',
     '#141416': 'disk health, detail panel',
     '#64646E': 'backup, idle status flag',
     '#D1D1D6': 'backup, name on a slot not set up, dark theme',
@@ -110,7 +110,6 @@ const BESPOKE = new Map(
     '#0040DD': 'upnext, focus ring on light glass, 5.3:1',
     '#787880': 'books, progress track',
     '#808080': 'nowplaying, arrow hover fill',
-    '#545458': 'nowplaying, time since a failure on the white label, 5.0:1',
     /* A drawn tape reel, not a control. */
     '#0B0B0C': 'nowplaying, tape strand',
     '#1D1A19': 'nowplaying, tape pack',

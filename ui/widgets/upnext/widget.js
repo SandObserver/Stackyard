@@ -1,4 +1,4 @@
-  import { poll, linkTo, loadStrings, wt, errorState, errorLine, placeholder, localiseDigits, cssZoom, readerHourCycle } from '/js/widget-toolbox.js?v=40865db3';
+  import { poll, linkTo, loadStrings, wt, errorState, errorLine, placeholder, localiseDigits, cssZoom, readerHourCycle, episodeCode } from '/js/widget-toolbox.js?v=3a08795f';
   import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
   import { visibleItems, dayOffset, kindClass } from './upnext-logic.js';
 
@@ -36,36 +36,34 @@
   };
   const APP = { sonarr: 'Sonarr', radarr: 'Radarr', lidarr: 'Lidarr' };
 
-  function episodeCode(i) {
+  const join = (text, part) => (text ? wt('ui.detailPart', '{text}, {part}', { text, part }) : part);
+  function code(i) {
     if (i.season === 0) return wt('ui.special', 'Special');
     if (i.season == null || i.episode == null) return '';
-    const n = (v) => localiseDigits(String(v));
-    return i.lastEpisode > i.episode
-      ? wt('ui.episodes', 'S{season} · E{first}–{last}', { season: n(i.season), first: n(i.episode), last: n(i.lastEpisode) })
-      : wt('ui.episode', 'S{season} · E{episode}', { season: n(i.season), episode: n(i.episode) });
+    return episodeCode(i.season, i.episode, i.lastEpisode);
   }
   function detail(i) {
     if (i.kind === 'film') {
       const [k, en] = RELEASE[i.release] || RELEASE.digital;
-      return wt(k, en);
+      return { text: wt(k, en), name: '' };
     }
     if (i.kind === 'album') {
       const type = ALBUM[i.albumType];
-      return [i.artist, type ? wt(type[0], type[1]) : ''].filter(Boolean).join(' · ');
+      return { text: [i.artist, type ? wt(type[0], type[1]) : ''].filter(Boolean).reduce(join, ''), name: '' };
     }
     const mark = i.premiere ? wt('ui.premiere', 'Premiere')
       : i.finale === 'series' ? wt('ui.seriesFinale', 'Series finale')
       : i.finale === 'season' ? wt('ui.seasonFinale', 'Season finale') : '';
-    const parts = [episodeCode(i), mark, withName && !mark ? i.name : ''].filter(Boolean);
-    return parts.length ? parts.join(' · ') : wt('ui.newEpisode', 'New episode');
+    const name = withName && !mark && i.name ? i.name : '';
+    const parts = [code(i), mark, name].filter(Boolean);
+    return parts.length ? { text: parts.reduce(join, ''), name } : { text: wt('ui.newEpisode', 'New episode'), name: '' };
   }
-  function detailLine(i, sub) {
-    const name = i.kind === 'episode' && withName && i.name && sub.endsWith(' · ' + i.name) ? i.name : '';
-    if (!name) return el('div', 'sub', sub);
+  function detailLine({ text, name }) {
+    if (!name || !text.endsWith(name)) return el('div', 'sub', text);
     const line = el('div', 'sub split');
     const nm = el('span', 'nm', name);
     nm.dir = 'auto';
-    line.append(el('span', 'lead', sub.slice(0, -name.length)), nm);
+    line.append(el('span', 'lead', text.slice(0, -name.length)), nm);
     return line;
   }
   function gutter(i, now) {
@@ -94,12 +92,12 @@
     const tx = el('div', 'tx');
     const sub = detail(i);
     const title = el('div', 'ttl', i.title);
-    const line = detailLine(i, sub);
+    const line = detailLine(sub);
     title.dir = 'auto';
     line.dir = 'auto';
     tx.append(title, line);
     tx.setAttribute('aria-hidden', 'true');
-    const said = el('span', 'sr', wt('ui.sayItem', '{title}, {detail}, {when}', { title: i.title, detail: sub, when: `${g.top} ${g.bottom}` }));
+    const said = el('span', 'sr', wt('ui.sayItem', '{title}, {detail}, {when}', { title: i.title, detail: sub.text, when: `${g.top} ${g.bottom}` }));
     r.append(gt, el('i', 'bar'), tx, said);
     linkTo(r, i.link);
     li.append(r);
@@ -168,11 +166,11 @@
       const line = note.fail(one, { inert: false });
       const apps = [...new Set(missing.map((m) => APP[m.app] || m.app))];
       const b = noteEl.querySelector('b');
-      b.textContent = wt('ui.appProblem', '{app} · {problem}', { app: apps.join(', '), problem: line });
+      b.textContent = wt('ui.appProblem', '{app}: {problem}', { app: apps.join(', '), problem: line });
       if (kinds.length > 1) {
         b.setAttribute('aria-hidden', 'true');
         noteEl.append(el('span', 'sr', missing
-          .map((m) => wt('ui.appProblem', '{app} · {problem}', { app: APP[m.app] || m.app, problem: errorLine({ kind: m.kind, code: m.code }) }))
+          .map((m) => wt('ui.appProblem', '{app}: {problem}', { app: APP[m.app] || m.app, problem: errorLine({ kind: m.kind, code: m.code }) }))
           .join(', ')));
       }
     } else note.ok();

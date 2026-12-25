@@ -37,6 +37,8 @@
   "ui.failed": "Ausgefallen",
   "ui.bay": "Schacht {n}",
   "ui.bayEmpty": "Schacht {n}: leer",
+  "ui.bayLoading": "Schacht {n}: wird geladen",
+  "ui.joined": "{text}, {part}",
   "ui.baysFailed_one": "Schacht {list} ausgefallen",
   "ui.baysFailed_other": "Schächte {list} ausgefallen",
   "ui.noDrives": "Keine Laufwerke gemeldet",

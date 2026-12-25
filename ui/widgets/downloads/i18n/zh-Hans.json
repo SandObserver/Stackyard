@@ -25,7 +25,7 @@
   "ui.allDone": "全部完成",
   "ui.nothing": "没有正在下载的项目",
   "ui.finishedToday_other": "今天 {count} 项",
-  "ui.finishedLast_other": "今天完成 {count} 项 · 最近一项 {time}",
+  "ui.finishedLast_other": "今天完成 {count} 项，最近一项 {time}",
   "ui.allDoneAt_other": "{count} 项全部完成",
   "ui.untilDone_other": "后 {count} 项全部完成",
   "ui.stalledCount_other": "{count} 项停滞",
@@ -46,10 +46,12 @@
   "ui.next": "下一个下载",
   "ui.openClient": "{text}。激活以打开下载客户端。",
   "ui.sayHeading": "{title}，{detail}",
+  "ui.joined": "{text}，{part}",
+  "ui.progressLeft": "{percent}，剩余 {left}",
   "ui.sayAll": "{heading}。{items}",
   "ui.waiting": "等待中",
   "ui.noEstimateShort": "暂无估计",
-  "ui.noEstimateYet_other": "{count} 项下载 · 暂无估计",
+  "ui.noEstimateYet_other": "{count} 项下载，暂无估计",
   "ui.am": "上午",
   "ui.pm": "下午"
 }

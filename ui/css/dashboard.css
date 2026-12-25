@@ -473,7 +473,7 @@
     }
     #photo-credit[hidden] { display:none }
     #photo-credit > * { flex-shrink:0 }
-    #photo-credit > a:first-child { flex-shrink:1; min-width:0; overflow:hidden; text-overflow:ellipsis }
+    #photo-credit > .credit-name { flex-shrink:1; min-width:0; overflow:hidden; text-overflow:ellipsis }
     #photo-credit[data-place="top"] { inset-block:calc(12px + var(--safe-top)) auto }
     #photo-credit[data-tone="dark"] { color:var(--label-color-2-dark); text-shadow:var(--label-shadow-dark) }
     #photo-credit:focus-within { color:var(--label-color) }
@@ -895,6 +895,15 @@
       font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline); font-weight:600; color:var(--chrome-ink-secondary);
       padding:var(--sp-6) var(--sp-12) var(--sp-6);
     }
+    body:not(.is-mob) #sres .sr-more {
+      padding:var(--sp-10) var(--sp-20); border-radius:22px; cursor:pointer;
+      font-size:var(--fs-subheadline);line-height:var(--lh-subheadline);letter-spacing:var(--tr-subheadline); font-weight:600;
+      color:var(--chrome-ink-secondary);
+    }
+    body:not(.is-mob) #sres .sr-more.sel { background:var(--chrome-highlight) }
+    @media (hover:hover) and (pointer:fine) {
+      body:not(.is-mob) #sres .sr-more:hover { background:var(--chrome-highlight) }
+    }
     .sr {
       display:flex;
       align-items:center;
@@ -1134,11 +1143,6 @@
 /* Do not centre with justify-content. An overflowing stack then starts above
    the scroll origin and cannot be reached. */
 .empty-state::before, .empty-state::after { content: ''; flex: 1 0 0 }
-.empty-state-mark {
-  width: clamp(71px, 11vh, 112px); height: clamp(71px, 11vh, 112px);
-  color: var(--label-color);
-  margin-block-end: var(--sp-32);
-}
 .empty-state-title {
   margin: 0; text-wrap: balance; font-weight: 600; color: var(--label-text); text-shadow: var(--label-shadow);
   font-size:var(--fs-title-2);line-height:var(--lh-title-2);letter-spacing:var(--tr-title-2);
@@ -1157,7 +1161,6 @@
   color: var(--label-color); text-decoration: none; font-weight: 500;
   font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body);
 }
-.empty-state-mark[data-tone="dark"] { color: var(--label-color-dark) }
 .empty-state-title[data-tone="dark"] { color: var(--label-text-dark); text-shadow: var(--label-shadow-dark) }
 .empty-state-sub[data-tone="dark"] { color: var(--label-text-dark); text-shadow: var(--label-shadow-dark) }
 .empty-state-hint[data-tone="dark"] { color: var(--label-text-dark); text-shadow: var(--label-shadow-dark) }
@@ -1169,7 +1172,6 @@
   font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote);
 }
 @media (max-height: 480px) {
-  .empty-state-mark { display: none }
   .empty-state-sub { font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body) }
   .empty-state-btn { margin-block-start: var(--sp-16) }
   .empty-state-hint { margin-block-start: var(--sp-8) }
@@ -1231,8 +1233,8 @@ body.is-mob .spot-field:focus-within { outline:2px solid var(--accent); outline-
   .ilabel[data-tone="dark"], .dyn-mob-label[data-tone="dark"], .dyn-fold-label[data-tone="dark"] {
     color:#000000; text-shadow:0 0 2px rgba(255,255,255,.95);
   }
-  .empty-state-mark, .empty-state-title, .empty-state-btn { color:#FFFFFF; }
-  .empty-state-mark[data-tone="dark"], .empty-state-title[data-tone="dark"], .empty-state-btn[data-tone="dark"] { color:#000000; }
+  .empty-state-title, .empty-state-btn { color:#FFFFFF; }
+  .empty-state-title[data-tone="dark"], .empty-state-btn[data-tone="dark"] { color:#000000; }
   #photo-credit { color:#FFFFFF; }
   #photo-credit[data-tone="dark"] { color:#000000; }
   .srn  { color:var(--label-primary); }
@@ -1272,6 +1274,7 @@ body.is-mob .spot-field:focus-within { outline:2px solid var(--accent); outline-
   }
   :root .folder-overlay-mobile .dyn-box-mob.glass-surface::after { background:Canvas; }
   .sr.sel { outline:2px solid Highlight; outline-offset:-2px; }
+  body:not(.is-mob) #sres .sr-more.sel { outline:2px solid Highlight; outline-offset:-2px; }
 }
 
 /* The dialog is the scrim itself, so the dialog defaults have to be undone:

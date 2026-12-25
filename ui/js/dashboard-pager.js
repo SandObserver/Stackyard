@@ -4,8 +4,8 @@ import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { easing, glide, isScripted } from '/js/frame-motion.js?v=53045133';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
-import { el, inertAllBut, pageDir, qa, storeSet } from '/js/utils.js?v=1ab11ef0';
-import { setRefreshRate } from '/js/widget-frame.js?v=36b6e748';
+import { el, inertAllBut, pageDir, qa, storeSet } from '/js/utils.js?v=f54a2639';
+import { setRefreshRate } from '/js/widget-frame.js?v=777852cc';
 
 export const PAGE_STORE = 'dash_page';
 

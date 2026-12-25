@@ -69,14 +69,15 @@
   "ui.notSecured": "未加密",
   "ui.peerCount_other": "{count} 个节点",
   "ui.peerRatio_other": "{connected} / {count} 个节点",
-  "ui.peersOnline_other": "{count} 个在线",
-  "ui.peersLabel": "节点",
+  "ui.hostLabel": "主机名",
+  "ui.ipLabel": "IP 地址",
+  "ui.providerLabel": "提供商",
   "ui.online": "在线",
   "ui.mesh": "网状网络",
   "ui.noData": "暂无数据",
   "ui.worldMap": "全球连接地图",
   "ui.service": "服务",
   "ui.users": "用户",
-  "ui.openAdmin": "打开管理界面",
+  "ui.openService": "打开 {service}",
   "ui.more": "另外 {n} 个"
 }

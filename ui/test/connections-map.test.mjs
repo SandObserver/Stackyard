@@ -170,7 +170,7 @@ test('the key is a button only where it opens something', async () => {
     map.render({ services: [svc('Admin', { adminUrl: 'https://example.com' }), svc('Plain')] });
     const [admin, plain] = map.key.children;
     assert.equal(admin.tagName, 'BUTTON');
-    assert.equal(admin.attrs['aria-label'], 'Admin, open admin');
+    assert.equal(admin.attrs['aria-label'], 'Open Admin');
     assert.equal(plain.tagName, 'SPAN');
   } finally {
     map.restore();
@@ -232,7 +232,7 @@ test('pressing a failed service opens its reason right after it, and pressing ag
     const msg = row.querySelector('.pop-msg');
     assert.equal(msg.textContent, 'Auth rejected, check the password.');
     assert.equal(msg.lang, 'en');
-    assert.equal(row.querySelector('button.pop-act').textContent, 'open admin');
+    assert.equal(row.querySelector('button.pop-act').textContent, 'Open Umami');
 
     press(umami, 0);
     assert.equal(pop.open, false, 'Enter on the open item closes it');
@@ -240,7 +240,7 @@ test('pressing a failed service opens its reason right after it, and pressing ag
     assert.equal(pop.parent, map.body, 'a closed popover leaves the legend');
 
     press(plain);
-    assert.equal(rowsIn(pop)[0].querySelector('button.pop-act'), null, 'no admin address, no Open admin');
+    assert.equal(rowsIn(pop)[0].querySelector('button.pop-act'), null, 'no admin address, no Open button');
   } finally {
     map.restore();
   }

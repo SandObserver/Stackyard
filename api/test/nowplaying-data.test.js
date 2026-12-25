@@ -94,6 +94,27 @@ test('jellyfin falls back to Client when DeviceName is missing', async () => {
   assert.equal(r.sessions[0].player, 'Jellyfin Web');
 });
 
+test('a jellyfin episode sends its series, season and episode apart', async () => {
+  const r = await dataFn(
+    ctxFor({ provider: 'jellyfin', jellyfinUrl: 'https://jf.example.com', jellyfinKey: 'k' }, [
+      {
+        NowPlayingItem: {
+          Type: 'Episode',
+          Name: 'Pilot',
+          SeriesName: 'Severance',
+          ParentIndexNumber: 1,
+          IndexNumber: 2,
+        },
+        PlayState: {},
+      },
+      { NowPlayingItem: { Type: 'Episode', Name: 'Extra', SeriesName: 'Severance' }, PlayState: {} },
+    ]),
+  );
+  const [a, b] = r.sessions;
+  assert.deepEqual([a.subtitle, a.season, a.episode], ['Severance', 1, 2]);
+  assert.deepEqual([b.subtitle, b.season, b.episode], ['Severance', null, null]);
+});
+
 test('navidrome names the player from playerName', async () => {
   const r = await dataFn(
     ctxFor(

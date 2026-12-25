@@ -8,7 +8,7 @@ import {
   resolveBackground,
   showBackground,
   usesDefaultWallpaper,
-} from '/js/background.js?v=9bb73dbc';
+} from '/js/background.js?v=c0238234';
 import { glassWallpaper } from '/js/dashboard-glass.js?v=5607efb0';
 import {
   addressNamesPicture,
@@ -24,9 +24,10 @@ import {
   toneForColor,
   writeStoredSample,
 } from '/js/label-contrast.js?v=cbe9bac7';
+import { t } from '/js/i18n.js?v=6224d6b3';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
-import { creditPlacement, showPhotoCredit } from '/js/photo-credit.js?v=e6e79571';
-import { el, storeGet, storeSet, titleWhenTruncated } from '/js/utils.js?v=1ab11ef0';
+import { creditPlacement, showPhotoCredit } from '/js/photo-credit.js?v=eab7b82f';
+import { el, storeGet, storeSet, titleWhenTruncated } from '/js/utils.js?v=f54a2639';
 import { saveBootHint, wallpaperSettings } from '/js/wallpaper-cache.js?v=fe279172';
 
 const CREDIT_EDGE = 20;
@@ -157,7 +158,7 @@ export function createWallpaper(dash) {
       return;
     }
     rememberBackground(dash.S.background, bg);
-    showPhotoCredit(el('photo-credit'), bg.credit ?? null);
+    showPhotoCredit(el('photo-credit'), bg.credit ?? null, t('home.photoBy'));
     const fresh = bg.url && bg.url !== _shownWallpaper;
     if (fresh) await sampleWallpaper(bg.url, Number(bg.brightness), bg.fit, call);
     if (call !== _bgCall) return;

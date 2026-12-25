@@ -1,4 +1,4 @@
-import { poll, fetchData, openUrl, html, setHtml, loadStrings, wt, wtCount, formatNumber, formatList, formatBytes, errorState, cssZoom, twoTap } from '/js/widget-toolbox.js?v=40865db3';
+import { poll, fetchData, openUrl, html, setHtml, loadStrings, wt, wtCount, formatNumber, formatList, formatBytes, errorState, cssZoom, twoTap } from '/js/widget-toolbox.js?v=3a08795f';
 await loadStrings();
 document.getElementById('root').setAttribute('aria-label', wt('ui.diskHealth','Disk health'));
 const params    = new URLSearchParams(location.search);
@@ -35,7 +35,7 @@ function freeText(d) {
 }
 function shortName(d) {
   const n = (d.device_name || '').replace(/^\/dev\//, '');
-  return n ? n.toUpperCase() : (d.device?.label || d.label || '');
+  return n || d.device?.label || d.label || '';
 }
 function fullName(d) { return d.model_name || d.device?.label || shortName(d); }
 function deviceHref(d) {
@@ -49,6 +49,7 @@ let bayData   = new Array(BAY_COUNT).fill(null);
 let _href     = '';
 let _provider = 'scrutiny';
 let bayEls    = [];
+let loading   = true;
 
 const tipEl   = document.getElementById('tip');
 const tipLed  = document.getElementById('tip-led');
@@ -76,7 +77,7 @@ function showTip(i) {
   if (cap && d.free == null) parts.push(cap);
   parts.push(statusText(d.device_status ?? 0, d.hasSmart ?? false));
   if (d.temp != null) parts.push(formatNumber(Number(d.temp)) + '°C');
-  tipMeta.textContent = parts.filter(Boolean).join(' · ');
+  tipMeta.textContent = parts.filter(Boolean).reduce((text, part) => (text ? wt('ui.joined', '{text}, {part}', { text, part }) : part), '');
   tipFree.textContent = freeText(d);
   tipFree.hidden = d.free == null;
   rootEl.classList.add('tip-active');
@@ -130,7 +131,14 @@ function update() {
     const bay = bayEls[i];
     const nm  = document.getElementById(`nm-${i}`);
     const led = document.getElementById(`led-${i}`);
-    if (unread(d)) {
+    bay.classList.toggle('loading', loading);
+    if (loading) {
+      bay.classList.remove('empty', 'assigned', 'unread');
+      led.className = 'led';
+      nm.textContent = '';
+      bay.setAttribute('role','img'); bay.removeAttribute('tabindex');
+      bay.setAttribute('aria-label', wt('ui.bayLoading','Bay {n}: loading', { n: formatNumber(i + 1) }));
+    } else if (unread(d)) {
       bay.classList.add('unread'); bay.classList.remove('empty', 'assigned');
       led.className = 'led unread';
       nm.textContent = shortName(d);
@@ -197,6 +205,7 @@ function applyBays(d) {
   bayData = d.bays.map(b => b || null);
   while (bayData.length < BAY_COUNT) bayData.push(null);
   bayData = bayData.slice(0, BAY_COUNT);
+  loading = false;
   update();
 }
 
@@ -215,8 +224,9 @@ poll({
   interval: 60_000,
   render: d => { state.ok(); sysLed.classList.add('green'); applyBays(d); },
   isEmpty: d => !d || !Array.isArray(d.bays) || d.bays.length === 0,
-  onEmpty: () => state.empty(wt('ui.noDrives', 'No drives reported')),
+  onEmpty: () => { loading = false; update(); state.empty(wt('ui.noDrives', 'No drives reported')); },
   onError: ({ error, everOk, stale, since }) => {
+    if (loading) { loading = false; update(); }
     if (!everOk || stale) { sysLed.classList.remove('green'); state.fail(error, { since, inert: everOk }); }
   },
 });

@@ -39,7 +39,7 @@ test('only the name gives way, so the Unsplash link is never cut off', async () 
   assert.match(rule('#photo-credit'), /display:flex/);
   assert.match(rule('#photo-credit[hidden]'), /display:none/);
   assert.match(rule('#photo-credit > *'), /flex-shrink:0/);
-  assert.match(rule('#photo-credit > a:first-child'), /flex-shrink:1;[^}]*overflow:hidden; text-overflow:ellipsis/);
+  assert.match(rule('#photo-credit > .credit-name'), /flex-shrink:1;[^}]*overflow:hidden; text-overflow:ellipsis/);
 
   const dom = installDom();
   try {
@@ -49,10 +49,21 @@ test('only the name gives way, so the Unsplash link is never cut off', async () 
     assert.deepEqual(
       box.children.map(c => [c.tagName, c.textContent]),
       [
+        ['SPAN', 'Photo by'],
         ['A', 'Ann'],
-        ['SPAN', '/'],
+        ['SPAN', 'on'],
         ['A', 'Unsplash'],
       ],
+    );
+    assert.equal(box.children[1].className, 'credit-name');
+    showPhotoCredit(
+      box,
+      { name: 'Ann', profile: 'https://u.example/ann', site: 'https://unsplash.com' },
+      '{name} 拍摄，来自 {site}',
+    );
+    assert.deepEqual(
+      box.children.map(c => c.textContent),
+      ['Ann', '拍摄，来自', 'Unsplash'],
     );
     assert.equal(box.hidden, false);
     showPhotoCredit(box, null);

@@ -151,7 +151,7 @@ for (const [field, data] of cases) {
     const { render, wrap } = await mountVpn();
     render(data);
     assert.ok(!wrap.innerHTML.includes('<img'), `the ${field} reached the card as markup`);
-    const shown = field === 'name' ? esc(HOSTILE).toUpperCase() : esc(HOSTILE);
+    const shown = esc(HOSTILE);
     assert.ok(wrap.innerHTML.includes(shown), `the ${field} is not shown at all`);
   });
 }
@@ -194,4 +194,19 @@ test('the VPN accent reads every colour form the toolbox reads', async () => {
     vpn.render({ connected: on, color });
     assert.equal(vpn.accent(), want, color);
   }
+});
+
+test('the VPN card shows the name as typed, and each row says what it is', async () => {
+  const { render, wrap } = await mountVpn();
+  render({ connected: true, name: 'Home Tunnel', ip: '203.0.113.7', org: 'AS64500 Example Net' });
+  assert.ok(wrap.innerHTML.includes('>Home Tunnel<'), 'the name is not shown as typed');
+  assert.ok(!wrap.innerHTML.includes('<svg'), 'a row still carries an icon');
+  assert.ok(wrap.innerHTML.includes('IP address') && wrap.innerHTML.includes('Provider'));
+});
+
+test('a NetBird card says the peer count once', async () => {
+  const { render, wrap } = await mountVpn();
+  render({ service: 'netbird', connected: true, peersConnected: 3, peersTotal: 5, hostname: 'nas' });
+  assert.ok(!wrap.innerHTML.includes('online'), 'the peers row repeats the headline');
+  assert.ok(wrap.innerHTML.includes('Hostname'));
 });
