@@ -37,7 +37,6 @@ import {
   gridColumnWidth,
   gridCellCount,
   dockFit,
-  WIDEST_PHONE,
 } from '/js/mobile-metrics.js?v=d66b8af1';
 import {
   animate,
@@ -940,9 +939,8 @@ export function openFolderMobile(folder, tile) {
     if (folderOverlayMob === ov) folderOverlayMob = null;
   });
 
-  /* Phone size on every window. A wider window centres the folder instead of
-     enlarging it. */
-  const ptScale = Math.min(vw, WIDEST_PHONE) / BASE_VW;
+  /* Keep the home screen's scale. A width-only scale overflows a sideways phone. */
+  const ptScale = mobileMetrics(vw, true, vh).sc;
   const F = FOLDER_PT;
   const boxW = Math.round(F.boxW * ptScale),
     boxH = Math.round(F.boxH * ptScale),

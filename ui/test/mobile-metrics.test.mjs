@@ -520,5 +520,5 @@ test('the phone reference widths are declared once', () => {
   for (const file of ['js/ui.js', 'js/spotlight.js']) {
     assert.doesNotMatch(read(file), /\b(393|430)\b/, `${file} has its own copy`);
   }
-  assert.match(read('js/ui.js'), /BASE_VW,[\s\S]{0,120}WIDEST_PHONE,\s*\} from '\/js\/mobile-metrics\.js/);
+  assert.match(read('js/ui.js'), /BASE_VW,[\s\S]{0,120}\} from '\/js\/mobile-metrics\.js/);
 });

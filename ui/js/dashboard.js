@@ -1,4 +1,4 @@
-import { LANG_STORE, boot } from '/js/dashboard-boot.js?v=e2ed129b';
+import { LANG_STORE, boot } from '/js/dashboard-boot.js?v=f44c405e';
 import { startGlass } from '/js/dashboard-glass.js?v=5607efb0';
 import { showBuildFailed, liftVeil } from '/js/dashboard-screens.js?v=eb35baef';
 import { createDashboardState } from '/js/dashboard-state.js?v=41ad5eb2';
