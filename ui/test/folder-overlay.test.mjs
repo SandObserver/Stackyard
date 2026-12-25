@@ -20,6 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { register } from 'node:module';
 import { fire, installDom, pageBody } from './fake-dom.mjs';
+import { mobileMetrics } from '../js/mobile-metrics.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
@@ -30,12 +31,30 @@ const css = read('css/dashboard.css');
 const overlay = ui.slice(ui.indexOf('export function openFolderMobile('), ui.indexOf('export function buildMobile('));
 assert.ok(overlay.length > 0, 'openFolderMobile was renamed or moved');
 
-test('a wide window centres a phone-size folder instead of enlarging it', () => {
-  assert.match(overlay, /const ptScale = Math\.min\(vw, WIDEST_PHONE\) \/ BASE_VW;/);
+test('a wide window centres the folder at the home screen scale', () => {
+  assert.match(overlay, /const ptScale = mobileMetrics\(vw, true, vh\)\.sc;/);
   assert.match(overlay, /boxW = Math\.round\(F\.boxW \* ptScale\)/);
   assert.match(overlay, /boxLeft = Math\.round\(\(vw - boxW\) \/ 2\)/);
   assert.match(overlay, /'--left': boxLeft \+ 'px'/);
-  assert.match(read('js/mobile-metrics.js'), /export const WIDEST_PHONE = 430;/);
+});
+
+test('the title and panel fit the screen upright and sideways', () => {
+  const F = folderPt();
+  for (const [vw, vh] of [
+    [393, 852],
+    [430, 932],
+    [393, 360],
+    [852, 393],
+    [932, 430],
+    [667, 325],
+  ]) {
+    const sc = mobileMetrics(vw, true, vh).sc;
+    const boxH = F.boxH * sc;
+    const lift = F.titleLift * sc;
+    const top = Math.max(50 * sc + lift, (vh - boxH) / 2);
+    assert.ok(top + boxH <= vh, `${vw}x${vh}: the panel ends at ${top + boxH}`);
+    assert.ok(F.boxW * sc <= vw, `${vw}x${vh}: the panel is ${F.boxW * sc} wide`);
+  }
 });
 
 test('a pointer click on the scrim closes the folder', () => {

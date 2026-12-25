@@ -178,3 +178,19 @@ test.describe('on a short phone', () => {
     await expect(title).toBeInViewport({ ratio: 1 });
   });
 });
+
+test.describe('on a sideways phone', () => {
+  test.use({
+    viewport: { width: 852, height: 393 },
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  });
+
+  test('the open folder fits the screen', async ({ page, request }) => {
+    await openHome(page, request, [box(), app('f1', 'F1'), app('f2', 'F2')]);
+    await folderTile(page).tap();
+    await animationsDone(page);
+    await expect(page.locator('.folder-title-mobile')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.dyn-box-mob')).toBeInViewport({ ratio: 1 });
+  });
+});
