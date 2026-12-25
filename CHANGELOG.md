@@ -51,6 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Glass on page swipes and opening folders moves more smoothly.
 
+- Glass controls and Settings open faster.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
