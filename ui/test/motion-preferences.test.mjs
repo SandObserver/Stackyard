@@ -187,8 +187,9 @@ test('reduced motion keeps the theme crossfade and fades a new badge', async () 
     views++;
     fn();
   };
-  wireThemeChanges({ refreshBadges() {}, applyBg() {}, retone() {} });
+  wireThemeChanges({ refreshBadges() {}, applyBg() {}, retone() {}, prepare: async () => {} });
   dom.window.dispatchEvent({ type: 'storage', key: THEME_KEY });
+  for (let i = 0; i < 8; i++) await Promise.resolve();
   assert.equal(views, 1, 'reduced motion lost the theme crossfade');
   const dash = createDashboardState();
   dash.items = [{ id: 'a', type: 'app', label: 'A', monitoring: { activity: { enabled: true } } }];

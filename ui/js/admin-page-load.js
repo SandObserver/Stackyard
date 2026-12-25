@@ -1,8 +1,8 @@
 import { initAboutLogo, initVersion } from '/js/admin-about.js?v=f8a84ef4';
 import { render } from '/js/admin-list.js?v=54c8f5ff';
 import { titleSettingsPage } from '/js/admin-nav.js?v=a648f3c3';
-import { loadSettings } from '/js/admin-settings.js?v=a0757198';
-import { syncPickerLabels } from '/js/admin-settings-controls.js?v=ecd6e04a';
+import { loadSettings } from '/js/admin-settings.js?v=21d339f6';
+import { syncPickerLabels } from '/js/admin-settings-controls.js?v=82441ec7';
 import { announce, apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=958128b9';
 import { collapsedFolders, state } from '/js/admin-state.js?v=064b9b85';
 import {
@@ -11,7 +11,7 @@ import {
   rememberBackground,
   resolveBackground,
   showBackground,
-} from '/js/background.js?v=5d50435a';
+} from '/js/background.js?v=461601e7';
 import { html, setHtml } from '/js/html.js?v=48f9dc21';
 import { initI18n, t } from '/js/i18n.js?v=b85e8a06';
 import { loadLocalIcons } from '/js/icons.js?v=76c29d43';

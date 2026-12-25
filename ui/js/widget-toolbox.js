@@ -404,14 +404,14 @@ const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software/i;
 let _software = null;
 
 /** True when the browser draws without a graphics chip, so every animation
-    frame costs CPU. Checked once per tab.
+    frame costs CPU. Checked once per browser version.
     @returns {boolean} */
 export function softwareRendering() {
   if (_software !== null) return _software;
   try {
-    const kept = sessionStorage.getItem(SOFTWARE_KEY);
-    if (kept === '0' || kept === '1') {
-      _software = kept === '1';
+    const kept = JSON.parse(localStorage.getItem(SOFTWARE_KEY) || 'null');
+    if (kept && kept.ua === navigator.userAgent && typeof kept.soft === 'boolean') {
+      _software = kept.soft;
       return _software;
     }
   } catch {
@@ -432,7 +432,7 @@ export function softwareRendering() {
   }
   _software = soft;
   try {
-    sessionStorage.setItem(SOFTWARE_KEY, soft ? '1' : '0');
+    localStorage.setItem(SOFTWARE_KEY, JSON.stringify({ ua: navigator.userAgent, soft }));
   } catch {
     /* Storage blocked: each widget checks for itself. */
   }
