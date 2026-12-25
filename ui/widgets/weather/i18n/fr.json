@@ -8,7 +8,7 @@
   "provider.hint.openweather": "Données météo fournies par OpenWeather.",
   "owKey.label": "Clé d’API",
   "owKey.hint": "Clé gratuite sur openweathermap.org. Une nouvelle clé peut mettre quelques heures à s’activer.",
-  "cityQuery.label": "Rechercher",
+  "cityQuery.label": "Ville",
   "cityQuery.placeholder": "p. ex. Ottawa",
   "city.label": "Lieu",
   "units.label": "Unités",
