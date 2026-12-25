@@ -1,5 +1,5 @@
 import { carriesTypedValues, rejectionLines, sizesForView, widgetConfigMode } from '/js/admin-logic.js?v=303aa7c5';
-import { initInlineEdit, PE_SVG, REQ_MARK, swapContent, syncRequiredLegend } from '/js/admin-shared.js?v=6e5b9627';
+import { initInlineEdit, PE_SVG, swapContent } from '/js/admin-shared.js?v=2b997379';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=6224d6b3';
@@ -7,7 +7,7 @@ import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';
 import { createListbox } from '/js/listbox.js?v=a2ac421a';
 import { focusFirst, q, qa, qi } from '/js/utils.js?v=f54a2639';
-import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=98eff8d9';
+import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=7d04529e';
 
 const SIZES = ['small', 'medium', 'large', 'xlarge'];
 
@@ -82,7 +82,7 @@ function _renderWidgetForm(body) {
   });
   q('#wtype-row', shell).appendChild(typeBox.el);
   const desc = state._wtype === 'custom' ? t('widgetCfg.typeCustomDesc') : state._widgetReg[state._wtype]?.description;
-  if (desc) {
+  if (desc && !state._evIsEdit) {
     const tip = document.createElement('p');
     tip.className = 'grp-tip';
     tip.id = 'wtype-desc';
@@ -150,7 +150,6 @@ function _renderWidgetForm(body) {
     state._autoFormSession = state._evSession;
   } else if (_mode === 'unavailable') _renderUnavailableConfig(body);
   else _renderCustomConfig(body);
-  syncRequiredLegend(body);
 }
 
 /* Its stored settings are held on the server and not sent here. A save leaves
@@ -192,7 +191,7 @@ function _renderCustomConfig(body) {
   body.appendChild(card);
   setHtml(
     card,
-    html`<div class="row ie-row" id="cust-url-row"><span class="rl">${t('widgetCfg.iframeUrl')}${REQ_MARK}</span><span class="rv${state._customUrl ? '' : ' is-ph'}">${state._customUrl ? state._customUrl : 'https://app.example.com/widget.html'}</span><input id="f-url" type="url" value="${state._customUrl || ''}" class="d-none" aria-required="true"><button class="pe" type="button">${raw(PE_SVG)}</button></div>`,
+    html`<div class="row ie-row" id="cust-url-row"><span class="rl">${t('widgetCfg.iframeUrl')}</span><span class="rv${state._customUrl ? '' : ' is-ph'}">${state._customUrl ? state._customUrl : 'https://app.example.com/widget.html'}</span><input id="f-url" type="url" value="${state._customUrl || ''}" class="d-none" aria-required="true"><button class="pe" type="button">${raw(PE_SVG)}</button></div>`,
   );
   const tip = document.createElement('p');
   tip.className = 'grp-tip';

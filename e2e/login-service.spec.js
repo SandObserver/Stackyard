@@ -68,7 +68,7 @@ async function fillService(page, { secret = 'a secret value' } = {}) {
   await page.getByRole('button', { name: 'I Added It' }).click();
   await expect(stepHead(page, 2)).toHaveAttribute('aria-expanded', 'true');
   const details = page.locator('#ls-step-2');
-  await details.getByLabel('Issuer Address').fill('https://id.example.com');
+  await details.getByLabel('Issuer URL').fill('https://id.example.com');
   await details.getByLabel('Client ID').fill('stackyard');
   if (secret) await details.getByLabel('Client Secret').fill(secret);
   return details;
@@ -137,7 +137,7 @@ test('details corrected before an account is connected need the password', async
   }));
   await stepHead(page, 2).click();
   const details = page.locator('#ls-step-2');
-  await expect(details.getByLabel('Issuer Address')).toHaveValue(STORED.address);
+  await expect(details.getByLabel('Issuer URL')).toHaveValue(STORED.address);
   await details.getByLabel('Client ID').fill('corrected');
   await details.getByLabel('Client Secret').fill('s');
   await details.getByLabel('Client Secret').press('Enter');
@@ -195,7 +195,7 @@ test('a missing secret and a refused address are shown in the step, and nothing 
   await details.getByLabel('Client Secret').press('Enter');
   await expect(details.getByRole('alert')).toContainText('https://real.example.com');
   await expect(details.locator('.dlg-field:has([type="url"]) + [role="alert"]')).toBeVisible();
-  await expect(details.getByLabel('Issuer Address')).toHaveAttribute('aria-invalid', 'true');
+  await expect(details.getByLabel('Issuer URL')).toHaveAttribute('aria-invalid', 'true');
   expect(saves).toHaveLength(1);
   expect(configWrites).toBe(0);
 });
@@ -227,7 +227,7 @@ test('an address that cannot be reached or trusted is marked in the step', async
   const save = details.getByRole('button', { name: 'Check and Save' });
   await save.click();
   await expect(details.getByRole('alert')).toContainText('does not trust');
-  await expect(details.getByLabel('Issuer Address')).toHaveAttribute('aria-invalid', 'true');
+  await expect(details.getByLabel('Issuer URL')).toHaveAttribute('aria-invalid', 'true');
   await save.click();
   await expect(details.getByRole('alert')).toContainText('refused the connection');
 });
@@ -238,7 +238,7 @@ test('Change Service warns that accounts go and needs the password', async ({ pa
   await page.getByRole('button', { name: 'Change Service…' }).click();
   const sheet = page.getByRole('dialog', { name: 'Change Service' });
   await expect(sheet).toContainText('removes them');
-  await expect(sheet.getByLabel('Issuer Address')).toHaveValue(STORED.address);
+  await expect(sheet.getByLabel('Issuer URL')).toHaveValue(STORED.address);
   await sheet.getByLabel('Client ID').fill('other');
   await sheet.getByLabel('Client Secret').fill('s');
   await sheet.getByRole('button', { name: 'Check and Save' }).click();
@@ -277,7 +277,7 @@ test('Enter while Change Service is being checked sends nothing more', async ({ 
 test('Change Service keeps the stored callback address and says so', async ({ page, baseURL }) => {
   const saves = await openService(page, STORED, body => ({ json: { ...STORED, ...body } }));
   const sheet = await openChange(page);
-  await expect(sheet).toContainText('The callback address stays');
+  await expect(sheet).toContainText('The callback URL stays');
   await expect(sheet).toContainText(STORED.callback);
   await sheet.getByLabel('Client Secret').fill('s');
   await sheet.getByLabel('Current password').fill(PASSWORD);
@@ -290,7 +290,7 @@ test('Change Service keeps the stored callback address and says so', async ({ pa
   await page.reload();
   await page.locator('body.authed').waitFor({ state: 'attached' });
   await page.getByRole('button', { name: /^Login Service/ }).click();
-  await expect(await openChange(page)).not.toContainText('The callback address stays');
+  await expect(await openChange(page)).not.toContainText('The callback URL stays');
 });
 
 test('the default name of a service on a port does not move to another service', async ({ page }) => {
@@ -298,7 +298,7 @@ test('the default name of a service on a port does not move to another service',
   const saves = await openService(page, service, body => ({ json: { ...service, ...body } }));
   await expect(page.locator('#ie-ls-name-v')).toHaveClass(/\bis-ph\b/);
   const sheet = await openChange(page);
-  await sheet.getByLabel('Issuer Address').fill('https://new.example.com');
+  await sheet.getByLabel('Issuer URL').fill('https://new.example.com');
   await sheet.getByLabel('Client Secret').fill('s');
   await sheet.getByLabel('Current password').fill(PASSWORD);
   await sheet.getByRole('button', { name: 'Check and Save' }).click();

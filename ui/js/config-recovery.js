@@ -3,7 +3,7 @@ import { esc, html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { LANGUAGES, initI18n, t } from '/js/i18n.js?v=6224d6b3';
 import { sanitizeI18nMarkup } from '/js/i18n-markup.js?v=8af955bf';
 import { offlineKey, setupErrorKey } from '/js/admin-error.js?v=85192c78';
-import { fillNames, pickLanguage, screenFor } from '/js/config-recovery-logic.js?v=0c2a69a9';
+import { fillNames, pickLanguage, screenFor } from '/js/config-recovery-logic.js?v=e3e2495e';
 import { contextWords, passwordMismatch, passwordProblem, REFUSAL_KEYS } from '/js/password-policy.js?v=e16ebd1a';
 import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=4af52264';
 import { ensureSprite, iconSvg } from '/js/icon-set.js?v=ce956ad9';
@@ -89,8 +89,7 @@ function render(body, more, help, s) {
   setHtml(
     body,
     html`<h1 class="cfg-recovery-title" tabindex="-1">${t(s.title)}</h1>
-      <p class="cfg-recovery-why">${named(s.why.key, s.why.vars)}</p>
-      <p class="cfg-recovery-safe">${t(s.safe)}</p>`,
+      <p class="cfg-recovery-why">${named(s.why.key, s.why.vars)}</p>`,
   );
   setHtml(
     more,

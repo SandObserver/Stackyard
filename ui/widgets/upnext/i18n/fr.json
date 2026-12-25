@@ -17,7 +17,7 @@
   "releases.opt.physical": "Sortie physique",
   "skipTls.label": "Autoriser un certificat auto-signé",
   "href.label": "URL du lien",
-  "href.hint": "L’adresse que votre navigateur utilise pour ce service. Laissez vide pour utiliser celle ci-dessus, si votre navigateur peut l’atteindre.",
+  "href.hint": "Laissez vide pour ouvrir l’URL ci-dessus.",
   "unmonitored.label": "Inclure les éléments non surveillés",
   "ui.today": "Aujourd’hui",
   "ui.todayShort": "Auj.",

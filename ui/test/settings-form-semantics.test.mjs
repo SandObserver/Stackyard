@@ -15,7 +15,7 @@ async function openAdmin() {
   return { dom, t: i18n.t };
 }
 
-test('the app editor marks its required fields for sight and for assistive technology', async () => {
+test('the app editor marks its required fields for assistive technology only', async () => {
   const { dom, t } = await openAdmin();
   try {
     const { state } = await import('../js/admin-state.js');
@@ -28,29 +28,20 @@ test('the app editor marks its required fields for sight and for assistive techn
       ['ie-url', 'f-href', t('app.url')],
     ]) {
       const row = dom.document.getElementById(rowId);
-      const mark = row.querySelector('.rl .req');
-      assert.ok(mark, `${rowId} shows no required mark`);
-      assert.equal(mark.getAttribute('aria-hidden'), 'true', 'a screen reader reads the mark as "star"');
+      assert.equal(row.querySelector('.rl').textContent, label, `${rowId} shows more than its label`);
       assert.equal(dom.document.getElementById(inputId).getAttribute('aria-required'), 'true');
-      assert.equal(
-        row.querySelector('.pe').getAttribute('aria-label'),
-        t('common.editNamed', { name: label }),
-        'the pencil name carries the mark',
-      );
+      assert.equal(row.querySelector('.pe').getAttribute('aria-label'), t('common.editNamed', { name: label }));
     }
-    const legends = body.querySelectorAll('.req-legend');
-    assert.equal(legends.length, 1, 'one explanation per form');
-    assert.match(legends[0].textContent, new RegExp(`\\* ${t('common.required')}$`));
-    assert.equal(legends[0].querySelector('.req').getAttribute('aria-hidden'), 'true');
+    assert.equal(body.querySelectorAll('.req, .req-legend').length, 0, 'a required star or legend is drawn');
   } finally {
     await settle(100);
     dom.restore();
   }
 });
 
-test('every required mark is hidden from assistive technology', () => {
+test('required fields keep aria-required, and no form draws a required star', () => {
   for (const f of ['js/widget-config-form.js', 'js/admin-app-form.js', 'js/admin-widget-form.js']) {
-    assert.doesNotMatch(read(f), /<span class="req">/, f);
+    assert.doesNotMatch(read(f), /class="req"|REQ_MARK|syncRequiredLegend/, f);
   }
   const form = read('js/widget-config-form.js');
   assert.match(form, /autocomplete="off"\$\{_ariaRequired\(!field\.optional\)\}/);
@@ -97,69 +88,44 @@ test('a field hint is read with the field, and a second description is kept', as
 
 const manifest = name => JSON.parse(read(`widgets/${name}/widget.json`)).fields;
 
-async function finishingAnimations() {
-  const { FakeElement } = await import('./fake-dom.mjs');
-  const animate = FakeElement.prototype.animate;
-  FakeElement.prototype.animate = function () {
-    const a = { cancel() {}, finish() {}, onfinish: null, oncancel: null, finished: Promise.resolve() };
-    queueMicrotask(() => a.onfinish?.());
-    return a;
-  };
-  return () => {
-    FakeElement.prototype.animate = animate;
-  };
-}
-
-test('a group form keeps one Required note outside its rows through Add and Remove', async () => {
+test('a widget form marks only its optional fields', async () => {
   const { dom, t } = await openAdmin();
-  const unpatch = await finishingAnimations();
   try {
     const { renderWidgetConfigForm } = await import('../js/widget-config-form.js');
-    const { syncRequiredLegend } = await import('../js/admin-shared.js');
-    const body = dom.document.createElement('div');
-    const form = dom.document.createElement('div');
-    body.appendChild(form);
-    dom.document.body.appendChild(body);
-    renderWidgetConfigForm(form, manifest('dashboard-switch'), {});
-    syncRequiredLegend(body);
-    const legends = () => body.querySelectorAll('.req-legend');
-    const check = when => {
-      assert.equal(legends().length, 1, `${when}: ${legends().length} notes`);
-      assert.equal(legends()[0].textContent, `* ${t('common.required')}`);
-      assert.ok(legends()[0].parentElement === form, `${when}: the note sits among the rows`);
-    };
-    check('first render');
-    body.querySelector('.wcf-add-row').click();
-    check('after Add');
-    [...body.querySelectorAll('.grp-hdr-rm')].find(b => !b.disabled).click();
-    await settle(20);
-    check('after Remove');
+    const box = dom.document.createElement('div');
+    dom.document.body.appendChild(box);
+    renderWidgetConfigForm(box, [
+      { key: 'host', label: 'Host', type: 'text' },
+      { key: 'href', label: 'Link URL', type: 'text', optional: true },
+    ]);
+    const [host, href] = box.querySelectorAll('.rl');
+    assert.equal(host.textContent, 'Host');
+    assert.equal(href.textContent, `Link URL (${t('app.optional')})`);
+    assert.equal(box.querySelectorAll('.req, .req-legend').length, 0);
   } finally {
-    unpatch();
     await settle(100);
     dom.restore();
   }
 });
 
-test('a group that starts empty shows the Required note once a row is added, and drops it when the last goes', async () => {
+test('a stored secret keeps the field hint, and has none when the field has none', async () => {
   const { dom } = await openAdmin();
-  const unpatch = await finishingAnimations();
   try {
     const { renderWidgetConfigForm } = await import('../js/widget-config-form.js');
-    const { syncRequiredLegend } = await import('../js/admin-shared.js');
-    const body = dom.document.createElement('div');
-    dom.document.body.appendChild(body);
-    const group = { key: 'rows', label: 'Row', type: 'group', fields: [{ key: 'url', label: 'URL', type: 'text' }] };
-    renderWidgetConfigForm(body, [group], {});
-    syncRequiredLegend(body);
-    assert.equal(body.querySelectorAll('.req-legend').length, 0);
-    body.querySelector('.wcf-add-row').click();
-    assert.equal(body.querySelectorAll('.req-legend').length, 1, 'no note for the added required field');
-    body.querySelector('.grp-hdr-rm').click();
-    await settle(20);
-    assert.equal(body.querySelectorAll('.req-legend').length, 0, 'the note outlived the last required field');
+    const box = dom.document.createElement('div');
+    dom.document.body.appendChild(box);
+    renderWidgetConfigForm(
+      box,
+      [
+        { key: 'apiKey', label: 'API Key', type: 'secret', hint: 'Find it under Settings, General.' },
+        { key: 'token', label: 'Token', type: 'secret' },
+      ],
+      { apiKeySet: true, tokenSet: true },
+    );
+    const tips = box.querySelectorAll('.grp-tip');
+    assert.equal(tips.length, 1);
+    assert.equal(tips[0].textContent, 'Find it under Settings, General.');
   } finally {
-    unpatch();
     await settle(100);
     dom.restore();
   }

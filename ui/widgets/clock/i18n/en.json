@@ -10,8 +10,8 @@
   "clockStyle.opt.captain": "Captain",
   "clockTimezone.label": "Timezone",
   "clockTimezone.placeholder": "America/Toronto",
-  "clockTimezone.hint": "IANA timezone name. Leave blank for the browser's local time.",
-  "clockShowDate.label": "Show date",
+  "clockTimezone.hint": "For example Europe/Berlin. Leave blank for this device's time.",
+  "clockShowDate.label": "Show Date",
   "ui.unknownZone": "Unknown timezone",
   "ui.captainLine": "Captain, it’s {weekday}!",
   "ui.captainLoading": "Captain, it’s…"

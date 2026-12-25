@@ -6,6 +6,6 @@
   "url.hint": "容器名称和端口，或完整的 URL。",
   "apiKey.label": "API 密钥",
   "href.label": "链接地址",
-  "href.hint": "浏览器访问此服务所用的地址。留空则使用上方地址（前提是浏览器能访问它）。",
+  "href.hint": "留空则打开上方的地址。",
   "ui.caption": "总数"
 }

@@ -17,7 +17,7 @@
   "releases.opt.physical": "实体发行",
   "skipTls.label": "允许自签名证书",
   "href.label": "链接地址",
-  "href.hint": "浏览器访问此服务所用的地址。留空则使用上方地址（前提是浏览器能访问它）。",
+  "href.hint": "留空则打开上方的地址。",
   "unmonitored.label": "包含未监控项",
   "ui.today": "今天",
   "ui.todayShort": "今天",

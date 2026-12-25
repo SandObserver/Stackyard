@@ -21,7 +21,7 @@
   "headerShows.opt.finish": "Fertig um",
   "headerShows.opt.left": "Restzeit",
   "href.label": "Link-URL",
-  "href.hint": "Die Adresse, unter der dein Browser diesen Dienst öffnet. Leer lassen, um die Adresse oben zu verwenden, sofern dein Browser sie erreicht.",
+  "href.hint": "Leer lassen, um die URL oben zu öffnen.",
   "ui.allDone": "Alles fertig",
   "ui.nothing": "Keine Downloads",
   "ui.finishedToday_one": "{count} heute",

@@ -12,7 +12,7 @@ import {
   openGeneralAt,
   reveal,
   toast,
-} from '/js/admin-shared.js?v=6e5b9627';
+} from '/js/admin-shared.js?v=2b997379';
 import { clockDateWithYear } from '/js/clock-date.js?v=e9eb38ad';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { currentLang, t } from '/js/i18n.js?v=6224d6b3';

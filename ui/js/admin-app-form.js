@@ -1,4 +1,4 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=83797dcd';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=5004b1de';
 import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=85192c78';
 import {
   clearsStoredSecret,
@@ -21,17 +21,15 @@ import {
   fadeIn,
   initInlineEdit,
   PE_SVG,
-  REQ_MARK,
   apiUpload,
   reveal,
   setStatus,
   setTogDisabled,
   showFieldError,
   swapContent,
-  syncRequiredLegend,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=6e5b9627';
+} from '/js/admin-shared.js?v=2b997379';
 import { activityAuth, activityHasAuth, POLL_MAX, POLL_MIN } from '/js/admin-save-logic.js?v=82a7db99';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BADGE_DEFAULT, MAX_LABELS } from '/js/badge-logic.js?v=89dda50d';
@@ -81,7 +79,7 @@ export function buildFolderForm(body, item) {
     html`
     <div class="grp">
       <div class="row ie-row" id="ie-fname">
-        <span class="rl">${t('folder.name')}${REQ_MARK}</span>
+        <span class="rl">${t('folder.name')}</span>
         <span class="rv${item?.label ? '' : ' is-ph'}">${item?.label || t('folder.namePh')}</span>
         <input id="f-fname" type="text" value="${item?.label || ''}" class="d-none" aria-required="true">
         <button class="pe" type="button">${raw(PE_SVG)}</button>
@@ -95,7 +93,6 @@ export function buildFolderForm(body, item) {
 
   initInlineEdit('ie-fname', 'f-fname', { placeholder: t('folder.namePh') });
   _wireFolderApps(apps, children);
-  syncRequiredLegend(body);
 }
 
 function _wireFolderApps(apps, children) {
@@ -267,7 +264,6 @@ export function buildAppForm(body, item) {
   addDescribedBy(el('f-skip-tls'), 'self-signed-tip');
   addDescribedBy(el('act-combine'), 'act-combine-tip');
   if (!globalHealthOn) addDescribedBy(el('hc-en'), 'hc-off-tip');
-  syncRequiredLegend(body);
 
   initInlineEdit('ie-name', 'f-lbl', {
     placeholder: t('app.namePh'),
@@ -639,7 +635,7 @@ function wireActLabelDrag(host) {
     initInlineEdit, from the row's own label. */
 function _ieRow(rowId, label, inpId, val, ph, type = 'text', required = false) {
   const has = val != null && val !== '';
-  return html`<div class="row ie-row" id="${rowId}"><span class="rl">${label}${required ? REQ_MARK : ''}</span><span class="rv${has ? '' : ' is-ph'}">${has ? val : ph}</span><input id="${inpId}" type="${type}" value="${val || ''}" class="d-none"${raw(required ? ' aria-required="true"' : '')}><button class="pe" type="button">${raw(PE_SVG)}</button></div>`;
+  return html`<div class="row ie-row" id="${rowId}"><span class="rl">${label}</span><span class="rv${has ? '' : ' is-ph'}">${has ? val : ph}</span><input id="${inpId}" type="${type}" value="${val || ''}" class="d-none"${raw(required ? ' aria-required="true"' : '')}><button class="pe" type="button">${raw(PE_SVG)}</button></div>`;
 }
 
 const SOURCE_LABEL = {

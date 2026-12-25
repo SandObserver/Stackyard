@@ -106,7 +106,7 @@ test('every catalog states the same minimum the rules enforce', async () => {
   for (const file of (await readdir(new URL('../i18n/', import.meta.url))).filter(f => f.endsWith('.json'))) {
     const cat = JSON.parse(await readFile(new URL(`../i18n/${file}`, import.meta.url), 'utf8'));
     const min = digits[file.replace('.json', '')] ?? String(PASSWORD_MIN);
-    for (const v of [cat.pwStrength.tip, cat.pwStrength.count_other, cat.hostBlock.tooShort, cat.general.passwordPh]) {
+    for (const v of [cat.pwStrength.tip, cat.pwStrength.count_other, cat.hostBlock.tooShort, cat.general.passwordTip]) {
       assert.ok(v.includes(min), `${file}: "${v}" must state ${min}`);
     }
   }

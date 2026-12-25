@@ -180,12 +180,9 @@ test('the logging tip follows the logging row, not the group below it', () => {
   assert.doesNotMatch(html.slice(level, tip), /class="row[ "]/, 'a row it does not describe sits between them');
 });
 
-/* "Errors shows warnings and errors only" used the option name as a bare
-   subject, which does not parse. */
-test('neither Settings tip opens with a bare option name', () => {
+test('the logging tip does not restate the level options', () => {
   const cat = JSON.parse(read('i18n/en.json'));
-  assert.doesNotMatch(cat.general.loggingTip, /^Errors shows/);
-  assert.match(cat.general.loggingTip, /Errors/, 'the tip must still name the option it describes');
+  assert.doesNotMatch(cat.general.loggingTip, /Warnings|Errors/);
 });
 
 /* "Used to allow your server's IP in badge URLs and SSRF protection" named the

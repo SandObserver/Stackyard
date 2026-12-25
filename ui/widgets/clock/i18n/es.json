@@ -10,7 +10,7 @@
   "clockStyle.opt.captain": "Capitán",
   "clockTimezone.label": "Zona horaria",
   "clockTimezone.placeholder": "Europe/Madrid",
-  "clockTimezone.hint": "Nombre de zona horaria IANA. Déjalo en blanco para la hora local del navegador.",
+  "clockTimezone.hint": "Por ejemplo, Europe/Berlin. Déjalo en blanco para la hora de este dispositivo.",
   "clockShowDate.label": "Mostrar la fecha",
   "ui.unknownZone": "Zona horaria desconocida",
   "ui.captainLine": "¡Capitán, es {weekday}!",
