@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=637985bb';
-import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=95152e90';
+} from '/js/admin-app-form.js?v=7f4b9102';
+import { focusRow, isReordering, setReordering } from '/js/admin-list.js?v=d7270919';
 import { folderChildren } from '/js/admin-logic.js?v=303aa7c5';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=ef9987b0';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=6d3ec304';
 import {
   applyEdit,
   buildAppItem,
@@ -31,18 +31,18 @@ import {
   showFieldError,
   swapContent,
   toast,
-} from '/js/admin-shared.js?v=b1b80239';
+} from '/js/admin-shared.js?v=021917bc';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=5070dedb';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=835f1dc3';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
-import { formatNumber } from '/js/format-number.js?v=263fa390';
+import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
-import { t } from '/js/i18n.js?v=b85e8a06';
-import { animateIcon } from '/js/icon-motion.js?v=9e755088';
-import { iconSvg } from '/js/icon-set.js?v=d884fa54';
+import { t } from '/js/i18n.js?v=6224d6b3';
+import { animateIcon } from '/js/icon-motion.js?v=9900e03c';
+import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
 import { clampName } from '/js/limits.js?v=5f233b2c';
-import { actionSheet, openModal as openDialog } from '/js/modal.js?v=bc2f12e8';
-import { el, focusFirst, initial, inp, isolate, paintSolidTile, q, qa, setUserText } from '/js/utils.js?v=bc53c376';
+import { actionSheet, openModal as openDialog } from '/js/modal.js?v=07b5dc15';
+import { el, focusFirst, initial, inp, isolate, paintSolidTile, q, qa, setUserText } from '/js/utils.js?v=1ab11ef0';
 
 /** @typedef {{ saveOrRevert: (before: any[], done?: string|false) => Promise<boolean> }} EditorPage */
 

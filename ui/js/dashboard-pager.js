@@ -1,11 +1,11 @@
-import { closeBadgePopover, holdBadgePopover } from '/js/badge-popover.js?v=7bc2776b';
+import { closeBadgePopover, holdBadgePopover } from '/js/badge-popover.js?v=505a26f3';
 import { clampPage, fitDots, PAGE_TURN_MS } from '/js/dashboard-logic.js?v=50623f7d';
-import { formatNumber } from '/js/format-number.js?v=263fa390';
+import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { easing, glide, isScripted } from '/js/frame-motion.js?v=53045133';
-import { t } from '/js/i18n.js?v=b85e8a06';
+import { t } from '/js/i18n.js?v=6224d6b3';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
-import { el, inertAllBut, pageDir, qa, storeSet } from '/js/utils.js?v=bc53c376';
-import { setRefreshRate } from '/js/widget-frame.js?v=bf4a98a2';
+import { el, inertAllBut, pageDir, qa, storeSet } from '/js/utils.js?v=1ab11ef0';
+import { setRefreshRate } from '/js/widget-frame.js?v=36b6e748';
 
 export const PAGE_STORE = 'dash_page';
 

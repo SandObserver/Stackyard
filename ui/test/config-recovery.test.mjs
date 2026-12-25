@@ -179,6 +179,7 @@ function fakePage() {
     createElement: () => new El(),
     getElementById: id => body.children.find(c => c.id === id) || null,
     importNode: n => n,
+    adoptNode: n => n,
   };
   globalThis.DOMParser = class {
     parseFromString(src) {

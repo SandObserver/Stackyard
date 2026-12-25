@@ -3,8 +3,8 @@ import { magnet, rubber, Spring } from '/js/frame-motion.js?v=53045133';
 import { AT_REST, GlassControl, knobShadow, lensLook } from '/js/glass-control-base.js?v=3f92f56d';
 import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=4093061e';
 import { behind, clamp, dpr, isDark, over, sized, token, unit } from '/js/glass-paint.js?v=4efda7c8';
-import { inlineIcon } from '/js/icon-motion.js?v=9e755088';
-import { ripple } from '/js/icon-set.js?v=d884fa54';
+import { inlineIcon } from '/js/icon-motion.js?v=9900e03c';
+import { ripple } from '/js/icon-set.js?v=ce956ad9';
 
 /** Thumb, lens and the rail's box, CSS px. */
 const SL = { K: 38, KH: 24, LW: 59, LH: 38, PAD: 24, BOX: 28, RAIL: 6 };

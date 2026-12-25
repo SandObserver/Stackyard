@@ -1,4 +1,4 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=77b21f85';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=01ba124c';
 import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=85192c78';
 import {
   clearsStoredSecret,
@@ -31,15 +31,15 @@ import {
   syncRequiredLegend,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=b1b80239';
+} from '/js/admin-shared.js?v=021917bc';
 import { activityAuth, activityHasAuth, POLL_MAX, POLL_MIN } from '/js/admin-save-logic.js?v=82a7db99';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BADGE_DEFAULT, MAX_LABELS } from '/js/badge-logic.js?v=89dda50d';
 import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=69494d88';
-import { formatNumber } from '/js/format-number.js?v=263fa390';
+import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
-import { t } from '/js/i18n.js?v=b85e8a06';
-import { iconSvg } from '/js/icon-set.js?v=d884fa54';
+import { t } from '/js/i18n.js?v=6224d6b3';
+import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
 import {
   cdnIconRef,
   iconChain,
@@ -50,8 +50,8 @@ import {
 } from '/js/icons.js?v=76c29d43';
 import { iconFadesOn } from '/js/label-contrast.js?v=cbe9bac7';
 import { DOCK_MAX, ICON_MAX_BYTES, URL_MAX } from '/js/limits.js?v=5f233b2c';
-import { createListbox } from '/js/listbox.js?v=c68b76be';
-import { slideBlock } from '/js/modal.js?v=bc2f12e8';
+import { createListbox } from '/js/listbox.js?v=7b1d5892';
+import { slideBlock } from '/js/modal.js?v=07b5dc15';
 import { defaultTileColor, tileColor } from '/js/palette.js?v=8406ec36';
 import {
   el,
@@ -64,7 +64,7 @@ import {
   qi,
   q as qSel,
   tgt,
-} from '/js/utils.js?v=bc53c376';
+} from '/js/utils.js?v=1ab11ef0';
 
 export function buildFolderForm(body, item) {
   const children = folderChildren(item);

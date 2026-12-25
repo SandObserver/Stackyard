@@ -1,5 +1,5 @@
 import { html, setHtml } from '/js/html.js?v=48f9dc21';
-import { t } from '/js/i18n.js?v=b85e8a06';
+import { t } from '/js/i18n.js?v=6224d6b3';
 
 export function liftVeil() {
   document.body.classList.add('ready');

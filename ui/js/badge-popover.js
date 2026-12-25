@@ -2,7 +2,7 @@
 /* One element for the whole dashboard. A per-tile popover outlives the tiles
    the grid rebuilds on every resize. */
 
-import { formatList, formatNumber } from '/js/format-number.js?v=263fa390';
+import { formatList, formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
 import { EASE_IOS, EASE_OUT } from '/js/motion-curve.js?v=d3ff7fc5';
 

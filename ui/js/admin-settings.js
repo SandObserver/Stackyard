@@ -1,6 +1,6 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=77b21f85';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=01ba124c';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=85192c78';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=8f60286f';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=eb68a44b';
 import {
   BLOCK,
   clearsStoredPassword,
@@ -17,7 +17,7 @@ import {
   loginServiceConfigured,
   loginServiceEdit,
   writeLoginService,
-} from '/js/admin-login-service.js?v=1f3e12d6';
+} from '/js/admin-login-service.js?v=bc6e830d';
 import {
   advancedBase,
   applyGeneralFields,
@@ -45,10 +45,10 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=b1b80239';
+} from '/js/admin-shared.js?v=021917bc';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { BACKDROP } from '/js/background.js?v=dfacc926';
-import { formatNumber } from '/js/format-number.js?v=263fa390';
+import { BACKDROP } from '/js/background.js?v=9bb73dbc';
+import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import {
   ALLOWED_HOSTS_MAX,
   firstBadHost,
@@ -56,11 +56,11 @@ import {
   isLocalAddress,
   parseHostList,
 } from '/js/host-names.js?v=98bf44d7';
-import { t } from '/js/i18n.js?v=b85e8a06';
-import { confirmText, promptModal } from '/js/modal.js?v=bc2f12e8';
+import { t } from '/js/i18n.js?v=6224d6b3';
+import { confirmText, promptModal } from '/js/modal.js?v=07b5dc15';
 import { contextWords, passwordMeter, passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
-import { setRevealed } from '/js/password-reveal.js?v=7fc0c160';
-import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=bc53c376';
+import { setRevealed } from '/js/password-reveal.js?v=6225d202';
+import { el, inp, qa, setUserLine, setUserText } from '/js/utils.js?v=1ab11ef0';
 
 /* Mirrors the server's rule: auth cannot be switched on with no password. */
 let _passwordSet = false;

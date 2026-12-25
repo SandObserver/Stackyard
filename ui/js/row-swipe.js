@@ -2,7 +2,7 @@
 import { everyFrame, rubber, Spring } from '/js/frame-motion.js?v=53045133';
 import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
 import { raw, setHtml } from '/js/html.js?v=48f9dc21';
-import { iconSvg } from '/js/icon-set.js?v=d884fa54';
+import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
 
 const SLOT = 60;
 const EDGE = 12;

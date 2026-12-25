@@ -25,9 +25,9 @@ import {
   qa,
   setCentredText,
   setUserText,
-} from '/js/utils.js?v=bc53c376';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=bf4a98a2';
-import { t, currentLang } from '/js/i18n.js?v=b85e8a06';
+} from '/js/utils.js?v=1ab11ef0';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=36b6e748';
+import { t, currentLang } from '/js/i18n.js?v=6224d6b3';
 import { applyFolderTones } from '/js/label-contrast.js?v=cbe9bac7';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';
 import {
@@ -59,7 +59,7 @@ import {
   swipeSettle,
   SWIPE_LOCK_PX,
 } from '/js/dashboard-logic.js?v=50623f7d';
-import { formatNumber } from '/js/format-number.js?v=263fa390';
+import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { EASE_IOS, EASE_OUT, EASE_SPRING } from '/js/motion-curve.js?v=d3ff7fc5';
 import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
 

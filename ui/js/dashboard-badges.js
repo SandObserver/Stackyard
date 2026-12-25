@@ -5,10 +5,10 @@ import {
   folderLabelName,
   readBadgeUpdate,
 } from '/js/badge-logic.js?v=89dda50d';
-import { describeBadgeTile, wireBadgePopover } from '/js/badge-popover.js?v=7bc2776b';
-import { formatNumber } from '/js/format-number.js?v=263fa390';
+import { describeBadgeTile, wireBadgePopover } from '/js/badge-popover.js?v=505a26f3';
+import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { prefersReducedMotion } from '/js/glass-prefs.js?v=b53a71ac';
-import { t } from '/js/i18n.js?v=b85e8a06';
+import { t } from '/js/i18n.js?v=6224d6b3';
 import { EASE_OUT } from '/js/motion-curve.js?v=d3ff7fc5';
 import { pageTheme, paletteColor } from '/js/palette.js?v=8406ec36';
 

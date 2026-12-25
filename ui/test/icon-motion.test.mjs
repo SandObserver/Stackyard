@@ -256,7 +256,7 @@ function fakeIcon(id) {
     animate() {},
     setAttribute() {},
     replaceChildren() {},
-    ownerDocument: { importNode: n => n },
+    ownerDocument: { importNode: n => n, adoptNode: n => n },
     querySelector: () => null,
     querySelectorAll(sel) {
       const name = sel.match(/data-part="([^"]+)"/)[1];
