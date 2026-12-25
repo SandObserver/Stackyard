@@ -889,29 +889,46 @@ export function installDom(opts = {}) {
   put(saved, 'document', doc);
   put(saved, 'window', globalThis);
   put(saved, 'location', loc);
-  /* Same-document entries only. back() answers with popstate a task later, as a browser does. */
-  const steps = [null];
+  /* Same-document entries only, each with its own hash. A traversal answers
+     with popstate a task later, as a browser does, then hashchange when the
+     hash differs. */
+  const steps = [{ state: null, hash: loc.hash }];
   let step = 0;
+  const hashOf = next => (typeof next === 'string' && next.startsWith('#') ? next : loc.hash);
+  const traverse = by => {
+    const to = step + by;
+    if (!by || to < 0 || to >= steps.length) return;
+    const oldURL = url.origin + url.pathname + loc.hash;
+    step = to;
+    loc.hash = steps[step].hash;
+    const newURL = url.origin + url.pathname + loc.hash;
+    setTimeout(() => {
+      win.dispatchEvent({ type: 'popstate', state: steps[step].state });
+      if (oldURL !== newURL) win.dispatchEvent({ type: 'hashchange', oldURL, newURL });
+    });
+  };
   put(saved, 'history', {
     get state() {
-      return steps[step];
+      return steps[step].state;
     },
     get length() {
       return steps.length;
     },
-    pushState(state) {
+    pushState(state, _title, next) {
       steps.splice(step + 1);
-      steps.push(state);
+      loc.hash = hashOf(next);
+      steps.push({ state, hash: loc.hash });
       step++;
     },
     replaceState(state, _title, next) {
-      steps[step] = state;
-      if (typeof next === 'string' && next.startsWith('#')) loc.hash = next;
+      loc.hash = hashOf(next);
+      steps[step] = { state, hash: loc.hash };
     },
     back() {
-      if (step === 0) return;
-      step--;
-      setTimeout(() => win.dispatchEvent({ type: 'popstate', state: steps[step] }));
+      traverse(-1);
+    },
+    go(by = 0) {
+      traverse(by);
     },
   });
   put(saved, 'addEventListener', win.addEventListener.bind(win));

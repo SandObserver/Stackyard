@@ -181,5 +181,5 @@ test('every Fetch and Test result line in Settings is a status region', () => {
   const built = sources.split("const status = document.createElement('span');").slice(1);
   assert.ok(markup.length + built.length >= 4);
   for (const after of built)
-    assert.match(after, /^\s*status\.className = 'row-status';\s*status\.setAttribute\('role', 'status'\);/);
+    assert.match(after, /^\s*status\.className = 'row-status(?: end)?';\s*status\.setAttribute\('role', 'status'\);/);
 });

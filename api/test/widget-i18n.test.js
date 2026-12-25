@@ -67,7 +67,6 @@ test('every human-facing key is translated and nothing else is', () => {
       'f.placeholder': 'Placeholder',
       'f.hint': 'Hint',
       'f.rowLabel': 'Row',
-      'f.fetchLabel': 'Fetch',
       provider: 'TRANSLATED',
     },
   });
@@ -82,15 +81,14 @@ test('every human-facing key is translated and nothing else is', () => {
         placeholder: 'f.placeholder',
         hint: 'f.hint',
         rowLabel: 'f.rowLabel',
-        fetchLabel: 'f.fetchLabel',
         showIf: { field: 'provider', equals: 'provider' },
       },
     ],
   };
   const f = translateEntry(entry, dir, 'e', 'en').fields[0];
   assert.deepEqual(
-    { label: f.label, placeholder: f.placeholder, hint: f.hint, rowLabel: f.rowLabel, fetchLabel: f.fetchLabel },
-    { label: 'Label', placeholder: 'Placeholder', hint: 'Hint', rowLabel: 'Row', fetchLabel: 'Fetch' },
+    { label: f.label, placeholder: f.placeholder, hint: f.hint, rowLabel: f.rowLabel },
+    { label: 'Label', placeholder: 'Placeholder', hint: 'Hint', rowLabel: 'Row' },
   );
   /* Identifiers, types and comparison values share the word "provider" and
      must survive untouched, or the lookups they take part in break. */

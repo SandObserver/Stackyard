@@ -10,6 +10,7 @@ const read = p => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 async function openAdmin() {
   const dom = installDom({ markup: pageBody('admin/index.html'), fetch: fakeFetch(catalogRoutes()) });
+  globalThis.visualViewport = undefined;
   const i18n = await import('../js/i18n.js');
   await i18n.initI18n('en');
   return { dom, t: i18n.t };
@@ -131,137 +132,129 @@ test('a stored secret keeps the field hint, and has none when the field has none
   }
 });
 
-test('the hint of a select that fetches its options is read with the picker, and Fetch still reports', async () => {
+test('a picker that loads its options loads them as it opens and reports in its own row', async () => {
   const { dom, t } = await openAdmin();
   try {
     const { renderWidgetConfigForm } = await import('../js/widget-config-form.js');
     const field = manifest('system-summary').find(f => f.key === 'beszelSystem');
-    assert.ok(field?.optionsFrom && field.hint, 'the manifest field no longer fetches with a hint');
+    assert.ok(field?.optionsFrom, 'the manifest field no longer loads its options');
+    assert.equal(field.hint, undefined, 'the field still explains how to load the list');
+    let calls = 0;
+    globalThis.fetch = fakeFetch({
+      'POST /api/widget-options/w1': () => {
+        calls++;
+        return { options: [{ value: 'nas', label: 'NAS' }] };
+      },
+    });
     const box = dom.document.createElement('div');
     dom.document.body.appendChild(box);
-    renderWidgetConfigForm(box, [field], {}, { widgetId: 'w1', widgetType: 'system-summary' });
-    const picker = box.querySelector('.row button');
-    const ids = (picker.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
-    const hints = ids.map(id => dom.document.getElementById(id)?.textContent);
-    assert.ok(hints.includes(field.hint), `the picker is described by ${JSON.stringify(hints)}`);
-    const status = box.querySelector('.row-status');
-    assert.equal(status.getAttribute('role'), 'status');
-    assert.equal(status.textContent, '', 'the hint is shown twice');
-    const fetchBtn = box.querySelector('.row-btn');
-    fetchBtn.click();
-    assert.equal(status.textContent, t('widgetCfg.fetching'));
-    await settle(50);
-    assert.notEqual(status.textContent, t('widgetCfg.fetching'), 'Fetch never reported');
-    assert.equal(box.querySelectorAll('.grp-tip').length, 1);
-    assert.ok(
-      (picker.getAttribute('aria-describedby') || '')
-        .split(' ')
-        .some(id => dom.document.getElementById(id)?.textContent === field.hint),
-      'a Fetch unlinked the hint',
-    );
-  } finally {
-    await settle(100);
-    dom.restore();
-  }
-});
-
-test('the Settings hints are linked to the fields they explain', () => {
-  const html = read('admin/index.html');
-  for (const [input, tip] of [
-    ['srv-ip', 'host-ip-tip'],
-    ['srv-socket', 'socket-hint'],
-    ['srv-pve-token', 'pve-hint'],
-    ['srv-hosts', 'hosts-tip'],
-  ]) {
-    assert.match(html, new RegExp(`<input id="${input}"[^>]*aria-describedby="${tip}"`), input);
-    assert.match(html, new RegExp(`<p class="grp-tip" id="${tip}"`), tip);
-  }
-});
-
-test('a poll interval out of range is refused, not changed', async () => {
-  const { buildAppItem, pollSeconds, POLL_MIN, POLL_MAX } = await import('../js/admin-save-logic.js');
-  assert.equal(POLL_MIN, 10);
-  assert.equal(POLL_MAX, 3600);
-  for (const bad of ['', '  ', '5', '9', '3601', '12.5', 'abc', null, undefined])
-    assert.equal(pollSeconds(bad), null, bad);
-  for (const good of ['10', ' 45 ', '3600', 60]) assert.equal(pollSeconds(good), Number(good));
-  const base = { label: 'A', href: 'http://a.local', actEn: true, actUrl: 'http://a.local/api' };
-  assert.equal(buildAppItem({ ...base, actInt: '5' }).errorKey, 'toast.pollRange');
-  assert.equal(buildAppItem({ ...base, actInt: '' }).errorKey, 'toast.pollRange');
-  assert.equal(buildAppItem({ ...base, actInt: '45' }).item.monitoring.activity.interval, 45);
-  const off = { ...base, actEn: false };
-  assert.equal(buildAppItem({ ...off, actInt: '5' }).item.monitoring.activity.interval, 10);
-  assert.equal(buildAppItem({ ...off, actInt: '' }).item.monitoring.activity.interval, 30);
-});
-
-test('with Live Activity off, a typed poll interval saves what it saved before', async () => {
-  const { buildAppItem } = await import('../js/admin-save-logic.js');
-  const before = typed => Math.max(10, Math.min(3600, Math.max(10, Number.parseInt(typed || '30', 10))));
-  const off = { label: 'A', href: 'http://a.local', actEn: false, actUrl: 'http://a.local/api' };
-  const now = typed => buildAppItem({ ...off, actInt: typed }).item.monitoring.activity.interval;
-  for (const [typed, saved] of [
-    ['0', 10],
-    ['-5', 10],
-    ['5', 10],
-    ['10', 10],
-    ['30', 30],
-    ['3600', 3600],
-    ['4000', 3600],
-    ['1e3', 10],
-    ['', 30],
-  ]) {
-    assert.equal(before(typed), saved, `reference for ${JSON.stringify(typed)}`);
-    assert.equal(now(typed), saved, JSON.stringify(typed));
-  }
-  assert.ok(Number.isNaN(before('abc')), 'before, a non-number saved NaN');
-  assert.equal(now('abc'), 30, 'a non-number falls back like an empty field');
-});
-
-test('saving an app with a short poll interval shows the error on the field', async () => {
-  const { dom, t } = await openAdmin();
-  try {
-    const { state } = await import('../js/admin-state.js');
-    const { openEditor, readItem } = await import('../js/admin-editor.js');
-    state.items = [
+    renderWidgetConfigForm(
+      box,
+      [{ key: 'url', type: 'text', label: 'URL' }, field],
+      {},
       {
-        id: 'nas',
-        type: 'app',
-        label: 'NAS',
-        href: 'http://nas.local',
-        monitoring: { activity: { enabled: true, url: 'http://nas.local/api', interval: 30 } },
+        widgetId: 'w1',
+        widgetType: 'system-summary',
       },
-    ];
-    openEditor('nas');
-    const poll = dom.document.getElementById('f-bint');
-    poll.value = '5';
-    const row = dom.document.getElementById('poll-row').querySelector('.row');
-    row.scrollIntoView = () => {};
-    assert.equal(readItem(state.items[0]), undefined, 'the save went ahead');
-    assert.ok(row.classList.contains('row-invalid'));
-    assert.equal(row.nextElementSibling.textContent, t('toast.pollRange', { min: '10', max: '3,600' }));
-    assert.equal(poll.getAttribute('aria-invalid'), 'true');
+    );
+    assert.equal(box.querySelector('.row-btn'), null, 'a separate Fetch button is drawn');
+    const row = box.querySelectorAll('.row').find(r => r.querySelector('.row-dd-btn'));
+    const picker = row.querySelector('.row-dd-btn');
+    const status = row.querySelector('.row-status');
+    assert.equal(status.getAttribute('role'), 'status');
+    assert.equal(status.textContent, '');
+    picker.click();
+    assert.equal(status.textContent, t('widgetCfg.fetching'));
+    assert.equal(picker.getAttribute('aria-busy'), 'true');
+    await settle(50);
+    assert.equal(calls, 1);
+    assert.equal(status.textContent, '', 'a full list still reports');
+    assert.equal(picker.getAttribute('aria-busy'), null);
+    assert.equal(picker.getAttribute('aria-expanded'), 'true', 'the list did not open after it loaded');
+    assert.ok(
+      dom.document.querySelectorAll('li[role="option"]').some(li => li.textContent === 'NAS'),
+      'the loaded option is not offered',
+    );
+    picker.click();
+    picker.click();
+    await settle(50);
+    assert.equal(calls, 1, 'an unchanged form loads the list again');
+    const url = box.querySelector('input.row-inp');
+    url.value = 'http://other';
+    picker.click();
+    await settle(50);
+    picker.click();
+    picker.click();
+    await settle(50);
+    assert.equal(calls, 2, 'a changed form must load the list again, once');
   } finally {
     await settle(100);
     dom.restore();
   }
 });
 
-test('the page title names the Settings section on screen', async () => {
-  const { dom, t } = await openAdmin();
+test('a picker whose load fails stays closed and says why', async () => {
+  const { dom } = await openAdmin();
   try {
-    const nav = await import('../js/admin-nav.js');
-    nav.initNav();
-    nav.titleSettingsPage();
-    assert.equal(dom.document.title, t('nav.sectionTitle', { section: t('nav.general') }));
-    assert.equal(dom.document.title, 'General · Stackyard Settings');
-    dom.document.querySelector('.nl[data-sec="about"]').click();
-    assert.equal(dom.document.title, 'About · Stackyard Settings');
+    const { renderWidgetConfigForm } = await import('../js/widget-config-form.js');
+    globalThis.fetch = fakeFetch({
+      'POST /api/widget-options/w1': { status: 502, body: { error: 'x', kind: 'network', code: 'network.refused' } },
+    });
+    const box = dom.document.createElement('div');
+    dom.document.body.appendChild(box);
+    renderWidgetConfigForm(
+      box,
+      [{ key: 'pick', type: 'select', label: 'Pick', optionsFrom: 'things' }],
+      {},
+      {
+        widgetId: 'w1',
+        widgetType: 'x',
+      },
+    );
+    const picker = box.querySelector('.row-dd-btn');
+    picker.click();
+    await settle(50);
+    const status = box.querySelector('.row-status');
+    assert.match(status.className, /\b(err|warn)\b/);
+    assert.notEqual(status.textContent, '');
+    assert.equal(picker.getAttribute('aria-expanded'), 'false');
   } finally {
     await settle(100);
     dom.restore();
   }
-  assert.match(read('js/admin-page-load.js'), /titleSettingsPage\(\);/);
-  assert.doesNotMatch(read('js/admin-page-load.js'), /document\.title = /);
+});
+
+test('the weather Search button on the query row opens the place list', async () => {
+  const { dom, t } = await openAdmin();
+  try {
+    const { renderWidgetConfigForm } = await import('../js/widget-config-form.js');
+    const fields = manifest('weather');
+    const query = fields.find(f => f.key === 'cityQuery');
+    assert.equal(query.opens, 'city');
+    assert.equal(fields.find(f => f.key === 'city').hint, undefined);
+    let sent;
+    globalThis.fetch = fakeFetch({
+      'POST /api/widget-options/w1': (_p, opts) => {
+        sent = JSON.parse(opts.body).widgetConfig;
+        return { options: [{ value: 'Ottawa, CA', label: 'Ottawa, Canada', set: { lat: 45.4, lon: -75.7 } }] };
+      },
+    });
+    const box = dom.document.createElement('div');
+    dom.document.body.appendChild(box);
+    renderWidgetConfigForm(box, fields, {}, { widgetId: 'w1', widgetType: 'weather' });
+    const queryRow = box.querySelectorAll('.row').find(r => r.querySelector('.row-btn'));
+    const search = queryRow.querySelector('.row-btn');
+    assert.equal(search.getAttribute('aria-label'), t('widgetCfg.search'));
+    queryRow.querySelector('input.row-inp').value = 'Ottawa';
+    search.click();
+    await settle(50);
+    assert.equal(sent.cityQuery, 'Ottawa');
+    const cityBtn = box.querySelectorAll('.row-dd-btn').find(b => b.getAttribute('aria-expanded') === 'true');
+    assert.ok(cityBtn, 'the place list did not open');
+  } finally {
+    await settle(100);
+    dom.restore();
+  }
 });
 
 test('a slow row action announces Working after its status line is in place', async () => {

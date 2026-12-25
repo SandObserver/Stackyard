@@ -369,6 +369,20 @@ test('validateManifest rejects a showIf naming a field that does not exist', () 
   assert.match(errs[0], /"showIf" on "provdier", which is not one of its sibling fields/);
 });
 
+test('a text field may open a sibling picker that loads its options, and nothing else', () => {
+  const city = { key: 'city', type: 'select', label: 'C', optionsFrom: 'geocode' };
+  const query = to => ({ key: 'q', type: 'text', label: 'Q', opens: to });
+  assert.deepEqual(errsFor([query('city'), city]), []);
+  const rule = /may set "opens" only on a top-level text field/;
+  assert.match(errsFor([query('nope'), city]).join(), rule);
+  assert.match(
+    errsFor([query('city'), { ...city, optionsFrom: undefined, options: [{ value: 'a', label: 'a' }] }]).join(),
+    rule,
+  );
+  assert.match(errsFor([{ ...query('city'), type: 'number' }, city]).join(), rule);
+  assert.match(errsFor([{ key: 'g', type: 'group', label: 'G', fields: [query('city'), city] }]).join(), rule);
+});
+
 test('validateManifest rejects a showIf that is not an object', () => {
   for (const bad of [true, 'provider', 42, ['provider'], null]) {
     const errs = errsFor([{ key: 'a', type: 'text', label: 'A', showIf: bad }]);

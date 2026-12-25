@@ -26,7 +26,6 @@
   "source.opt.unread": "Sin leer / En curso",
   "source.opt.list": "Lista personalizada",
   "listId.label": "Lista",
-  "listId.hint": "Introduce arriba la URL y la clave, y pulsa Obtener para cargar tus colecciones y listas de lectura.",
   "href.label": "URL del enlace",
   "href.placeholder": "https://…",
   "href.hint": "Déjalo en blanco para abrir la URL de arriba.",

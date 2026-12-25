@@ -1,13 +1,13 @@
-import { carriesTypedValues, rejectionLines, sizesForView, widgetConfigMode } from '/js/admin-logic.js?v=303aa7c5';
-import { initInlineEdit, PE_SVG, swapContent } from '/js/admin-shared.js?v=2b997379';
+import { carriesTypedValues, rejectionLines, sizesForView, widgetConfigMode } from '/js/admin-logic.js?v=09756602';
+import { initInlineEdit, PE_SVG, swapContent } from '/js/admin-shared.js?v=2f56ea8a';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';
-import { createListbox } from '/js/listbox.js?v=a2ac421a';
-import { focusFirst, q, qa, qi } from '/js/utils.js?v=f54a2639';
-import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=7d04529e';
+import { createListbox } from '/js/listbox.js?v=9e15a508';
+import { focusFirst, q, qa, qi } from '/js/utils.js?v=0382af3e';
+import { renderWidgetConfigForm } from '/js/widget-config-form.js?v=62128f50';
 
 const SIZES = ['small', 'medium', 'large', 'xlarge'];
 
@@ -103,25 +103,27 @@ function _renderWidgetForm(body) {
   const _sizeOpts = sizesForView(widgetSizes(state._wtype), state._widgetReg[state._wtype], state._wAutoCfg);
   if (!_sizeOpts.includes(state._wsize))
     state._wsize = _sizeOpts.includes(DEFAULT_WIDGET_SIZE) ? DEFAULT_WIDGET_SIZE : _sizeOpts[0];
-  const sizeHdr = document.createElement('h2');
-  sizeHdr.className = 'grp-hdr';
-  sizeHdr.id = 'wsize-hdr';
-  sizeHdr.textContent = t('widgetCfg.size');
-  body.appendChild(sizeHdr);
-  const scard = document.createElement('div');
-  scard.className = 'grp';
-  setHtml(
-    scard,
-    html`<div class="row tile-row"><fieldset class="tile-grp" aria-labelledby="wsize-hdr">${_sizeOpts.map(s => html`<label class="tile-opt${s === state._wsize ? ' on' : ''}" data-size="${s}"><input type="radio" name="wsize" value="${s}"${raw(s === state._wsize ? ' checked' : '')}><span class="tile-ico">${raw(iconSvg(SIZES.includes(s) ? s : 'medium', 38))}</span><span class="tile-cap">${sizeLabel(s)}</span></label>`)}</fieldset></div>`,
-  );
-  body.appendChild(scard);
-  qa('.tile-opt input', scard).forEach(radio =>
-    radio.addEventListener('change', () => {
-      state._wsize = /** @type {HTMLInputElement} */ (radio).value;
-      _renderWidgetForm(body);
-      focusFirst(q(`.tile-opt[data-size="${state._wsize}"] input`, body));
-    }),
-  );
+  if (_sizeOpts.length > 1) {
+    const sizeHdr = document.createElement('h2');
+    sizeHdr.className = 'grp-hdr';
+    sizeHdr.id = 'wsize-hdr';
+    sizeHdr.textContent = t('widgetCfg.size');
+    body.appendChild(sizeHdr);
+    const scard = document.createElement('div');
+    scard.className = 'grp';
+    setHtml(
+      scard,
+      html`<div class="row tile-row"><fieldset class="tile-grp" aria-labelledby="wsize-hdr">${_sizeOpts.map(s => html`<label class="tile-opt${s === state._wsize ? ' on' : ''}" data-size="${s}"><input type="radio" name="wsize" value="${s}"${raw(s === state._wsize ? ' checked' : '')}><span class="tile-ico">${raw(iconSvg(SIZES.includes(s) ? s : 'medium', 38))}</span><span class="tile-cap">${sizeLabel(s)}</span></label>`)}</fieldset></div>`,
+    );
+    body.appendChild(scard);
+    qa('.tile-opt input', scard).forEach(radio =>
+      radio.addEventListener('change', () => {
+        state._wsize = /** @type {HTMLInputElement} */ (radio).value;
+        _renderWidgetForm(body);
+        focusFirst(q(`.tile-opt[data-size="${state._wsize}"] input`, body));
+      }),
+    );
+  }
 
   const cfgDiv = document.createElement('div');
   cfgDiv.className = 'div';

@@ -28,8 +28,6 @@
   "unraidHref.hint": "خالی بگذارید تا آدرس بالا باز شود.",
   "bays.label": "محفظه‌ها",
   "bays.rowLabel": "محفظه",
-  "bays.fetchLabel": "دریافت دیسک‌ها",
-  "bays.hint": "آدرس را بالا وارد کنید، سپس فهرست را بارگذاری کرده و هر محفظه را تخصیص دهید.",
   "ui.diskHealth": "سلامت دیسک",
   "ui.noSmart": "داده SMART نیست",
   "ui.healthy": "سالم",

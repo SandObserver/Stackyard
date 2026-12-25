@@ -78,7 +78,6 @@
           "label": "slots.jobId.label",
           "optional": true,
           "optionsFrom": "duplicati-jobs",
-          "hint": "slots.jobId.hint",
           "showIf": {
             "field": "provider",
             "equals": "duplicati"
@@ -146,7 +145,6 @@
           "label": "slots.jobId.label.kopia",
           "optional": true,
           "optionsFrom": "kopia-sources",
-          "hint": "slots.jobId.hint.kopia",
           "showIf": {
             "field": "provider",
             "equals": "kopia"
@@ -212,7 +210,6 @@
           "label": "slots.jobId.label.pbs",
           "optional": true,
           "optionsFrom": "pbs-groups",
-          "hint": "slots.jobId.hint.pbs",
           "showIf": {
             "field": "provider",
             "equals": "pbs"
@@ -269,7 +266,6 @@
           "label": "slots.jobId.label.backrest",
           "optional": true,
           "optionsFrom": "backrest-plans",
-          "hint": "slots.jobId.hint.backrest",
           "showIf": {
             "field": "provider",
             "equals": "backrest"

@@ -14,6 +14,56 @@ export function itemMatchesFilter(item, filter) {
   return hay.includes(filter.q.toLowerCase());
 }
 
+const FILTER_TYPES = ['all', 'app', 'widget', 'folder'];
+
+/** The parts of a Settings address, such as `#general/docker`,
+    `#dashboard/edit/plex` or `#dashboard?type=widget&q=clock`.
+    @param {string|null|undefined} hash
+    @returns {{ section: string, path: string[], query: Record<string, string> }} */
+export function parseAdminHash(hash) {
+  let s = String(hash ?? '');
+  if (s.startsWith('#')) s = s.slice(1);
+  const at = s.indexOf('?');
+  const head = at < 0 ? s : s.slice(0, at);
+  /** @type {Record<string, string>} */
+  const query = Object.create(null);
+  if (at >= 0) for (const [k, v] of new URLSearchParams(s.slice(at + 1))) if (v) query[k] = v;
+  const [section = '', ...path] = head.split('/').map(part => {
+    try {
+      return decodeURIComponent(part);
+    } catch {
+      return part;
+    }
+  });
+  return { section, path: path.filter(Boolean), query };
+}
+
+/** @param {string} section @param {string[]} [path] @param {Record<string, string>} [query] @returns {string} */
+export function adminHash(section, path = [], query = {}) {
+  const head = [section, ...path].map(encodeURIComponent).join('/');
+  const q = new URLSearchParams(Object.entries(query).filter(([, v]) => v)).toString();
+  return `#${head}${q ? `?${q}` : ''}`;
+}
+
+/** @param {{ q: string, type: string }} filter @returns {Record<string, string>} */
+export function filterQuery(filter) {
+  /** @type {Record<string, string>} */
+  const out = {};
+  if (filter.type !== 'all' && FILTER_TYPES.includes(filter.type)) out.type = filter.type;
+  if (filter.q) out.q = filter.q;
+  return out;
+}
+
+/** An unknown type reads as all items.
+    @param {Record<string, string>} query @returns {{ q: string, type: string }} */
+export function filterFromQuery(query) {
+  const type = query?.type;
+  return {
+    q: typeof query?.q === 'string' ? query.q.trim() : '',
+    type: typeof type === 'string' && FILTER_TYPES.includes(type) ? type : 'all',
+  };
+}
+
 /* Typed values carry over only to a re-render of the same form in the same
    editor session. Otherwise a form fills in from another widget. */
 export function carriesTypedValues(cached, wtype, session) {

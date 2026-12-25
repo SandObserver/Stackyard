@@ -1,4 +1,4 @@
-import { iconChain } from '/js/icons.js?v=76c29d43';
+import { iconChain } from '/js/icons.js?v=3f5b5a25';
 import {
   widgetSrc,
   cardClears,
@@ -25,8 +25,8 @@ import {
   qa,
   setCentredText,
   setUserText,
-} from '/js/utils.js?v=f54a2639';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=777852cc';
+} from '/js/utils.js?v=0382af3e';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=4cc2be82';
 import { t, currentLang } from '/js/i18n.js?v=6224d6b3';
 import { applyFolderTones } from '/js/label-contrast.js?v=cbe9bac7';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';

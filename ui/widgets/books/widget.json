@@ -136,7 +136,6 @@
           "label": "listId.label",
           "optional": true,
           "optionsFrom": "lists",
-          "hint": "listId.hint",
           "showIf": {
             "field": "source",
             "equals": "list"

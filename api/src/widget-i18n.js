@@ -4,7 +4,7 @@ const log = require('./log');
 
 /* Keys whose value is shown to a person. Translating any other key breaks the
    lookup it takes part in. */
-const TRANSLATABLE = new Set(['label', 'description', 'placeholder', 'hint', 'rowLabel', 'fetchLabel']);
+const TRANSLATABLE = new Set(['label', 'description', 'placeholder', 'hint', 'rowLabel']);
 
 const _cache = new Map();
 

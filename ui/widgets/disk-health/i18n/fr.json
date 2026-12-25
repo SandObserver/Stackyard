@@ -28,8 +28,6 @@
   "unraidHref.hint": "Laissez vide pour ouvrir l’URL ci-dessus.",
   "bays.label": "Baies",
   "bays.rowLabel": "Baie",
-  "bays.fetchLabel": "Récupérer les disques",
-  "bays.hint": "Saisissez l’URL ci-dessus, puis chargez la liste et affectez chaque baie.",
   "ui.diskHealth": "Santé des disques",
   "ui.noSmart": "Aucune donnée SMART",
   "ui.healthy": "Bon état",

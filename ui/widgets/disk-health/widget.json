@@ -148,12 +148,10 @@
       "label": "bays.label",
       "rowLabel": "bays.rowLabel",
       "optionsFrom": "devices",
-      "fetchLabel": "bays.fetchLabel",
       "countBySize": {
         "small": 4,
         "medium": 10
       },
-      "hint": "bays.hint",
       "cosmetic": true
     }
   ]

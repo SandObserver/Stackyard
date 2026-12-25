@@ -115,3 +115,32 @@ test('the download keeps the filename users already know', async () => {
   assert.equal(saved.clicks[0].download, 'stackyard-config.json');
   assert.equal(saved.clicks[0].attached, true, 'the anchor is clicked while outside the page');
 });
+
+test('Backup rows are titles with their own buttons', () => {
+  const exp = dom.document.getElementById('btn-exp');
+  const imp = dom.document.getElementById('imp');
+  const title = node => dom.document.getElementById(node.getAttribute('aria-describedby')).textContent.trim();
+  assert.equal(exp.tagName, 'BUTTON');
+  assert.equal(exp.textContent.trim(), t('common.export'));
+  assert.equal(title(exp), t('general.exportBackup'));
+  assert.equal(exp.closest('.row').tagName, 'DIV');
+  const pick = imp.closest('label');
+  assert.match(pick.className, /\bbtn\b/);
+  assert.equal(pick.textContent.trim(), t('common.chooseFile'));
+  assert.equal(title(imp), t('general.importBackup'));
+  assert.equal(imp.closest('.row').tagName, 'DIV');
+});
+
+test('a slow export shows Working in its own row', async () => {
+  let open;
+  fetch.routes['/api/config/export'] = () =>
+    new Promise(r => {
+      open = () => r({ items: [], settings: {} });
+    });
+  exportButton.click();
+  await settle(500);
+  assert.equal(exportButton.closest('.row').querySelector('.row-status')?.textContent, t('common.working'));
+  open();
+  await settle(5);
+  assert.equal(exportButton.closest('.row').querySelector('.row-status'), null);
+});

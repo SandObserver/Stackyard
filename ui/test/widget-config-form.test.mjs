@@ -11,15 +11,15 @@ test('the config rows draw the pencil from the icon set', () => {
   assert.equal(form.match(/raw\(PE_SVG\)/g)?.length, 2);
 });
 
-test('the Fetch row is built once, and every picker honours fetchLabel', () => {
+test('the options load is built once, and every picker loads as it opens', () => {
   assert.equal(form.match(/t\('widgetCfg\.fetching'\)/g)?.length, 1);
   assert.equal(form.match(/await fetchFieldOptions\(field, ctx\)/g)?.length, 1);
-  assert.doesNotMatch(form, /textContent = t\('widgetCfg\.fetch'\)/);
-  assert.match(form, /btn\.textContent = field\.fetchLabel \|\| t\('widgetCfg\.fetch'\)/);
+  assert.doesNotMatch(form, /fetchLabel|widgetCfg\.fetch'/);
   for (const picker of ['_picklist', '_select']) {
     const start = form.indexOf(`function ${picker}(`);
     const body = form.slice(start, form.indexOf('\nfunction ', start + 1));
-    assert.match(body, /_fetchRow\(field, ctx, /, picker);
+    assert.match(body, /_optionsLoader\(field, ctx, /, picker);
+    assert.match(body, /beforeOpen: load \? \(\) => load\(status\) : undefined/, picker);
   }
 });
 

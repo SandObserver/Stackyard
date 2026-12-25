@@ -1,4 +1,4 @@
-import { folderChildren } from '/js/admin-logic.js?v=303aa7c5';
+import { folderChildren } from '/js/admin-logic.js?v=09756602';
 
 /* Only apps may live inside a folder. Widgets and folders stay at the top
    level. */

@@ -11,9 +11,10 @@ import {
   PE_SVG,
   reveal,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=2b997379';
-import { createListbox } from '/js/listbox.js?v=a2ac421a';
-import { renderColorControl } from '/js/admin-color-control.js?v=5004b1de';
+} from '/js/admin-shared.js?v=2f56ea8a';
+import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
+import { createListbox } from '/js/listbox.js?v=9e15a508';
+import { renderColorControl } from '/js/admin-color-control.js?v=68209076';
 import {
   seedCarried,
   applyOptionSet,
@@ -21,13 +22,15 @@ import {
   requiredFieldMissing,
   groupBounds,
   isPlainField,
-} from '/js/admin-logic.js?v=303aa7c5';
+} from '/js/admin-logic.js?v=09756602';
 import { optionsErrorAdvice, TONE } from '/js/admin-error.js?v=85192c78';
-import { qi } from '/js/utils.js?v=f54a2639';
+import { qi } from '/js/utils.js?v=0382af3e';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { SAVED_ROW } from '/js/saved-row.js?v=44039df6';
 import { visibleFieldFlags } from '/js/widget-types.js?v=8f176790';
-import { slideBlock, uniqueId } from '/js/modal.js?v=ee7c0ff6';
+import { slideBlock, uniqueId } from '/js/modal.js?v=f36ad622';
+
+const SEARCH_SVG = iconSvg('search', 15);
 
 function _tag(field) {
   return field.optional ? html` <span class="opt-span">(${t('app.optional')})</span>` : '';
@@ -58,6 +61,16 @@ function _ieRow(field, value, inputType) {
   );
   const inp = qi('.row-inp', row);
   if (inputType === 'number') inp.setAttribute('inputmode', 'decimal');
+  /** @type {HTMLButtonElement|null} */
+  let action = null;
+  if (field.opens) {
+    action = document.createElement('button');
+    action.type = 'button';
+    action.className = 'row-btn';
+    action.setAttribute('aria-label', t('widgetCfg.search'));
+    setHtml(action, raw(SEARCH_SVG));
+    row.appendChild(action);
+  }
   wireInlineEdit(row, inp, {
     type: inputType,
     placeholder: ph,
@@ -78,9 +91,9 @@ function _ieRow(field, value, inputType) {
     const w = document.createElement('div');
     w.appendChild(row);
     _hint(w, field.hint, [inp, row.querySelector('.pe')]);
-    return { el: w, get, control: inp, liveValue: () => inp.value };
+    return { el: w, get, control: inp, liveValue: () => inp.value, action };
   }
-  return { el: row, get, control: inp, liveValue: () => inp.value };
+  return { el: row, get, control: inp, liveValue: () => inp.value, action };
 }
 
 function _secret(field, isSet, typed) {
@@ -152,50 +165,52 @@ export async function fetchFieldOptions(field, ctx) {
   return { options: Array.isArray(d?.options) ? d.options : [], truncated: d?.truncated === true };
 }
 
-/** @param {{ options: any[], truncated: boolean }} got */
-function _loadedText(got) {
-  if (!got.options.length) return t('widgetCfg.noOptions');
-  return t(got.truncated ? 'widgetCfg.loadedSome' : 'widgetCfg.loaded', { count: got.options.length });
+/** A status line for a picker that loads its options. */
+function _loadStatus() {
+  const status = document.createElement('span');
+  status.className = 'row-status end';
+  status.setAttribute('role', 'status');
+  return status;
 }
 
-/** @param {(options: any[]) => void} apply */
-function _fetchRow(field, ctx, apply, { hint = true } = {}) {
-  const fr = document.createElement('div');
-  fr.className = 'row';
-  const status = document.createElement('span');
-  status.className = 'row-status';
-  status.setAttribute('role', 'status');
-  status.textContent = (hint && field.hint) || '';
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'row-btn';
-  btn.textContent = field.fetchLabel || t('widgetCfg.fetch');
-  setHtml(fr, html`<span class="rl"></span>`);
-  fr.appendChild(status);
-  fr.appendChild(btn);
-  if (!field.optionsFrom) {
-    btn.style.display = 'none';
-    return fr;
-  }
-  btn.addEventListener('click', async () => {
+/** Loads a picker's options as it opens. The list is asked for again only
+    when another field has changed since the last load.
+    @param {(options: any[]) => void} apply
+    @returns {(status: HTMLElement) => Promise<boolean>} whether to open the list */
+function _optionsLoader(field, ctx, apply) {
+  const own = [field.key, ...(Array.isArray(field.carries) ? field.carries : [])];
+  const draftKey = () => {
+    const draft = structuredClone(ctx && ctx.getDraft ? ctx.getDraft() : {});
+    const host = ctx && ctx.row ? draft?.[ctx.row.key]?.[ctx.row.index] : draft;
+    if (host && typeof host === 'object') for (const k of own) delete host[k];
+    return JSON.stringify(draft);
+  };
+  let loadedFor = '';
+  return async status => {
+    const key = draftKey();
+    if (key === loadedFor) return true;
     status.textContent = t('widgetCfg.fetching');
-    status.className = 'row-status';
-    btn.disabled = true;
+    status.className = 'row-status end';
     try {
       const got = await fetchFieldOptions(field, ctx);
       apply(got.options);
-      status.textContent = _loadedText(got);
-      status.className = 'row-status ' + (got.truncated ? 'warn' : 'ok');
+      const count = got.options.length;
+      if (count) loadedFor = key;
+      status.textContent = !count
+        ? t('widgetCfg.noOptions')
+        : got.truncated
+          ? t('widgetCfg.loadedSome', { count })
+          : '';
+      status.className = 'row-status end' + (got.truncated ? ' warn' : '');
+      return count > 0;
     } catch (e) {
       const advice = optionsErrorAdvice(e);
       status.textContent = t(advice.key, advice.vars);
-      status.className = 'row-status ' + (advice.tone === TONE.WARN ? 'warn' : 'err');
+      status.className = 'row-status end ' + (advice.tone === TONE.WARN ? 'warn' : 'err');
       appendReference(status, e);
-    } finally {
-      btn.disabled = false;
+      return false;
     }
-  });
-  return fr;
+  };
 }
 
 function _picklist(field, value, ctx, size) {
@@ -219,14 +234,13 @@ function _picklist(field, value, ctx, size) {
   card.className = 'grp';
   wrap.appendChild(card);
 
-  card.appendChild(
-    _fetchRow(field, ctx, options => {
-      opts = options;
-      paint();
-    }),
-  );
-
   let opts = Array.isArray(field.options) ? field.options.slice() : [];
+  const load = field.optionsFrom
+    ? _optionsLoader(field, ctx, options => {
+        opts = options;
+        paint();
+      })
+    : null;
   const sels = [];
   const shown = cur => {
     const out = opts.map(o => ({ value: String(o.value), label: o.label != null ? String(o.label) : String(o.value) }));
@@ -240,7 +254,14 @@ function _picklist(field, value, ctx, size) {
     const name = `${rowLabel} ${formatNumber(i + 1)}`;
     setHtml(row, html`<span class="rl">${name}</span>`);
     const cur = chosen[i] != null ? String(chosen[i]) : '';
-    const lb = createListbox({ label: name, options: shown(cur), value: cur });
+    const status = _loadStatus();
+    const lb = createListbox({
+      label: name,
+      options: shown(cur),
+      value: cur,
+      beforeOpen: load ? () => load(status) : undefined,
+    });
+    if (load) row.appendChild(status);
     row.appendChild(lb.el);
     card.appendChild(row);
     sels.push(lb);
@@ -277,10 +298,22 @@ function _select(field, value, ctx, config = {}) {
     if (!field.optional && !chosen && opts.length) chosen = String(opts[0].value);
   };
   normalise();
+  const status = _loadStatus();
+  const load = field.optionsFrom
+    ? _optionsLoader(field, ctx, options => {
+        const before = chosen;
+        opts = options;
+        chosen = lb.getValue() || chosen;
+        paint();
+        syncCarried();
+        if (chosen !== before) row.dispatchEvent(new Event('change', { bubbles: true }));
+      })
+    : null;
   const lb = createListbox({
     label: field.label,
     options: shown(),
     value: chosen,
+    beforeOpen: load ? () => load(status) : undefined,
     onChange: v => {
       chosen = v == null ? '' : String(v);
       syncCarried();
@@ -288,6 +321,7 @@ function _select(field, value, ctx, config = {}) {
     },
   });
   if (!field.optional) lb.list.setAttribute('aria-required', 'true');
+  if (load) row.appendChild(status);
   row.appendChild(lb.el);
   wrap.appendChild(row);
 
@@ -305,21 +339,10 @@ function _select(field, value, ctx, config = {}) {
     );
   }
 
-  if (field.optionsFrom) {
-    const apply = options => {
-      const before = chosen;
-      opts = options;
-      chosen = lb.getValue() || chosen;
-      paint();
-      syncCarried();
-      if (chosen !== before) row.dispatchEvent(new Event('change', { bubbles: true }));
-    };
-    wrap.appendChild(_fetchRow(field, ctx, apply, { hint: false }));
-  }
   if (field.hint) _hint(wrap, field.hint, [lb.button]);
 
   const get = () => [field.key, chosen, carryKeys.length ? carried : null];
-  return { el: wrap, get, control: wrap, liveValue: () => chosen };
+  return { el: wrap, get, control: wrap, liveValue: () => chosen, pick: () => lb.open() };
 }
 
 function _pills(field, value) {
@@ -763,6 +786,10 @@ export function renderWidgetConfigForm(container, fields, config = {}, opts = {}
   }
 
   _wireShowIf(built);
+  for (const b of built) {
+    const target = b.action && built.find(x => x.field.key === b.field.opens);
+    if (target?.pick) b.action.addEventListener('click', () => target.pick());
+  }
 
   const api = {
     root: container,

@@ -41,18 +41,6 @@
   --chip-text:#C7C7CC;
   --chip-dk-bg:color-mix(in srgb, var(--sy-indigo) 20%, transparent);
   --chip-dk-fg:color-mix(in srgb, var(--sy-indigo-hi) 82%, var(--chip-ink-boost));
-  --chip-wg-bg:color-mix(in srgb, var(--sy-green) 20%, transparent);
-  --chip-wg-fg:color-mix(in srgb, var(--sy-green-hi) 82%, var(--chip-ink-boost));
-  --chip-hl-bg:color-mix(in srgb, var(--sy-pink) 20%, transparent);
-  --chip-hl-fg:color-mix(in srgb, var(--sy-pink-hi) 82%, var(--chip-ink-boost));
-  --chip-bg-bg:color-mix(in srgb, var(--sy-blue) 20%, transparent);
-  --chip-bg-fg:color-mix(in srgb, var(--sy-blue-hi) 82%, var(--chip-ink-boost));
-  --chip-fl-bg:color-mix(in srgb, var(--sy-brown) 20%, transparent);
-  --chip-fl-fg:color-mix(in srgb, var(--sy-brown-hi) 82%, var(--chip-ink-boost));
-  --chip-sy-bg:color-mix(in srgb, var(--sy-gray) 22%, transparent);
-  --chip-sy-fg:color-mix(in srgb, var(--sy-gray-hi) 82%, var(--chip-ink-boost));
-  --chip-hd-bg:color-mix(in srgb, var(--sy-gray) 16%, transparent);
-  --chip-hd-fg:var(--dm-strong);
   /* Page neutrals particular to this screen. */
   --icon-ring:rgba(255,255,255,.14);
   --surface-sunken:var(--sy-gray5);       /* recessed well behind the About icon */
@@ -180,7 +168,7 @@ button,a,[role="button"]{touch-action:manipulation}
 .nl{display:flex;align-items:center;gap:var(--sp-8);width:100%;padding-block:0;padding-inline:3px var(--sp-8);border-radius:22px;border:none;background:transparent;color:var(--tx);font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body);font-weight:400;cursor:pointer;text-align:start;transition:background var(--t),color var(--t);min-height:44px;font-family:inherit}
 @media (hover:hover) and (pointer:fine){.nl:hover{background:var(--ov-soft)}}
 .nl:not(.active):active{background:var(--fill-tertiary)}
-.nl.active{background:var(--nav-tint);font-weight:600}
+.nl.active{background:var(--nav-tint)}
 .ni{flex-shrink:0}
 .nl .ni{opacity:1;color:var(--dm);margin-inline:7px}
 .nl.active .ni{color:var(--ac)}
@@ -283,6 +271,8 @@ html.is-mobile .row-long .rv{white-space:normal;overflow-wrap:anywhere;text-alig
 .row-go .ract-chev{flex:none;color:var(--dm)}
 .row-go:active{background:var(--row-press);transition:none}
 .row-go:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.row-go:has(> .file-hidden:focus-visible){outline:2px solid var(--ac);outline-offset:-2px}
+.row-go:has(> .file-hidden:disabled){pointer-events:none}
 .rl{flex:0 1 auto;min-width:0;margin-inline-end:auto;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-body);line-height:var(--lh-body);letter-spacing:var(--tr-body);color:var(--tx);font-weight:400}
 /* A name or value carries its own dir. When it differs from the page's, its own
    start or end is the page's other edge. match-parent resolves against the
@@ -424,6 +414,7 @@ html[data-transparency="reduce"] .row-dd-list{background:var(--bg-outer)}
 .row.al-dock-empty.drag-into{background:var(--row-drop);box-shadow:inset 0 0 0 2px var(--gn);color:var(--tx)}
 /* touch-action:none, or a drag starting on the handle scrolls the list instead. */
 .rord{display:flex;align-items:center;justify-content:center;align-self:stretch;min-height:44px;padding:0;border:0;border-radius:8px;background:none;font-family:inherit;color:var(--dm);font-size:var(--fs-callout);line-height:var(--lh-callout);letter-spacing:var(--tr-callout);touch-action:none;cursor:grab}
+.rord .sy-icon{width:1.125em;height:1.125em}
 .rord:focus-visible,.ract-edit:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
 .row.drow:not(.dragging):active,.ract-edit:active{opacity:var(--press-dim)}
 .rico{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--on-tint);flex-shrink:0;overflow:hidden;box-shadow:inset 0 0 0 1px var(--icon-ring)}
@@ -441,14 +432,11 @@ button.rnm:active{opacity:var(--press-dim)}
    ellipsis otherwise cuts the scheme and host. */
 .rmt-url{direction:ltr;unicode-bidi:isolate;align-self:flex-start;max-width:100%}
 .rpills{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.rhid{display:flex;color:var(--dm)}
+.row.drow.is-hidden .rnm{color:var(--dm)}
+.row.drow.is-hidden .rico{opacity:.5}
 .pill{font-size:var(--fs-caption-2);line-height:var(--lh-caption-2);letter-spacing:var(--tr-caption-2);font-weight:700;padding:3px var(--sp-10);border-radius:20px;white-space:nowrap}
 .p-dk{background:var(--chip-dk-bg);color:var(--chip-dk-fg)}
-.p-wg{background:var(--chip-wg-bg);color:var(--chip-wg-fg)}
-.p-hl{background:var(--chip-hl-bg);color:var(--chip-hl-fg)}
-.p-bg{background:var(--chip-bg-bg);color:var(--chip-bg-fg)}
-.p-fl{background:var(--chip-fl-bg);color:var(--chip-fl-fg)}
-.p-sy{background:var(--chip-sy-bg);color:var(--chip-sy-fg)}
-.p-hd{background:var(--chip-hd-bg);color:var(--chip-hd-fg)}
 .ract{display:grid;align-items:center;justify-items:end}
 .ract > *{grid-area:1/1}
 .ract-edit{display:flex;align-items:center;justify-content:center;width:28px;height:44px;margin-inline-end:calc(var(--sp-8) * -1);padding:0;border:0;border-radius:8px;background:none;color:var(--dm);cursor:pointer}
@@ -476,8 +464,8 @@ html.is-mobile .sec-hdr-actions .btn.al-add{width:44px;padding:0}
 .al-reorder > span{grid-area:1/1;transition:opacity var(--t-reveal) var(--ease-reveal),visibility 0s}
 .al-reorder > span + span,.al-reorder.on > span:first-child{opacity:0;visibility:hidden;transition-delay:0s,var(--t-reveal)}
 .al-reorder.on > span + span{opacity:1;visibility:visible;transition-delay:0s}
-html:not(.is-mobile) .p-type{display:none}
 .empty{padding:48px var(--sp-24);text-align:center;color:var(--dm)}
+.empty .btn{margin-top:var(--sp-16)}
 .fp-add{width:100%;background:none;border:none;border-radius:var(--rs);color:var(--ac2);padding:var(--sp-8) 14px;font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote);font-weight:500;cursor:pointer;text-align:start;font-family:inherit}
 @media (hover:hover) and (pointer:fine){.fp-add:hover{background:var(--ov-soft)}}
 .fp-add:active{background:var(--fill-tertiary)}
@@ -1118,12 +1106,9 @@ html.is-mobile .mtab .ni{width:26px;height:26px;flex-shrink:0}
 html.is-mobile .mtab.active{background:var(--tab-pill);color:var(--ac2)}
 html.is-mobile .mtab:not(.active):active{background:var(--fill-tertiary)}
 
-/* Two rows. On a phone a single-row track starves the name column down to one
-   character. */
 html.is-mobile .row.drow{
-  grid-template-columns:28px 48px 1fr auto;
-  grid-template-areas:"handle icon info actions" "handle icon pills actions";
-  row-gap:var(--sp-6);
+  grid-template-columns:28px 48px 1fr auto auto;
+  grid-template-areas:"handle icon info pills actions";
   column-gap:var(--sp-8);
 }
 .rswipe,.rswipe-card{display:none}
@@ -1152,7 +1137,7 @@ html.is-mobile .rord{grid-area:handle}
 html.is-mobile .rico{grid-area:icon}
 html.is-mobile .rinf{grid-area:info;align-self:center}
 /* An address truncates to a fragment at this width, "https://files.s…", which
-   tells the reader nothing and crowds the name and the pills. */
+   tells the reader nothing and crowds the name. */
 html.is-mobile .rmt{display:none}
 html.is-mobile .rpills{grid-area:pills;align-self:center}
 html.is-mobile .ract{grid-area:actions}
@@ -1262,7 +1247,6 @@ html[data-transparency="reduce"]{--glass-bg:var(--cp);--glass-control:var(--cp);
 .mtab svg:has(> [data-pick]) > :not([data-pick]){visibility:hidden}
 .sb-nav:has(> .gs-pill.on) .nl.active{background:transparent}
 .mtabbar:has(> .gs-pill.on) .mtab.active{background:transparent}
-.sb-nav.gs-moving .nl{transition:background var(--t),font-weight .12s ease .17s}
 .sb-nav.gs-moving .nl .ni{transition:color .12s ease .17s}
 
 body:not(.loaded) .cp{visibility:hidden}
@@ -1281,7 +1265,6 @@ body:not(.loaded):not(.load-stopped)::after{
 @media (prefers-reduced-motion: reduce){
   body:not(.loaded):not(.load-stopped)::after{animation:boot-show .3s ease 1s forwards,boot-breathe 1.6s ease-in-out 1.3s infinite alternate;animation-duration:.3s,1.6s!important;animation-iteration-count:1,infinite!important;border-color:var(--label-secondary)}
   .mp,.mp.on{transition:none}
-  .sb-nav.gs-moving .nl{transition:background var(--t),font-weight var(--t)}
   .sb-nav.gs-moving .nl .ni{transition:color var(--t)}
 }
 

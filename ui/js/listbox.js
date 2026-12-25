@@ -6,12 +6,12 @@
    Do not use popover. The top layer makes iOS collapse its browser toolbar,
    which exposes a strip of page canvas and misplaces the menu. */
 
-import { nextActiveIndex, singleChoice } from '/js/admin-logic.js?v=303aa7c5';
+import { nextActiveIndex, singleChoice } from '/js/admin-logic.js?v=09756602';
 import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=69494d88';
 import { formatList } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=6224d6b3';
-import { pageDir, qa } from '/js/utils.js?v=f54a2639';
+import { pageDir, qa } from '/js/utils.js?v=0382af3e';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
 import { growMenu } from '/js/glass-menu.js?v=76ef1070';
@@ -130,11 +130,12 @@ let closeOpen = null;
               multiple?: boolean, label: string, placeholder?: string,
               summary?: (selected: ListboxOption[]) => string,
               onChange?: (value: any) => void, emptyText?: string,
-              id?: string }} opts
+              id?: string, beforeOpen?: () => Promise<boolean> }} opts
     @returns {{ el: HTMLElement, button: HTMLElement, list: HTMLElement,
                 getValue: () => any, setValue: (v: any) => void,
                 setOptions: (o: ListboxOption[], v?: any) => void,
                 setLabel: (l: string) => void,
+                open: () => Promise<void>,
                 close: () => void }} */
 export function createListbox(
   {
@@ -147,6 +148,7 @@ export function createListbox(
     onChange,
     emptyText = '',
     id = '',
+    beforeOpen,
   } = /** @type {any} */ ({}),
 ) {
   let opts = options.slice();
@@ -502,16 +504,33 @@ export function createListbox(
     return false;
   }
 
+  let loading = false;
+  /** Opens once `beforeOpen` allows it. @param {{ animate?: boolean }} [o] */
+  async function request(o) {
+    if (!beforeOpen) return open(o);
+    if (loading) return;
+    loading = true;
+    btn.setAttribute('aria-busy', 'true');
+    let go = false;
+    try {
+      go = await beforeOpen();
+    } finally {
+      loading = false;
+      btn.removeAttribute('aria-busy');
+    }
+    if (go && btn.isConnected) open(o);
+  }
+
   btn.addEventListener('click', e => {
     e.stopPropagation();
     if (open_) close({ instant: e.detail === 0 });
-    else open({ animate: e.detail > 0 });
+    else request({ animate: e.detail > 0 });
   });
   btn.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
       if (!open_) {
         e.preventDefault();
-        open();
+        request();
       }
     }
   });
@@ -619,6 +638,9 @@ export function createListbox(
     setLabel(next) {
       list.setAttribute('aria-label', next);
       name.textContent = next;
+    },
+    open: async () => {
+      if (!open_) await request();
     },
     close: () => close(),
   };
