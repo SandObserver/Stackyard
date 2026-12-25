@@ -10,7 +10,7 @@
   "clockStyle.opt.captain": "Capitaine",
   "clockTimezone.label": "Fuseau horaire",
   "clockTimezone.placeholder": "Europe/Paris",
-  "clockTimezone.hint": "Nom de fuseau horaire IANA. Laissez vide pour l’heure locale du navigateur.",
+  "clockTimezone.hint": "Par exemple Europe/Berlin. Laissez vide pour l’heure de cet appareil.",
   "clockShowDate.label": "Afficher la date",
   "ui.unknownZone": "Fuseau horaire inconnu",
   "ui.captainLine": "Capitaine, on est {weekday} !",

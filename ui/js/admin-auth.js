@@ -1,9 +1,9 @@
-import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=6e5b9627';
+import { announce, apiGet, apiPost } from '/js/admin-shared.js?v=2b997379';
 import { initI18n, t } from '/js/i18n.js?v=6224d6b3';
 import { loginErrorAdvice, serviceErrorAdvice } from '/js/admin-error.js?v=85192c78';
 import { passwordMeter, contextWords, meterColor } from '/js/password-policy.js?v=e16ebd1a';
 import { el, inp as inpById, isolate, qa, returnPath, setLiveText } from '/js/utils.js?v=f54a2639';
-import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=71d864a9';
+import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=7fc699ec';
 import { fillUsernames, setRevealed, wireReveal } from '/js/password-reveal.js?v=4af52264';
 import { trackKeyboard } from '/js/keyboard-inset.js?v=04c6fe98';
 

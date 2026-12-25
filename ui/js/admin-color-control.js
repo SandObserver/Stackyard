@@ -1,4 +1,4 @@
-import { PE_SVG, initInlineEdit, showFieldError, clearFieldError, reveal } from '/js/admin-shared.js?v=6e5b9627';
+import { PE_SVG, initInlineEdit, showFieldError, clearFieldError, reveal } from '/js/admin-shared.js?v=2b997379';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { qa, q } from '/js/utils.js?v=f54a2639';

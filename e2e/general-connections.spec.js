@@ -78,7 +78,7 @@ test('Test reports the Docker API version, or asks for an address first', async 
   await expect(page.locator('#docker-status')).toHaveText('Enter the Docker Socket URL first.');
   await setField(page, 'srv-socket', 'http://socket-proxy:2375');
   await page.locator('#docker-test').click();
-  await expect(page.locator('#docker-status')).toHaveText('Connected · Docker API 1.47');
+  await expect(page.locator('#docker-status')).toHaveText('Connected (Docker API 1.47)');
 });
 
 test('a socket address saved on its screen shows as set on General', async ({ page, request }) => {

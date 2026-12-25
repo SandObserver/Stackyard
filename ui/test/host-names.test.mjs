@@ -74,7 +74,7 @@ test('a refused address gets the blocked-address screen', () => {
   assert.equal(s.title, 'hostBlock.title');
   assert.deepEqual(s.why.vars, { host: 'dash.example.com' });
   assert.ok(s.steps.some(step => step.vars?.host === 'dash.example.com'));
-  for (const key of [s.title, s.why.key, s.safe, s.stepsTitle, s.still, ...s.steps.map(x => x.key)]) {
+  for (const key of [s.title, s.why.key, s.stepsTitle, s.still, ...s.steps.map(x => x.key)]) {
     const [section, name] = key.split('.');
     assert.ok(en[section]?.[name], key);
   }

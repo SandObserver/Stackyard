@@ -15,7 +15,7 @@
   <script src="/js/boot-hints.js?v=4769b56e"></script>
   <script src="/js/page-zoom.js?v=01ccc9cf"></script>
   <link rel="stylesheet" href="/css/tokens.css?v=6a3c5af4">
-  <link rel="stylesheet" href="/css/admin.css?v=ad62bddc">
+  <link rel="stylesheet" href="/css/admin.css?v=9c6648f0">
   <link rel="stylesheet" href="/css/widget-config-form.css?v=223c09c6">
   <link rel="stylesheet" href="/css/config-recovery.css?v=8796cad7">
 </head>
@@ -82,11 +82,10 @@
       <h2 class="grp-hdr" data-i18n="general.connections">Connections</h2>
       <div class="grp">
         <div class="row ie-row" id="ie-ip"><span class="rl" data-i18n="general.hostIp">Host IP</span><span class="rv is-ph" id="ie-ip-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button" aria-describedby="host-ip-tip"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
-        <button class="row row-link row-go" type="button" data-gen-open="docker" aria-describedby="conn-tip"><span class="rl" data-i18n="general.dockerSocket">Docker Socket</span><span class="rv is-ph" id="go-docker-v" data-i18n="common.notSet">Not set</span><svg class="ract-chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true" focusable="false"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="row row-link row-go" type="button" data-gen-open="proxmox" aria-describedby="conn-tip"><span class="rl" data-i18n="app.proxmox">Proxmox</span><span class="rv is-ph" id="go-proxmox-v" data-i18n="common.notSet">Not set</span><svg class="ract-chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true" focusable="false"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="row row-link row-go" type="button" data-gen-open="docker"><span class="rl" data-i18n="general.dockerSocket">Docker Socket</span><span class="rv is-ph" id="go-docker-v" data-i18n="common.notSet">Not set</span><svg class="ract-chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true" focusable="false"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="row row-link row-go" type="button" data-gen-open="proxmox"><span class="rl" data-i18n="app.proxmox">Proxmox</span><span class="rv is-ph" id="go-proxmox-v" data-i18n="common.notSet">Not set</span><svg class="ract-chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true" focusable="false"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      <p class="grp-tip" id="host-ip-tip" data-i18n="general.hostIpTip">Lets badges fetch from your server's own address. Without it, those requests are blocked.</p>
-      <p class="grp-tip" id="conn-tip" data-i18n="general.connectionsTip">Docker Socket and Proxmox let health checks see your containers and guests. Import from Docker Labels also uses Docker Socket.</p>
+      <p class="grp-tip" id="host-ip-tip" data-i18n="general.hostIpTip">Needed for badges that use this server's own address.</p>
 
       <h2 class="grp-hdr" data-i18n="general.security">Security</h2>
       <form class="grp" id="sec-pw-form" method="post" novalidate>
@@ -113,7 +112,7 @@
         <div class="row"><span class="rl" data-i18n="general.importForeign">Import from Another Dashboard</span><div class="row-btns"><label class="btn bg sm cursor-ptr"><span data-i18n="common.chooseFiles">Choose Files</span><input type="file" id="imp-foreign" accept=".yml,.yaml" multiple class="file-hidden" aria-label="Choose Files to import from Homepage or Dashy" data-i18n-al="general.importForeignFiles"></label></div></div>
         <div class="row"><span class="rl" id="rl-imp-docker" data-i18n="general.importDocker">Import from Docker Labels</span><div class="row-btns"><button class="btn bg sm" id="btn-imp-docker" type="button" aria-labelledby="rl-imp-docker" data-i18n="common.import">Import</button></div></div>
       </div>
-      <p class="grp-tip" data-i18n="general.importForeignTip">Reads gethomepage and Dashy YAML files, and gethomepage labels on your containers through the Docker Socket URL. Links and folders are added to your dashboard; widgets from the other dashboard become plain links.</p>
+      <p class="grp-tip" data-i18n="general.importForeignTip">Reads Homepage and Dashy files, and Homepage labels on your containers. Widgets become plain links.</p>
       <h2 class="grp-hdr" data-i18n="general.diagnostics">Diagnostics</h2>
       <div class="grp">
         <div class="row">
@@ -122,8 +121,8 @@
           <input type="hidden" id="log-level" value="info">
         </div>
       </div>
-      <p class="grp-tip" data-i18n="general.loggingTip">Warnings logs warnings and errors. Errors logs errors only. Security events are always logged.</p>
-      <p class="grp-tip" id="log-level-env" hidden data-i18n="general.loggingFromEnv">LOG_LEVEL is set for the container, so this setting has no effect.</p>
+      <p class="grp-tip" data-i18n="general.loggingTip">Security events are always logged.</p>
+      <p class="grp-tip" id="log-level-env" hidden data-i18n="general.loggingFromEnv">The container sets the logging level, so this setting has no effect.</p>
       <div class="signout-row"><button class="btn bd-btn d-none" id="sec-logout" type="button" data-i18n="general.signOut">Sign out</button></div>
       </div>
 
@@ -147,7 +146,7 @@
         <div class="sec-hdr-actions"></div>
       </div>
       <div class="grp">
-        <div class="row ie-row" id="ie-pve-url"><span class="rl" data-i18n="general.proxmoxUrl">Proxmox Address</span><span class="rv is-ph" id="ie-pve-url-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
+        <div class="row ie-row" id="ie-pve-url"><span class="rl" data-i18n="general.proxmoxUrl">Proxmox URL</span><span class="rv is-ph" id="ie-pve-url-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
         <div class="row ie-row" id="ie-pve-token"><span class="rl" data-i18n="general.proxmoxTokenId">Token ID</span><span class="rv is-ph" id="ie-pve-token-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button" aria-describedby="pve-hint"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
         <div class="row ie-row" id="ie-pve-secret"><span class="rl" data-i18n="general.proxmoxSecret">Secret</span><span class="rv is-ph" id="ie-pve-secret-v" data-i18n="common.notSet">Not set</span><button class="pe" type="button"><svg class="sy-icon" width="17" height="17" aria-hidden="true" focusable="false"><use href="#sy-solid-edit"/></svg></button></div>
         <div class="row"><span class="rl" id="rl-srv-pve-tls" data-i18n="app.allowSelfSigned">Allow Self-Signed Certificate</span><label class="tog"><input type="checkbox" role="switch" id="srv-pve-tls" aria-labelledby="rl-srv-pve-tls"><div class="tr"></div></label></div>
@@ -166,11 +165,11 @@
         <div class="row"><span class="rl" data-i18n="general.loginService">Login Service</span><span id="ls-load-status" class="row-status end" role="status"></span><button type="button" class="row-btn" id="ls-retry" data-i18n="home.retry" hidden>Try Again</button></div>
       </div>
       <div id="ls-steps" hidden>
-        <p class="ls-intro" data-i18n="general.lsEmptyText">Add a sign-in button for a service that supports OpenID Connect. Your password keeps working.</p>
+        <p class="ls-intro" data-i18n="general.lsEmptyText">Add a sign-in button for a service that supports OpenID Connect.</p>
         <p class="ls-intro" id="ls-http-tip" data-i18n="general.lsHttpTip" hidden>A login service needs https. Open Stackyard at its https address to set it up.</p>
         <section class="grp ls-step" id="ls-step-1">
           <h2><button type="button" class="row row-link ls-step-h" id="ls-step-1-h" aria-expanded="false" aria-controls="ls-step-1-b"><span class="ls-step-n" id="ls-step-1-n" aria-hidden="true"></span><span class="rl" data-i18n="general.lsStep1Title">Add Stackyard to your login service</span><span class="visually-hidden" id="ls-step-1-s"></span></button></h2>
-          <div class="reveal" id="ls-step-1-b"><div class="reveal-in"><div class="ls-step-b"><p class="dlg-lead" data-i18n="general.lsStep1Text">In your login service, create a client for Stackyard. When it asks for a redirect or callback address, paste this one.</p><div class="ls-cb"><span class="ls-cb-v" id="ls-cb-v"></span><button type="button" class="row-btn shf cpy" id="ls-cb-copy" aria-describedby="ls-cb-v"><span class="shf-l" data-i18n="general.lsCopy">Copy</span><span class="shf-l shf-done" aria-hidden="true" data-i18n="general.lsCopyDone">Copied</span><span class="shf-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M3 7h6M3 12h6M3 17h4"/><path class="ln" d="M3 7h6"/><path class="ln" d="M3 12h6"/><path class="ln" d="M3 17h4"/></svg></span></button></div><button type="button" class="btn bp" id="ls-added" data-i18n="general.lsAdded">I Added It</button></div></div></div>
+          <div class="reveal" id="ls-step-1-b"><div class="reveal-in"><div class="ls-step-b"><p class="dlg-lead" data-i18n="general.lsStep1Text">In your login service, create a client for Stackyard. When it asks for a redirect or callback URL, paste this one.</p><div class="ls-cb"><span class="ls-cb-v" id="ls-cb-v"></span><button type="button" class="row-btn shf cpy" id="ls-cb-copy" aria-describedby="ls-cb-v"><span class="shf-l" data-i18n="general.lsCopy">Copy</span><span class="shf-l shf-done" aria-hidden="true" data-i18n="general.lsCopyDone">Copied</span><span class="shf-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M3 7h6M3 12h6M3 17h4"/><path class="ln" d="M3 7h6"/><path class="ln" d="M3 12h6"/><path class="ln" d="M3 17h4"/></svg></span></button></div><button type="button" class="btn bp" id="ls-added" data-i18n="general.lsAdded">I Added It</button></div></div></div>
         </section>
         <section class="grp ls-step" id="ls-step-2">
           <h2><button type="button" class="row row-link ls-step-h" id="ls-step-2-h" aria-expanded="false" aria-controls="ls-step-2-b"><span class="ls-step-n" id="ls-step-2-n" aria-hidden="true"></span><span class="rl" data-i18n="general.lsStep2Title">Copy its details here</span><span class="visually-hidden" id="ls-step-2-s"></span></button></h2>
@@ -208,8 +207,8 @@
         <div class="sec-hdr-actions"></div>
       </div>
       <div class="grp">
-        <div class="row row-long" id="ls-callback-row"><span class="rl" id="ls-callback-rl" data-i18n="general.lsCallback">Callback Address</span><span class="rv" id="ls-callback-v" data-i18n="common.notSet">Not set</span><button type="button" class="row-btn shf cpy" id="ls-copy" aria-labelledby="ls-copy ls-callback-rl"><span class="shf-l" data-i18n="general.lsCopy">Copy</span><span class="shf-l shf-done" aria-hidden="true" data-i18n="general.lsCopyDone">Copied</span><span class="shf-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M3 7h6M3 12h6M3 17h4"/><path class="ln" d="M3 7h6"/><path class="ln" d="M3 12h6"/><path class="ln" d="M3 17h4"/></svg></span></button></div>
-        <div class="row row-long"><span class="rl" data-i18n="general.lsAddress">Issuer Address</span><span class="rv" id="ls-address-v" data-i18n="common.notSet">Not set</span></div>
+        <div class="row row-long" id="ls-callback-row"><span class="rl" id="ls-callback-rl" data-i18n="general.lsCallback">Callback URL</span><span class="rv" id="ls-callback-v" data-i18n="common.notSet">Not set</span><button type="button" class="row-btn shf cpy" id="ls-copy" aria-labelledby="ls-copy ls-callback-rl"><span class="shf-l" data-i18n="general.lsCopy">Copy</span><span class="shf-l shf-done" aria-hidden="true" data-i18n="general.lsCopyDone">Copied</span><span class="shf-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M3 7h6M3 12h6M3 17h4"/><path class="ln" d="M3 7h6"/><path class="ln" d="M3 12h6"/><path class="ln" d="M3 17h4"/></svg></span></button></div>
+        <div class="row row-long"><span class="rl" data-i18n="general.lsAddress">Issuer URL</span><span class="rv" id="ls-address-v" data-i18n="common.notSet">Not set</span></div>
         <div class="row row-long"><span class="rl" data-i18n="general.lsClientId">Client ID</span><span class="rv" id="ls-client-v" data-i18n="common.notSet">Not set</span></div>
         <div class="row"><span class="rl" data-i18n="general.lsClientSecret">Client Secret</span><span class="rv" data-i18n="common.configured">Configured</span></div>
       </div>
@@ -223,7 +222,6 @@
       <div class="sec-hdr">
         <a class="m-back" href="/" aria-label="Back to dashboard" data-i18n-al="nav.backToDashboard"><svg class="sy-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#sy-solid-back"/></svg></a><h1 class="sec-title" data-i18n="nav.display">Display</h1>
       </div>
-      <h2 class="grp-hdr" data-i18n="appearance.appearance">Appearance</h2>
       <div class="grp">
         <div class="row">
           <span class="rl" data-i18n="appearance.displayMode">Display Mode</span>
@@ -243,7 +241,7 @@
           </div>
         </div>
       </div>
-      <p class="grp-tip" data-i18n="appearance.displayTip">Display Mode picks light or dark. Clear turns icons and widgets into glass. Glass sets how much of the wallpaper shows through, and Tinted adds contrast. These settings are saved in this browser and apply to this device only.</p>
+      <p class="grp-tip" data-i18n="appearance.displayTip">Saved in this browser only.</p>
       <h2 class="grp-hdr" data-i18n="home.homeScreen">Home Screen</h2>
       <div class="grp">
         <div class="row">
@@ -254,7 +252,7 @@
         <div class="row"><span class="rl" id="rl-set-type-search" data-i18n="appearance.typeToSearch">Type to Search</span><label class="tog"><input type="checkbox" role="switch" id="set-type-search" aria-labelledby="rl-set-type-search"><div class="tr"></div></label></div>
         <div class="row"><span class="rl" id="rl-set-awake" data-i18n="appearance.keepAwake">Keep Screen Awake</span><label class="tog"><input type="checkbox" role="switch" id="set-awake" aria-labelledby="rl-set-awake"><div class="tr"></div></label></div>
       </div>
-      <p class="grp-tip" data-i18n="appearance.homeScreenTip">These settings apply to every device. The phone setting for app names also applies to narrow browser windows. Type to Search opens search when you type a letter anywhere on the dashboard. Keep Screen Awake works only over HTTPS.</p>
+      <p class="grp-tip" data-i18n="appearance.homeScreenTip">Applies to every device. Keep Screen Awake needs HTTPS.</p>
       <h2 class="grp-hdr" data-i18n="appearance.wallpaper">Wallpaper</h2>
       <div class="grp">
         <div class="row">
@@ -294,13 +292,12 @@
         </div>
       </div>
       <p class="grp-tip" id="bgcol-hint" data-i18n="appearance.collectionTip">Leave Collection ID blank for random.</p>
-      <p class="grp-tip" id="bg-shuffle-hint" data-i18n="appearance.shuffleTip">Stackyard shows a new Unsplash photo each day. Shuffle shows another one now, on every screen.</p>
-      <p class="grp-tip" id="bg-url-hint" data-i18n="appearance.imageTip">Uploaded and linked images are stored on this server and served from it.</p>
+      <p class="grp-tip" id="bg-shuffle-hint" data-i18n="appearance.shuffleTip">Shuffle picks a new photo on every screen.</p>
       <h2 class="grp-hdr" data-i18n="appearance.accessibility">Accessibility</h2>
       <div class="grp">
         <div class="row"><span class="rl" id="rl-dev-transparency" data-i18n="appearance.reduceTransparency">Reduce Transparency</span><label class="tog"><input type="checkbox" role="switch" id="dev-transparency" aria-labelledby="rl-dev-transparency"><div class="tr"></div></label></div>
       </div>
-      <p class="grp-tip" data-i18n="appearance.reduceTransparencyTip">Replaces the glass with solid surfaces and turns Glass off. It is saved in this browser and applies to this device only.</p>
+      <p class="grp-tip" data-i18n="appearance.reduceTransparencyTip">Saved in this browser only.</p>
     </section>
 
     <section class="sec" id="sec-dashboard" hidden>
@@ -424,7 +421,7 @@
     </div>
   </div>
 </noscript>
-<script type="module" src="/js/admin.js?v=a009cb53"></script>
+<script type="module" src="/js/admin.js?v=0a43f103"></script>
 
 <template id="shf-die"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="die"><rect x="4.5" y="4.5" width="15" height="15" rx="4"/><g fill="currentColor" stroke="none"><g class="f1"><circle cx="9" cy="9" r="1.5"/><circle cx="15" cy="15" r="1.5"/></g><g class="f2"><circle cx="8.6" cy="8.6" r="1.5"/><circle cx="15.4" cy="8.6" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8.6" cy="15.4" r="1.5"/><circle cx="15.4" cy="15.4" r="1.5"/></g><g class="f3"><circle cx="8.6" cy="8.6" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="15.4" cy="15.4" r="1.5"/></g><g class="f4"><circle cx="9" cy="8.2" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="9" cy="15.8" r="1.5"/><circle cx="15" cy="8.2" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="15" cy="15.8" r="1.5"/></g></g></g></svg></template>
 </body>

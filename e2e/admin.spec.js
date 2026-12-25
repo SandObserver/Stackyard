@@ -214,7 +214,7 @@ test('removing a group row keeps the stored secret of the row that stays', async
   await rowByName(page, 'Net').getByRole('button', { name: /^Edit/ }).first().click();
   await page.locator('#ev-body .grp-hdr-rm').first().click();
 
-  const tokenRow = page.locator('#ev-body .ie-row').filter({ has: page.locator('.rl', { hasText: /^Access token/ }) });
+  const tokenRow = page.locator('#ev-body .ie-row').filter({ has: page.locator('.rl', { hasText: /^Access Token$/ }) });
   await expect(tokenRow).toHaveCount(1);
   await expect(tokenRow.locator('.rv')).toHaveText('Configured');
 

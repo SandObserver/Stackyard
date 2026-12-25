@@ -1,4 +1,4 @@
-import { checkAuth, requireLogin } from '/js/admin-auth.js?v=8bde297e';
+import { checkAuth, requireLogin } from '/js/admin-auth.js?v=0fc417cc';
 import {
   editorDirty,
   initEditor,
@@ -6,21 +6,21 @@ import {
   openFolderPicker,
   placeSectionTitles,
   wireListButtons,
-} from '/js/admin-editor.js?v=76b53d75';
+} from '/js/admin-editor.js?v=024dde5f';
 import { signInResult } from '/js/admin-error.js?v=85192c78';
-import { initGeneralViews } from '/js/admin-general-views.js?v=343e2cf1';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=c5790224';
-import { createListWrites } from '/js/admin-list-writes.js?v=02e9800c';
-import { showConnectResult } from '/js/admin-login-service.js?v=fc1df3ac';
-import { animateNavIcons, initNav } from '/js/admin-nav.js?v=eedf856a';
-import { createPageLoad } from '/js/admin-page-load.js?v=095e8244';
-import { settingsDirty } from '/js/admin-settings.js?v=95a47c06';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=e0f0a9b2';
-import { setReauthHandler } from '/js/admin-shared.js?v=6e5b9627';
-import { wireTransfer } from '/js/admin-transfer.js?v=1ed42233';
+import { initGeneralViews } from '/js/admin-general-views.js?v=269d7f6f';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=2f70eaa1';
+import { createListWrites } from '/js/admin-list-writes.js?v=ad544e41';
+import { showConnectResult } from '/js/admin-login-service.js?v=c5f44b5f';
+import { animateNavIcons, initNav } from '/js/admin-nav.js?v=60861434';
+import { createPageLoad } from '/js/admin-page-load.js?v=000a4301';
+import { settingsDirty } from '/js/admin-settings.js?v=daaf9222';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=bd6cd3ee';
+import { setReauthHandler } from '/js/admin-shared.js?v=2b997379';
+import { wireTransfer } from '/js/admin-transfer.js?v=90c53f1c';
 import { watchDefaultWallpaper } from '/js/background.js?v=c0238234';
 import { wireBarTitles } from '/js/bar-title.js?v=c597afa8';
-import { recoveryShown } from '/js/config-recovery.js?v=71d864a9';
+import { recoveryShown } from '/js/config-recovery.js?v=7fc699ec';
 import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
 import { initGlassControls } from '/js/glass-controls.js?v=44e1a72a';
 import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';

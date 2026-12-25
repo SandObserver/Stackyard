@@ -189,11 +189,11 @@ test('each wallpaper hint is toggled where the source is applied', async () => {
 
   const showBgFields = settings.slice(settings.indexOf('export function showBgFields'));
   assert.match(showBgFields, /bgcol-hint/, 'the Unsplash hint is not toggled with the fields');
-  assert.match(showBgFields, /bg-url-hint/, 'the image hint is not toggled with the fields');
+  assert.match(showBgFields, /bg-shuffle-hint/, 'the Shuffle hint is not toggled with the fields');
 
   /* Toggling it anywhere else reintroduces the load-order bug. */
   assert.equal(admin.includes('bgcol-hint'), false, 'the admin page should leave the hints to showBgFields');
-  assert.equal(admin.includes('bg-url-hint'), false, 'the admin page should leave the hints to showBgFields');
+  assert.equal(admin.includes('bg-shuffle-hint'), false, 'the admin page should leave the hints to showBgFields');
 });
 
 test('the control writes no English of its own', async () => {

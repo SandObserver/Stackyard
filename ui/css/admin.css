@@ -822,7 +822,6 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible{outline:2px s
 @media (pointer:coarse){.toast-x{width:44px;height:44px;margin-block:calc(var(--sp-12) * -1);margin-inline-end:calc(var(--sp-8) * -1);background:radial-gradient(circle,var(--fill-tertiary) 15px,transparent 15.5px)}}
 html.is-mobile body.authed #toast{inset-inline:21px;bottom:95px;max-width:none}
 
-.req{color:var(--rd);margin-inline-start:var(--sp-2)}
 .opt-span{color:var(--dm);font-weight:400}
 .hint{font-size:var(--fs-footnote);letter-spacing:var(--tr-footnote);color:var(--dm);margin-top:5px;line-height:1.5;text-wrap:pretty}
 .hint strong{color:var(--tx)}
@@ -914,7 +913,7 @@ html.is-mobile .dlg-box.sheet.sheet-closing{pointer-events:none;background:color
 .dlg-sec{padding:var(--sp-12) var(--sp-12) var(--sp-4);font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote);font-weight:500;color:var(--dm)}
 .dlg-ul{list-style:none;margin:0;padding:0 var(--sp-12) var(--sp-8);display:flex;flex-direction:column;gap:var(--sp-4)}
 .dlg-li{display:flex;align-items:baseline;gap:var(--sp-8);overflow-wrap:anywhere;font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote)}
-.dlg-li .dlg-why{color:var(--dm);font-size:var(--fs-caption-1);line-height:var(--lh-caption-1);letter-spacing:var(--tr-caption-1)}
+.dlg-li .dlg-why{white-space:pre-line;color:var(--dm);font-size:var(--fs-caption-1);line-height:var(--lh-caption-1);letter-spacing:var(--tr-caption-1)}
 .dlg-choice{display:flex;align-items:flex-start;gap:var(--sp-8);padding:0 var(--sp-12) var(--sp-4);font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote);cursor:pointer}
 .dlg-choice input{margin-block-start:var(--sp-2);flex:none}
 .dlg-choice:active{opacity:var(--press-dim)}

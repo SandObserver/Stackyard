@@ -9,13 +9,11 @@ import {
   appendReference,
   fadeIn,
   PE_SVG,
-  REQ_MARK,
-  REQ_MARKS_CHANGED,
   reveal,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=6e5b9627';
+} from '/js/admin-shared.js?v=2b997379';
 import { createListbox } from '/js/listbox.js?v=a2ac421a';
-import { renderColorControl } from '/js/admin-color-control.js?v=83797dcd';
+import { renderColorControl } from '/js/admin-color-control.js?v=5004b1de';
 import {
   seedCarried,
   applyOptionSet,
@@ -32,7 +30,7 @@ import { visibleFieldFlags } from '/js/widget-types.js?v=8f176790';
 import { slideBlock, uniqueId } from '/js/modal.js?v=ee7c0ff6';
 
 function _tag(field) {
-  return field.optional ? html` <span class="opt-span">(${t('app.optional')})</span>` : REQ_MARK;
+  return field.optional ? html` <span class="opt-span">(${t('app.optional')})</span>` : '';
 }
 
 /** @param {boolean} required */
@@ -111,7 +109,7 @@ function _secret(field, isSet, typed) {
     const v = inp.value.trim();
     return v === '' ? null : [field.key, v];
   };
-  const hint = isSet ? t('widgetCfg.storedSecretHint') : field.hint;
+  const hint = field.hint;
   const api = { get, control: inp, liveValue: () => inp.value, hasStored: () => isSet };
   if (hint) {
     const w = document.createElement('div');
@@ -664,7 +662,6 @@ function _group(field, rows, size, ctx) {
       rowBuilt.push(built);
     });
     if (!fixed) addBtn.parentElement.style.display = data.length >= max ? 'none' : '';
-    wrap.dispatchEvent(new Event(REQ_MARKS_CHANGED, { bubbles: true }));
   }
 
   function captureCurrent() {

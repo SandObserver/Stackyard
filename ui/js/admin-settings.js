@@ -1,6 +1,6 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=83797dcd';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=5004b1de';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=85192c78';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=343e2cf1';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=269d7f6f';
 import {
   BLOCK,
   clearsStoredPassword,
@@ -17,7 +17,7 @@ import {
   loginServiceConfigured,
   loginServiceEdit,
   writeLoginService,
-} from '/js/admin-login-service.js?v=fc1df3ac';
+} from '/js/admin-login-service.js?v=c5f44b5f';
 import {
   advancedBase,
   applyGeneralFields,
@@ -45,7 +45,7 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=6e5b9627';
+} from '/js/admin-shared.js?v=2b997379';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BACKDROP } from '/js/background.js?v=c0238234';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
@@ -629,7 +629,6 @@ export function showBgFields(type) {
     showBrightnessRow(type);
     el('bgcol-hint')?.classList.toggle('d-none', type !== 'unsplash');
     el('bg-shuffle-hint')?.classList.toggle('d-none', type !== 'unsplash');
-    el('bg-url-hint')?.classList.toggle('d-none', type !== 'url');
   });
 }
 

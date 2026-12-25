@@ -1,6 +1,6 @@
 import { folderChildren } from '/js/admin-logic.js?v=303aa7c5';
 import { importCounts, restoresSettings } from '/js/admin-save-logic.js?v=82a7db99';
-import { apiGet, errorAction, errorText, rowBusy, ShownError, toast } from '/js/admin-shared.js?v=6e5b9627';
+import { apiGet, errorAction, errorText, rowBusy, ShownError, toast } from '/js/admin-shared.js?v=2b997379';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { t } from '/js/i18n.js?v=6224d6b3';
@@ -272,7 +272,7 @@ export async function reviewImport(items, skipped, notes, nothingKey) {
         return {
           name: i.label,
           group: '',
-          why: ping ? `${i.href}  ${t('importForeign.monitors', { url: ping })}` : i.href,
+          why: ping ? `${i.href}\n${t('importForeign.monitors', { url: ping })}` : i.href,
         };
       }),
   );

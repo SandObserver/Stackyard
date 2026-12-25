@@ -57,23 +57,13 @@ test('the steps name the backup when one was written', () => {
     'configRecovery.stepRepairBackup',
     'configRecovery.stepExport',
     'configRecovery.stepStartOver',
-    'configRecovery.stepCheck',
   ]);
   const noBackup = recoverySteps({ reason: 'corrupt', file: 'apps.json', backup: null }).map(s => s.key);
   assert.equal(noBackup[0], 'configRecovery.stepRepair');
   const unreadable = recoverySteps({ reason: 'unreadable', file: 'apps.json', backup: null }).map(s => s.key);
-  assert.deepEqual(unreadable, [
-    'configRecovery.stepPermissions',
-    'configRecovery.stepStartOver',
-    'configRecovery.stepCheck',
-  ]);
+  assert.deepEqual(unreadable, ['configRecovery.stepPermissions', 'configRecovery.stepStartOver']);
   const newer = recoverySteps({ reason: 'newer', file: 'apps.json', backup: null }).map(s => s.key);
-  assert.deepEqual(newer, [
-    'configRecovery.stepNewer',
-    'configRecovery.stepExport',
-    'configRecovery.stepStartOver',
-    'configRecovery.stepCheck',
-  ]);
+  assert.deepEqual(newer, ['configRecovery.stepNewer', 'configRecovery.stepExport', 'configRecovery.stepStartOver']);
   const withCopy = recoverySteps({ reason: 'newer', file: 'apps.json', backup: 'apps.json.bak-schema-11' });
   assert.deepEqual(
     withCopy.map(s => s.key),
@@ -82,7 +72,6 @@ test('the steps name the backup when one was written', () => {
       'configRecovery.stepNewerCopy',
       'configRecovery.stepExport',
       'configRecovery.stepStartOver',
-      'configRecovery.stepCheck',
     ],
   );
   assert.deepEqual(withCopy[1].vars, { file: 'apps.json', backup: 'apps.json.bak-schema-11' });
@@ -127,14 +116,7 @@ test('the refused-address and damaged-password screens offer the setup form, eac
   assert.equal(screenFor({ code: DAMAGE_CODES.corrupt, detail: { file: 'apps.json' } }).setup, false);
   assert.notEqual(host.setupHelp, damaged.setupHelp);
   const has = key => key.split('.').reduce((o, k) => o?.[k], en) !== undefined;
-  for (const key of [
-    damaged.title,
-    damaged.why.key,
-    damaged.safe,
-    damaged.still,
-    damaged.setupHelp,
-    damaged.stepsTitle,
-  ])
+  for (const key of [damaged.title, damaged.why.key, damaged.still, damaged.setupHelp, damaged.stepsTitle])
     assert.ok(has(key), key);
   assert.equal(screenFor({ code: 'auth', kind: 'auth' }), null);
 });

@@ -106,12 +106,7 @@ test('Display Mode offers only light and dark, and Clear is its own list', () =>
 test('the Display tab groups its rows by purpose, with Reduce Transparency under Accessibility', () => {
   const sec = dom.document.getElementById('sec-display');
   const heads = sec.querySelectorAll('h2.grp-hdr').map(h => h.getAttribute('data-i18n'));
-  assert.deepEqual(heads, [
-    'appearance.appearance',
-    'home.homeScreen',
-    'appearance.wallpaper',
-    'appearance.accessibility',
-  ]);
+  assert.deepEqual(heads, ['home.homeScreen', 'appearance.wallpaper', 'appearance.accessibility']);
 });
 
 test('a theme change from another tab while Settings is hidden updates the mode at once and paints on return', () => {

@@ -1,6 +1,6 @@
 import { watchDefaultWallpaper } from '/js/background.js?v=c0238234';
 import { firstViewWait } from '/js/background.js?v=c0238234';
-import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=71d864a9';
+import { blockingScreenFor, showBlockingScreen } from '/js/config-recovery.js?v=7fc699ec';
 import { createBadges } from '/js/dashboard-badges.js?v=631078c4';
 import { createDesktopGrid } from '/js/dashboard-grid.js?v=4fc1d61f';
 import { wirePageInput, wireTileSettle } from '/js/dashboard-input.js?v=f43c5e89';

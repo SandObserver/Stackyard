@@ -10,7 +10,7 @@
   "clockStyle.opt.captain": "کاپیتان",
   "clockTimezone.label": "منطقه زمانی",
   "clockTimezone.placeholder": "Asia/Tehran",
-  "clockTimezone.hint": "نام منطقه زمانی IANA. برای زمان محلی مرورگر خالی بگذارید.",
+  "clockTimezone.hint": "برای نمونه Europe/Berlin. برای زمان همین دستگاه خالی بگذارید.",
   "clockShowDate.label": "نمایش تاریخ",
   "ui.unknownZone": "منطقه زمانی ناشناخته",
   "ui.captainLine": "کاپیتان، امروز {weekday}‌ست!",

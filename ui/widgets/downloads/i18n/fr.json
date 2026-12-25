@@ -21,7 +21,7 @@
   "headerShows.opt.finish": "Heure de fin",
   "headerShows.opt.left": "Temps restant",
   "href.label": "URL du lien",
-  "href.hint": "L’adresse que votre navigateur utilise pour ce service. Laissez vide pour utiliser celle ci-dessus, si votre navigateur peut l’atteindre.",
+  "href.hint": "Laissez vide pour ouvrir l’URL ci-dessus.",
   "ui.allDone": "Tout est terminé",
   "ui.nothing": "Aucun téléchargement",
   "ui.finishedToday_one": "{count} aujourd’hui",

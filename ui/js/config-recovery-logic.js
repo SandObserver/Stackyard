@@ -80,7 +80,6 @@ export function recoverySteps({ reason, file, backup }) {
     steps.push({ key: 'configRecovery.stepExport', vars: { file } });
   }
   steps.push({ key: 'configRecovery.stepStartOver', vars: { file } });
-  steps.push({ key: 'configRecovery.stepCheck' });
   return steps;
 }
 
@@ -116,7 +115,6 @@ export function screenFor(body, fallbackHost = '') {
     return {
       title: 'configRecovery.title',
       why: { key: why, vars: { file: damage.file } },
-      safe: 'configRecovery.locked',
       stepsTitle: 'configRecovery.stepsTitle',
       steps: recoverySteps(damage),
       still: 'configRecovery.stillDamaged',
@@ -130,9 +128,8 @@ export function screenFor(body, fallbackHost = '') {
     return {
       title: 'passwordDamaged.title',
       why: { key: 'passwordDamaged.why' },
-      safe: 'passwordDamaged.safe',
       stepsTitle: 'hostBlock.otherWays',
-      steps: [{ key: 'configRecovery.stepExport', vars: { file: 'apps.json' } }, { key: 'configRecovery.stepCheck' }],
+      steps: [{ key: 'configRecovery.stepExport', vars: { file: 'apps.json' } }],
       still: 'passwordDamaged.still',
       logHint: false,
       help: PASSWORD_HELP_URL,
@@ -146,13 +143,8 @@ export function screenFor(body, fallbackHost = '') {
     return {
       title: 'hostBlock.title',
       why: { key: block.proxied ? 'hostBlock.whyProxied' : 'hostBlock.why', vars: { host } },
-      safe: 'hostBlock.safe',
       stepsTitle: 'hostBlock.otherWays',
-      steps: [
-        { key: 'hostBlock.stepOpen' },
-        { key: 'hostBlock.stepAllow', vars: { host } },
-        { key: 'configRecovery.stepCheck' },
-      ],
+      steps: [{ key: 'hostBlock.stepOpen' }, { key: 'hostBlock.stepAllow', vars: { host } }],
       still: 'hostBlock.stillBlocked',
       logHint: false,
       help: HOST_HELP_URL,
