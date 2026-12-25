@@ -64,6 +64,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The empty dashboard and first-run password screens are shorter.
 
+- Shorten hints and footers in Settings and use one name for each setting.
+
+- Mark only optional fields in Settings forms.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
