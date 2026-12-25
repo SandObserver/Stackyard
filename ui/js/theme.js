@@ -206,7 +206,7 @@ const GLASS_SATURATE = 1.5;
     @typedef {{ veil: string, blur: string, clear?: GlassLayer & { blur: number }, middle?: GlassLayer,
                 tinted?: GlassLayer & { blur: number }, blurs?: [number, number, number], blurAsLength?: boolean, tone?: Themed<string>, saturate?: Themed<number> }} GlassSurface */
 
-/** The Clear rows repeat tokens.css and dashboard.css; a test keeps them equal.
+/** The Clear rows repeat tokens.css, dashboard.css and admin.css; a test keeps them equal.
     @type {Record<string, GlassSurface>} */
 const GLASS_SURFACES = {
   dock: { veil: '--glass-veil-drawn', blur: '--glass-blur-drawn', blurs: [0.33, 1, 14], saturate: 1.15 },
@@ -215,7 +215,7 @@ const GLASS_SURFACES = {
   bar: {
     veil: '--glass-bar-veil',
     blur: '--glass-bar-blur',
-    clear: { rgb: { light: [255, 255, 255], dark: [38, 38, 42] }, alpha: { light: 0.62, dark: 0.6 }, blur: 3 },
+    clear: { rgb: { light: [249, 249, 251], dark: [41, 41, 42] }, alpha: { light: 0.66, dark: 0.7 }, blur: 2 },
     middle: { rgb: { light: [231, 233, 235], dark: [157, 159, 158] }, alpha: { light: 0.35, dark: 0.15 } },
     tinted: { rgb: { light: [240, 241, 243], dark: [69, 69, 70] }, alpha: { light: 0.75, dark: 0.97 }, blur: 13 },
   },

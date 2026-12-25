@@ -21,7 +21,7 @@ import {
 import { removeItem, snapshotItems } from '/js/admin-save-logic.js?v=4b116314';
 import { announce, paintIcon, toast } from '/js/admin-shared.js?v=2f56ea8a';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=518ec3b3';
+import { sizeLabel } from '/js/admin-widget-form.js?v=4f2e7195';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=6224d6b3';

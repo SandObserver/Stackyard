@@ -538,16 +538,21 @@ test('the Glass snap marks take the system text colour in forced colours', () =>
 
 test('the Glass table starts from the stylesheet glass at Clear', () => {
   const css = read('../css/tokens.css') + read('../css/dashboard.css');
-  const token = name => new RegExp(`${name}:\\s*([^;}]+)`).exec(css)?.[1].trim() ?? '';
+  const admin = read('../css/admin.css');
+  const lightAdmin = admin.slice(admin.indexOf('html[data-theme="light"] {'));
   const nums = s => (s.match(/[\d.]+/g) ?? []).map(Number);
   const blurOf = s => Number(/([\d.]+)px/.exec(s)?.[1] ?? 0);
   for (const theme of ['light', 'dark']) {
     const clear = glass.glassVars(1e-9, theme);
+    const token = name =>
+      new RegExp(`${name}:\\s*([^;}]+)`)
+        .exec(!name.startsWith('--bar-') ? css : theme === 'light' && name === '--bar-fill' ? lightAdmin : admin)?.[1]
+        .trim() ?? '';
     for (const [veil, veilToken, blur, blurToken] of [
       ['--glass-veil-drawn', null, '--glass-blur-drawn', '--glass-blur-drawn'],
       ['--glass-tile-veil', null, '--glass-tile-blur', '--glass-tile-blur'],
       ['--glass-pill-veil', null, '--glass-pill-blur', '--glass-pill-blur'],
-      ['--glass-bar-veil', `--glass-fill-${theme}`, '--glass-bar-blur', '--glass-blur'],
+      ['--glass-bar-veil', '--bar-fill', '--glass-bar-blur', '--bar-blur'],
       ['--folder-panel-mobile', null, '--folder-panel-blur', '--folder-panel-blur'],
     ]) {
       assert.ok(Math.abs(blurOf(clear[blur]) - blurOf(token(blurToken))) < 0.01, `${theme} ${blur}`);

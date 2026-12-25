@@ -7,7 +7,7 @@ import {
   resolveTheme,
   STYLE_KEY,
   THEME_KEY,
-} from '/js/theme.js?v=6b659428';
+} from '/js/theme.js?v=54080bcf';
 import { rethemeTiles, within } from '/js/utils.js?v=0382af3e';
 
 const PREPARE_MS = 400;

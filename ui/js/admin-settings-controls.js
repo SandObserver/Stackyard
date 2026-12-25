@@ -12,7 +12,7 @@ import {
   wireProxmox,
   wireShuffle,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=aec55bf3';
+} from '/js/admin-settings.js?v=e36a0b50';
 import {
   apiPost,
   apiUpload,
@@ -26,7 +26,7 @@ import {
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { LANGUAGES, t } from '/js/i18n.js?v=6224d6b3';
 import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=5f233b2c';
-import { createListbox } from '/js/listbox.js?v=4742f370';
+import { createListbox } from '/js/listbox.js?v=fac50cee';
 import { passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
 import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=8a7d608d';
 import {
@@ -50,7 +50,7 @@ import {
   writeMode,
   writeReduceTransparency,
   writeStyle,
-} from '/js/theme.js?v=6b659428';
+} from '/js/theme.js?v=54080bcf';
 import { el, inp, qa, setUserLine } from '/js/utils.js?v=0382af3e';
 
 /* The pickers are built before the catalog loads, so each registers how to

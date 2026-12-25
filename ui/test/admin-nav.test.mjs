@@ -43,19 +43,10 @@ test('a first visit with no remembered section does not warn', async () => {
   assert.deepEqual(old.shown, first.shown);
 });
 
-test('picking a tab bar tab plays its icon; the first load and the keyboard do not', async () => {
+test('picking a tab bar tab draws nothing extra in its icon', async () => {
   const { dom } = await openSettings({ hash: '#general' });
-  const doc = dom.document;
-  const playing = () => doc.querySelectorAll('.mtab svg svg').length;
-  assert.equal(playing(), 0, 'nothing plays on load');
-  doc.querySelector('.mtab[data-sec="dashboard"]').dispatchEvent({ type: 'click', bubbles: true, detail: 0 });
-  assert.equal(playing(), 0, 'a keyboard pick plays nothing');
-  doc.querySelector('.mtab[data-sec="general"]').click();
-  assert.equal(playing(), 1, 'a tap plays the picked icon');
-  doc.querySelector('.mtab[data-sec="general"]').click();
-  assert.equal(playing(), 1, 'picking the shown tab again plays nothing');
-  doc.querySelector('.nl[data-sec="dashboard"]').click();
-  assert.equal(playing(), 1, 'the sidebar plays nothing');
+  dom.document.querySelector('.mtab[data-sec="dashboard"]').click();
+  assert.equal(dom.document.querySelectorAll('.mtab svg svg').length, 0);
 });
 
 test('the import link opens the settings section that holds import', async () => {
@@ -231,4 +222,23 @@ test('a section picked over a Back step goes into the address once the step is g
   await new Promise(r => setTimeout(r));
   assert.equal(location.hash, '#display');
   assert.equal(history.length, 2, 'switching sections adds no Back step');
+});
+
+test('a tab bar tap swaps the section with no fade; the sidebar fades it', async () => {
+  const { dom } = await openSettings({ hash: '#general' });
+  /** @type {string[]} */
+  const faded = [];
+  for (const sec of dom.document.querySelectorAll('.sec'))
+    sec.animate = () => {
+      faded.push(sec.id);
+      return { finished: Promise.resolve(), cancel() {} };
+    };
+  const pick = (/** @type {string} */ q) =>
+    dom.document
+      .querySelector(q)
+      .dispatchEvent(Object.assign(new Event('click', { bubbles: true, cancelable: true }), { detail: 1 }));
+  pick('.mtab[data-sec="about"]');
+  assert.deepEqual(faded, []);
+  pick('.nl[data-sec="general"]');
+  assert.deepEqual(faded, ['sec-general']);
 });

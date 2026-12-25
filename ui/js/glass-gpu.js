@@ -540,6 +540,11 @@ uniform float uCorner;
 uniform vec4 uInkAt;
 uniform float uInkScale;
 uniform vec4 uInkRim;
+uniform vec2 uStretch;
+uniform float uInkVert;
+uniform float uClear;
+uniform vec4 uPill;
+uniform vec2 uGlass;
 uniform vec3 uCell[${CELLS}];
 uniform int uCells;
 uniform float uProfile[${LUT}];
@@ -577,6 +582,7 @@ vec2 unmagnify(vec2 q) {
   float base = uMag.y + (uMag.w - uMag.y) * uMag.x;
   return vec2(c.x + (q.x - c.x) / c.z, max(uMag.z, uMag.w + (q.y - base) / c.z));
 }
+float under = 0.0;
 vec4 inkAt(vec2 p, vec2 q) {
   if (uCells > 0) q = unmagnify(q);
   if (uInkScale > 0.0) {
@@ -584,7 +590,9 @@ vec4 inkAt(vec2 p, vec2 q) {
     return mix(texture(uScene, m), texture(uScene2, m), uMix);
   }
   vec4 i = texture(uScene, q / uSize);
-  return i + texture(uScene2, p / uSize) * uMix * (1.0 - i.a);
+  vec4 b = texture(uScene2, p / uSize) * under;
+  b = vec4(uPill.rgb * uPill.a, uPill.a) + b * (1.0 - uPill.a);
+  return i + b * (1.0 - i.a);
 }
 vec3 sceneBlur(vec2 p) {
   if (uBlur < 0.05) return scene(p);
@@ -596,11 +604,18 @@ vec3 sceneBlur(vec2 p) {
 }
 void main() {
   vec2 p = vec2(v.x, 1.0 - v.y) * uSize;
-  vec2 h = uLens.zw * 0.5;
-  vec2 c = uLens.xy + h;
-  vec2 l = p - c;
+  vec2 h = uLens.zw * 0.5 / uStretch;
+  vec2 c = uLens.xy + uLens.zw * 0.5;
+  vec2 l = (p - c) / uStretch;
   float r = uCorner > 0.0 ? min(uCorner, min(h.x, h.y)) : min(h.x, h.y);
   float e = sdf(l, h, r);
+  vec2 g = vec2(sdf(l + vec2(0.5, 0.0), h, r) - sdf(l - vec2(0.5, 0.0), h, r),
+                sdf(l + vec2(0.0, 0.5), h, r) - sdf(l - vec2(0.0, 0.5), h, r));
+  g = length(g) > 0.0 ? normalize(g) / uStretch : vec2(0.0);
+  if (length(g) > 0.0) {
+    e /= length(g);
+    g = normalize(g);
+  }
   float shadow = uShadow * (1.0 - smoothstep(-0.45 * uShadowShape.y, uShadowShape.y, sdf(l - vec2(0.0, uShadowShape.x), h, r)));
   float cover = clamp(0.5 - e * mix(1.0, uDpr, uCrisp), 0.0, 1.0);
   if (cover <= 0.0) {
@@ -608,25 +623,25 @@ void main() {
     return;
   }
   float d = -e;
-  vec2 g = vec2(sdf(l + vec2(0.5, 0.0), h, r) - sdf(l - vec2(0.5, 0.0), h, r),
-                sdf(l + vec2(0.0, 0.5), h, r) - sdf(l - vec2(0.0, 0.5), h, r));
-  g = length(g) > 0.0 ? normalize(g) : vec2(0.0);
   float t = clamp(1.0 - d / uBevel, 0.0, 1.0);
   float pull = pow(t, ${RIM_CURVE.toFixed(2)}) * uDepth * mix(g.x * g.x, 1.0, uIso) * mix(1.0, g.y * g.y, uCap)
              - uRimIn * (1.0 - smoothstep(0.0, uRimW, d));
   if (uMode == 2) {
     float pr = 0.0;
+    float inkPull = 0.0;
     if (uSlab > 0.0) {
       float x = clamp(max(d, 0.0) / (${SLAB.bezel} * uSlab), 0.0, 1.0) * ${LUT - 1}.0;
       int i = int(x);
-      pr = min(mix(uProfile[i], uProfile[min(i + 1, ${LUT - 1})], fract(x)) * uSlab, r) * mix(uVert, 1.0, g.x * g.x);
+      float raw = min(mix(uProfile[i], uProfile[min(i + 1, ${LUT - 1})], fract(x)) * uSlab, r);
+      pr = raw * mix(uVert, 1.0, g.x * g.x);
+      inkPull = raw * mix(uInkVert, 1.0, g.x * g.x);
     }
-    float inkPull = pr;
     if (uSqueeze > 0.0) {
       float sx = clamp(d / uSqueezeBand, 0.0, 1.0);
       pr -= uSqueeze * 4.0 * sx * (1.0 - sx) * (g.y * g.y);
     }
     if (uCells == 0) inkPull = pr;
+    under = uMix * mix(1.0, smoothstep(0.3, 2.5, abs(pr)), uClear);
     vec4 k = inkAt(p - g * pr, p - g * inkPull);
     if (uDisp > 0.0) {
       vec4 kr = inkAt(p - g * pr * (1.0 + uDisp), p - g * inkPull * (1.0 + uDisp));
@@ -634,7 +649,10 @@ void main() {
       k = vec4(kr.r, k.g, kb.b, max(k.a, max(kr.a, kb.a)));
     }
     float rimLine = 1.0 - smoothstep(0.0, 1.5, d);
-    o = (k + uInkRim * rimLine * (1.0 - k.a)) * cover;
+    k += uInkRim * rimLine * (1.0 - k.a);
+    float shade = max(uGlass.x * (1.0 - smoothstep(0.2, 1.1, d)), uGlass.y * smoothstep(0.5, 6.0, d) * (1.0 - smoothstep(8.0, 18.0, d)));
+    k = vec4(k.rgb * (1.0 - shade), k.a + shade * (1.0 - k.a));
+    o = k * cover + vec4(0.0, 0.0, 0.0, shadow) * (1.0 - cover);
     return;
   }
   float sy = max(0.25, 1.0 - uCapIn * abs(g.x) * pow(t, ${RIM_CURVE.toFixed(2)}));
@@ -661,7 +679,8 @@ void main() {
 
 /** @typedef {{ x: number, y: number, w: number, h: number, mix?: number, bevel?: number, depth?: number, frost?: number,
                veil?: number[], blur?: number, line?: number, rim?: number, shadow?: number, shadowShape?: number[], disp?: number,
-               lift?: number, iso?: number, cap?: number, rimIn?: number, rimW?: number, floor?: number, capIn?: number, crisp?: number, ink?: boolean, corner?: number, inkAt?: number[], inkScale?: number, inkRim?: number[], slab?: { side: number, bend: number, vert?: number },
+               lift?: number, iso?: number, cap?: number, rimIn?: number, rimW?: number, floor?: number, capIn?: number, crisp?: number, ink?: boolean, corner?: number, inkAt?: number[], inkScale?: number, inkRim?: number[], slab?: { side: number, bend: number, vert?: number, inkVert?: number },
+               stretch?: number[], clear?: boolean, pill?: number[], glass?: number[],
                mag?: { by: number, mid: number, split: number, base: number, cells: number[][] }, squeeze?: number, squeezeBand?: number,
                rail?: { card: number[], x: number, y: number, w: number, h: number, rail: number[], fill: number[], fillW: number, grad: boolean,
                        marks?: number[], markY?: number, markCol?: number[] } }} LensLook */
@@ -885,6 +904,14 @@ export function lensFrame(s, a, b, w, h, dpr, look) {
   gl.uniform1f(u.uLift, look.lift ?? 0.07);
   gl.uniform1f(u.uSlab, look.slab ? look.slab.side : 0);
   gl.uniform1f(u.uVert, look.slab?.vert ?? 1);
+  gl.uniform1f(u.uInkVert, look.slab?.inkVert ?? look.slab?.vert ?? 1);
+  const ends = look.stretch ?? [1, 1];
+  gl.uniform2f(u.uStretch, ends[0], ends[1]);
+  gl.uniform1f(u.uClear, look.clear ? 1 : 0);
+  const pl = look.pill ?? [0, 0, 0, 0];
+  gl.uniform4f(u.uPill, pl[0], pl[1], pl[2], pl[3]);
+  const gs = look.glass ?? [0, 0];
+  gl.uniform2f(u.uGlass, gs[0], gs[1]);
   gl.uniform1f(u.uSqueeze, look.squeeze ?? 0);
   gl.uniform1f(u.uSqueezeBand, look.squeezeBand ?? 1);
   gl.uniform1f(u.uIso, look.iso ?? 0);

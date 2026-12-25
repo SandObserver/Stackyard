@@ -7,23 +7,23 @@ import {
   placeSectionTitles,
   restoreDashboardRoute,
   wireListButtons,
-} from '/js/admin-editor.js?v=3f01cd5e';
+} from '/js/admin-editor.js?v=b9a1da1c';
 import { signInResult } from '/js/admin-error.js?v=85192c78';
-import { initGeneralViews } from '/js/admin-general-views.js?v=5a28b1a1';
-import { dashboardHash, initList, render, wireFilter } from '/js/admin-list.js?v=2550c5d0';
+import { initGeneralViews } from '/js/admin-general-views.js?v=a941203f';
+import { dashboardHash, initList, render, wireFilter } from '/js/admin-list.js?v=ece08c02';
 import { createListWrites } from '/js/admin-list-writes.js?v=36a87154';
 import { showConnectResult } from '/js/admin-login-service.js?v=b4c55502';
-import { animateNavIcons, initNav, setSectionHash } from '/js/admin-nav.js?v=507a5948';
-import { createPageLoad } from '/js/admin-page-load.js?v=a4e42ccb';
-import { settingsDirty } from '/js/admin-settings.js?v=aec55bf3';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=853adf89';
+import { animateNavIcons, initNav, setSectionHash } from '/js/admin-nav.js?v=24265a8e';
+import { createPageLoad } from '/js/admin-page-load.js?v=99ac1aff';
+import { settingsDirty } from '/js/admin-settings.js?v=e36a0b50';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=673bbb29';
 import { setReauthHandler } from '/js/admin-shared.js?v=2f56ea8a';
 import { wireTransfer } from '/js/admin-transfer.js?v=58f9e799';
 import { watchDefaultWallpaper } from '/js/background.js?v=398c817c';
 import { wireBarTitles } from '/js/bar-title.js?v=c54ec0ba';
 import { recoveryShown } from '/js/config-recovery.js?v=2f479e71';
 import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
-import { initGlassControls } from '/js/glass-controls.js?v=44e1a72a';
+import { initGlassControls } from '/js/glass-controls.js?v=57861360';
 import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { ensureSprite } from '/js/icon-set.js?v=ce956ad9';
 import { isMobileLayout, onLayoutChange } from '/js/layout.js?v=165f6c8c';

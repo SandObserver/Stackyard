@@ -1,6 +1,6 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=fddf5765';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=f8008788';
 import { passwordRefusalKey, socketProbeAdvice } from '/js/admin-error.js?v=85192c78';
-import { syncConnectionRows } from '/js/admin-general-views.js?v=5a28b1a1';
+import { syncConnectionRows } from '/js/admin-general-views.js?v=a941203f';
 import {
   BLOCK,
   clearsStoredPassword,

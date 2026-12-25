@@ -1,6 +1,6 @@
 // @ts-check
 import { everyFrame, Spring } from '/js/frame-motion.js?v=53045133';
-import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=4093061e';
+import { lensClaim, lensFrame, lensPicture, lensRelease } from '/js/glass-gpu.js?v=32501503';
 import { clamp, colour, dpr, sized } from '/js/glass-paint.js?v=4efda7c8';
 import { prefersReducedMotion, wantsPlain } from '/js/glass-prefs.js?v=b53a71ac';
 

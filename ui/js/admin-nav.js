@@ -2,7 +2,7 @@ import { currentSectionId, parseAdminHash, resolveAdminSection } from '/js/admin
 import { fadeOpacity } from '/js/admin-shared.js?v=2f56ea8a';
 import { initGlideSelect, syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { t } from '/js/i18n.js?v=6224d6b3';
-import { animateIcon, pickIcon } from '/js/icon-motion.js?v=9900e03c';
+import { animateIcon } from '/js/icon-motion.js?v=11de06ea';
 import { el, qa, storeGet, storeSet } from '/js/utils.js?v=0382af3e';
 
 const STORE = 'admin_sec';
@@ -50,7 +50,7 @@ export function initNav() {
   shown = '';
 
   /* Do not scroll on the restoring first call. Only a picked section. */
-  function show(requested, picked, ev, from) {
+  function show(requested, picked, ev) {
     const id = resolveAdminSection(requested, sections);
     if (id === null) return;
     if (requested && id !== currentSectionId(requested))
@@ -61,17 +61,14 @@ export function initNav() {
       s.hidden = s.id !== 'sec-' + id;
     });
     const keyboard = ev?.detail === 0;
-    if (picked && changed && !keyboard) fadeOpacity(el('sec-' + id));
+    const tabbed = ev?.currentTarget instanceof Element && ev.currentTarget.matches('.mtab');
+    if (picked && changed && !keyboard && !tabbed) fadeOpacity(el('sec-' + id));
     links.forEach(l => {
       const on = l.dataset.sec === id;
       l.classList.toggle('active', on);
       if (on) l.setAttribute('aria-current', 'page');
       else l.removeAttribute('aria-current');
     });
-    if (changed && !keyboard && from?.classList.contains('mtab')) {
-      const svg = from.querySelector('svg.ni');
-      if (svg instanceof SVGSVGElement) pickIcon(svg, id);
-    }
     syncGlideSelect(document, { snap: keyboard });
     storeSet(STORE, id);
     if (titled) titleSettingsPage();
@@ -88,7 +85,7 @@ export function initNav() {
   }
   links.forEach(l =>
     l.addEventListener('click', e => {
-      show(l.dataset.sec, true, e, l);
+      show(l.dataset.sec, true, e);
       unwritten = true;
       writeHash();
     }),

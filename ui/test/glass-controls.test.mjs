@@ -440,6 +440,181 @@ test('a tapped lens stretches on its way and comes to rest on the tab', () => {
   assert.equal(bar.lifted, false);
 });
 
+test('a quick tap travels wide and flat, pinches narrow and tall on landing, then rests at the pill size', () => {
+  const { bar, press } = tabLens();
+  bar.render = GlassBar.prototype.render;
+  /** @type {{ ms: number, w: number, h: number }[]} */
+  const boxes = [];
+  let now = 0;
+  bar.cssLens = (_done, _R, w, h) => void boxes.push({ ms: now, w, h });
+  press(150);
+  for (let i = 0; i < 4; i++) bar.frame(1 / 60);
+  bar.end(false);
+  run(bar, ms => {
+    now = ms;
+  });
+  const rest = /** @type {{ w: number, h: number }} */ (boxes.at(-1));
+  const wide = boxes.reduce((a, b) => (b.w > a.w ? b : a));
+  const narrow = boxes.filter(b => b.ms > wide.ms).reduce((a, b) => (b.w < a.w ? b : a));
+  assert.ok(wide.w > rest.w * 1.2, `widest ${wide.w} of ${rest.w}`);
+  assert.ok(narrow.w < rest.w, `narrowest ${narrow.w} of ${rest.w}`);
+  assert.ok(narrow.h / narrow.w > wide.h / wide.w, 'the narrow lens is the taller shape');
+  assert.ok(narrow.ms < 600, `narrowest at ${narrow.ms} ms`);
+});
+
+test('a fast tap back the other way never moves the lens the moment the finger lifts', () => {
+  const real = performance.now;
+  let now = real.call(performance);
+  performance.now = () => now;
+  try {
+    for (let gap = 1; gap < 30; gap += 2) {
+      for (let hold = 1; hold < 12; hold += 2) {
+        const { bar, press } = tabLens();
+        bar.render = GlassBar.prototype.render;
+        let c = 0;
+        bar.cssLens = (_done, R) => {
+          c = R.c;
+        };
+        const step = (/** @type {number} */ n) => {
+          for (let i = 0; i < n; i++) {
+            now += 1000 / 60;
+            bar.frame(1 / 60);
+          }
+        };
+        press(150);
+        step(2);
+        bar.end(false);
+        step(gap);
+        press(30);
+        step(hold);
+        const before = c;
+        bar.end(false);
+        bar.frame(1e-7);
+        assert.ok(Math.abs(c - before) < 0.5, `gap ${gap}, hold ${hold}: ${before} to ${c}`);
+      }
+    }
+  } finally {
+    performance.now = real;
+  }
+});
+
+/** Four tabs on a phone, drawn by the real render. Returns the last lens box. */
+const phoneBar = () => {
+  const { bar, press } = tabLens();
+  const rects = [0, 1, 2, 3].map(i => ({ c: 48 + i * 84, w: 84, l: 6 + i * 84, t: 4, h: 54 }));
+  let at = 0;
+  bar.kind.items = () => /** @type {any} */ (rects.map(() => ({ contains: () => false })));
+  bar.kind.selected = () => at;
+  bar.kind.choose = i => {
+    at = i;
+  };
+  bar.box = { left: 0, w: 351, h: 62, dx: 0, dy: 0, pw: 351 };
+  bar.measure = () => {
+    bar.rects = rects;
+  };
+  bar.rects = rects;
+  bar.render = GlassBar.prototype.render;
+  const box = { c: 48, w: 92, h: 54 };
+  bar.cssLens = (_done, R, w, h) => void Object.assign(box, { c: R.c, w, h });
+  const slide = (/** @type {number} */ x) => bar.move(/** @type {any} */ ({ pointerId: 3, clientX: x }));
+  return { bar, press, slide, box, rects, selected: () => at };
+};
+
+test('a tap that slides keeps the quick tap shape: a small overshoot, never tall and thin', () => {
+  const real = performance.now;
+  let now = real.call(performance);
+  performance.now = () => now;
+  try {
+    const { bar, press, slide, box, rects } = phoneBar();
+    let tall = 0;
+    let far = 0;
+    let thin = 999;
+    const step = () => {
+      now += 1000 / 60;
+      bar.frame(1 / 60);
+      tall = Math.max(tall, box.h);
+      far = Math.max(far, box.c);
+      thin = Math.min(thin, box.w);
+    };
+    press(rects[3].c);
+    for (const x of [310, 325, 340]) {
+      step();
+      slide(x);
+    }
+    step();
+    bar.end(false);
+    for (let i = 0; i < 90; i++) step();
+    assert.ok(tall < 70, `height ${tall}`);
+    assert.ok(thin > 74, `width ${thin}`);
+    assert.ok(far > rects[3].c + 8 && far < rects[3].c + 32, `overshoot ${far - rects[3].c}`);
+    assert.ok(Math.abs(box.c - rects[3].c) < 1, `rests at ${box.c}`);
+  } finally {
+    performance.now = real;
+  }
+});
+
+test('random presses, slides and lifts never make the lens jump, grow past the bar or stop between tabs', () => {
+  const real = performance.now;
+  let now = real.call(performance);
+  performance.now = () => now;
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  try {
+    for (let round = 0; round < 60; round++) {
+      const { bar, press, slide, box, rects, selected } = phoneBar();
+      const frames = (/** @type {number} */ n) => {
+        for (let i = 0; i < n; i++) {
+          const late = rnd() < 0.1 ? 2 : 1;
+          now += (late * 1000) / 60;
+          bar.frame(late / 60);
+          assert.ok(box.h <= 54 * 1.6 + 0.01, `round ${round}: height ${box.h}`);
+          assert.ok(box.w <= 92 * 1.45 + 0.01, `round ${round}: width ${box.w}`);
+        }
+      };
+      const act = (/** @type {() => void} */ f) => {
+        bar.render(false);
+        const was = { ...box };
+        f();
+        bar.frame(1e-7);
+        for (const k of /** @type {const} */ (['c', 'w', 'h']))
+          assert.ok(Math.abs(box[k] - was[k]) < 0.5, `round ${round}: ${k} ${was[k]} to ${box[k]}`);
+      };
+      for (let g = 0; g < 8; g++) {
+        const from = rects[Math.floor(rnd() * 4)].c;
+        act(() => press(from));
+        frames(1 + Math.floor(rnd() * 6));
+        const to = from + (rnd() - 0.5) * 200;
+        const moves = Math.floor(rnd() * 6);
+        for (let i = 1; i <= moves; i++) {
+          act(() => slide(from + ((to - from) * i) / moves));
+          frames(1);
+        }
+        act(() => bar.end(rnd() < 0.05));
+        frames(1 + Math.floor(rnd() * 14));
+      }
+      frames(240);
+      assert.ok(Math.abs(box.c - rects[selected()].c) < 1, `round ${round}: rests at ${box.c}`);
+    }
+  } finally {
+    performance.now = real;
+  }
+});
+
+test('the round ends stretch with the lens', () => {
+  const m = /A([\d.]+) ([\d.]+) /.exec(pillPath(100, 30, 96, 36, [1.2, 0.9]));
+  assert.deepEqual(m?.slice(1).map(Number), [24, 18]);
+});
+
+test('a pressed tab gets no fill of its own while the lens is up', () => {
+  assert.match(css, /\.mtabbar:is\(\.glass-lifted,\.glass-on\) > \.mtab:active\{background:transparent\}/);
+  const tab = /html\.is-mobile \.mtab\{[^}]*\}/.exec(css)?.[0] ?? '';
+  assert.match(tab, /transition:color/);
+  assert.doesNotMatch(tab, /transition:[^;}]*background/, 'a fade that has started outlives the rule that clears it');
+});
+
 test('a dragged lens grows wider with speed', () => {
   const { bar, press } = tabLens();
   press(30);
@@ -694,7 +869,7 @@ test('the tab bar hands its lens to the pill without a gap, and a long press sel
   assert.match(css, /\.mtabbar>\.gs-pill\{[^}]*transition:transform [^}]*\}/, 'a pill fading in after the lens blinks');
   assert.doesNotMatch(/\.mtabbar>\.gs-pill\{[^}]*\}/.exec(css)?.[0] ?? '', /opacity/);
   assert.match(css, /\.mtabbar,\.mtabbar > \.mtab\{[^}]*-webkit-user-select:none;[^}]*-webkit-touch-callout:none\}/);
-  assert.match(css, /\.mtabbar\.glass-lifted\.glass-bending > \.mtab\.active\{color:var\(--dm\)\}/);
+  assert.match(css, /\.mtabbar\.glass-lifted\.glass-bending > \.mtab\.active\{color:var\(--tx\)\}/);
 });
 
 test('colours read from computed styles, including color() and translucent layers', () => {
@@ -759,8 +934,8 @@ test('the tab bar lens goes after the sliding pill, which moving-pill takes as t
     P: /** @type {any} */ ({}),
     css: true,
   });
-  assert.deepEqual(order, ['gs-pill', 'mtab-lens', 'mtab']);
-  assert.equal(/** @type {any} */ (g.lensEl).placedBefore[0], g.cv, 'the bent copy sits under the lens rim');
+  assert.deepEqual(order, ['gs-pill', 'mtab-lens', 'glass-lens', 'mtab'], 'the pill never covers the picked icon');
+  assert.ok(g.lensEl && g.cv);
 });
 
 test('the lens shows only while a control is held, and the CSS control stays underneath', () => {

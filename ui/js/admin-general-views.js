@@ -1,6 +1,6 @@
 import { adminHash, parseAdminHash } from '/js/admin-logic.js?v=09756602';
 import { syncLoginServiceRow } from '/js/admin-login-service.js?v=b4c55502';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=507a5948';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=24265a8e';
 import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=2f56ea8a';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { el, inp, qa } from '/js/utils.js?v=0382af3e';
