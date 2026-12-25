@@ -9,7 +9,7 @@ import { el, loadImagesNow, storeGet } from '/js/utils.js?v=2e77b757';
       dash: import('/js/dashboard-state.js?v=41ad5eb2').DashboardState,
       grid: import('/js/dashboard-grid.js?v=75889294').DesktopGrid,
       pager: import('/js/dashboard-pager.js?v=e9b634fc').Pager,
-      wallpaper: import('/js/dashboard-wallpaper.js?v=c3bb22be').Wallpaper,
+      wallpaper: import('/js/dashboard-wallpaper.js?v=fec4efe3').Wallpaper,
     }} deps */
 export function createLayout({ dash, grid, pager, wallpaper }) {
   const { goTo } = pager;

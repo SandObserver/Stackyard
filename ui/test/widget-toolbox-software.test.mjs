@@ -7,8 +7,8 @@ globalThis.location = { search: '?id=test' };
 
 let fresh = 0;
 
-/** A page whose canvas returns `gl`, with a session store, counting contexts made. */
-async function page({ gl, stored = new Map(), blocked = false }) {
+/** A page whose canvas returns `gl`, with a local store, counting contexts made. */
+async function page({ gl, stored = new Map(), blocked = false, ua = 'Browser/1' }) {
   let made = 0;
   globalThis.document = {
     createElement: () => ({
@@ -23,7 +23,8 @@ async function page({ gl, stored = new Map(), blocked = false }) {
   const fail = () => {
     throw new Error('blocked');
   };
-  globalThis.sessionStorage = blocked
+  Object.defineProperty(globalThis, 'navigator', { value: { userAgent: ua }, configurable: true });
+  globalThis.localStorage = blocked
     ? { getItem: fail, setItem: fail }
     : { getItem: k => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, String(v)) };
   const { softwareRendering } = await import(`../js/widget-toolbox.js?software=${++fresh}`);
@@ -74,7 +75,7 @@ test('a throwing canvas counts as software rendering', async () => {
   assert.equal(p.softwareRendering(), true);
 });
 
-test('the answer is checked once and shared with the other widgets in the tab', async () => {
+test('the answer is checked once and kept for later pages in the same browser', async () => {
   const p = await page({ gl: gpu('Apple GPU') });
   assert.equal(p.softwareRendering(), false);
   assert.equal(p.softwareRendering(), false);
@@ -87,4 +88,12 @@ test('the answer is checked once and shared with the other widgets in the tab', 
 test('blocked storage still gives an answer', async () => {
   const p = await page({ gl: gpu('Mali-G52'), blocked: true });
   assert.equal(p.softwareRendering(), false);
+});
+
+test('a new browser version checks again', async () => {
+  const p = await page({ gl: gpu('Apple GPU') });
+  assert.equal(p.softwareRendering(), false);
+  const next = await page({ gl: null, stored: p.stored, ua: 'Browser/2' });
+  assert.equal(next.softwareRendering(), true);
+  assert.equal(next.made(), 1);
 });

@@ -2,11 +2,13 @@ import {
   applyBackground,
   BACKDROP,
   decoded,
+  defaultWallpaperUrl,
   parseWallpaperUrl,
   rememberBackground,
   resolveBackground,
   showBackground,
-} from '/js/background.js?v=5d50435a';
+  usesDefaultWallpaper,
+} from '/js/background.js?v=461601e7';
 import { glassWallpaper } from '/js/dashboard-glass.js?v=f7a57758';
 import {
   addressNamesPicture,
@@ -172,7 +174,22 @@ export function createWallpaper(dash) {
     retone();
   }
 
-  return { applyBg, retone, resampleBg };
+  /** @param {string} theme */
+  async function prepare(theme) {
+    if (!usesDefaultWallpaper(wallpaperSettings(dash.S))) return;
+    const url = defaultWallpaperUrl(theme);
+    if (url === _shownWallpaper) return;
+    const img = await decoded(url);
+    if (!img) return;
+    const vw = window.innerWidth,
+      vh = window.innerHeight;
+    const key = sampleKey(url, vw, vh, 1, 'fill', BACKDROP);
+    if (readStoredSample(storeGet(SAMPLE_STORE), key)) return;
+    const sample = sampleImage(img, vw, vh, 1, 'fill', BACKDROP);
+    if (sample) storeSet(SAMPLE_STORE, writeStoredSample(key, sample));
+  }
+
+  return { applyBg, retone, resampleBg, prepare };
 }
 
 /** @typedef {ReturnType<typeof createWallpaper>} Wallpaper */

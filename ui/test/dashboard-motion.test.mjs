@@ -68,6 +68,9 @@ wireThemeChanges({
   refreshBadges: () => themeCalls.push('badges'),
   applyBg: () => themeCalls.push('wallpaper'),
   retone: () => themeCalls.push('retone'),
+  prepare: async theme => {
+    themeCalls.push(`prepare ${theme}`);
+  },
 });
 const themeChange = mode => {
   dom.storage.set(THEME_KEY, mode);
@@ -83,7 +86,7 @@ test('a Reduce Transparency change retones the labels and the Clear tile shades'
   assert.deepEqual(themeCalls, ['retone', 'retone']);
 });
 
-test('a theme change repaints in place and never rebuilds the widgets', () => {
+test('a theme change repaints in place and never rebuilds the widgets', async () => {
   const strip = doc.getElementById('pages');
   strip.innerHTML = '<div class="page"><div class="plate" data-color="auto"></div><iframe></iframe></div>';
   const page = strip.firstElementChild;
@@ -97,18 +100,22 @@ test('a theme change repaints in place and never rebuilds the widgets', () => {
   };
   themeCalls.length = 0;
   themeChange('light');
+  assert.equal(views.length, 0, 'the crossfade waits for the wallpaper to be ready');
+  await ticks();
   assert.equal(views.length, 1, 'the change does not crossfade');
   assert.equal(doc.documentElement.getAttribute('data-theme'), 'light');
   assert.equal(doc.querySelector('.plate').style.getPropertyValue('--tc'), '#F2F2F7', 'a tile kept its old colour');
   assert.equal(framed, 1, 'a widget frame kept its old theme');
-  assert.deepEqual(themeCalls, ['badges', 'wallpaper']);
+  assert.deepEqual(themeCalls, ['prepare light', 'badges', 'wallpaper']);
   assert.equal(strip.firstElementChild, page, 'the theme change rebuilt the page');
   assert.equal(doc.querySelector('iframe'), frame);
   themeChange('other tab');
   dom.window.dispatchEvent({ type: 'storage', key: 'other' });
+  await ticks();
   assert.equal(views.length, 2, 'an unrelated storage key ran the theme change');
   delete doc.startViewTransition;
   themeChange('dark');
+  await ticks();
   assert.equal(doc.documentElement.getAttribute('data-theme'), 'dark', 'no view transition, no theme change');
 });
 
@@ -325,7 +332,9 @@ test('the theme crossfade lasts 300 ms and waits for a hidden page', async () =>
   themeCalls.length = 0;
   themeChange('light');
   themeChange('dark');
-  assert.deepEqual(themeCalls, [], 'a theme set from another tab would switch unseen');
+  await ticks();
+  assert.deepEqual(themeCalls, ['prepare light', 'prepare dark'], 'a theme set from another tab would switch unseen');
+  themeCalls.length = 0;
   doc.hidden = false;
   doc.dispatchEvent({ type: 'visibilitychange' });
   assert.deepEqual(themeCalls, ['badges', 'wallpaper'], 'the waiting change ran more than once');

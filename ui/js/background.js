@@ -52,9 +52,17 @@ export function backgroundFor(bg, wallpaperUrl = null, credit = null) {
 const DEFAULT_WALLPAPER = '/default-wallpaper-';
 const DEFAULT_COLOR = { light: '#f6eedf', dark: '#0e1f2b' };
 
-function defaultWallpaperUrl() {
+/** @param {string} [theme] light or dark; the page's own when left out */
+export function defaultWallpaperUrl(theme = pageTheme()) {
   const phone = globalThis.matchMedia?.(PORTRAIT_QUERY).matches;
-  return `${DEFAULT_WALLPAPER}${phone ? 'phone-' : ''}${pageTheme()}.avif`;
+  return `${DEFAULT_WALLPAPER}${phone ? 'phone-' : ''}${theme}.avif`;
+}
+
+/** Whether these settings show the default wallpaper without fetching anything.
+    @param {any} bg */
+export function usesDefaultWallpaper(bg) {
+  const s = bg || {};
+  return !s.type || (s.type === 'url' && !s.url);
 }
 
 /** The wallpaper of a dashboard that has none set. @returns {Background} */
@@ -172,7 +180,7 @@ export function firstViewWait() {
 /** @param {any} bg @returns {Promise<Background|null>} */
 export async function resolveBackground(bg) {
   const s = bg || {};
-  if (!s.type || (s.type === 'url' && !s.url)) return defaultBackground();
+  if (usesDefaultWallpaper(s)) return defaultBackground();
   if (s.type === 'unsplash') {
     const photo = await unsplashPhoto(s);
     if (!photo) return null;

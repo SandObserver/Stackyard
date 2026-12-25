@@ -5,7 +5,9 @@ import { register } from 'node:module';
 
 register('./js-root-hooks.mjs', import.meta.url);
 
-const { backgroundFor, applyBackground, BACKDROP } = await import('../js/background.js');
+const { backgroundFor, applyBackground, BACKDROP, defaultWallpaperUrl, usesDefaultWallpaper } = await import(
+  '../js/background.js'
+);
 
 const stubRoot = () => {
   const set = {};
@@ -258,4 +260,18 @@ test('the default wallpaper follows a theme change and a rotation, and only the 
 test('the app ships every default wallpaper it can name', () => {
   for (const name of ['dark', 'light', 'phone-dark', 'phone-light'])
     assert.ok(fs.existsSync(new URL(`../default-wallpaper-${name}.avif`, import.meta.url)), name);
+});
+
+test('the default wallpaper is the one a page with no wallpaper or an empty address shows', () => {
+  assert.equal(usesDefaultWallpaper(undefined), true);
+  assert.equal(usesDefaultWallpaper({}), true);
+  assert.equal(usesDefaultWallpaper({ type: 'url', url: '' }), true);
+  assert.equal(usesDefaultWallpaper({ type: 'url', url: '/x.jpg' }), false);
+  assert.equal(usesDefaultWallpaper({ type: 'color', color: '#000' }), false);
+  assert.equal(usesDefaultWallpaper({ type: 'unsplash' }), false);
+});
+
+test('each theme names its own default wallpaper', () => {
+  assert.match(defaultWallpaperUrl('light'), /^\/default-wallpaper-(phone-)?light\.avif$/);
+  assert.match(defaultWallpaperUrl('dark'), /^\/default-wallpaper-(phone-)?dark\.avif$/);
 });
