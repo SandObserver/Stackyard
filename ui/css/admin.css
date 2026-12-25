@@ -776,8 +776,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible{outline:2px s
 .sec-hdr-actions .btn.bp:disabled{color:var(--dm)}
 .sec-hdr-actions .btn.sv-btn:not(:disabled,.failed){background:var(--ac);color:var(--on-fill);backdrop-filter:none}
 .sec-hdr-actions .btn.sv-btn:not(:disabled,.failed)::before{content:none}
-.sec-hdr-actions .btn.bd-btn{color:var(--btn-danger-ink)}
-@media (hover:hover) and (pointer:fine){.sec-hdr-actions .btn:is(.bp,.bd-btn):hover:not(:disabled){background:var(--glass-control);color:inherit;opacity:.8}.sec-hdr-actions .btn.sv-btn:hover:not(:disabled,.failed){background:var(--ac2);color:var(--on-fill);opacity:1}}
+@media (hover:hover) and (pointer:fine){.sec-hdr-actions .btn.bp:hover:not(:disabled){background:var(--glass-control);color:inherit;opacity:.8}.sec-hdr-actions .btn.sv-btn:hover:not(:disabled,.failed){background:var(--ac2);color:var(--on-fill);opacity:1}}
 .ic{padding:var(--sp-6);min-height:0}
 .cursor-ptr{cursor:pointer}
 .file-hidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
@@ -814,7 +813,6 @@ html.is-mobile body.authed #toast{inset-inline:21px;bottom:95px;max-width:none}
 .hint{font-size:var(--fs-footnote);letter-spacing:var(--tr-footnote);color:var(--dm);margin-top:5px;line-height:1.5;text-wrap:pretty}
 .hint strong{color:var(--tx)}
 .hint code{font-family:monospace;font-size:var(--fs-caption-2);line-height:var(--lh-caption-2);letter-spacing:var(--tr-caption-2)}
-.div{height:1px;background:var(--bd-inner);margin:var(--sp-16) 0}
 .sp{flex:1}
 
 /* ── Disclosure: rows a toggle reveals ──────────────────────────────────────
@@ -989,7 +987,9 @@ html.is-mobile .top-edge{display:block;position:fixed;inset:0 0 auto;height:11px
 #ev-body > .grp-hdr{margin-bottom:calc(var(--sp-44) * -1)}
 #ev-body > :first-child{margin-top:0}
 #ev-body .grp-hdr.albl-hdr-first{margin-top:var(--sp-44)}
-#ev-body .div{margin:var(--sp-20) 0}
+#ev-body .cfg-gap{height:1px;margin:var(--sp-20) 0}
+.ev-del-grp{margin-top:calc(var(--sp-44) - var(--sp-24))}
+.ev-del .rl{color:var(--danger)}
 #ev-body .hint{font-size:var(--fs-footnote);line-height:var(--lh-footnote);letter-spacing:var(--tr-footnote);color:var(--dm)}
 
 /* ── Tablet: the sidebar stays, narrowed ──
@@ -1290,12 +1290,6 @@ body:not(.loaded):not(.load-stopped)::after{
 @media (max-width:24.5em){
   html.is-mobile .sec-hdr-actions{flex-wrap:wrap;justify-content:flex-end;flex-shrink:1;min-width:0}
   html.is-mobile .sec-hdr-actions .btn{padding-inline:calc(var(--sp-10) + var(--pill-h) * var(--pill-curve))}
-}
-#ev-delete .sy-icon{display:none}
-@media (max-width:21.25em){
-  html.is-mobile #dash-edit-view #ev-delete{width:var(--pill-h);padding:0;display:inline-grid;place-items:center;border-radius:50%}
-  html.is-mobile #ev-delete .sy-icon{display:block}
-  html.is-mobile #ev-delete .ev-del-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media (max-width:19em){
   .adm{overflow-wrap:break-word}

@@ -188,6 +188,7 @@ const REQUIRED = [
   ['--tx', 4.5, 'primary text'],
   ['--dm', 4.5, 'secondary text, and the placeholder and unset-value text that share it'],
   ['--bd', 3.0, 'the border that delineates a control'],
+  ['--danger', 4.5, 'the Delete row text'],
 ];
 
 /* A pill and an unselected chip are not text on a surface: each sits on a
@@ -836,8 +837,5 @@ test('the Reorder button keeps its plain text style in Reorder mode', () => {
   assert.ok(body, 'setReordering not found');
   assert.doesNotMatch(body, /btn-reorder[\s\S]*?toggle\('(?:bp|bg)'/);
   assert.match(admin, /\.sec-hdr-actions \.btn\.al-reorder\{color:var\(--ac\);/);
-  assert.match(
-    admin,
-    /\.sec-hdr-actions \.btn:is\(\.bp,\.bd-btn\):hover:not\(:disabled\)\{background:var\(--glass-control\)/,
-  );
+  assert.match(admin, /\.sec-hdr-actions \.btn\.bp:hover:not\(:disabled\)\{background:var\(--glass-control\)/);
 });

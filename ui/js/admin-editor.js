@@ -5,7 +5,7 @@ import {
   captureActLabels,
   serializeKvRows,
 } from '/js/admin-app-form.js?v=a90cb2c2';
-import { dashboardHash, focusRow, isReordering, restoreFilter, setReordering } from '/js/admin-list.js?v=ed3083a6';
+import { dashboardHash, focusRow, isReordering, restoreFilter, setReordering } from '/js/admin-list.js?v=1c71c6ce';
 import { folderChildren, parseAdminHash } from '/js/admin-logic.js?v=09756602';
 import { scrollSettingsTop } from '/js/admin-nav.js?v=507a5948';
 import {
@@ -33,7 +33,7 @@ import {
   toast,
 } from '/js/admin-shared.js?v=2f56ea8a';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=7bfa58f7';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=0d581c81';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
@@ -366,8 +366,15 @@ export function openEditor(id, { still = false } = {}) {
   }
   const delBtn = el('ev-delete');
   const saveBtn = /** @type {HTMLButtonElement} */ (el('ev-save'));
-  if (delBtn) {
-    delBtn.classList.toggle('d-none', !isEdit || state.ctype === 'settings');
+  const delGrp = el('ev-del-grp');
+  if (delBtn && delGrp) {
+    delGrp.classList.toggle('d-none', !isEdit || state.ctype === 'settings');
+    el('ev-del-lbl').textContent =
+      state.ctype === 'widget'
+        ? t('type.deleteWidget')
+        : state.ctype === 'folder'
+          ? t('type.deleteFolder')
+          : t('type.deleteApp');
     delBtn.onclick = () => deleteItem(item);
   }
   if (saveBtn) {

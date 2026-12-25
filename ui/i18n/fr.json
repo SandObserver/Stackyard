@@ -214,7 +214,10 @@
     "app": "Application",
     "widget": "Widget",
     "folder": "Dossier",
-    "folderNamed": "Dossier {name}"
+    "folderNamed": "Dossier {name}",
+    "deleteApp": "Supprimer l’application",
+    "deleteWidget": "Supprimer le widget",
+    "deleteFolder": "Supprimer le dossier"
   },
   "folder": {
     "name": "Nom du dossier",
