@@ -68,6 +68,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Mark only optional fields in Settings forms.
 
+- Settings remembers the open screen, editor and filter across a refresh.
+
+- Widget lists load when their picker opens; Weather searches from its City row.
+
+- Dashboard list rows drop their coloured labels; hidden items are marked with
+  an icon.
+
+- Backup has separate Export Backup and Import Backup rows.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
