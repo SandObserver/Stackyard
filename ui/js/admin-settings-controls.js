@@ -1,5 +1,5 @@
-import { wirePasswordStrength } from '/js/admin-auth.js?v=e42ef7fc';
-import { wireLoginService } from '/js/admin-login-service.js?v=dff37a24';
+import { wirePasswordStrength } from '/js/admin-auth.js?v=678c4978';
+import { wireLoginService } from '/js/admin-login-service.js?v=1f3e12d6';
 import {
   applyHealthChecks,
   isPastedLink,
@@ -12,7 +12,7 @@ import {
   wireProxmox,
   wireShuffle,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=f73ce3d5';
+} from '/js/admin-settings.js?v=5926c027';
 import {
   apiPost,
   apiUpload,
@@ -22,13 +22,13 @@ import {
   reveal,
   showFieldError,
   toast,
-} from '/js/admin-shared.js?v=958128b9';
+} from '/js/admin-shared.js?v=b1b80239';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { LANGUAGES, t } from '/js/i18n.js?v=b85e8a06';
 import { WALLPAPER_MAX_BYTES } from '/js/limits.js?v=5f233b2c';
-import { createListbox } from '/js/listbox.js?v=3a08d7c4';
+import { createListbox } from '/js/listbox.js?v=1dd1f864';
 import { passwordMismatch } from '/js/password-policy.js?v=e16ebd1a';
-import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=91f12746';
+import { fillUsernames, wireReveal } from '/js/password-reveal.js?v=7fc0c160';
 import {
   applyGlass,
   applyMode,
@@ -51,7 +51,7 @@ import {
   writeReduceTransparency,
   writeStyle,
 } from '/js/theme.js?v=6b659428';
-import { el, inp, qa, setUserLine } from '/js/utils.js?v=2e77b757';
+import { el, inp, qa, setUserLine } from '/js/utils.js?v=bc53c376';
 
 /* The pickers are built before the catalog loads, so each registers how to
    relabel itself. Without this their options read as raw keys. */

@@ -1,4 +1,4 @@
-import { poll, fetchData, getConfig, linkTo, loadStrings, wt, errorState, formatNumber, fitText, placeholder, formatList } from '/js/widget-toolbox.js?v=fcb75ea2';
+import { poll, fetchData, getConfig, linkTo, loadStrings, wt, errorState, formatNumber, fitText, placeholder, formatList } from '/js/widget-toolbox.js?v=c0f71c4e';
 await loadStrings();
 
 const TICK_MS = 60000;

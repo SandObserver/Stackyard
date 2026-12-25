@@ -671,7 +671,8 @@ void main() {
                rail?: { card: number[], x: number, y: number, w: number, h: number, rail: number[], fill: number[], fillW: number, grad: boolean,
                        marks?: number[], markY?: number, markCol?: number[] } }} LensLook */
 
-/** @typedef {{ cv: HTMLCanvasElement, gl: WebGL2RenderingContext, prog: NonNullable<ReturnType<typeof compile>>,
+/** @typedef {{ cv: HTMLCanvasElement, gl: WebGL2RenderingContext, started: ReturnType<typeof startCompile>|null,
+               prog: ReturnType<typeof compile>,
                owner: object|null, copy: HTMLCanvasElement|null, size: [number, number],
                pics: Map<string, WebGLTexture> }} LensSlot */
 
@@ -695,8 +696,42 @@ function newSlot() {
   if (!gl) return null;
   cv.className = 'glass-lens';
   cv.setAttribute('aria-hidden', 'true');
-  const prog = compile(gl, LENS_VS, LENS_FS);
-  if (!prog) return null;
+  gl.getExtension('KHR_parallel_shader_compile');
+  /** @type {LensSlot} */
+  const slot = {
+    cv,
+    gl,
+    started: startCompile(gl, LENS_VS, LENS_FS),
+    prog: null,
+    owner: null,
+    copy: null,
+    size: [0, 0],
+    pics: new Map(),
+  };
+  cv.addEventListener('webglcontextlost', () => dropSlot(slot));
+  return slot;
+}
+
+/** @param {LensSlot} slot */
+function dropSlot(slot) {
+  const i = pool.indexOf(slot);
+  if (i >= 0) pool.splice(i, 1);
+  slot.pics.clear();
+  slot.cv.remove();
+}
+
+/** Finishes the slot's shader the first time the slot draws. False when it failed.
+    @param {LensSlot} slot */
+function slotReady(slot) {
+  if (slot.prog) return true;
+  const { gl } = slot;
+  const prog = slot.started && finishCompile(gl, slot.started);
+  slot.started = null;
+  if (!prog) {
+    dropSlot(slot);
+    failedAt = performance.now();
+    return false;
+  }
   gl.useProgram(prog.program);
   unitQuad(gl);
   gl.enableVertexAttribArray(prog.aPos);
@@ -705,18 +740,11 @@ function newSlot() {
   gl.uniform1i(prog.u.uScene2, 1);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  /** @type {LensSlot} */
-  const slot = { cv, gl, prog, owner: null, copy: null, size: [0, 0], pics: new Map() };
-  cv.addEventListener('webglcontextlost', () => {
-    const i = pool.indexOf(slot);
-    if (i >= 0) pool.splice(i, 1);
-    slot.pics.clear();
-    cv.remove();
-  });
-  return slot;
+  slot.prog = prog;
+  return true;
 }
 
-/** Whether a lens can be drawn: WebGL2 and the lens shader both work. */
+/** Whether a lens can be drawn: WebGL2 works. The shader is checked when a lens first draws. */
 export function lensSupported() {
   if (pool.length) return true;
   if (performance.now() - failedAt < RETRY_MS) return false;
@@ -740,7 +768,7 @@ export function lensClaim(owner, own, copy = false) {
     s = newSlot();
     if (s) pool.push(s);
   }
-  if (!s) return null;
+  if (!s || !slotReady(s)) return null;
   if (copy) {
     s.owner = owner;
     s.copy = own;
@@ -805,6 +833,7 @@ export function lensPicture(s, owner, key, draw, premultiplied = false) {
     @param {number} w @param {number} h @param {number} dpr @param {LensLook} look */
 export function lensFrame(s, a, b, w, h, dpr, look) {
   const { gl, cv, prog } = s;
+  if (!prog) return;
   const u = prog.u;
   const W = Math.round(w * dpr);
   const H = Math.round(h * dpr);

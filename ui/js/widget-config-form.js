@@ -13,9 +13,9 @@ import {
   REQ_MARKS_CHANGED,
   reveal,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=958128b9';
-import { createListbox } from '/js/listbox.js?v=3a08d7c4';
-import { renderColorControl } from '/js/admin-color-control.js?v=2fe555af';
+} from '/js/admin-shared.js?v=b1b80239';
+import { createListbox } from '/js/listbox.js?v=1dd1f864';
+import { renderColorControl } from '/js/admin-color-control.js?v=cff7d8dc';
 import {
   seedCarried,
   applyOptionSet,
@@ -25,11 +25,11 @@ import {
   isPlainField,
 } from '/js/admin-logic.js?v=303aa7c5';
 import { optionsErrorAdvice, TONE } from '/js/admin-error.js?v=85192c78';
-import { qi } from '/js/utils.js?v=2e77b757';
+import { qi } from '/js/utils.js?v=bc53c376';
 import { formatNumber } from '/js/format-number.js?v=263fa390';
 import { SAVED_ROW } from '/js/saved-row.js?v=44039df6';
 import { visibleFieldFlags } from '/js/widget-types.js?v=8f176790';
-import { slideBlock, uniqueId } from '/js/modal.js?v=03fe4790';
+import { slideBlock, uniqueId } from '/js/modal.js?v=bc2f12e8';
 
 function _tag(field) {
   return field.optional ? html` <span class="opt-span">(${t('app.optional')})</span>` : REQ_MARK;

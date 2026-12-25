@@ -5,7 +5,7 @@ import { t } from '/js/i18n.js?v=b85e8a06';
 import { EASE_OUT } from '/js/motion-curve.js?v=d3ff7fc5';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { SETTINGS_ICON, SETTINGS_ICON_LIGHT } from '/js/settings-icon.js?v=4079b66a';
-import { clr, el, initial, inp as inpById, loadIcon, mk, q, qa, setUserText } from '/js/utils.js?v=2e77b757';
+import { clr, el, initial, inp as inpById, loadIcon, mk, q, qa, setUserText } from '/js/utils.js?v=bc53c376';
 
 const LIVE_DELAY_MS = 400;
 const TOP_HIT_MAX = 4;
