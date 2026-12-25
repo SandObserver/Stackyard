@@ -53,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Glass controls and Settings open faster.
 
+- The dashboard does less work at start-up on slow devices.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
