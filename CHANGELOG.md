@@ -63,6 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Keep the import link on the empty dashboard readable on any wallpaper.
 
+- Folders on a sideways phone no longer open too large for the screen.
+
 ## [1.28.0] - 2026-12-21
 
 ### Added
