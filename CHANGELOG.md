@@ -55,6 +55,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The dashboard does less work at start-up on slow devices.
 
+- Widgets write details as short phrases instead of joining them with dots, and
+  drop forced capitals.
+
+- The VPN card and Connections map no longer pulse while everything is fine.
+
+- Search shows web addresses only when two apps share a name.
+
+- The empty dashboard and first-run password screens are shorter.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
