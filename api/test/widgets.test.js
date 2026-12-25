@@ -369,18 +369,26 @@ test('validateManifest rejects a showIf naming a field that does not exist', () 
   assert.match(errs[0], /"showIf" on "provdier", which is not one of its sibling fields/);
 });
 
-test('a text field may open a sibling picker that loads its options, and nothing else', () => {
+test('a transient text field may search one sibling required picker that loads its options, and nothing else', () => {
   const city = { key: 'city', type: 'select', label: 'C', optionsFrom: 'geocode' };
-  const query = to => ({ key: 'q', type: 'text', label: 'Q', opens: to });
-  assert.deepEqual(errsFor([query('city'), city]), []);
-  const rule = /may set "opens" only on a top-level text field/;
+  const query = to => ({ key: 'q', type: 'text', transient: true, searches: to });
+  assert.deepEqual(errsFor([query('city'), city]), [], 'a searching field still needs a label');
+  const rule = /may set "searches" only on a top-level transient text field/;
   assert.match(errsFor([query('nope'), city]).join(), rule);
   assert.match(
     errsFor([query('city'), { ...city, optionsFrom: undefined, options: [{ value: 'a', label: 'a' }] }]).join(),
     rule,
   );
+  assert.match(errsFor([query('city'), { ...city, optional: true }]).join(), rule);
+  assert.match(errsFor([query('city'), { ...city, variant: 'pills' }]).join(), rule);
   assert.match(errsFor([{ ...query('city'), type: 'number' }, city]).join(), rule);
-  assert.match(errsFor([{ key: 'g', type: 'group', label: 'G', fields: [query('city'), city] }]).join(), rule);
+  assert.match(errsFor([{ ...query('city'), transient: undefined }, city]).join(), rule);
+  assert.match(errsFor([query('city'), { ...query('city'), key: 'q2' }, city]).join(), rule);
+  assert.match(
+    errsFor([{ key: 'g', type: 'group', label: 'G', fields: [{ ...query('city'), label: 'Q' }, city] }]).join(),
+    rule,
+  );
+  assert.match(errsFor([{ key: 'q', type: 'text' }]).join(), /needs a "label"/);
 });
 
 test('validateManifest rejects a showIf that is not an object', () => {

@@ -224,39 +224,6 @@ test('a picker whose load fails stays closed and says why', async () => {
   }
 });
 
-test('the weather Search button on the query row opens the place list', async () => {
-  const { dom, t } = await openAdmin();
-  try {
-    const { renderWidgetConfigForm } = await import('../js/widget-config-form.js');
-    const fields = manifest('weather');
-    const query = fields.find(f => f.key === 'cityQuery');
-    assert.equal(query.opens, 'city');
-    assert.equal(fields.find(f => f.key === 'city').hint, undefined);
-    let sent;
-    globalThis.fetch = fakeFetch({
-      'POST /api/widget-options/w1': (_p, opts) => {
-        sent = JSON.parse(opts.body).widgetConfig;
-        return { options: [{ value: 'Ottawa, CA', label: 'Ottawa, Canada', set: { lat: 45.4, lon: -75.7 } }] };
-      },
-    });
-    const box = dom.document.createElement('div');
-    dom.document.body.appendChild(box);
-    renderWidgetConfigForm(box, fields, {}, { widgetId: 'w1', widgetType: 'weather' });
-    const queryRow = box.querySelectorAll('.row').find(r => r.querySelector('.row-btn'));
-    const search = queryRow.querySelector('.row-btn');
-    assert.equal(search.getAttribute('aria-label'), t('widgetCfg.search'));
-    queryRow.querySelector('input.row-inp').value = 'Ottawa';
-    search.click();
-    await settle(50);
-    assert.equal(sent.cityQuery, 'Ottawa');
-    const cityBtn = box.querySelectorAll('.row-dd-btn').find(b => b.getAttribute('aria-expanded') === 'true');
-    assert.ok(cityBtn, 'the place list did not open');
-  } finally {
-    await settle(100);
-    dom.restore();
-  }
-});
-
 test('a slow row action announces Working after its status line is in place', async () => {
   const { dom, t } = await openAdmin();
   try {

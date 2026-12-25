@@ -11,7 +11,7 @@ const admin = fs
   .replace(/@media\s*\(forced-colors:\s*active\)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
 
 /* The row's editing fill marks the field that has focus. */
-const EXEMPT = new Set(['.ie-row .row-inp']);
+const EXEMPT = new Set(['.ie-row .row-inp', '.srch-row.searching .srch-inp']);
 
 const selectors = re =>
   [...admin.matchAll(re)].flatMap(m => m[1].split(',')).map(s => s.trim().split('\n').pop().trim());

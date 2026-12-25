@@ -4,8 +4,8 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=a90cb2c2';
-import { dashboardHash, focusRow, isReordering, restoreFilter, setReordering } from '/js/admin-list.js?v=1c71c6ce';
+} from '/js/admin-app-form.js?v=e6e94d70';
+import { dashboardHash, focusRow, isReordering, restoreFilter, setReordering } from '/js/admin-list.js?v=2550c5d0';
 import { folderChildren, parseAdminHash } from '/js/admin-logic.js?v=09756602';
 import { scrollSettingsTop } from '/js/admin-nav.js?v=507a5948';
 import {
@@ -33,7 +33,7 @@ import {
   toast,
 } from '/js/admin-shared.js?v=2f56ea8a';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=0d581c81';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=518ec3b3';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';

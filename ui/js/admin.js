@@ -7,16 +7,16 @@ import {
   placeSectionTitles,
   restoreDashboardRoute,
   wireListButtons,
-} from '/js/admin-editor.js?v=d662611b';
+} from '/js/admin-editor.js?v=3f01cd5e';
 import { signInResult } from '/js/admin-error.js?v=85192c78';
 import { initGeneralViews } from '/js/admin-general-views.js?v=5a28b1a1';
-import { dashboardHash, initList, render, wireFilter } from '/js/admin-list.js?v=1c71c6ce';
+import { dashboardHash, initList, render, wireFilter } from '/js/admin-list.js?v=2550c5d0';
 import { createListWrites } from '/js/admin-list-writes.js?v=36a87154';
 import { showConnectResult } from '/js/admin-login-service.js?v=b4c55502';
 import { animateNavIcons, initNav, setSectionHash } from '/js/admin-nav.js?v=507a5948';
-import { createPageLoad } from '/js/admin-page-load.js?v=b7c08488';
-import { settingsDirty } from '/js/admin-settings.js?v=87d0c817';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=837e8a4b';
+import { createPageLoad } from '/js/admin-page-load.js?v=a4e42ccb';
+import { settingsDirty } from '/js/admin-settings.js?v=aec55bf3';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=853adf89';
 import { setReauthHandler } from '/js/admin-shared.js?v=2f56ea8a';
 import { wireTransfer } from '/js/admin-transfer.js?v=58f9e799';
 import { watchDefaultWallpaper } from '/js/background.js?v=398c817c';

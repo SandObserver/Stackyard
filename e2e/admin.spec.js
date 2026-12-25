@@ -235,7 +235,7 @@ test("a saved widget's place search sends its id and shows the server's advice",
         widgetType: 'weather',
         label: 'Weather',
         widgetSize: 'small',
-        widgetConfig: { provider: 'openweather', owKey: 'stored-key', cityQuery: 'Berlin' },
+        widgetConfig: { provider: 'openweather', owKey: 'stored-key', city: 'Berlin, Germany' },
       },
     ],
   });
@@ -246,9 +246,13 @@ test("a saved widget's place search sends its id and shows the server's advice",
   });
   await openDashboardList(page);
   await rowByName(page, 'Weather').getByRole('button', { name: /^Edit/ }).first().click();
-  await page.locator('#ev-body').getByRole('button', { name: 'Search', exact: true }).click();
+  await page
+    .locator('#ev-body')
+    .getByRole('button', { name: /^Location/ })
+    .click();
+  await page.getByRole('combobox', { name: 'Location' }).fill('Berlin');
   await expect.poll(() => sent).toEqual(['/api/widget-options/wx']);
-  await expect(page.locator('#ev-body')).toContainText('the stored credential was not used');
+  await expect(page.locator('#ev-body [role="status"]')).toContainText('the stored credential was not used');
 });
 
 test('a place search whose list was cut short says so', async ({ page, request }) => {
@@ -260,7 +264,7 @@ test('a place search whose list was cut short says so', async ({ page, request }
         widgetType: 'weather',
         label: 'Weather',
         widgetSize: 'small',
-        widgetConfig: { provider: 'openweather', owKey: 'stored-key', cityQuery: 'Berlin' },
+        widgetConfig: { provider: 'openweather', owKey: 'stored-key', city: 'Berlin, Germany' },
       },
     ],
   });
@@ -277,9 +281,16 @@ test('a place search whose list was cut short says so', async ({ page, request }
   );
   await openDashboardList(page);
   await rowByName(page, 'Weather').getByRole('button', { name: /^Edit/ }).first().click();
-  await page.locator('#ev-body').getByRole('button', { name: 'Search', exact: true }).click();
-  const status = page.locator('#ev-body .row-status', { hasText: 'Showing the first 2 options. The server has more.' });
+  await page
+    .locator('#ev-body')
+    .getByRole('button', { name: /^Location/ })
+    .click();
+  await page.getByRole('combobox', { name: 'Location' }).fill('Berlin');
+  const status = page.locator('#ev-body .srch-status', {
+    hasText: 'Showing the first 2 options. The server has more.',
+  });
   await expect(status).toHaveClass(/\bwarn\b/);
+  await expect(page.getByRole('listbox', { name: 'Location' }).getByRole('option')).toHaveCount(2);
 });
 
 test("a saved app's Live Activity Fetch sends its id with the stored header row", async ({ page, request }) => {
