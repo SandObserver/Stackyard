@@ -47,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Make Settings rows on phones the iOS 27 height, and draw multi-select lists
   and row presses like iOS.
 
+- Theme changes crossfade without a stutter while the new wallpaper loads.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
