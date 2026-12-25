@@ -1,7 +1,7 @@
 // @ts-check
 import { PORTRAIT_QUERY } from '/js/layout.js?v=165f6c8c';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
-import { cssColor, sanitizeCssUrl } from '/js/utils.js?v=2e77b757';
+import { cssColor, sanitizeCssUrl } from '/js/utils.js?v=bc53c376';
 import {
   loadWallpaper,
   saveBootHint,

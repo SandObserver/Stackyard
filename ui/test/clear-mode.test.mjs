@@ -363,3 +363,22 @@ test('the open folder panel keeps its glass at Tinted and only blurs more, like 
     assert.ok(Number.parseFloat(end['--folder-panel-blur']) > Number.parseFloat(clear['--folder-panel-blur']));
   }
 });
+
+test('a plain hex or rgb colour is read without a canvas, and anything else is left to the canvas', async () => {
+  const { plainColor } = await import('../js/label-contrast.js');
+  assert.deepEqual(plainColor('#0d1117'), [13, 17, 23]);
+  assert.deepEqual(plainColor(' #FfF '), [255, 255, 255]);
+  assert.deepEqual(plainColor('rgb(1, 2,3)'), [1, 2, 3]);
+  for (const other of [
+    '#0d111780',
+    '#abcd',
+    'rgb(256, 0, 0)',
+    'rgb(1.5, 0, 0)',
+    'rgb(1 2 3)',
+    'rgba(1, 2, 3, 1)',
+    'red',
+    'oklch(0.5 0.1 200)',
+    '#12345',
+  ])
+    assert.equal(plainColor(other), null, other);
+});

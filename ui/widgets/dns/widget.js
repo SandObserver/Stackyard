@@ -1,4 +1,4 @@
-import { poll, fetchData, getConfig, rollText, linkTo, raw, setHtml, loadStrings, wt, formatNumber, errorState, readableInk, placeholder } from '/js/widget-toolbox.js?v=fcb75ea2';
+import { poll, fetchData, getConfig, rollText, linkTo, raw, setHtml, loadStrings, wt, formatNumber, errorState, readableInk, placeholder } from '/js/widget-toolbox.js?v=c0f71c4e';
 await loadStrings();
 document.getElementById('sub-label').textContent = wt('ui.queriesBlocked', 'Queries Blocked');
 document.getElementById('widget').setAttribute('aria-label', wt('ui.aria', 'DNS filtering'));

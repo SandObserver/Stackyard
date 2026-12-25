@@ -1,4 +1,4 @@
-  import { poll, linkTo, loadStrings, wt, errorState, errorLine, placeholder, localiseDigits, cssZoom, readerHourCycle } from '/js/widget-toolbox.js?v=fcb75ea2';
+  import { poll, linkTo, loadStrings, wt, errorState, errorLine, placeholder, localiseDigits, cssZoom, readerHourCycle } from '/js/widget-toolbox.js?v=c0f71c4e';
   import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
   import { visibleItems, dayOffset, kindClass } from './upnext-logic.js';
 

@@ -25,10 +25,10 @@ import {
   qa,
   setCentredText,
   setUserText,
-} from '/js/utils.js?v=2e77b757';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=84d99aad';
+} from '/js/utils.js?v=bc53c376';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=bf4a98a2';
 import { t, currentLang } from '/js/i18n.js?v=b85e8a06';
-import { applyFolderTones } from '/js/label-contrast.js?v=c9de6ce5';
+import { applyFolderTones } from '/js/label-contrast.js?v=cbe9bac7';
 import { DEFAULT_WIDGET_SIZE } from '/js/limits.js?v=5f233b2c';
 import {
   BASE_VW,
@@ -48,7 +48,7 @@ import {
   requestFrame,
   stopGlide,
 } from '/js/frame-motion.js?v=53045133';
-import { openFolderGlass } from '/js/dashboard-glass.js?v=b0d207da';
+import { openFolderGlass } from '/js/dashboard-glass.js?v=5607efb0';
 import {
   dotStep,
   fitDots,

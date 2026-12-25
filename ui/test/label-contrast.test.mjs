@@ -196,8 +196,10 @@ function fakeCanvasDocument() {
 test('a plate colour is read once, however many tiles share it', async () => {
   const calls = fakeCanvasDocument();
   const { toneForColor } = await import('../js/label-contrast.js');
-  for (let i = 0; i < 50; i++) assert.equal(toneForColor('#f0f0f0'), 'dark');
-  assert.equal(toneForColor('#101010'), 'light');
+  assert.equal(toneForColor('#f0f0f0'), 'dark');
+  assert.equal(calls.canvases, 0, 'a hex colour needs no canvas');
+  for (let i = 0; i < 50; i++) assert.equal(toneForColor('rgba(240, 240, 240, 1)'), 'dark');
+  assert.equal(toneForColor('rgba(16, 16, 16, 1)'), 'light');
   assert.equal(calls.canvases, 1, 'each read made its own canvas');
   assert.equal(calls.reads, 4, 'a repeated colour was parsed again');
 });

@@ -283,6 +283,8 @@ const GRID_ROWS = 18;
 function parseCssColor(value) {
   if (typeof value !== 'string' || !value.trim()) return null;
   if (_parsed.has(value)) return _parsed.get(value) || null;
+  const plain = plainColor(value);
+  if (plain) return plain;
   if (!_ctx) {
     const cv = document.createElement('canvas');
     cv.width = cv.height = 1;
@@ -304,6 +306,25 @@ function parseCssColor(value) {
   if (_parsed.size >= 512) _parsed.clear();
   _parsed.set(value, rgb);
   return rgb;
+}
+
+const HEX = /^\s*#([0-9a-f]{3}|[0-9a-f]{6})\s*$/i;
+const RGB = /^\s*rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)\s*$/i;
+
+/** An opaque hex or rgb() colour with whole channels, read without a canvas.
+    Anything else returns null.
+    @param {string} value @returns {[number, number, number]|null} */
+export function plainColor(value) {
+  const hex = HEX.exec(value)?.[1];
+  if (hex) {
+    const full = hex.length === 3 ? [...hex].map(digit => digit + digit).join('') : hex;
+    return /** @type {[number, number, number]} */ ([0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16)));
+  }
+  const rgb = RGB.exec(value);
+  if (!rgb) return null;
+  /** @type {[number, number, number]} */
+  const c = [+rgb[1], +rgb[2], +rgb[3]];
+  return c.every(v => v <= 255) ? c : null;
 }
 
 /** @type {CanvasRenderingContext2D|null} */

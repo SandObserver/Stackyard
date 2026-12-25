@@ -1,4 +1,4 @@
-import { checkAuth, requireLogin } from '/js/admin-auth.js?v=e42ef7fc';
+import { checkAuth, requireLogin } from '/js/admin-auth.js?v=678c4978';
 import {
   editorDirty,
   initEditor,
@@ -6,27 +6,27 @@ import {
   openFolderPicker,
   placeSectionTitles,
   wireListButtons,
-} from '/js/admin-editor.js?v=97a60821';
+} from '/js/admin-editor.js?v=dc43cd2b';
 import { signInResult } from '/js/admin-error.js?v=85192c78';
-import { initGeneralViews } from '/js/admin-general-views.js?v=c9ee7ecd';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=56f49734';
-import { createListWrites } from '/js/admin-list-writes.js?v=f5ebb447';
-import { showConnectResult } from '/js/admin-login-service.js?v=dff37a24';
-import { animateNavIcons, initNav } from '/js/admin-nav.js?v=a648f3c3';
-import { createPageLoad } from '/js/admin-page-load.js?v=65681f94';
-import { settingsDirty } from '/js/admin-settings.js?v=f73ce3d5';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=e9745838';
-import { setReauthHandler } from '/js/admin-shared.js?v=958128b9';
-import { wireTransfer } from '/js/admin-transfer.js?v=9700a1c4';
-import { watchDefaultWallpaper } from '/js/background.js?v=461601e7';
+import { initGeneralViews } from '/js/admin-general-views.js?v=8f60286f';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=95152e90';
+import { createListWrites } from '/js/admin-list-writes.js?v=6d3c7aa0';
+import { showConnectResult } from '/js/admin-login-service.js?v=1f3e12d6';
+import { animateNavIcons, initNav } from '/js/admin-nav.js?v=ef9987b0';
+import { createPageLoad } from '/js/admin-page-load.js?v=373e4125';
+import { settingsDirty } from '/js/admin-settings.js?v=2d08b0a4';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=db0b632a';
+import { setReauthHandler } from '/js/admin-shared.js?v=b1b80239';
+import { wireTransfer } from '/js/admin-transfer.js?v=8880353b';
+import { watchDefaultWallpaper } from '/js/background.js?v=dfacc926';
 import { wireBarTitles } from '/js/bar-title.js?v=c597afa8';
-import { recoveryShown } from '/js/config-recovery.js?v=3594a292';
+import { recoveryShown } from '/js/config-recovery.js?v=f8a342c4';
 import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
-import { initGlassControls } from '/js/glass-controls.js?v=044f34c3';
+import { initGlassControls } from '/js/glass-controls.js?v=24abd196';
 import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { ensureSprite } from '/js/icon-set.js?v=d884fa54';
 import { isMobileLayout, onLayoutChange } from '/js/layout.js?v=165f6c8c';
-import { returnPath } from '/js/utils.js?v=2e77b757';
+import { returnPath } from '/js/utils.js?v=bc53c376';
 
 /** @type {any} */ (window).__bootStarted = true;
 
