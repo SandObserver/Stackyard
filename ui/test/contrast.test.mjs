@@ -839,3 +839,19 @@ test('the Reorder button keeps its plain text style in Reorder mode', () => {
   assert.match(admin, /\.sec-hdr-actions \.btn\.al-reorder\{color:var\(--ac\);/);
   assert.match(admin, /\.sec-hdr-actions \.btn\.bp:hover:not\(:disabled\)\{background:var\(--glass-control\)/);
 });
+
+test('tab bar labels stay readable over any page content', () => {
+  for (const light of [false, true]) {
+    const resolve = resolver({ light });
+    const ink = rgbaOf(resolve, resolve.raw('--tx'));
+    const fill = rgbaOf(resolve, resolve.raw('--bar-fill'));
+    for (const base of [
+      [0, 0, 0],
+      [255, 255, 255],
+    ]) {
+      const surface = layer(fill, base);
+      const r = ratio(toHex(layer(ink, surface)), toHex(surface));
+      assert.ok(r >= 4.5, `${light ? 'light' : 'dark'} theme over ${toHex(base)}: ${r.toFixed(2)}`);
+    }
+  }
+});

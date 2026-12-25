@@ -96,16 +96,12 @@ function iconMarkup(symbol, color, accent, w, h) {
   return new XMLSerializer().serializeToString(root);
 }
 
-/** The icon at rest, without a running pick motion.
-    Tab icons are drawn inline at runtime, not as <use>. Reading only <use> drops them.
+/** Tab icons are drawn inline at runtime, not as <use>. Reading only <use> drops them.
     @param {SVGSVGElement} svg */
 function iconSource(svg) {
   const href = svg.querySelector(':scope > use')?.getAttribute('href') ?? '';
   if (href.startsWith('#')) return document.getElementById(href.slice(1));
-  if (!svg.querySelector(':scope > [data-pick]')) return svg;
-  const rest = /** @type {SVGSVGElement} */ (svg.cloneNode(true));
-  rest.querySelector(':scope > [data-pick]')?.remove();
-  return rest;
+  return svg;
 }
 
 /** @param {Element} source @param {string} sourceKey @param {string} color @param {string} accent @param {number} w @param {number} h
@@ -275,13 +271,16 @@ export function tabCells(rects, inks, by) {
   });
 }
 
-/** @param {number} cx @param {number} cy @param {number} w @param {number} h */
-export function pillPath(cx, cy, w, h) {
-  const r = Math.min(w, h) / 2;
+/** @param {number} cx @param {number} cy @param {number} w @param {number} h
+    @param {readonly number[]} [stretch] how far the round ends are stretched, across and down */
+export function pillPath(cx, cy, w, h, stretch = [1, 1]) {
+  const r = Math.min(w / stretch[0], h / stretch[1]) / 2;
+  const rx = r * stretch[0];
+  const ry = r * stretch[1];
   const f = (/** @type {number} */ v) => v.toFixed(2);
-  const x0 = cx - w / 2 + r;
-  const x1 = cx + w / 2 - r;
+  const x0 = cx - w / 2 + rx;
+  const x1 = cx + w / 2 - rx;
   const y0 = cy - h / 2;
   const y1 = cy + h / 2;
-  return `M${f(x0)} ${f(y0)}H${f(x1)}A${f(r)} ${f(r)} 0 0 1 ${f(x1)} ${f(y1)}H${f(x0)}A${f(r)} ${f(r)} 0 0 1 ${f(x0)} ${f(y0)}Z`;
+  return `M${f(x0)} ${f(y0)}H${f(x1)}A${f(rx)} ${f(ry)} 0 0 1 ${f(x1)} ${f(y1)}H${f(x0)}A${f(rx)} ${f(ry)} 0 0 1 ${f(x0)} ${f(y0)}Z`;
 }

@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=e6e94d70';
-import { dashboardHash, focusRow, isReordering, restoreFilter, setReordering } from '/js/admin-list.js?v=2550c5d0';
+} from '/js/admin-app-form.js?v=9bbc8f76';
+import { dashboardHash, focusRow, isReordering, restoreFilter, setReordering } from '/js/admin-list.js?v=ece08c02';
 import { folderChildren, parseAdminHash } from '/js/admin-logic.js?v=09756602';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=507a5948';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=24265a8e';
 import {
   applyEdit,
   buildAppItem,
@@ -33,12 +33,12 @@ import {
   toast,
 } from '/js/admin-shared.js?v=2f56ea8a';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=518ec3b3';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=4f2e7195';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=6224d6b3';
-import { animateIcon } from '/js/icon-motion.js?v=9900e03c';
+import { animateIcon } from '/js/icon-motion.js?v=11de06ea';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
 import { clampName } from '/js/limits.js?v=5f233b2c';
 import { actionSheet, openModal as openDialog } from '/js/modal.js?v=f36ad622';

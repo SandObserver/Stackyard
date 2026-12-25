@@ -14,7 +14,7 @@ import { t } from '/js/i18n.js?v=6224d6b3';
 import { pageDir, qa } from '/js/utils.js?v=0382af3e';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
-import { growMenu } from '/js/glass-menu.js?v=76ef1070';
+import { growMenu } from '/js/glass-menu.js?v=6e041aff';
 
 const CHEV = iconSvg('chevrons', 22, 'solid', 'dd-chev');
 const BACK = iconSvg('back', 18, 'solid');

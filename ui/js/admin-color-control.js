@@ -3,7 +3,7 @@ import { t } from '/js/i18n.js?v=6224d6b3';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { qa, q } from '/js/utils.js?v=0382af3e';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
-import { createListbox } from '/js/listbox.js?v=4742f370';
+import { createListbox } from '/js/listbox.js?v=fac50cee';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { HUE_NAMES, ROLE_NAMES, TILE_KEYWORDS, pageTheme, tileColor } from '/js/palette.js?v=8406ec36';
 

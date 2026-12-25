@@ -301,7 +301,7 @@ test('the Settings tab bar keeps its blur through a theme crossfade', () => {
   assert.match(css, /\.mtabbar\{view-transition-name:mtabbar\}/);
   assert.match(
     css,
-    /::view-transition-group\(mtabbar\)\{[^}]*backdrop-filter:var\(--glass-bar-blur,var\(--glass-blur\)\)/,
+    /::view-transition-group\(mtabbar\)\{[^}]*backdrop-filter:var\(--glass-bar-blur,var\(--bar-blur\)\)/,
   );
   assert.match(css, /html\[data-transparency="reduce"\]::view-transition-group\(mtabbar\)\{backdrop-filter:none\}/);
 });

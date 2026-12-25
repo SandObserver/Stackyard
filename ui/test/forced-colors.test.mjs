@@ -257,6 +257,7 @@ test('no state is drawn by fill alone', () => {
       'dashboard.css .setup-reveal[aria-pressed="true"]': 'the password fields show their text',
       'admin.css .mtabbar.glass-lifted.glass-bending > .mtab.active':
         'glass is off under forced colours, so the lens never lifts',
+      'admin.css .mtabbar:is(.glass-lifted,.glass-on)': 'it clears a fill, and glass is off under forced colours',
     }),
   );
   const found = fs
