@@ -212,7 +212,10 @@
     "app": "应用",
     "widget": "小组件",
     "folder": "文件夹",
-    "folderNamed": "文件夹 {name}"
+    "folderNamed": "文件夹 {name}",
+    "deleteApp": "删除应用",
+    "deleteWidget": "删除小组件",
+    "deleteFolder": "删除文件夹"
   },
   "folder": {
     "name": "文件夹名称",

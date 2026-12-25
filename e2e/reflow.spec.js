@@ -127,27 +127,52 @@ test.describe('on a touch screen', () => {
       await page.goto('/admin/#dashboard');
       await expect(page.locator('html')).toHaveClass(/\bis-mobile\b/);
       await page.locator('#al [data-act="edit"]').first().click();
-      await page.locator('#ev-delete').waitFor({ state: 'visible' });
+      await page.locator('#ev-save').waitFor({ state: 'visible' });
       await animationsDone(page);
       for (const width of [320, 360, 375]) {
         await page.setViewportSize({ width, height: 700 });
         const back = await box(page.locator('#ev-back'));
         expect(back.width, 'Back is a round arrow').toBeCloseTo(back.height, 0);
-        const del = await box(page.locator('#ev-delete'));
-        if (width === 320) {
-          expect(del.width, 'Delete is a round trash icon at 320px').toBeCloseTo(del.height, 0);
-          await expect(page.locator('#ev-delete')).toHaveAccessibleName(/\S/);
-        } else expect(del.width, `Delete shows its label at ${width}px`).toBeGreaterThan(del.height);
-        const top = (await box(page.locator('#ev-save'))).y;
-        expect(del.y, `Delete and Save share one row at ${width}px`).toBeCloseTo(top, 0);
-        for (const id of ['#ev-back', '#ev-delete', '#ev-save']) {
+        for (const id of ['#ev-back', '#ev-save']) {
           const b = await box(page.locator(id));
           expect(b.x, `${id} starts inside the margin at ${width}px`).toBeGreaterThanOrEqual(15.5);
           expect(b.x + b.width, `${id} ends inside the margin at ${width}px`).toBeLessThanOrEqual(width - 15.5);
         }
+        const del = page.locator('#ev-delete');
+        await expect(del).toBeVisible();
+        const d = await box(del);
+        expect(d.height, `Delete is a full-size row at ${width}px`).toBeGreaterThanOrEqual(44);
+        const above = await page.evaluate(() => {
+          const last = document.querySelector('#ev-body').lastElementChild.getBoundingClientRect();
+          return document.querySelector('#ev-del-grp').getBoundingClientRect().top - last.bottom;
+        });
+        expect(above, `Delete keeps the section gap at ${width}px`).toBeCloseTo(44, 0);
+        expect(d.y, `Delete sits below the form at ${width}px`).toBeGreaterThan(
+          (await box(page.locator('#ev-body'))).y,
+        );
       }
     });
   }
+
+  test('the small title stays clear of the header buttons when a long name scrolls under the bar', async ({
+    page,
+    request,
+  }) => {
+    await seedConfig(request, { items: [app('one', 'A Very Long Application Name')] });
+    await dismissSetupPrompt(request);
+    await page.setViewportSize({ width: 393, height: 600 });
+    await page.goto('/admin/#dashboard/edit/one');
+    await expect(page.locator('html')).toHaveClass(/\bis-mobile\b/);
+    await page.locator('#ev-save').waitFor({ state: 'visible' });
+    await page.locator('#ev-delete').scrollIntoViewIfNeeded();
+    const title = page.locator('#dash-edit-view .bar-title');
+    await expect(title).toHaveCSS('opacity', '1');
+    const t = await box(title);
+    const save = await box(page.locator('#ev-save'));
+    const back = await box(page.locator('#ev-back'));
+    expect(t.x + t.width).toBeLessThanOrEqual(save.x);
+    expect(t.x).toBeGreaterThanOrEqual(back.x + back.width);
+  });
 
   for (const language of ['en', 'de', 'es', 'fa', 'fr', 'zh-Hans']) {
     test(`the colour label and its circles share one row at 393px in ${language}`, async ({ page, request }) => {

@@ -214,7 +214,10 @@
     "app": "Aplicación",
     "widget": "Widget",
     "folder": "Carpeta",
-    "folderNamed": "Carpeta {name}"
+    "folderNamed": "Carpeta {name}",
+    "deleteApp": "Eliminar aplicación",
+    "deleteWidget": "Eliminar widget",
+    "deleteFolder": "Eliminar carpeta"
   },
   "folder": {
     "name": "Nombre de la carpeta",

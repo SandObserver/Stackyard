@@ -213,7 +213,10 @@
     "app": "برنامه",
     "widget": "ویجت",
     "folder": "پوشه",
-    "folderNamed": "پوشه {name}"
+    "folderNamed": "پوشه {name}",
+    "deleteApp": "حذف برنامه",
+    "deleteWidget": "حذف ویجت",
+    "deleteFolder": "حذف پوشه"
   },
   "folder": {
     "name": "نام پوشه",

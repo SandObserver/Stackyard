@@ -126,7 +126,7 @@ function _renderWidgetForm(body) {
   }
 
   const cfgDiv = document.createElement('div');
-  cfgDiv.className = 'div';
+  cfgDiv.className = 'cfg-gap';
   body.appendChild(cfgDiv);
   const _mode = widgetConfigMode(state._wtype, state._widgetReg);
   if (_mode === 'registry') {

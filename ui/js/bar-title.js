@@ -21,6 +21,13 @@ function smallTitle(hdr) {
 export const titleCentre = (mid, lead, trail, width) =>
   width >= trail - lead ? (lead + trail) / 2 : Math.min(Math.max(mid, lead + width / 2), trail - width / 2);
 
+/** @param {{ left: number, right: number }} bar @param {number} mid
+    @param {{ left: number, right: number }[]} ends */
+export const titleRoom = (bar, mid, ends) => ({
+  lead: Math.max(bar.left, ...ends.filter(r => (r.left + r.right) / 2 < mid).map(r => r.right)) + 8,
+  trail: Math.min(bar.right, ...ends.filter(r => (r.left + r.right) / 2 >= mid).map(r => r.left)) - 8,
+});
+
 /** @param {HTMLElement} hdr */
 function sync(hdr) {
   const title = hdr.nextElementSibling;
@@ -35,9 +42,10 @@ function sync(hdr) {
     const span = smallTitle(hdr);
     if (span.textContent !== title.textContent) span.textContent = title.textContent;
     const mid = bar.left + bar.width / 2;
-    const ends = [...hdr.children].filter(c => c !== span && c !== title && /** @type {HTMLElement} */ (c).offsetWidth);
-    const lead = Math.max(bar.left, ...ends.map(c => c.getBoundingClientRect().right).filter(x => x < mid)) + 8;
-    const trail = Math.min(bar.right, ...ends.map(c => c.getBoundingClientRect().left).filter(x => x > mid)) - 8;
+    const ends = [...hdr.children]
+      .filter(c => c !== span && c !== title && /** @type {HTMLElement} */ (c).offsetWidth)
+      .map(c => c.getBoundingClientRect());
+    const { lead, trail } = titleRoom(bar, mid, ends);
     span.style.maxWidth = 'none';
     const width = span.offsetWidth;
     const centre = titleCentre(mid, lead, trail, width);

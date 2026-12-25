@@ -213,7 +213,10 @@
     "app": "App",
     "widget": "Widget",
     "folder": "Ordner",
-    "folderNamed": "Ordner {name}"
+    "folderNamed": "Ordner {name}",
+    "deleteApp": "App löschen",
+    "deleteWidget": "Widget löschen",
+    "deleteFolder": "Ordner löschen"
   },
   "folder": {
     "name": "Ordnername",

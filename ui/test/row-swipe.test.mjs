@@ -5,7 +5,7 @@ import { test } from 'node:test';
 register('./js-root-hooks.mjs', import.meta.url);
 globalThis.document ??= { addEventListener() {} };
 const { cardRadii, popMark, restingOffset } = await import('../js/row-swipe.js');
-const { titleCentre } = await import('../js/bar-title.js');
+const { titleCentre, titleRoom } = await import('../js/bar-title.js');
 
 test('the button nearest the edge pops in first, and every button before full open', () => {
   const width = 130;
@@ -34,4 +34,12 @@ test('the small title stays centred and moves only to clear the controls', () =>
   assert.equal(titleCentre(200, 170, 340, 100), 220);
   assert.equal(titleCentre(200, 60, 340, 400), 200);
   assert.equal(titleCentre(200, 100, 200, 400), 150);
+});
+
+test('a button group that starts left of centre still bounds the title on the right', () => {
+  const bar = { left: 0, right: 393 };
+  const back = { left: 16, right: 60 };
+  const actions = { left: 196, right: 377 };
+  assert.deepEqual(titleRoom(bar, 196.5, [back, actions]), { lead: 68, trail: 188 });
+  assert.deepEqual(titleRoom(bar, 196.5, [back]), { lead: 68, trail: 385 });
 });
