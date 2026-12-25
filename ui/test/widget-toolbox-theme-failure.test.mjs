@@ -52,6 +52,7 @@ const doc = {
   removeEventListener() {},
   getElementById: () => null,
   importNode: n => n,
+  adoptNode: n => n,
   defaultView: {
     getComputedStyle: () => ({ position: 'relative' }),
     DOMParser: class {

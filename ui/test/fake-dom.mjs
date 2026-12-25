@@ -758,6 +758,15 @@ export class FakeDocument extends FakeEventTarget {
     if (deep) for (const c of node.childNodes) copy.appendChild(this.importNode(c, true));
     return copy;
   }
+  adoptNode(node) {
+    node.remove?.();
+    const own = n => {
+      n.ownerDocument = this;
+      for (const c of n.childNodes ?? []) own(c);
+    };
+    own(node);
+    return node;
+  }
   querySelector(sel) {
     return this.documentElement.matches(sel) ? this.documentElement : this.documentElement.querySelector(sel);
   }

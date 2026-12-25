@@ -55,7 +55,7 @@ test('the icon sprite is parsed through its own named policy', async () => {
     const added = [];
     const doc = {
       getElementById: () => null,
-      importNode: n => n,
+      adoptNode: n => n,
       body: { prepend: n => added.push(n) },
     };
     ensureSprite(doc);
@@ -75,7 +75,7 @@ test('without Trusted Types the sprite is parsed from a string', async () => {
   const seen = [];
   await withGlobals({ trustedTypes: undefined, DOMParser: fakeParser(seen) }, async () => {
     const { ensureSprite } = await import(`../js/icon-set.js?tt=${Math.random()}`);
-    ensureSprite({ getElementById: () => null, importNode: n => n, body: { prepend() {} } });
+    ensureSprite({ getElementById: () => null, adoptNode: n => n, body: { prepend() {} } });
     assert.equal(typeof seen[0], 'string');
   });
 });

@@ -12,11 +12,11 @@ import {
   openGeneralAt,
   reveal,
   toast,
-} from '/js/admin-shared.js?v=b1b80239';
+} from '/js/admin-shared.js?v=021917bc';
 import { clockDateWithYear } from '/js/clock-date.js?v=e9eb38ad';
-import { formatNumber } from '/js/format-number.js?v=263fa390';
-import { currentLang, t } from '/js/i18n.js?v=b85e8a06';
-import { confirmText, openModal, promptModal, slideBlock, uniqueId } from '/js/modal.js?v=bc2f12e8';
+import { formatNumber } from '/js/format-number.js?v=66b1a56b';
+import { currentLang, t } from '/js/i18n.js?v=6224d6b3';
+import { confirmText, openModal, promptModal, slideBlock, uniqueId } from '/js/modal.js?v=07b5dc15';
 import {
   el,
   inp,
@@ -27,7 +27,7 @@ import {
   setUserText,
   storeGet,
   storeSet,
-} from '/js/utils.js?v=bc53c376';
+} from '/js/utils.js?v=1ab11ef0';
 
 const CALLBACK_PATH = '/api/auth/oidc/callback';
 

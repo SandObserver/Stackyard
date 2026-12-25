@@ -477,5 +477,5 @@ export function ensureSprite(doc = document, variant = 'solid') {
   }
   const src = `<svg xmlns="http://www.w3.org/2000/svg" id="sy-sprite" class="sy-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>${defs}</defs>${syms}</svg>`;
   const svg = new DOMParser().parseFromString(spriteMarkup(src), 'image/svg+xml').documentElement;
-  doc.body.prepend(doc.importNode(svg, true));
+  doc.body.prepend(doc.adoptNode(svg));
 }

@@ -4,7 +4,7 @@
 
 import { setHtml } from '/js/html.js?v=48f9dc21';
 import { i18nMarkup } from '/js/i18n-markup.js?v=8af955bf';
-import { formatNumber, setNumberLanguage } from '/js/format-number.js?v=263fa390';
+import { formatNumber, setNumberLanguage } from '/js/format-number.js?v=66b1a56b';
 
 /* The locale registry: the one place a supported language is defined.
 

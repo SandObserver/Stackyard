@@ -4,8 +4,8 @@
 import { esc, html, parseMarkup, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { isSafeLinkUrl } from '/js/link-url.js?v=0bffa1dd';
 import { jitter } from '/js/jitter.js?v=087a1fcf';
-import { errorState as _errorState, errorCopyFor, errorGlyphFor } from '/js/widget-error.js?v=96242281';
-import { formatNumber, numberSymbols, setNumberLanguage } from '/js/format-number.js?v=263fa390';
+import { errorState as _errorState, errorCopyFor, errorGlyphFor } from '/js/widget-error.js?v=23f8756a';
+import { formatNumber, numberSymbols, setNumberLanguage } from '/js/format-number.js?v=66b1a56b';
 
 export { esc, html, parseMarkup, raw, setHtml };
 export { toneForColor } from '/js/label-contrast.js?v=cbe9bac7';
@@ -803,7 +803,7 @@ export {
   formatBytes,
   formatByteRate,
   formatDuration,
-} from '/js/format-number.js?v=263fa390';
+} from '/js/format-number.js?v=66b1a56b';
 
 /** @param {number} ts @returns {string} */
 export function sinceLabel(ts) {

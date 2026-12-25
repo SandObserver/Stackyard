@@ -61,6 +61,7 @@ const later = () => {
   skew += 1000;
 };
 const rtl = on => {
+  document.documentElement.dir = on ? 'rtl' : 'ltr';
   globalThis.getComputedStyle = () => ({
     direction: on ? 'rtl' : 'ltr',
     transform: 'none',

@@ -22,22 +22,36 @@ function locale() {
   }
 }
 
+/** @type {Map<string, string|undefined>} */
+const systems = new Map();
+/** @type {Map<string, Intl.NumberFormat>} */
+const formatters = new Map();
+
 /** @param {string} loc @returns {string|undefined} */
 function numberingSystem(loc) {
   if (!language) return undefined;
+  const key = `${loc}|${language}`;
+  if (systems.has(key)) return systems.get(key);
+  let nu;
   try {
-    if (new Intl.Locale(loc).numberingSystem) return undefined;
-    return new Intl.NumberFormat(language).resolvedOptions().numberingSystem;
-  } catch {
-    return undefined;
-  }
+    if (!new Intl.Locale(loc).numberingSystem) nu = new Intl.NumberFormat(language).resolvedOptions().numberingSystem;
+  } catch {}
+  systems.set(key, nu);
+  return nu;
 }
 
 /** @param {string} loc @param {number} value @param {Intl.NumberFormatOptions} options
     @param {string} [nu] @returns {string} */
 function formatIn(loc, value, options, nu = numberingSystem(loc)) {
   try {
-    return new Intl.NumberFormat(loc, nu ? { numberingSystem: nu, ...options } : options).format(value);
+    const key = `${loc}|${nu}|${JSON.stringify(options)}`;
+    let fmt = formatters.get(key);
+    if (!fmt) {
+      fmt = new Intl.NumberFormat(loc, nu ? { numberingSystem: nu, ...options } : options);
+      if (formatters.size >= 64) formatters.clear();
+      formatters.set(key, fmt);
+    }
+    return fmt.format(value);
   } catch {
     return String(value);
   }

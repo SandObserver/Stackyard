@@ -1,9 +1,9 @@
-import { closeBadgePopover } from '/js/badge-popover.js?v=7bc2776b';
+import { closeBadgePopover } from '/js/badge-popover.js?v=505a26f3';
 import { desktopCols, desktopPages, fitDots } from '/js/dashboard-logic.js?v=50623f7d';
-import { formatNumber } from '/js/format-number.js?v=263fa390';
-import { currentLang, t } from '/js/i18n.js?v=b85e8a06';
+import { formatNumber } from '/js/format-number.js?v=66b1a56b';
+import { currentLang, t } from '/js/i18n.js?v=6224d6b3';
 import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=5f233b2c';
-import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=670359f3';
+import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=ab2c9084';
 import {
   mkWrap as _mkWrap,
   el,
@@ -12,8 +12,8 @@ import {
   mk,
   renderEmptyState,
   setCentredText,
-} from '/js/utils.js?v=bc53c376';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=bf4a98a2';
+} from '/js/utils.js?v=1ab11ef0';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=36b6e748';
 import {
   cardClears,
   cardEdge,
@@ -62,7 +62,7 @@ const hasDock = items => items.some(inDock);
 
 /** @param {{
       dash: import('/js/dashboard-state.js?v=41ad5eb2').DashboardState,
-      badges: import('/js/dashboard-badges.js?v=530847ec').Badges,
+      badges: import('/js/dashboard-badges.js?v=631078c4').Badges,
       goTo: (i: number) => void,
     }} deps */
 export function createDesktopGrid({ dash, badges, goTo }) {
