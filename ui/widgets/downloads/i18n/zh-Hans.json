@@ -47,7 +47,6 @@
   "ui.openClient": "{text}。激活以打开下载客户端。",
   "ui.sayHeading": "{title}，{detail}",
   "ui.joined": "{text}，{part}",
-  "ui.progressLeft": "{percent}，{left}",
   "ui.sayAll": "{heading}。{items}",
   "ui.waiting": "等待中",
   "ui.noEstimateShort": "暂无估计",
