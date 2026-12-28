@@ -21,6 +21,7 @@ const { getRegistry } = require('../widget-registry');
 const { firstMalformedRow } = require('../badge-headers');
 const backoff = require('../poll-backoff');
 const { stripDisabledCredentials } = require('../auth');
+const crypto = require('node:crypto');
 const { pruneWallpapers } = require('./wallpaper');
 const { normalizeHostList } = require('../../../ui/js/host-names.js');
 const { normalizeSettings } = require('../../../ui/js/settings-schema.js');
@@ -94,6 +95,13 @@ on('GET', '/api/settings/log-level', (_, res) => {
   json(res, 200, { env: log.envLevel() });
 });
 
+/** Keep. Pages hold the photo per pick for a day and would show it after the key changes.
+    @param {any} settings @param {string|undefined} was the stored key */
+function newPickOnKeyChange(settings, was) {
+  if ((settings.background?.apiKey || '') !== (was || ''))
+    settings.wallpaperPick = crypto.randomBytes(8).toString('hex');
+}
+
 on('GET', '/api/settings/unsplash-key', (_, res) => {
   json(res, 200, { configured: !!loadConfig().settings?.background?.apiKey });
 });
@@ -106,8 +114,10 @@ on('POST', '/api/settings/unsplash-key', async (req, res) => {
     const cfg = loadConfigForUpdate();
     cfg.settings = cfg.settings || {};
     cfg.settings.background = cfg.settings.background || {};
+    const was = cfg.settings.background.apiKey;
     if (apiKey.trim()) cfg.settings.background.apiKey = apiKey.trim();
     else delete cfg.settings.background.apiKey;
+    newPickOnKeyChange(cfg.settings, was);
     saveConfig(cfg);
     json(res, 200, { ok: true });
   } catch (e) {
@@ -359,6 +369,7 @@ on('POST', '/api/config', async (req, res) => {
     const withheldIds = new Set(withheld.map(w => w.id));
     const missing = lost.filter(m => !withheldIds.has(m.id));
     ensureSystemItems(data);
+    newPickOnKeyChange(data.settings, existing.settings?.background?.apiKey);
     saveConfig(data, { hold: holds });
     /* Only now: until the config points at it, the file being replaced is still
        the wallpaper on screen. */

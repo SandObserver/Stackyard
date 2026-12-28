@@ -324,6 +324,18 @@ test('the Unsplash key is reported as set, stored on write and never returned', 
   assert.deepEqual((await get('/api/settings/unsplash-key')).body, { configured: false });
 });
 
+test('a changed Unsplash key starts a new photo pick', async () => {
+  const pick = () => loadConfig().settings.wallpaperPick;
+  await post('/api/settings/unsplash-key', { apiKey: 'KEY-A' });
+  const first = pick();
+  assert.match(first, /^[0-9a-f]{16}$/);
+  await post('/api/settings/unsplash-key', { apiKey: 'KEY-A' });
+  assert.equal(pick(), first);
+  await post('/api/settings/unsplash-key', { apiKey: '' });
+  assert.notEqual(pick(), first);
+  assert.match(pick(), /^[0-9a-f]{16}$/);
+});
+
 test('a failed Unsplash key save leaves the served config unchanged', async () => {
   const rev = (await get('/api/config')).body._rev;
   const real = fs.renameSync;
