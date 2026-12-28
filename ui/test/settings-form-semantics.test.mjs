@@ -193,6 +193,46 @@ test('a picker that loads its options loads them as it opens and reports in its 
   }
 });
 
+test('a picker that cannot load opens to clear a saved choice, and still says why', async () => {
+  const { dom, t } = await openAdmin();
+  try {
+    const { renderWidgetConfigForm } = await import('../js/widget-config-form.js');
+    const failed = { status: 502, body: { error: 'x', kind: 'network', code: 'network.refused' } };
+    for (const answer of [failed, () => ({ options: [] })]) {
+      for (const [field, saved, none] of [
+        [
+          { key: 'pick', type: 'select', label: 'Pick', optional: true, optionsFrom: 'things' },
+          'nas',
+          t('widgetCfg.none'),
+        ],
+        [{ key: 'pick', type: 'picklist', label: 'Pick', count: 2, optionsFrom: 'things' }, ['nas'], null],
+      ]) {
+        globalThis.fetch = fakeFetch({ 'POST /api/widget-options/w1': answer });
+        const box = dom.document.createElement('div');
+        dom.document.body.appendChild(box);
+        const form = renderWidgetConfigForm(box, [field], { pick: saved }, { widgetId: 'w1', widgetType: 'x' });
+        const picker = box.querySelector('.row-dd-btn');
+        picker.click();
+        await settle(50);
+        assert.equal(picker.getAttribute('aria-expanded'), 'true', `${field.type} stays shut`);
+        assert.notEqual(box.querySelector('.row-status').textContent, '');
+        const list = dom.document.getElementById(picker.getAttribute('aria-controls'));
+        const rows = list.querySelectorAll('li[role="option"]');
+        assert.equal(rows.length, 2);
+        if (none) assert.equal(rows[0].textContent.trim(), none);
+        rows[0].click();
+        await settle(50);
+        const got = form.getValues().pick;
+        assert.ok(!(Array.isArray(got) ? got[0] : got), `${field.type} kept the choice`);
+        box.remove();
+      }
+    }
+  } finally {
+    await settle(700);
+    dom.restore();
+  }
+});
+
 test('a picker whose load fails stays closed and says why', async () => {
   const { dom } = await openAdmin();
   try {

@@ -1,5 +1,5 @@
-import { currentSectionId, parseAdminHash, resolveAdminSection } from '/js/admin-logic.js?v=09756602';
-import { fadeOpacity } from '/js/admin-shared.js?v=2f56ea8a';
+import { currentSectionId, parseAdminHash, resolveAdminSection } from '/js/admin-logic.js?v=8287b2ed';
+import { fadeOpacity } from '/js/admin-shared.js?v=41eb2d99';
 import { initGlideSelect, syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { animateIcon } from '/js/icon-motion.js?v=11de06ea';
@@ -16,6 +16,16 @@ const sectionHashes = new Map();
     more than its name there. @param {string} section @param {() => string} hashOf */
 export function setSectionHash(section, hashOf) {
   sectionHashes.set(section, hashOf);
+}
+
+/** @type {Map<string, { leave?: () => void, open?: () => void }>} */
+const sectionRoutes = new Map();
+
+/** `leave` runs before another picked section writes its address. `open` runs
+    when the address changes to one in the section.
+    @param {string} section @param {{ leave?: () => void, open?: () => void }} route */
+export function setSectionRoute(section, route) {
+  sectionRoutes.set(section, route);
 }
 
 /** Call once the catalog has loaded. */
@@ -85,7 +95,9 @@ export function initNav() {
   }
   links.forEach(l =>
     l.addEventListener('click', e => {
+      const from = shown;
       show(l.dataset.sec, true, e);
+      if (shown !== from) sectionRoutes.get(from)?.leave?.();
       unwritten = true;
       writeHash();
     }),
@@ -102,6 +114,7 @@ export function initNav() {
     const oldURL = /** @type {HashChangeEvent} */ (e).oldURL;
     if (!oldURL || !next || currentSectionId(next) !== shown) show(next, true);
     renamedHash();
+    if (next && currentSectionId(next) === shown) sectionRoutes.get(shown)?.open?.();
   });
   show(parseAdminHash(location.hash).section || storeGet(STORE));
   renamedHash();

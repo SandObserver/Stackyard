@@ -19,6 +19,7 @@ import {
   isPlainTextKey,
   moveApp,
   moveChoices,
+  moveTargets,
   needsCurrentPassword,
   needsSetupCode,
   nextActiveIndex,
@@ -261,6 +262,19 @@ test('moveApp leaves the Dock and every other folder', () => {
   assert.deepEqual(g.children, ['c', 'a']);
   moveApp([app, f, g], app, null);
   assert.deepEqual(g.children, ['c']);
+});
+
+test('moveTargets finds the live app and folder, and refuses one that is gone', () => {
+  const live = [
+    { id: 'a', type: 'app' },
+    { id: 'f', type: 'folder', children: [] },
+  ];
+  const got = moveTargets(live, 'a', 'f');
+  assert.equal(got.app, live[0]);
+  assert.equal(got.folder, live[1]);
+  assert.deepEqual(moveTargets(live, 'a', null), { app: live[0], folder: null });
+  assert.equal(moveTargets(live, 'gone', 'f'), null);
+  assert.equal(moveTargets(live, 'a', 'gone'), null);
 });
 
 test('toggleDocked refuses a full Dock and takes a docked app out of its folder', () => {

@@ -2,6 +2,7 @@
    and offers a retry when the load fails. */
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { register } from 'node:module';
 import { test } from 'node:test';
 import { catalogRoutes, fakeFetch, installDom, pageBody, settle } from './fake-dom.mjs';
@@ -43,6 +44,15 @@ test('saved settings reach the pickers in the loaded language', async () => {
   assert.match(picker('bg-type').textContent, new RegExp(t('appearance.sourceColor')));
   assert.equal(dom.document.getElementById('log-level').value, 'error');
   assert.match(picker('log-level').textContent, new RegExp(t('general.logError')));
+});
+
+test('the settings load before the address opens an editor', () => {
+  const src = fs.readFileSync(new URL('../js/admin-page-load.js', import.meta.url), 'utf8');
+  assert.ok(src.indexOf('loadSettings(c,') >= 0);
+  assert.ok(
+    src.indexOf('loadSettings(c,') < src.indexOf('restore?.()'),
+    'the app form reads an unset health check switch',
+  );
 });
 
 test('the load records the server list before the first draw and the drawn list after it', () => {

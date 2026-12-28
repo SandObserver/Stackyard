@@ -1,6 +1,6 @@
 // @ts-check
-import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=6b3c524e';
-import { listGroup } from '/js/admin-drag-logic.js?v=617ec550';
+import { initDrag, redrawHeld, wireDockZone, wireRowDrag } from '/js/admin-drag.js?v=75235f5d';
+import { listGroup } from '/js/admin-drag-logic.js?v=250ce1fc';
 import {
   adminHash,
   filterActive,
@@ -12,16 +12,17 @@ import {
   itemMatchesFilter,
   moveApp,
   moveChoices,
+  moveTargets,
   parseAdminHash,
   reorderItems,
   shownChildren,
   toggleDocked,
   topLevelRows,
-} from '/js/admin-logic.js?v=09756602';
-import { removeItem, snapshotItems } from '/js/admin-save-logic.js?v=4b116314';
-import { announce, paintIcon, toast } from '/js/admin-shared.js?v=2f56ea8a';
+} from '/js/admin-logic.js?v=8287b2ed';
+import { removeItem, snapshotItems } from '/js/admin-save-logic.js?v=dde7df9f';
+import { announce, paintIcon, toast } from '/js/admin-shared.js?v=41eb2d99';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=4f2e7195';
+import { sizeLabel } from '/js/admin-widget-form.js?v=99614d1f';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=6224d6b3';
@@ -134,13 +135,15 @@ function moveToFolder(item) {
     setUserText(nm, folder ? folder.label || folder.id : t('home.homeScreen'));
     b.append(ic, nm);
     b.onclick = () => {
+      dlg.close();
+      const live = moveTargets(state.items, item.id, folder?.id ?? null);
+      if (!live) return toast(t('toast.dashboardChangedElsewhere'), 'err');
       const before = snapshotItems(state.items);
-      moveApp(state.items, item, folder);
+      moveApp(state.items, live.app, live.folder);
       _slideNext = true;
       _slideSkip = null;
       render();
       _page.save(before, false);
-      dlg.close();
     };
     dlg.body.append(b);
   }
