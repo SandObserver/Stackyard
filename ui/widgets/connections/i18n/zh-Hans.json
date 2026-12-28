@@ -70,7 +70,7 @@
   "ui.peerCount_other": "{count} 个节点",
   "ui.peerRatio_other": "{connected} / {count} 个节点",
   "ui.hostLabel": "主机名",
-  "ui.ipLabel": "IP 地址",
+  "ui.ipLabel": "IP",
   "ui.providerLabel": "提供商",
   "ui.online": "在线",
   "ui.mesh": "网状网络",

@@ -70,8 +70,17 @@ const BOOT_HINT_STORE = 'sy-boot';
 export function saveBootHint(hint) {
   try {
     const was = JSON.parse(localStorage.getItem(BOOT_HINT_STORE) || '{}');
+    if ('url' in hint && hint.url !== was.url) delete was.color;
     localStorage.setItem(BOOT_HINT_STORE, JSON.stringify({ ...was, ...hint }));
   } catch {}
+}
+
+/** @returns {boolean} whether the next load has a colour to open on */
+export function hasBootColour() {
+  try {
+    return !!JSON.parse(localStorage.getItem(BOOT_HINT_STORE) || '{}').color;
+  } catch {}
+  return true;
 }
 
 /** The language the last good load used, or English. @returns {string} */

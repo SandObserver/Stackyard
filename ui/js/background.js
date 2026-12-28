@@ -8,7 +8,7 @@ import {
   saveWallpaper,
   sizedWallpaperUrl,
   validCredit,
-} from '/js/wallpaper-cache.js?v=fe279172';
+} from '/js/wallpaper-cache.js?v=dfced102';
 
 export const BACKDROP = '#0d1117';
 

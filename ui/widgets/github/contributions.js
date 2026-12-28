@@ -1,4 +1,4 @@
-import { poll, fetchData, linkTo, loadStrings, wt, wtCount, formatNumber, errorState, fitText, cssZoom, failureName } from '/js/widget-toolbox.js?v=3a08795f';
+import { poll, fetchData, linkTo, loadStrings, wt, wtCount, formatNumber, errorState, fitText, cssZoom, failureName } from '/js/widget-toolbox.js?v=516e5d51';
 import { slotWeeks, isoDay } from '/js/contribution-calendar.js?v=8ea71e8f';
 await loadStrings();
 

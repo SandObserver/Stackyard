@@ -72,7 +72,7 @@
   "ui.peerRatio_one": "{connected} / {count} Peer",
   "ui.peerRatio_other": "{connected} / {count} Peers",
   "ui.hostLabel": "Hostname",
-  "ui.ipLabel": "IP-Adresse",
+  "ui.ipLabel": "IP",
   "ui.providerLabel": "Anbieter",
   "ui.online": "Online",
   "ui.mesh": "Mesh",

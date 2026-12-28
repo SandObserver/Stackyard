@@ -228,16 +228,19 @@ test('a certificate, rate limit or permission failure gets its own line', async 
   assert.equal(state.fail({ kind: 'network', code: 'network.refused' }), 'Out of reach');
 });
 
-test('a failure on a stale widget reads as one phrase with the age of the data', async () => {
+test('a failure on a stale widget keeps the age of the data on a line of its own', async () => {
   const { errorState } = await import('../js/widget-error.js');
   const dom = installDom({ markup: '<div id="root"><p>data</p><div id="cap"></div></div>' });
   const cap = dom.document.getElementById('cap');
   const state = errorState({ root: dom.document.getElementById('root'), caption: cap });
   for (const kind of KINDS) {
     const line = state.fail({ kind }, { since: '5 min. ago' });
-    assert.equal(cap.textContent, `${line}, updated 5 min. ago`, kind);
+    assert.equal(cap.querySelector('b').textContent, line, kind);
+    assert.equal(cap.querySelector('i').textContent, '5 min. ago', kind);
     assert.doesNotMatch(cap.textContent, /·/, kind);
   }
   state.fail({ kind: 'network' }, { since: '' });
   assert.equal(cap.textContent, 'Out of reach', 'no data yet, so no age');
+  const css = fs.readFileSync(path.join(root, 'js/widget-error.js'), 'utf8');
+  assert.match(css, /\.wt-cap-txt \{[^}]*flex-direction: column/);
 });

@@ -1,6 +1,6 @@
 import {
   poll, getConfig, loadStrings, wt, wtCount, formatNumber, formatList, localiseDigits, formatByteRate, formatDuration, linkTo, errorState, readingTime, fitText, placeholder, readerHourCycle,
-} from '/js/widget-toolbox.js?v=3a08795f';
+} from '/js/widget-toolbox.js?v=516e5d51';
 import { ensureSprite } from '/js/icon-set.js?v=ce956ad9';
 import { variations, finishedToday, hoursMinutes, leftover, lidOpen, finishParts } from './belt-logic.js';
 
@@ -108,7 +108,7 @@ function detail(it) {
   const p = percent(it.progress);
   if (it.state !== 'run') return { text: p, problem: reasonText(it.reason), cls: it.state };
   if (it.eta == null) return { text: p, problem: '', cls: '' };
-  return { text: wt('ui.progressLeft', '{percent}, {left} left', { percent: p, left: duration(it.eta, 'narrow') }), problem: '', cls: '' };
+  return { text: wt('ui.progressLeft', '{percent}, {left}', { percent: p, left: duration(it.eta, 'narrow') }), problem: '', cls: '' };
 }
 function drawDetail(dtEl, dt) {
   if (!dt.problem) {

@@ -10,7 +10,7 @@ import {
   errorGlyphFor,
   FAILED_SINCE,
   failedSince,
-} from '/js/widget-error.js?v=91b2a3b8';
+} from '/js/widget-error.js?v=24771d2c';
 import { formatNumber, localiseDigits, numberSymbols, setNumberLanguage } from '/js/format-number.js?v=66b1a56b';
 
 export { esc, html, parseMarkup, raw, setHtml };

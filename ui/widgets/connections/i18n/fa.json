@@ -72,7 +72,7 @@
   "ui.peerRatio_one": "{connected} / {count} همتا",
   "ui.peerRatio_other": "{connected} / {count} همتا",
   "ui.hostLabel": "نام میزبان",
-  "ui.ipLabel": "آدرس IP",
+  "ui.ipLabel": "IP",
   "ui.providerLabel": "ارائه‌دهنده",
   "ui.online": "آنلاین",
   "ui.mesh": "شبکه مش",

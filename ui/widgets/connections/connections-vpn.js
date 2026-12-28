@@ -1,4 +1,4 @@
-import { readableInk, rgbOf, poll, fetchData, linkTo, esc, raw, setHtml, loadStrings, wt, wtCount, formatNumber, errorLine, placeholder, whileOnScreen, html, widgetId } from '/js/widget-toolbox.js?v=3a08795f';
+import { readableInk, rgbOf, poll, fetchData, linkTo, esc, raw, setHtml, loadStrings, wt, wtCount, formatNumber, errorLine, placeholder, whileOnScreen, html, widgetId } from '/js/widget-toolbox.js?v=516e5d51';
 import { cellsOf, toGrid } from './world-map.js';
 await loadStrings();
 document.getElementById('wrap').setAttribute('aria-label', wt('ui.vpnStatus', 'VPN status'));
@@ -100,7 +100,7 @@ function render(d){
   else if(svc==='netbird'){
     if(d.hostname&&d.hostname!==place) metrics+=metricRow(wt('ui.hostLabel','Hostname'),d.hostname);
   }else{
-    if(d.ip) metrics+=metricRow(wt('ui.ipLabel','IP address'),d.ip);
+    if(d.ip) metrics+=metricRow(wt('ui.ipLabel','IP'),d.ip);
     const org=trimOrg(d.org);
     if(org) metrics+=metricRow(wt('ui.providerLabel','Provider'),org);
   }

@@ -208,7 +208,7 @@ function loadFonts() {
 }
 
 async function boot() {
-  const toolboxLoad = import('/js/widget-toolbox.js?v=3a08795f');
+  const toolboxLoad = import('/js/widget-toolbox.js?v=516e5d51');
   const datesLoad = import('/js/clock-date.js?v=e9eb38ad');
   const config = Promise.all([toolboxLoad, datesLoad]).then(([t, d]) => d.clockSettings(t.getConfig));
   const [toolbox, lib, dates] = await Promise.all([

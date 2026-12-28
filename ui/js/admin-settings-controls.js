@@ -12,7 +12,7 @@ import {
   wireProxmox,
   wireShuffle,
   wireUnsplashKey,
-} from '/js/admin-settings.js?v=bc191c63';
+} from '/js/admin-settings.js?v=cad567f7';
 import {
   apiPost,
   apiUpload,

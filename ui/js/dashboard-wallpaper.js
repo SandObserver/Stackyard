@@ -8,7 +8,7 @@ import {
   resolveBackground,
   showBackground,
   usesDefaultWallpaper,
-} from '/js/background.js?v=398c817c';
+} from '/js/background.js?v=a74e33ae';
 import { glassWallpaper } from '/js/dashboard-glass.js?v=d10302ea';
 import {
   addressNamesPicture,
@@ -28,7 +28,7 @@ import { t } from '/js/i18n.js?v=6224d6b3';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { creditPlacement, showPhotoCredit } from '/js/photo-credit.js?v=eab7b82f';
 import { el, storeGet, storeSet, titleWhenTruncated } from '/js/utils.js?v=0382af3e';
-import { saveBootHint, wallpaperSettings } from '/js/wallpaper-cache.js?v=fe279172';
+import { hasBootColour, saveBootHint, wallpaperSettings } from '/js/wallpaper-cache.js?v=dfced102';
 
 const CREDIT_EDGE = 20;
 const SAMPLE_STORE = 'sy-label-sample';
@@ -107,6 +107,7 @@ export function createWallpaper(dash) {
       if (img) saveBootHint({ color: averageColor(img, brightness) });
       return;
     }
+    if (!hasBootColour()) saveBootHint({ color: averageColor(img, brightness) });
     if (addressNamesPicture(url, location.origin)) return;
     /* Keep the recheck. This address can serve a new picture, and the stored
        tones would then stay wrong. */
