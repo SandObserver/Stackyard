@@ -119,6 +119,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Show the built-in wallpaper at once when the Unsplash key is removed.
 
+- Show download times over an hour in full in every language.
+
 ## [1.28.0] - 2026-12-21
 
 ### Added
