@@ -34,12 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Darken the selected tab pill and show unselected tabs at full strength on
   phones.
 
-- Grow menus out of their button as glass and dissolve them after a pick
+- Grow menus out of their button as glass and dissolve them after a pick.
 
-- Open settings forms on phones as a sheet that grows out of its button
+- Open settings forms on phones as a sheet that grows out of its button.
 
 - Open alerts slightly large and settle them into place, and dissolve them on
-  close
+  close.
 
 - Hide Brightness while no wallpaper is set.
 
@@ -69,16 +69,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Settings remembers the open screen, editor and filter across a refresh.
 
-- Widget lists load when their picker opens; Weather searches from its City row.
+- Widget lists load when their picker opens.
 
-- Dashboard list rows drop their coloured labels; hidden items are marked with
+- Dashboard list rows drop their colored labels; hidden items are marked with
   an icon.
 
 - Backup has separate Export Backup and Import Backup rows.
 
 - Delete in an editor is now a red row at the bottom of the form.
 
-- Weather picks its place from one Location row that searches as you type.
+- Weather picks its place from one Location row with live search results.
 
 - Settings tab bar on phones now moves, stretches and settles like the iOS 27
   tab bar.
