@@ -5,7 +5,7 @@ import { easing, glide, isScripted } from '/js/frame-motion.js?v=53045133';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { el, inertAllBut, pageDir, qa, storeSet } from '/js/utils.js?v=0382af3e';
-import { setRefreshRate } from '/js/widget-frame.js?v=4cc2be82';
+import { setRefreshRate } from '/js/widget-frame.js?v=21afcc28';
 
 export const PAGE_STORE = 'dash_page';
 

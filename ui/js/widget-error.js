@@ -106,6 +106,8 @@ html[data-glass] .wt-cap { color: var(--wt-cap-color, var(--glass-ink-2)); }
   /* Two lines, then clip. The narrowest card cannot hold the longest line on
      one, and an ellipsised failure does not say what failed. */
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.wt-cap-txt { display: flex; flex-direction: column; min-width: 0; }
+.wt-cap i { font-style: normal; }
 .wt-cap-auto { position: absolute; inset-inline: 16px; bottom: 12px; }
 .wt-cap-center { position: absolute; inset: 0; justify-content: center; text-align: center; padding: 0 14px; }
 @media (prefers-reduced-motion: reduce) { .wt-inert { transition: none; } }
@@ -150,14 +152,23 @@ export function errorState(opts = {}) {
     cap.hidden = true;
   }
 
-  function paint(glyph, text) {
+  function paint(glyph, text, age = '') {
     if (!cap) return;
     cap.textContent = '';
     if (glyph) cap.appendChild(glyph);
     const b = doc.createElement('b');
     b.dir = 'auto';
     b.textContent = text;
-    cap.appendChild(b);
+    if (age) {
+      const lines = doc.createElement('span');
+      lines.className = 'wt-cap-txt';
+      const i = doc.createElement('i');
+      i.dir = 'auto';
+      i.textContent = age;
+      lines.appendChild(b);
+      lines.appendChild(i);
+      cap.appendChild(lines);
+    } else cap.appendChild(b);
     cap.hidden = false;
   }
 
@@ -172,7 +183,7 @@ export function errorState(opts = {}) {
       const line = t(key, text);
       const dim = info.inert !== false;
       for (const el of contentOf()) el.classList.toggle('wt-inert', dim);
-      paint(glyphFor(g, doc), failedSince(t('describeFailure', FAILED_SINCE), line, info.since));
+      paint(glyphFor(g, doc), line, info.since);
       return line;
     },
     /** @param {string} text */

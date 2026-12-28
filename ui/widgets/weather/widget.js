@@ -1,4 +1,4 @@
-import { poll, fetchData, getConfig, rollText, linkTo, loadStrings, wt, formatNumber, errorState, setCardAppearance, placeholder, sinceLabel, readingTime, whileOnScreen, stepAnimations, fitText, html, raw, setHtml } from '/js/widget-toolbox.js?v=3a08795f';
+import { poll, fetchData, getConfig, rollText, linkTo, loadStrings, wt, formatNumber, errorState, setCardAppearance, placeholder, sinceLabel, readingTime, whileOnScreen, stepAnimations, fitText, html, raw, setHtml } from '/js/widget-toolbox.js?v=516e5d51';
 import { ensureSprite } from '/js/icon-set.js?v=ce956ad9';
 await loadStrings();
 document.getElementById('widget').setAttribute('aria-label', wt('widget.label', 'Weather'));

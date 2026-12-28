@@ -9,6 +9,7 @@ import {
   bootHintLang,
   loadWallpaper,
   readWallpaperCache,
+  hasBootColour,
   saveBootHint,
   saveWallpaper,
   sizedWallpaperUrl,
@@ -186,6 +187,30 @@ test('a failed load reads the language the last good load saved', t => {
   assert.equal(bootHintLang(), 'fa');
   store.set('sy-boot', '{');
   assert.equal(bootHintLang(), 'en', 'a damaged hint falls back to English');
+});
+
+test('a new wallpaper address drops the colour of the old one', t => {
+  const store = new Map();
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+  });
+  t.after(() => {
+    if (was) Object.defineProperty(globalThis, 'localStorage', was);
+    else delete globalThis.localStorage;
+  });
+  const saved = () => JSON.parse(store.get('sy-boot'));
+  saveBootHint({ url: '/default-wallpaper-dark.avif' });
+  saveBootHint({ color: 'rgb(51,64,72)' });
+  saveBootHint({ url: '/default-wallpaper-dark.avif' });
+  assert.equal(saved().color, 'rgb(51,64,72)', 'the same wallpaper lost its colour');
+  assert.equal(hasBootColour(), true);
+  saveBootHint({ url: '/default-wallpaper-light.avif' });
+  assert.equal(saved().color, undefined, 'the light wallpaper opens on the dark colour');
+  assert.equal(hasBootColour(), false);
+  saveBootHint({ url: null, color: '#203040' });
+  assert.equal(saved().color, '#203040', 'a solid colour is lost');
 });
 
 test('a new pick drops the stored photo', () => {

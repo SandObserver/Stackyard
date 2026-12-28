@@ -74,7 +74,7 @@
   "ui.peerRatio_many": "{connected} / {count} de pares",
   "ui.peerRatio_other": "{connected} / {count} pares",
   "ui.hostLabel": "Nombre de host",
-  "ui.ipLabel": "Dirección IP",
+  "ui.ipLabel": "IP",
   "ui.providerLabel": "Proveedor",
   "ui.online": "En línea",
   "ui.mesh": "Malla",

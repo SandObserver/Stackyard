@@ -3,7 +3,7 @@ import { desktopCols, desktopPages, fitDots } from '/js/dashboard-logic.js?v=506
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { currentLang, t } from '/js/i18n.js?v=6224d6b3';
 import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=5f233b2c';
-import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=df7a9605';
+import { closeFolders, mkFolder, resetMobileChrome } from '/js/ui.js?v=cf4dc76e';
 import {
   mkWrap as _mkWrap,
   el,
@@ -13,7 +13,7 @@ import {
   renderEmptyState,
   setCentredText,
 } from '/js/utils.js?v=0382af3e';
-import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=4cc2be82';
+import { mountScaledWidget, teardownWidgets } from '/js/widget-frame.js?v=21afcc28';
 import {
   cardClears,
   cardEdge,

@@ -47,7 +47,7 @@ import {
   wireInlineEdit,
 } from '/js/admin-shared.js?v=45f35325';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { BACKDROP } from '/js/background.js?v=398c817c';
+import { BACKDROP } from '/js/background.js?v=a74e33ae';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import {
   ALLOWED_HOSTS_MAX,

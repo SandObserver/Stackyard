@@ -201,7 +201,7 @@ test('the VPN card shows the name as typed, and each row says what it is', async
   render({ connected: true, name: 'Home Tunnel', ip: '203.0.113.7', org: 'AS64500 Example Net' });
   assert.ok(wrap.innerHTML.includes('>Home Tunnel<'), 'the name is not shown as typed');
   assert.ok(!wrap.innerHTML.includes('<svg'), 'a row still carries an icon');
-  assert.ok(wrap.innerHTML.includes('IP address') && wrap.innerHTML.includes('Provider'));
+  assert.ok(wrap.innerHTML.includes('>IP<') && wrap.innerHTML.includes('Provider'));
 });
 
 test('a NetBird card says the peer count once', async () => {
