@@ -91,6 +91,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Use friendlier text on the empty dashboard and when Stackyard is out of reach.
 
+- The small VPN card no longer shows its name.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
