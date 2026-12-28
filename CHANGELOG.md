@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Importing an older backup no longer brings back the photo of a removed
+  Unsplash key.
+
+- A new Unsplash key changes the wallpaper in Settings at once.
+
 ## [1.29.0] - 2026-12-28
 
 ### Added
