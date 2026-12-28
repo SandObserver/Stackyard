@@ -117,6 +117,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Disk Health no longer tells screen readers that bays are empty when its
   service has not answered.
 
+- Show the built-in wallpaper at once when the Unsplash key is removed.
+
 ## [1.28.0] - 2026-12-21
 
 ### Added
