@@ -113,6 +113,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Screen readers now tell apart search results that share a name.
 
+- Disk Health no longer tells screen readers that bays are empty when its
+  service has not answered.
+
 ## [1.28.0] - 2026-12-21
 
 ### Added
