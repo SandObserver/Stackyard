@@ -28,7 +28,7 @@
   "listId.label": "列表",
   "href.label": "链接地址",
   "href.placeholder": "https://…",
-  "href.hint": "留空则打开上方的地址。",
+  "href.hint": "留空则打开上方的地址。如果上方是容器名称，请输入浏览器使用的地址。",
   "ui.reading": "正在阅读",
   "ui.srcRecently": "最近添加",
   "ui.srcUnread": "继续阅读",

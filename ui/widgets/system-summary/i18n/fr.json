@@ -40,7 +40,7 @@
   "refresh.hint": "Une source distante peut se mettre à jour moins souvent.",
   "href.label": "URL du lien",
   "href.placeholder": "https://…",
-  "href.hint": "Laissez vide pour ouvrir l’URL ci-dessus.",
+  "href.hint": "Laissez vide pour ouvrir la page de la source, si elle en a une. Si son URL est un nom de conteneur, saisissez l’adresse qu’utilise votre navigateur.",
   "slots.label": "Emplacement",
   "slots.type.label": "Ressource",
   "slots.type.opt.cpu": "CPU",

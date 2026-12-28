@@ -40,7 +40,7 @@
   "refresh.hint": "A remote source may update less often than this.",
   "href.label": "Link URL",
   "href.placeholder": "https://…",
-  "href.hint": "Leave blank to open the URL above.",
+  "href.hint": "Leave blank to open the source’s own page, if it has one. If its URL is a container name, enter the address your browser uses.",
   "slots.label": "Slot",
   "slots.type.label": "Resource",
   "slots.type.opt.cpu": "CPU",

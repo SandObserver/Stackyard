@@ -137,7 +137,7 @@ test('a file that cannot be imported is listed as skipped, and the other files s
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { level: 3, name: 'Apps to add (1)' })).toBeVisible();
   await expect(dialog.getByRole('heading', { level: 3, name: 'Not imported (1)' })).toBeVisible();
-  await expect(dialog.getByText('not a gethomepage or Dashy config')).toBeVisible();
+  await expect(dialog.getByText('not a Homepage or Dashy config')).toBeVisible();
   await expect(dialog.getByText('notes.yaml')).toBeVisible();
 });
 

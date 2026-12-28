@@ -40,7 +40,7 @@
   "refresh.hint": "Eine entfernte Quelle aktualisiert eventuell seltener.",
   "href.label": "Link-URL",
   "href.placeholder": "https://…",
-  "href.hint": "Leer lassen, um die URL oben zu öffnen.",
+  "href.hint": "Leer lassen, um die Seite der Quelle zu öffnen, falls es eine gibt. Ist die URL ein Containername, gib die Adresse ein, die dein Browser verwendet.",
   "slots.label": "Slot",
   "slots.type.label": "Ressource",
   "slots.type.opt.cpu": "CPU",

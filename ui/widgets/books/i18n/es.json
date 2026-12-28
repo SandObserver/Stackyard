@@ -28,7 +28,7 @@
   "listId.label": "Lista",
   "href.label": "URL del enlace",
   "href.placeholder": "https://…",
-  "href.hint": "Déjalo en blanco para abrir la URL de arriba.",
+  "href.hint": "Déjalo en blanco para abrir la URL de arriba. Si es un nombre de contenedor, introduce la dirección que usa tu navegador.",
   "ui.reading": "Leyendo",
   "ui.srcRecently": "Añadidos recientemente",
   "ui.srcUnread": "En curso",

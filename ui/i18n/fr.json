@@ -12,7 +12,7 @@
     "sections": "Sections des réglages",
     "backToDashboard": "Retour au tableau de bord",
     "navigation": "Navigation des réglages",
-    "backToDashboardList": "Retour à la liste des tableaux de bord",
+    "backToDashboardList": "Retour à la liste du tableau de bord",
     "backToNamed": "Retour à {name}",
     "pageTitle": "Réglages de Stackyard",
     "sectionTitle": "{section} · Réglages de Stackyard"
@@ -474,7 +474,7 @@
     "stepsTitle": "Pour corriger, sur le serveur",
     "stepRepairBackup": "Dans le dossier de données, ouvrez la copie <code>{backup}</code>. Corrigez l’erreur, puis enregistrez-la sous <code>{file}</code>.",
     "stepRepair": "Dans le dossier de données, ouvrez <code>{file}</code> et corrigez l’erreur.",
-    "stepExport": "Ou remplacez <code>{file}</code> par un fichier enregistré avec Exporter. Un export ne contient aucun mot de passe. Définissez-en un de nouveau dans les Réglages sans attendre.",
+    "stepExport": "Ou remplacez <code>{file}</code> par un fichier enregistré avec « Exporter la sauvegarde ». Un export ne contient aucun mot de passe. Définissez-en un de nouveau dans les Réglages sans attendre.",
     "stepPermissions": "Donnez à l’utilisateur du conteneur les droits de lecture et d’écriture sur <code>{file}</code> dans le dossier de données.",
     "stepNewer": "Relancez l’image plus récente de Stackyard. Elle utilise le fichier tel quel.",
     "stepNewerCopy": "Ou, pour garder cette version, remplacez <code>{file}</code> par la copie <code>{backup}</code> enregistrée avant la mise à jour. Les changements faits après la mise à jour sont perdus.",
@@ -538,7 +538,7 @@
     "importDockerNothing": "Aucun conteneur n’a à la fois un label homepage.name et un label homepage.group.",
     "importDockerTooLarge": "Docker liste trop de conteneurs pour les importer en une seule fois.",
     "importYamlUnsupported": "{file} : la ligne {line} utilise du YAML que l’importation ne sait pas lire.",
-    "importUnknownFormat": "{file} n’est pas une configuration gethomepage ou Dashy.",
+    "importUnknownFormat": "{file} n’est pas une configuration Homepage ou Dashy.",
     "importTooLarge": "{file} contient trop d’entrées pour être importé.",
     "secretsWithheld": "Saisissez à nouveau les identifiants pour : {items}. Ils n’ont pas été conservés, car la requête associée a changé.",
     "secretsMissing": "Saisissez à nouveau les identifiants pour : {items}. Les sauvegardes ne contiennent pas les identifiants.",
@@ -585,7 +585,7 @@
   },
   "list": {
     "swipeDock": "Au Dock",
-    "swipeUndock": "Retirer",
+    "swipeUndock": "Hors Dock",
     "swipeMove": "Déplacer",
     "moveTitle": "Déplacer vers un dossier",
     "matchCount_one": "{count} correspondance",
@@ -760,7 +760,7 @@
     "skipNoNameOrGroup": "le conteneur n’a pas de label homepage.name ou homepage.group",
     "skipFileYaml": "la ligne {detail} utilise du YAML que l’importation ne sait pas lire",
     "skipFileTooLarge": "trop d’entrées pour être importé",
-    "skipFileUnknown": "pas une configuration gethomepage ou Dashy",
+    "skipFileUnknown": "pas une configuration Homepage ou Dashy",
     "monitors": "interroge {url}"
   },
   "login": {

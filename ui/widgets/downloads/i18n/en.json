@@ -21,7 +21,7 @@
   "headerShows.opt.finish": "Finish time",
   "headerShows.opt.left": "Time left",
   "href.label": "Link URL",
-  "href.hint": "Leave blank to open the URL above.",
+  "href.hint": "Leave blank to open the URL above. If that is a container name, enter the address your browser uses.",
   "ui.allDone": "All done",
   "ui.nothing": "Nothing downloading",
   "ui.finishedToday_one": "{count} today",

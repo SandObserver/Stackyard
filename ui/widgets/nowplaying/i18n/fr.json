@@ -24,7 +24,7 @@
   "navidromePassword.label": "Mot de passe",
   "href.label": "URL du lien",
   "href.placeholder": "https://…",
-  "href.hint": "Laissez vide pour ouvrir l’URL ci-dessus.",
+  "href.hint": "Laissez vide pour ouvrir l’URL ci-dessus. S’il s’agit d’un nom de conteneur, saisissez l’adresse qu’utilise votre navigateur.",
   "ui.nothingPlaying": "Aucune lecture en cours",
   "ui.describeTitle": "Lecture en cours : {title}",
   "ui.describeSubtitle": "{text}, {subtitle}",
