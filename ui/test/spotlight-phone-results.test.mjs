@@ -18,6 +18,9 @@ const items = [
   app('files', 'Filebrowser'),
   app('ha', 'Home Assistant'),
   { id: 'media', type: 'folder', label: 'Media Library', items: [] },
+  app('tv1', 'Jellyfin'),
+  app('tv2', 'Jellyfin'),
+  { id: 'tv', type: 'folder', label: 'Jellyfin', items: [] },
   { ...app('quay', 'Quay'), iconUrl: 'https://quay.example.org/icon.png' },
 ];
 const { CB } = createDashboardState();
@@ -59,6 +62,15 @@ test('a single top match is a row, not a card', () => {
   type('file');
   assert.equal(doc.querySelectorAll('#sres .sr-tile').length, 0);
   assert.deepEqual(labels('#sres .sr'), ['Filebrowser']);
+});
+
+test('top hits that share a name carry their address', () => {
+  type('jelly');
+  assert.deepEqual(labels('#sres .sr-tile'), ['Jellyfin, tv1.example.org', 'Jellyfin, tv2.example.org', 'Jellyfin']);
+  assert.deepEqual(
+    [...doc.querySelectorAll('#sres .sr-tile .srh')].map(n => n.textContent),
+    ['tv1.example.org', 'tv2.example.org'],
+  );
 });
 
 test('the x clears a query, then closes an empty search', () => {
