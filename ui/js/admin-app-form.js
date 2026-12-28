@@ -1,4 +1,4 @@
-import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=f8008788';
+import { COLOR_PRESETS, renderColorControl } from '/js/admin-color-control.js?v=c6f80fce';
 import { badgeErrorAdvice, TONE } from '/js/admin-error.js?v=85192c78';
 import {
   clearsStoredSecret,
@@ -9,7 +9,7 @@ import {
   nextActiveIndex,
   sameIconName,
   urlHasLogin,
-} from '/js/admin-logic.js?v=09756602';
+} from '/js/admin-logic.js?v=8287b2ed';
 import {
   addDescribedBy,
   apiGet,
@@ -29,8 +29,8 @@ import {
   swapContent,
   toast,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=2f56ea8a';
-import { activityAuth, activityHasAuth, POLL_MAX, POLL_MIN } from '/js/admin-save-logic.js?v=4b116314';
+} from '/js/admin-shared.js?v=41eb2d99';
+import { activityAuth, activityHasAuth, POLL_MAX, POLL_MIN } from '/js/admin-save-logic.js?v=dde7df9f';
 import { state } from '/js/admin-state.js?v=064b9b85';
 import { BADGE_DEFAULT, MAX_LABELS } from '/js/badge-logic.js?v=89dda50d';
 import { fluidHoverClear, fluidHoverKb } from '/js/fluid-hover.js?v=69494d88';
@@ -49,7 +49,7 @@ import {
 } from '/js/icons.js?v=3f5b5a25';
 import { iconFadesOn } from '/js/label-contrast.js?v=cbe9bac7';
 import { DOCK_MAX, ICON_MAX_BYTES, URL_MAX } from '/js/limits.js?v=5f233b2c';
-import { createListbox } from '/js/listbox.js?v=fac50cee';
+import { createListbox } from '/js/listbox.js?v=50deb856';
 import { slideBlock } from '/js/modal.js?v=f36ad622';
 import { defaultTileColor, tileColor } from '/js/palette.js?v=8406ec36';
 import {

@@ -1,7 +1,7 @@
-import { adminHash, parseAdminHash } from '/js/admin-logic.js?v=09756602';
-import { syncLoginServiceRow } from '/js/admin-login-service.js?v=b4c55502';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=24265a8e';
-import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=2f56ea8a';
+import { adminHash, parseAdminHash } from '/js/admin-logic.js?v=8287b2ed';
+import { syncLoginServiceRow } from '/js/admin-login-service.js?v=107dc855';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=09f581c6';
+import { fadeIn, pushViews, setRowRevealer, settlePush } from '/js/admin-shared.js?v=41eb2d99';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { el, inp, qa } from '/js/utils.js?v=0382af3e';
 
@@ -152,6 +152,11 @@ export function initGeneralViews() {
     if (droppingStep) {
       droppingStep = false;
       return;
+    }
+    const route = parseAdminHash(location.hash);
+    if (!step() && route.section === 'general' && route.path.length) {
+      restoreView();
+      if (step()) return;
     }
     const want = stepName() || 'main';
     if (want !== shown) showView(want, { still });

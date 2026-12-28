@@ -11,10 +11,10 @@ import {
   PE_SVG,
   reveal,
   wireInlineEdit,
-} from '/js/admin-shared.js?v=2f56ea8a';
+} from '/js/admin-shared.js?v=41eb2d99';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
-import { createListbox, pickerButton } from '/js/listbox.js?v=fac50cee';
-import { renderColorControl } from '/js/admin-color-control.js?v=f8008788';
+import { createListbox, pickerButton } from '/js/listbox.js?v=50deb856';
+import { renderColorControl } from '/js/admin-color-control.js?v=c6f80fce';
 import {
   seedCarried,
   applyOptionSet,
@@ -23,7 +23,7 @@ import {
   groupBounds,
   isPlainField,
   nextActiveIndex,
-} from '/js/admin-logic.js?v=09756602';
+} from '/js/admin-logic.js?v=8287b2ed';
 import { optionsErrorAdvice, TONE } from '/js/admin-error.js?v=85192c78';
 import { qa, qi } from '/js/utils.js?v=0382af3e';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
@@ -172,8 +172,9 @@ function _loadStatus() {
 /** Loads a picker's options as it opens. The list is asked for again only
     when another field has changed since the last load.
     @param {(options: any[]) => void} apply
+    @param {(status: HTMLElement) => boolean} canClear whether the picker holds a value the user may remove
     @returns {(status: HTMLElement) => Promise<boolean>} whether to open the list */
-function _optionsLoader(field, ctx, apply) {
+function _optionsLoader(field, ctx, apply, canClear) {
   const own = [field.key, ...(Array.isArray(field.carries) ? field.carries : [])];
   const draftKey = () => {
     const draft = structuredClone(ctx && ctx.getDraft ? ctx.getDraft() : {});
@@ -198,13 +199,13 @@ function _optionsLoader(field, ctx, apply) {
           ? t('widgetCfg.loadedSome', { count })
           : '';
       status.className = 'row-status end' + (got.truncated ? ' warn' : '');
-      return count > 0;
+      return count > 0 || canClear(status);
     } catch (e) {
       const advice = optionsErrorAdvice(e);
       status.textContent = t(advice.key, advice.vars);
       status.className = 'row-status end ' + (advice.tone === TONE.WARN ? 'warn' : 'err');
       appendReference(status, e);
-      return false;
+      return canClear(status);
     }
   };
 }
@@ -232,10 +233,15 @@ function _picklist(field, value, ctx, size) {
 
   let opts = Array.isArray(field.options) ? field.options.slice() : [];
   const load = field.optionsFrom
-    ? _optionsLoader(field, ctx, options => {
-        opts = options;
-        paint();
-      })
+    ? _optionsLoader(
+        field,
+        ctx,
+        options => {
+          opts = options;
+          paint();
+        },
+        status => !!sels.find(lb => lb.el.parentElement === status.parentElement)?.getValue(),
+      )
     : null;
   const sels = [];
   const shown = cur => {
@@ -296,14 +302,19 @@ function _select(field, value, ctx, config = {}) {
   normalise();
   const status = _loadStatus();
   const load = field.optionsFrom
-    ? _optionsLoader(field, ctx, options => {
-        const before = chosen;
-        opts = options;
-        chosen = lb.getValue() || chosen;
-        paint();
-        syncCarried();
-        if (chosen !== before) row.dispatchEvent(new Event('change', { bubbles: true }));
-      })
+    ? _optionsLoader(
+        field,
+        ctx,
+        options => {
+          const before = chosen;
+          opts = options;
+          chosen = lb.getValue() || chosen;
+          paint();
+          syncCarried();
+          if (chosen !== before) row.dispatchEvent(new Event('change', { bubbles: true }));
+        },
+        () => !!field.optional && !!chosen,
+      )
     : null;
   const lb = createListbox({
     label: field.label,

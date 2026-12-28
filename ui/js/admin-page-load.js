@@ -1,9 +1,9 @@
-import { initAboutLogo, initVersion } from '/js/admin-about.js?v=10b6f43f';
-import { render } from '/js/admin-list.js?v=ece08c02';
-import { titleSettingsPage } from '/js/admin-nav.js?v=24265a8e';
-import { loadSettings } from '/js/admin-settings.js?v=e36a0b50';
-import { syncPickerLabels } from '/js/admin-settings-controls.js?v=673bbb29';
-import { announce, apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=2f56ea8a';
+import { initAboutLogo, initVersion } from '/js/admin-about.js?v=9e11cbbd';
+import { render } from '/js/admin-list.js?v=a2f201fb';
+import { titleSettingsPage } from '/js/admin-nav.js?v=09f581c6';
+import { loadSettings } from '/js/admin-settings.js?v=e38638a1';
+import { syncPickerLabels } from '/js/admin-settings-controls.js?v=d582bf05';
+import { announce, apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=41eb2d99';
 import { collapsedFolders, state } from '/js/admin-state.js?v=064b9b85';
 import {
   applyBackground,
@@ -72,9 +72,10 @@ export function createPageLoad({ writes, restore }) {
     document.body.classList.add('authed');
     render();
     writes.drawn();
-    restore?.();
+    /* Load the settings first. The app form reads the health check switch. */
     loadSettings(c, { applyBg });
     syncPickerLabels();
+    restore?.();
     await within(applyBg(), firstViewWait());
   }
 

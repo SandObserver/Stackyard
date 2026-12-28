@@ -124,7 +124,7 @@ test('Show Healthy Badge on stores the badge as shown', async ({ page, request }
 /** @param {import('@playwright/test').Page} page @param {boolean} animated */
 const browserBack = (page, animated) =>
   page.evaluate(ua => {
-    history.replaceState(null, '');
+    history.replaceState(null, '', '#general');
     dispatchEvent(new PopStateEvent('popstate', { state: null, hasUAVisualTransition: ua }));
     return document.getElementById('gen-main')?.getAnimations().length ?? -1;
   }, animated);

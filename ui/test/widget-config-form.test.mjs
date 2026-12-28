@@ -25,7 +25,7 @@ test('the options load is built once, and every picker loads as it opens', () =>
   for (const picker of ['_picklist', '_select']) {
     const start = form.indexOf(`function ${picker}(`);
     const body = form.slice(start, form.indexOf('\nfunction ', start + 1));
-    assert.match(body, /_optionsLoader\(field, ctx, /, picker);
+    assert.match(body, /_optionsLoader\(\s*field,\s*ctx,/, picker);
     assert.match(body, /beforeOpen: load \? \(\) => load\(status\) : undefined/, picker);
   }
 });

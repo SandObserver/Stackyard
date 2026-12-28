@@ -1,5 +1,7 @@
-import { checkAuth, requireLogin } from '/js/admin-auth.js?v=13195d98';
+import { checkAuth, requireLogin } from '/js/admin-auth.js?v=64956414';
 import {
+  dashboardAddress,
+  dashboardRoute,
   editorDirty,
   initEditor,
   openEditor,
@@ -7,18 +9,18 @@ import {
   placeSectionTitles,
   restoreDashboardRoute,
   wireListButtons,
-} from '/js/admin-editor.js?v=b9a1da1c';
+} from '/js/admin-editor.js?v=2d38e06e';
 import { signInResult } from '/js/admin-error.js?v=85192c78';
-import { initGeneralViews } from '/js/admin-general-views.js?v=a941203f';
-import { dashboardHash, initList, render, wireFilter } from '/js/admin-list.js?v=ece08c02';
-import { createListWrites } from '/js/admin-list-writes.js?v=36a87154';
-import { showConnectResult } from '/js/admin-login-service.js?v=b4c55502';
-import { animateNavIcons, initNav, setSectionHash } from '/js/admin-nav.js?v=24265a8e';
-import { createPageLoad } from '/js/admin-page-load.js?v=99ac1aff';
-import { settingsDirty } from '/js/admin-settings.js?v=e36a0b50';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=673bbb29';
-import { setReauthHandler } from '/js/admin-shared.js?v=2f56ea8a';
-import { wireTransfer } from '/js/admin-transfer.js?v=58f9e799';
+import { initGeneralViews } from '/js/admin-general-views.js?v=6d2b2cc0';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=a2f201fb';
+import { createListWrites } from '/js/admin-list-writes.js?v=db32606f';
+import { showConnectResult } from '/js/admin-login-service.js?v=107dc855';
+import { animateNavIcons, initNav, setSectionHash, setSectionRoute } from '/js/admin-nav.js?v=09f581c6';
+import { createPageLoad } from '/js/admin-page-load.js?v=410b4c28';
+import { settingsDirty } from '/js/admin-settings.js?v=e38638a1';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=d582bf05';
+import { setReauthHandler } from '/js/admin-shared.js?v=41eb2d99';
+import { wireTransfer } from '/js/admin-transfer.js?v=cdd44fbb';
 import { watchDefaultWallpaper } from '/js/background.js?v=398c817c';
 import { wireBarTitles } from '/js/bar-title.js?v=c54ec0ba';
 import { recoveryShown } from '/js/config-recovery.js?v=2f479e71';
@@ -67,7 +69,8 @@ addEventListener('beforeunload', e => {
 wireTransfer({ restoreBackup: writes.restoreBackup, appendAndSave: writes.appendAndSave });
 
 initList({ openModal: openEditor, openFolderPicker, save: writes.saveOrRevert });
-setSectionHash('dashboard', () => dashboardHash());
+setSectionHash('dashboard', dashboardAddress);
+setSectionRoute('dashboard', dashboardRoute);
 initNav();
 initGeneralViews();
 initSettingsControls();

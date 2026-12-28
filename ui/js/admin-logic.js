@@ -324,6 +324,16 @@ export function moveChoices(items, app) {
   return [{ folder: null, current: !app.dock && !home }, ...folders.map(f => ({ folder: f, current: f === home }))];
 }
 
+/** The live app and folder for a move, or null when either is gone. A failed
+    save replaces every item, so an object held since before it is not in the list.
+    @param {any[]} items @param {string} appId @param {string|null} folderId
+    @returns {{ app: any, folder: any } | null} */
+export function moveTargets(items, appId, folderId) {
+  const app = items.find(i => i.type === 'app' && i.id === appId);
+  const folder = folderId === null ? null : items.find(i => i.type === 'folder' && i.id === folderId);
+  return app && folder !== undefined ? { app, folder } : null;
+}
+
 /** Mutates `items` in place.
     @param {any[]} items @param {any} app @param {any} folder */
 export function moveApp(items, app, folder) {

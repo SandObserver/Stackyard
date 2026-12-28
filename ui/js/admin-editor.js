@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=9bbc8f76';
-import { dashboardHash, focusRow, isReordering, restoreFilter, setReordering } from '/js/admin-list.js?v=ece08c02';
-import { folderChildren, parseAdminHash } from '/js/admin-logic.js?v=09756602';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=24265a8e';
+} from '/js/admin-app-form.js?v=8420c56c';
+import { dashboardHash, focusRow, isReordering, restoreFilter, setReordering } from '/js/admin-list.js?v=a2f201fb';
+import { folderChildren, moveApp, moveTargets, parseAdminHash } from '/js/admin-logic.js?v=8287b2ed';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=09f581c6';
 import {
   applyEdit,
   buildAppItem,
@@ -17,7 +17,7 @@ import {
   POLL_MIN,
   removeItem,
   snapshotItems,
-} from '/js/admin-save-logic.js?v=4b116314';
+} from '/js/admin-save-logic.js?v=dde7df9f';
 import {
   busyPress,
   clearFieldErrors,
@@ -31,9 +31,9 @@ import {
   showFieldError,
   swapContent,
   toast,
-} from '/js/admin-shared.js?v=2f56ea8a';
+} from '/js/admin-shared.js?v=41eb2d99';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=4f2e7195';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=99614d1f';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
@@ -101,6 +101,12 @@ function editorRoute() {
 }
 let _asking = false;
 let _droppingStep = false;
+let _routed = false;
+
+const editorOpen = () => !el('dash-edit-view').classList.contains('d-none');
+
+/** The address of the list, or of the open editor. */
+export const dashboardAddress = () => (editorOpen() ? editorHash() : dashboardHash());
 
 /** @returns {Promise<boolean>} true once the editor may close */
 async function mayLeave() {
@@ -133,7 +139,9 @@ function onHistoryBack(e) {
     _droppingStep = false;
     return;
   }
-  if (el('dash-edit-view').classList.contains('d-none')) return;
+  if (!editorOpen()) return;
+  /* Leave the editor open when the step goes to another section. */
+  if (!_asking && (el('sec-dashboard').hidden || parseAdminHash(location.hash).section !== 'dashboard')) return;
   history.pushState({ [EDITOR_STEP]: true }, '', editorHash());
   if (_asking) return;
   const still = e.hasUAVisualTransition === true && !editorDirty();
@@ -143,7 +151,10 @@ function onHistoryBack(e) {
 }
 
 function dropEditorStep() {
-  if (!editorStep()) return;
+  if (!editorStep()) {
+    if (editorRoute() !== undefined) history.replaceState(null, '', dashboardHash());
+    return;
+  }
   _droppingStep = true;
   history.back();
 }
@@ -206,9 +217,20 @@ function showListView(focusId = null, still = _keyboardPress) {
   if (!focusRow(focusId)) focusFirst(el('btn-add'));
 }
 
+/** What the Dashboard section does as its address is left or opened. */
+export const dashboardRoute = {
+  leave() {
+    if (editorStep()) history.replaceState(null, '');
+  },
+  open() {
+    if (_routed && !_droppingStep && !editorOpen()) restoreDashboardRoute();
+  },
+};
+
 /** Open the list filter and the editor the address names, once the items are
     in. An unknown item opens the list. */
 export function restoreDashboardRoute() {
+  _routed = true;
   const route = parseAdminHash(location.hash);
   if (route.section !== 'dashboard') return;
   restoreFilter(route.query);
@@ -393,7 +415,7 @@ export function openEditor(id, { still = false } = {}) {
     const base = dashboardHash();
     if (location.hash !== base) history.replaceState(null, '', base);
     history.pushState({ [EDITOR_STEP]: true }, '', editorHash());
-  }
+  } else if (location.hash !== editorHash()) history.replaceState(history.state, '', editorHash());
 }
 
 /** @param {any} item the item the editor was opened on */
@@ -461,13 +483,12 @@ export function openFolderPicker(folderId) {
   }
   available.forEach(app => {
     const b = rowBtn(() => {
-      const before = snapshotItems(state.items);
-      state.items.forEach(f => {
-        if (f.type === 'folder') f.children = folderChildren(f).filter(id => id !== app.id);
-      });
-      tf.children.push(app.id);
-      _page.saveOrRevert(before);
+      const live = moveTargets(state.items, app.id, folderId);
       close();
+      if (!live) return toast(t('toast.dashboardChangedElsewhere'), 'err');
+      const before = snapshotItems(state.items);
+      moveApp(state.items, live.app, live.folder);
+      _page.saveOrRevert(before);
     });
     const ri = document.createElement('span');
     ri.className = 'fp-ic';

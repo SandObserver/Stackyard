@@ -53,15 +53,17 @@ const { initI18n } = await import('../js/i18n.js');
 await initI18n('en');
 const { filter, state } = await import('../js/admin-state.js');
 const listMod = await import('../js/admin-list.js');
-const { initEditor, restoreDashboardRoute, wireListButtons } = await import('../js/admin-editor.js');
+const { dashboardAddress, dashboardRoute, initEditor, openEditor, restoreDashboardRoute, wireListButtons } =
+  await import('../js/admin-editor.js');
 const { initGeneralViews } = await import('../js/admin-general-views.js');
-const { initNav, setSectionHash } = await import('../js/admin-nav.js');
+const { initNav, setSectionHash, setSectionRoute } = await import('../js/admin-nav.js');
 initGeneralViews();
 listMod.initList({ openModal: () => {}, openFolderPicker: () => {}, save: async () => true });
 listMod.wireFilter();
 initEditor({ saveOrRevert: async () => true });
 wireListButtons();
-setSectionHash('dashboard', () => listMod.dashboardHash());
+setSectionHash('dashboard', dashboardAddress);
+setSectionRoute('dashboard', dashboardRoute);
 initNav();
 
 const byId = id => dom.document.getElementById(id);
@@ -162,5 +164,69 @@ test('a new-item address opens the empty editor', async () => {
   assert.equal(location.hash, '#dashboard/new');
   byId('ev-back').click();
   await settle(50);
+  assert.equal(location.hash, '#dashboard');
+});
+
+const editorShown = () => !byId('dash-edit-view').classList.contains('d-none');
+const pick = sec => dom.document.querySelector(`.nl[data-sec="${sec}"]`).click();
+
+/* What a browser does for a pasted address: a new entry, popstate, hashchange. */
+async function paste(hash) {
+  const base = 'http://nas.local/admin/';
+  const oldURL = base + location.hash;
+  history.pushState(null, '', hash);
+  dom.window.dispatchEvent({ type: 'popstate', state: null });
+  dom.window.dispatchEvent({ type: 'hashchange', oldURL, newURL: base + hash });
+  await tick();
+}
+
+test('Back in another section stays there while an editor is open on Dashboard', async () => {
+  await openDashboard('#dashboard/edit/plex');
+  assert.equal(editorShown(), true);
+  pick('general');
+  assert.equal(location.hash, '#general', 'the address still names the editor');
+  dom.document.querySelector('[data-gen-open="docker"]').click();
+  assert.equal(location.hash, '#general/docker');
+  history.back();
+  await tick();
+  assert.equal(byId('sec-general').hidden, false, 'Back jumped to Dashboard');
+  assert.equal(shownView(), 'main');
+  assert.equal(location.hash, '#general');
+  pick('dashboard');
+  assert.equal(editorShown(), true, 'the open editor was lost');
+  assert.equal(location.hash, '#dashboard/edit/plex');
+  byId('ev-back').click();
+  await settle(50);
+  assert.equal(editorShown(), false);
+  assert.equal(location.hash, '#dashboard');
+});
+
+test('the address follows the editor from one item to the next', async () => {
+  await openDashboard('#dashboard/edit/plex');
+  const steps = history.length;
+  openEditor('sonarr', { still: true });
+  assert.equal(location.hash, '#dashboard/edit/sonarr');
+  assert.equal(history.length, steps, 'the second item added a Back step');
+  byId('ev-back').click();
+  await settle(50);
+  assert.equal(location.hash, '#dashboard');
+});
+
+test('an address pasted into an open Settings page opens what it names', async () => {
+  pick('general');
+  await paste('#general/docker');
+  assert.equal(shownView(), 'docker');
+  assert.equal(location.hash, '#general/docker');
+  history.back();
+  await tick();
+  assert.equal(shownView(), 'main');
+  pick('about');
+  await paste('#dashboard/edit/radarr');
+  assert.equal(byId('sec-dashboard').hidden, false);
+  assert.equal(editorShown(), true, 'the editor did not open');
+  assert.equal(state.eid, 'radarr');
+  byId('ev-back').click();
+  await settle(50);
+  assert.equal(editorShown(), false);
   assert.equal(location.hash, '#dashboard');
 });
