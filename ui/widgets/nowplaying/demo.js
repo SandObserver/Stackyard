@@ -5,7 +5,7 @@ module.exports = function nowplayingDemo({ demo: { wave, round } }) {
       {
         id: 'demo-film',
         title: 'Interstellar',
-        subtitle: '2014',
+        subtitle: '',
         progress: round(wave(300, 0.04, 0.96), 3),
         state: 'playing',
         type: 'movie',
