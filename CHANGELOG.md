@@ -87,6 +87,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings tabs on phones now switch pages at once, with no fade or icon
   animation.
 
+- State in the token hints that Speedtest Tracker 1.17 and later need an API
+  token, and that Audiobookshelf 2.26 and later use API keys.
+
 ### Fixed
 
 - Fix the health check type control flickering when a different type is picked.
@@ -98,6 +101,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Folders on a sideways phone no longer open too large for the screen.
 
 - The small title in an editor's top bar no longer runs under Save.
+
+- Show "API token needed" in System Summary when Speedtest Tracker refuses a
+  request without a token.
 
 ## [1.28.0] - 2026-12-21
 
