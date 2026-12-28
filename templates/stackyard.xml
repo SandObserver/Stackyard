@@ -24,125 +24,121 @@
   <DonateText>If Stackyard is useful to you, you can buy me a coffee.</DonateText>
   <DonateLink>https://buymeacoffee.com/sandobserver</DonateLink>
   <Changes>
-### 1.28.0 - 2026-12-21
+### 1.29.0 - 2026-12-28
 
 ### Added
 
-- Add a Shuffle button that shows another Unsplash wallpaper photo on every
-  screen.
+- Show a default wallpaper, with light, dark and phone versions, when none is
+  set.
 
-- Open a book directly from the Books widget.
+- Show the page name in the phone top bar once the large title scrolls away.
 
-- Open a widget's service by clicking its empty area on desktop.
-
-- Sign in with a login service that supports OpenID Connect.
+- Swipe a Dashboard row on a phone to move it to a folder, delete it, or add it
+  to the Dock.
 
 ### Changed
 
-- Keep the Settings header with Back and Save pinned while scrolling on a phone.
+- Settings switches now press, slide and settle like iOS 27 switches.
 
-- Ask to discard, save or cancel in a sheet from the bottom on a phone when
-  leaving the editor with changes, and confirm Delete the same way.
+- Settings sliders now press, stretch and settle like iOS 27 sliders.
 
-- Open lists that take several choices, such as a folder's apps, as their own
-  screen on a phone.
+- Sliders in Settings drop their row label on phones and use the full row width.
 
-- Return to the dashboard after signing in from it.
+- Segmented controls now press, swell and settle like iOS 27 segmented controls.
 
-- Name the editor's back button after the Dashboard list.
+- Rename the Appearance settings page to Display.
 
-- Match the Dock's corner shape to the iPhone's.
+- Shorten the French Dashboard tab label on phones.
 
-- Match phone widget corners to the iPhone's.
+- Darken the selected tab pill and show unselected tabs at full strength on
+  phones.
 
-- Turn one page by tapping beside the current page dot on a phone.
+- Grow menus out of their button as glass and dissolve them after a pick.
 
-- Show at most 10 page dots and shrink the outer ones.
+- Open settings forms on phones as a sheet that grows out of its button.
 
-- Reword the folder tip.
+- Open alerts slightly large and settle them into place, and dissolve them on
+  close.
 
-- Show a status symbol on each Backup card.
+- Hide Brightness while no wallpaper is set.
 
-- Show "Paused" in Now Playing when playback is paused.
+- Make Settings rows on phones the iOS 27 height, and draw multi-select lists
+  and row presses like iOS.
 
-- Fill the Save button in Settings when it can be used.
+- Theme changes crossfade without a stutter while the new wallpaper loads.
 
-- Save settings in a new file format. Version 1.27.0 and earlier cannot read it.
-  To go back, restore `/data/apps.json.bak-schema-11` as `/data/apps.json`.
+- Glass on page swipes and opening folders moves more smoothly.
 
-- Show the password length rule only while a new password is typed.
+- Glass controls and Settings open faster.
 
-### Removed
+- The dashboard does less work at start-up on slow devices.
 
-- Remove the Dashboard list Save button. List changes save as they are made.
+- Widgets write details as short phrases instead of joining them with dots, and
+  drop forced capitals.
+
+- The VPN card and Connections map no longer pulse while everything is fine.
+
+- Search shows web addresses only when two apps share a name.
+
+- The empty dashboard and first-run password screens are shorter.
+
+- Shorten hints and footers in Settings and use one name for each setting.
+
+- Mark only optional fields in Settings forms.
+
+- Settings remembers the open screen, editor and filter across a refresh.
+
+- Widget lists load when their picker opens.
+
+- Dashboard list rows drop their colored labels; hidden items are marked with
+  an icon.
+
+- Backup has separate Export Backup and Import Backup rows.
+
+- Delete in an editor is now a red row at the bottom of the form.
+
+- Weather picks its place from one Location row with live search results.
+
+- Settings tab bar on phones now moves, stretches and settles like the iOS 27
+  tab bar.
+
+- Settings tabs on phones now switch pages at once, with no fade or icon
+  animation.
+
+- State in the token hints that Speedtest Tracker 1.17 and later need an API
+  token, and that Audiobookshelf 2.26 and later use API keys.
+
+- Use friendlier text on the empty dashboard and when Stackyard is out of reach.
+
+- The small VPN card no longer shows its name.
 
 ### Fixed
 
-- Desktop folders open and close smoothly in Chrome, without a trailing grey
-  panel.
+- Fix the health check type control flickering when a different type is picked.
 
-- The desktop folder no longer jumps by a pixel when it finishes opening.
+- Turn Unsplash on when an API key is the first wallpaper setting saved.
 
-- Safari no longer shows a smudge around a folder tile as the folder opens.
+- Keep the import link on the empty dashboard readable on any wallpaper.
 
-- The desktop folder's background blur grows and fades with the folder instead
-  of popping.
+- Folders on a sideways phone no longer open too large for the screen.
 
-- Clicking beside a desktop folder's title closes the folder.
+- The small title in an editor's top bar no longer runs under Save.
 
-- Pressing a desktop folder tile no longer shows a second outline around it in
-  Safari.
+- Show "API token needed" in System Summary when Speedtest Tracker refuses a
+  request without a token.
 
-- Captain clock no longer shows a light border around its picture.
+- Adding an app to a folder after a failed save now adds it.
 
-- Captain clock centres its time and date on the widget.
+- The glass on a Settings switch no longer stays up after a cancelled touch.
 
-- Select the whole setup code with one tap in Safari.
+- Screen readers now tell apart search results that share a name.
 
-- Keep an app listed once when it is dropped into a folder that was just
-  removed.
+- Disk Health no longer tells screen readers that bays are empty when its
+  service has not answered.
 
-- Show the letter tile in Search when an app icon cannot be loaded.
+- Show the built-in wallpaper at once when the Unsplash key is removed.
 
-- Show GitHub pull request titles in every right-to-left script in the right
-  direction.
-
-- Show a failed Settings load in every section with Try Again, and keep the
-  phone tab bar.
-
-- Start the spoken name of the Choose Files button with its visible text.
-
-- Bend the wallpaper correctly in the corners of glass surfaces.
-
-- Keep the chosen Light or Dark theme when Safari's Adaptive Dark Mode is on.
-
-- Give small and medium widgets the same height on the phone home screen.
-
-- Enlarge the hit areas of the Now Playing arrows, the Downloads pager and the
-  Connections map button.
-
-- Show a pressed state on Dashboard Switch keys, GitHub pull request rows and
-  the Connections map button.
-
-- Keep the job name on a Backup card that cannot be read.
-
-- Improve the contrast of the Analog clock date and the configuration recovery
-  text.
-
-- Keep clock dates at a readable size.
-
-- Announce a slow start to screen readers.
-
-- Keep the loading ring moving gently under Reduce Motion.
-
-- Use a square, opaque Home Screen icon.
-
-- Stop Disk Health from showing a drive as failed when it passes by a Scrutiny
-  attribute override.
-
-### Security
-
-- Limit password tries from new addresses after 100 failed tries in an hour.
+- Show download times over an hour in full in every language.
   </Changes>
   <Config Name="WebUI Port" Target="80" Default="8700" Mode="tcp" Description="Port the dashboard is reached on." Type="Port" Display="always" Required="true" Mask="false">8700</Config>
   <Config Name="Config Storage" Target="/data" Default="/mnt/user/appdata/stackyard/data" Mode="rw" Description="Dashboard configuration. Keep this, or every setting is lost on update." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/stackyard/data</Config>
