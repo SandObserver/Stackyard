@@ -111,6 +111,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The glass on a Settings switch no longer stays up after a cancelled touch.
 
+- Screen readers now tell apart search results that share a name.
+
 ## [1.28.0] - 2026-12-21
 
 ### Added
