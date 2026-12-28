@@ -336,6 +336,24 @@ test('a changed Unsplash key starts a new photo pick', async () => {
   assert.match(pick(), /^[0-9a-f]{16}$/);
 });
 
+test('a key save replies with the current photo pick', async () => {
+  const r = await post('/api/settings/unsplash-key', { apiKey: 'KEY-B' });
+  assert.match(r.body.pick, /^[0-9a-f]{16}$/);
+  assert.equal(r.body.pick, loadConfig().settings.wallpaperPick);
+  await post('/api/settings/unsplash-key', { apiKey: '' });
+});
+
+test('a config write cannot bring back an older photo pick', async () => {
+  await post('/api/settings/unsplash-key', { apiKey: 'KEY-A' });
+  const backup = (await get('/api/config')).body;
+  await post('/api/settings/unsplash-key', { apiKey: '' });
+  const current = loadConfig().settings.wallpaperPick;
+  assert.notEqual(current, backup.settings.wallpaperPick);
+  const r = await post('/api/config', { ...backup, _rev: loadConfig()._rev });
+  assert.equal(r.status, 200);
+  assert.equal(loadConfig().settings.wallpaperPick, current);
+});
+
 test('a failed Unsplash key save leaves the served config unchanged', async () => {
   const rev = (await get('/api/config')).body._rev;
   const real = fs.renameSync;

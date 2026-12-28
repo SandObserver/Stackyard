@@ -1,8 +1,8 @@
 import { initAboutLogo, initVersion } from '/js/admin-about.js?v=0cb7017c';
 import { render } from '/js/admin-list.js?v=7744c5e7';
 import { titleSettingsPage } from '/js/admin-nav.js?v=94e08e2e';
-import { loadSettings } from '/js/admin-settings.js?v=186430ca';
-import { syncPickerLabels } from '/js/admin-settings-controls.js?v=fc628cd7';
+import { loadSettings } from '/js/admin-settings.js?v=05a1e358';
+import { syncPickerLabels } from '/js/admin-settings-controls.js?v=cdef8a02';
 import { announce, apiGet, errorText, nameEditPen, toast } from '/js/admin-shared.js?v=45f35325';
 import { collapsedFolders, state } from '/js/admin-state.js?v=064b9b85';
 import {
