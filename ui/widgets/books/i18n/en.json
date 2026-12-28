@@ -8,7 +8,7 @@
   "absUrl.label": "Audiobookshelf URL",
   "absUrl.placeholder": "http://host:13378",
   "absKey.label": "API Key",
-  "absKey.hint": "Settings → API Keys (v2.26+), or your account token.",
+  "absKey.hint": "Settings → API Keys. Before v2.26, use your account token.",
   "komgaUrl.label": "Komga URL",
   "komgaUrl.placeholder": "http://host:25600",
   "komgaKey.label": "API Key",

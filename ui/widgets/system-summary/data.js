@@ -150,6 +150,9 @@ async function speed(ctx) {
     const token = (net.stToken || '').trim();
     if (token) return speedtestTrackerV1(ctx, base, token);
     const r = await fetchJSON(base + '/api/speedtest/latest', { timeout: 8000 });
+    if (r.status === 410) {
+      ctx.fail('Speedtest Tracker needs an API token', { kind: ctx.KIND.AUTH, code: 'auth.token-needed' });
+    }
     const row = r.data?.data;
     if (!row?.id) ctx.fail('No result from Speedtest Tracker');
     return {

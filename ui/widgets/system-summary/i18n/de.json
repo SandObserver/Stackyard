@@ -100,9 +100,10 @@
   "network.url.placeholder": "myspeed:5216",
   "network.myspeedPass.label": "MySpeed-Passwort",
   "network.stToken.label": "API-Token",
-  "network.stToken.hint": "Optional. Leer lassen, um die ältere Kompatibilitätsroute zu verwenden.",
+  "network.stToken.hint": "Ab Speedtest Tracker 1.17 erforderlich.",
   "ui.noData": "Keine Daten",
   "ui.testFailed": "Letzter Test fehlgeschlagen",
+  "ui.tokenNeeded": "API-Token erforderlich",
   "ui.mbps": "{value} Mbit/s",
   "ui.gbps": "{value} Gbit/s"
 }

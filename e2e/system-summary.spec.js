@@ -184,6 +184,28 @@ test('a failed speed test says so instead of showing speeds', async ({ page, req
   for (const arrow of await frame.locator('#net-val svg').all()) await expect(arrow).toBeHidden();
 });
 
+test('a speed route that needs a token says so at once', async ({ page, request }) => {
+  const item = widget('ss-token', 'medium');
+  item.widgetConfig = {
+    ...item.widgetConfig,
+    network: { enabled: true, mode: 'speed', provider: 'speedtest-tracker', url: 'http://st.invalid' },
+  };
+  await seedConfig(request, { items: [item] });
+  await dismissSetupPrompt(request);
+  await stub(page, false, stats);
+  await page.route(/\/api\/widget-data\/ss-token.*endpoint=speed/, r =>
+    r.fulfill({
+      status: 502,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'x', kind: 'auth', code: 'auth.token-needed' }),
+    }),
+  );
+  const frame = await open(page, 'ss-token');
+  await expect(frame.locator('#net-dn')).toHaveText('API token needed');
+  await expect(frame.locator('#net-up')).toBeHidden();
+  await expect(frame.locator('#sr-sum')).toContainText('API token needed');
+});
+
 test('a remote temperature slot with no sensor chosen shows the default reading', async ({ page, request }) => {
   const item = widget('ss-temp', 'medium');
   item.widgetConfig = {
