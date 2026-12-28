@@ -79,6 +79,15 @@ test('an alert settles down from a larger size and dissolves in place, keeping i
   assert.match(css, /html\.is-mobile \.dlg-box:not\(\.wide,\.action-sheet\)\{max-width:320px\}/);
 });
 
+test('a prompt with choices fades its text with its box on a desktop, not on a phone', () => {
+  const css = read('css/admin.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [state, run] of [
+    ['[open]', 'alert-ink-in 60ms linear'],
+    ['.closing', 'alert-ink-out 85ms linear forwards'],
+  ])
+    assert.ok(css.includes(`,html:not(.is-mobile) .dlg-box.action-sheet${state} > *{animation:${run}}`), state);
+});
+
 test('the admin dialog box has no padding of its own', () => {
   const rule = /\.dlg-box\{([^}]*)\}/.exec(read('css/admin.css').replace(/\/\*[\s\S]*?\*\//g, ''));
   assert.ok(rule, 'the .dlg-box rule is gone');

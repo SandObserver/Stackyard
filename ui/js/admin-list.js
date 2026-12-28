@@ -20,15 +20,15 @@ import {
   topLevelRows,
 } from '/js/admin-logic.js?v=8287b2ed';
 import { removeItem, snapshotItems } from '/js/admin-save-logic.js?v=dde7df9f';
-import { announce, paintIcon, toast } from '/js/admin-shared.js?v=41eb2d99';
+import { announce, paintIcon, toast } from '/js/admin-shared.js?v=45f35325';
 import { collapsedFolders, filter, state } from '/js/admin-state.js?v=064b9b85';
-import { sizeLabel } from '/js/admin-widget-form.js?v=99614d1f';
+import { sizeLabel } from '/js/admin-widget-form.js?v=01d58f52';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
 import { DEFAULT_WIDGET_SIZE, DOCK_MAX } from '/js/limits.js?v=5f233b2c';
-import { actionSheet, openModal } from '/js/modal.js?v=f36ad622';
+import { actionSheet, openModal } from '/js/modal.js?v=930ec9dd';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { pageTheme } from '/js/palette.js?v=8406ec36';
 import { wireRowSwipe } from '/js/row-swipe.js?v=9a5f61a9';

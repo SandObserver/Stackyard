@@ -98,6 +98,21 @@ test('the grow settles into the plain dialog with no inline motion left', () => 
   }
 });
 
+test('content added after the sheet opens is part of the shape it grows into', () => {
+  reduce = false;
+  const box = sheetBox();
+  box.rect = { left: 10, top: 700, width: 373, height: 90 };
+  box.offsetWidth = 373;
+  box.offsetHeight = 90;
+  presentSheet(box, button());
+  box.rect = { left: 10, top: 300, width: 373, height: 490 };
+  box.offsetHeight = 490;
+  run(320);
+  const [, , y] = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(box.style.transform);
+  assert.ok(Math.abs(Number(y)) < 60, `the sheet grows ${y}px away from where it rests`);
+  run(1000);
+});
+
 test('close shrinks the sheet back into the control and ends once', () => {
   reduce = false;
   const box = sheetBox();

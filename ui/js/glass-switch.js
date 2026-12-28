@@ -127,7 +127,7 @@ export class GlassSwitch extends GlassControl {
     this.pointer = null;
     this.clear('press');
     if (cancelled && !this.pressed) {
-      this.render(true);
+      this.settle(this.input.checked);
       return;
     }
     this.press();

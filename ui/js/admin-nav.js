@@ -1,5 +1,5 @@
 import { currentSectionId, parseAdminHash, resolveAdminSection } from '/js/admin-logic.js?v=8287b2ed';
-import { fadeOpacity } from '/js/admin-shared.js?v=41eb2d99';
+import { fadeOpacity } from '/js/admin-shared.js?v=45f35325';
 import { initGlideSelect, syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { animateIcon } from '/js/icon-motion.js?v=11de06ea';
