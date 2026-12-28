@@ -40,7 +40,7 @@
   "refresh.hint": "Una fuente remota puede actualizarse con menos frecuencia.",
   "href.label": "URL del enlace",
   "href.placeholder": "https://…",
-  "href.hint": "Déjalo en blanco para abrir la URL de arriba.",
+  "href.hint": "Déjalo en blanco para abrir la página de la fuente, si tiene una. Si su URL es un nombre de contenedor, introduce la dirección que usa tu navegador.",
   "slots.label": "Ranura",
   "slots.type.label": "Recurso",
   "slots.type.opt.cpu": "CPU",

@@ -6,7 +6,7 @@
   "dnsUrl.placeholder": "dns-host:80",
   "dnsUrl.hint": "容器名称和端口，或完整的 URL。",
   "dnsHref.label": "链接地址",
-  "dnsHref.hint": "留空则打开上方的地址。",
+  "dnsHref.hint": "留空则打开该服务自己的页面。如果其地址是容器名称，请输入浏览器使用的地址。",
   "dnsUser.label": "用户名",
   "dnsPass.label": "密码",
   "dnsPiholePassword.label": "Pi-hole 密码",

@@ -17,7 +17,7 @@
   "releases.opt.physical": "Physical release",
   "skipTls.label": "Allow Self-Signed Certificate",
   "href.label": "Link URL",
-  "href.hint": "Leave blank to open the URL above.",
+  "href.hint": "Leave blank to open the URL above. If that is a container name, enter the address your browser uses.",
   "unmonitored.label": "Include Unmonitored",
   "ui.today": "Today",
   "ui.todayShort": "Today",

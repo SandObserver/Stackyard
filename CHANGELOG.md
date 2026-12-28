@@ -27,8 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Segmented controls now press, swell and settle like iOS 27 segmented controls.
 
-- Rename the Appearance settings page to Display, with Appearance as its first
-  group.
+- Rename the Appearance settings page to Display.
 
 - Shorten the French Dashboard tab label on phones.
 

@@ -285,7 +285,6 @@ const LATIN_OK = [
   'Plex',
   'Homepage',
   'Dashy',
-  'gethomepage',
   'JSON',
   'YAML',
   'CSS',

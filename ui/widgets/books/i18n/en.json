@@ -28,7 +28,7 @@
   "listId.label": "List",
   "href.label": "Link URL",
   "href.placeholder": "https://…",
-  "href.hint": "Leave blank to open the URL above.",
+  "href.hint": "Leave blank to open the URL above. If that is a container name, enter the address your browser uses.",
   "ui.reading": "Reading",
   "ui.srcRecently": "Recently Added",
   "ui.srcUnread": "On Deck",

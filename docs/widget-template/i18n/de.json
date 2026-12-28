@@ -6,6 +6,6 @@
   "url.hint": "Containername und Port oder eine vollständige URL.",
   "apiKey.label": "API-Schlüssel",
   "href.label": "Link-URL",
-  "href.hint": "Leer lassen, um die URL oben zu öffnen.",
+  "href.hint": "Leer lassen, um die URL oben zu öffnen. Ist sie ein Containername, gib die Adresse ein, die dein Browser verwendet.",
   "ui.caption": "Gesamt"
 }

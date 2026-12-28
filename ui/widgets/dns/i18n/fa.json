@@ -6,7 +6,7 @@
   "dnsUrl.placeholder": "dns-host:80",
   "dnsUrl.hint": "نام کانتینر و درگاه، یا یک آدرس کامل.",
   "dnsHref.label": "آدرس پیوند",
-  "dnsHref.hint": "خالی بگذارید تا آدرس بالا باز شود.",
+  "dnsHref.hint": "خالی بگذارید تا صفحه خود سرویس باز شود. اگر آدرس آن نام کانتینر است، آدرسی را وارد کنید که مرورگر شما استفاده می‌کند.",
   "dnsUser.label": "نام کاربری",
   "dnsPass.label": "رمز عبور",
   "dnsPiholePassword.label": "رمز عبور Pi-hole",

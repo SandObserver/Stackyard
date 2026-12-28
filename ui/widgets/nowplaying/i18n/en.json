@@ -24,7 +24,7 @@
   "navidromePassword.label": "Password",
   "href.label": "Link URL",
   "href.placeholder": "https://…",
-  "href.hint": "Leave blank to open the URL above.",
+  "href.hint": "Leave blank to open the URL above. If that is a container name, enter the address your browser uses.",
   "ui.nothingPlaying": "Nothing playing",
   "ui.describeTitle": "Now playing: {title}",
   "ui.describeSubtitle": "{text}, {subtitle}",

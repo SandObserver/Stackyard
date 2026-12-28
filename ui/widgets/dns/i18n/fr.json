@@ -6,7 +6,7 @@
   "dnsUrl.placeholder": "dns-host:80",
   "dnsUrl.hint": "Nom du conteneur et port, ou une URL complète.",
   "dnsHref.label": "URL du lien",
-  "dnsHref.hint": "Laissez vide pour ouvrir l’URL ci-dessus.",
+  "dnsHref.hint": "Laissez vide pour ouvrir la page du service. Si son URL est un nom de conteneur, saisissez l’adresse qu’utilise votre navigateur.",
   "dnsUser.label": "Nom d’utilisateur",
   "dnsPass.label": "Mot de passe",
   "dnsPiholePassword.label": "Mot de passe Pi-hole",

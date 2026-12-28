@@ -17,7 +17,7 @@
   "releases.opt.physical": "Estreno en formato físico",
   "skipTls.label": "Permitir certificado autofirmado",
   "href.label": "URL del enlace",
-  "href.hint": "Déjalo en blanco para abrir la URL de arriba.",
+  "href.hint": "Déjalo en blanco para abrir la URL de arriba. Si es un nombre de contenedor, introduce la dirección que usa tu navegador.",
   "unmonitored.label": "Incluir no monitorizados",
   "ui.today": "Hoy",
   "ui.todayShort": "Hoy",

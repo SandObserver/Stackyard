@@ -6,6 +6,6 @@
   "url.hint": "Nom du conteneur et port, ou une URL complète.",
   "apiKey.label": "Clé d’API",
   "href.label": "URL du lien",
-  "href.hint": "Laissez vide pour ouvrir l’URL ci-dessus.",
+  "href.hint": "Laissez vide pour ouvrir l’URL ci-dessus. S’il s’agit d’un nom de conteneur, saisissez l’adresse qu’utilise votre navigateur.",
   "ui.caption": "Total"
 }

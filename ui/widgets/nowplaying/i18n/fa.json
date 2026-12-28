@@ -24,7 +24,7 @@
   "navidromePassword.label": "رمز عبور",
   "href.label": "آدرس پیوند",
   "href.placeholder": "https://…",
-  "href.hint": "خالی بگذارید تا آدرس بالا باز شود.",
+  "href.hint": "خالی بگذارید تا آدرس بالا باز شود. اگر آن آدرس نام کانتینر است، آدرسی را وارد کنید که مرورگر شما استفاده می‌کند.",
   "ui.nothingPlaying": "چیزی پخش نمی‌شود",
   "ui.describeTitle": "در حال پخش: {title}",
   "ui.describeSubtitle": "{text}، {subtitle}",
