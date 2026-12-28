@@ -145,10 +145,10 @@ test('an address the URL parser rejects decodes to nothing instead of throwing',
 /** A page with a theme and a shape. Change `theme` or `portrait` to switch it. */
 async function themedPage({ theme = 'dark', portrait = false, reply = { url: null } } = {}) {
   const keep = {};
-  const names = ['document', 'matchMedia', 'MutationObserver', 'fetch', 'localStorage'];
+  const names = ['document', 'matchMedia', 'MutationObserver', 'fetch', 'localStorage', 'window', 'innerWidth'];
   for (const n of names) keep[n] = Object.getOwnPropertyDescriptor(globalThis, n);
   const set = {};
-  const page = { theme, portrait, set, turned: [], themed: [], fetched: 0 };
+  const page = { theme, portrait, set, turned: [], themed: [], resized: [], fetched: 0 };
   const define = (n, value) => Object.defineProperty(globalThis, n, { value, configurable: true, writable: true });
   define('document', {
     documentElement: { getAttribute: () => page.theme, style: { getPropertyValue: k => set[k] ?? '' } },
@@ -169,6 +169,12 @@ async function themedPage({ theme = 'dark', portrait = false, reply = { url: nul
     },
   );
   define('localStorage', { getItem: () => null, setItem() {} });
+  define('window', { addEventListener: (_, fn) => page.resized.push(fn) });
+  page.resize = (width, height) => {
+    define('innerWidth', width);
+    page.portrait = height >= width;
+  };
+  page.resize(portrait ? 400 : 1200, 800);
   define('fetch', async () => {
     page.fetched++;
     return { json: async () => reply };
@@ -192,11 +198,11 @@ test('a dashboard with no wallpaper set shows the default one for its theme and 
     const dimmed = await page.mod.resolveBackground({ type: 'url', brightness: 0.3 });
     assert.equal(dimmed.brightness, '1');
     assert.equal(dimmed.image, "url('/default-wallpaper-dark.avif')");
-    page.portrait = true;
+    page.resize(400, 800);
     assert.equal(await shown({}), '/default-wallpaper-phone-dark.avif');
     page.theme = 'light';
     assert.equal(await shown({}), '/default-wallpaper-phone-light.avif');
-    page.portrait = false;
+    page.resize(800, 400);
     assert.equal(await shown({}), '/default-wallpaper-light.avif');
     assert.equal(page.fetched, 0, 'the default needs no request to the API');
   } finally {
@@ -246,12 +252,34 @@ test('the default wallpaper follows a theme change and a rotation, and only the 
     page.themed[0]();
     assert.equal(applied, 1);
     page.theme = 'dark';
-    page.portrait = true;
+    page.resize(400, 800);
     page.turned[0]();
     assert.equal(applied, 2);
     page.set['--bg-image'] = "url('/mine.jpg')";
     change();
     assert.equal(applied, 2);
+  } finally {
+    page.restore();
+  }
+});
+
+test('a page that only gets shorter keeps the phone wallpaper until its width changes', async () => {
+  const page = await themedPage({ portrait: true });
+  try {
+    let applied = 0;
+    page.mod.watchDefaultWallpaper(() => applied++);
+    page.set['--bg-image'] = `url('${page.mod.defaultWallpaperUrl()}')`;
+    page.resize(400, 300);
+    page.turned[0]();
+    page.resized[0]();
+    assert.equal(applied, 0);
+    assert.equal(page.mod.defaultWallpaperUrl(), '/default-wallpaper-phone-dark.avif');
+    page.resize(900, 300);
+    page.resized[0]();
+    assert.equal(applied, 1);
+    assert.equal(page.mod.defaultWallpaperUrl(), '/default-wallpaper-dark.avif');
+    page.resize(900, 1000);
+    assert.equal(page.mod.defaultWallpaperUrl(), '/default-wallpaper-phone-dark.avif');
   } finally {
     page.restore();
   }

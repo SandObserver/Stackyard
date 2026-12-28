@@ -52,9 +52,19 @@ export function backgroundFor(bg, wallpaperUrl = null, credit = null) {
 const DEFAULT_WALLPAPER = '/default-wallpaper-';
 const DEFAULT_COLOR = { light: '#f6eedf', dark: '#0e1f2b' };
 
+let shape = { width: -1, phone: false };
+
+/** A page that only gets shorter keeps the phone wallpaper. */
+function phoneShape() {
+  const width = globalThis.innerWidth;
+  const portrait = !!globalThis.matchMedia?.(PORTRAIT_QUERY).matches;
+  shape = { width, phone: portrait || (shape.phone && shape.width === width) };
+  return shape.phone;
+}
+
 /** @param {string} [theme] light or dark; the page's own when left out */
 export function defaultWallpaperUrl(theme = pageTheme()) {
-  const phone = globalThis.matchMedia?.(PORTRAIT_QUERY).matches;
+  const phone = phoneShape();
   return `${DEFAULT_WALLPAPER}${phone ? 'phone-' : ''}${theme}.avif`;
 }
 
@@ -89,6 +99,9 @@ export function watchDefaultWallpaper(applyBg) {
     if (shown.includes(DEFAULT_WALLPAPER) && !shown.includes(defaultWallpaperUrl())) applyBg();
   };
   matchMedia(PORTRAIT_QUERY).addEventListener('change', recheck);
+  window.addEventListener('resize', () => {
+    if (innerWidth !== shape.width) recheck();
+  });
   new MutationObserver(recheck).observe(root, { attributeFilter: ['data-theme'] });
 }
 

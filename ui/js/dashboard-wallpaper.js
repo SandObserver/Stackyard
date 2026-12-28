@@ -8,7 +8,7 @@ import {
   resolveBackground,
   showBackground,
   usesDefaultWallpaper,
-} from '/js/background.js?v=a74e33ae';
+} from '/js/background.js?v=82ac19e9';
 import { glassWallpaper } from '/js/dashboard-glass.js?v=d10302ea';
 import {
   addressNamesPicture,

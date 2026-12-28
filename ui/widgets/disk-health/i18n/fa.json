@@ -35,6 +35,7 @@
   "ui.failed": "خراب",
   "ui.bay": "محفظه {n}",
   "ui.bayEmpty": "محفظه {n}: خالی",
+  "ui.bayNoData": "محفظه {n}: داده‌ای نیست",
   "ui.bayLoading": "محفظه {n}: در حال بارگذاری",
   "ui.joined": "{text}، {part}",
   "ui.baysFailed_one": "محفظه {list} خراب است",
