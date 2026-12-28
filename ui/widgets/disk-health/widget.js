@@ -50,6 +50,7 @@ let _href     = '';
 let _provider = 'scrutiny';
 let bayEls    = [];
 let loading   = true;
+let answered  = false;
 
 const tipEl   = document.getElementById('tip');
 const tipLed  = document.getElementById('tip-led');
@@ -159,7 +160,8 @@ function update() {
       led.className = 'led';
       nm.textContent = '';
       bay.setAttribute('role','img'); bay.removeAttribute('tabindex');
-      bay.setAttribute('aria-label', wt('ui.bayEmpty','Bay {n}: empty', { n: formatNumber(i + 1) }));
+      const n = formatNumber(i + 1);
+      bay.setAttribute('aria-label', answered ? wt('ui.bayEmpty','Bay {n}: empty', { n }) : wt('ui.bayNoData','Bay {n}: no data', { n }));
     }
   }
   updateAlert();
@@ -206,6 +208,7 @@ function applyBays(d) {
   while (bayData.length < BAY_COUNT) bayData.push(null);
   bayData = bayData.slice(0, BAY_COUNT);
   loading = false;
+  answered = true;
   update();
 }
 
