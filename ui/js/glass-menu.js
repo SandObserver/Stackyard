@@ -22,6 +22,33 @@ const smooth = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
+/** The drawn lines of a text node, each with its own box.
+    @param {Text} node @returns {{ text: string, box: DOMRect }[]} */
+export function textLines(node) {
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  const text = node.data;
+  const whole = { text, box: range.getBoundingClientRect() };
+  const tops = [...range.getClientRects()].map(r => r.top);
+  if (tops.length < 2 || Math.max(...tops) - Math.min(...tops) < 2) return [whole];
+  /** @type {{ from: number, to: number, top: number }[]} */
+  const runs = [];
+  for (let i = 0; i < text.length; i++) {
+    if (!text[i].trim()) continue;
+    range.setStart(node, i);
+    range.setEnd(node, i + 1);
+    const { top, height } = range.getBoundingClientRect();
+    const last = runs.at(-1);
+    if (last && (!height || Math.abs(top - last.top) < 2)) last.to = i + 1;
+    else if (height) runs.push({ from: i, to: i + 1, top });
+  }
+  return runs.map(({ from, to }) => {
+    range.setStart(node, from);
+    range.setEnd(node, to);
+    return { text: text.slice(from, to), box: range.getBoundingClientRect() };
+  });
+}
+
 /** @param {CanvasRenderingContext2D} g @param {Element} el @param {number} ox @param {number} oy */
 function drawText(g, el, ox, oy) {
   const cs = getComputedStyle(el);
@@ -33,12 +60,11 @@ function drawText(g, el, ox, oy) {
   g.textAlign = 'left';
   for (const n of el.childNodes) {
     if (n.nodeType !== Node.TEXT_NODE || !n.textContent?.trim()) continue;
-    const range = document.createRange();
-    range.selectNodeContents(n);
-    const r = range.getBoundingClientRect();
-    const m = g.measureText(n.textContent);
-    const base = r.top + (r.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
-    g.fillText(n.textContent, r.left - ox, base - oy);
+    for (const { text, box } of textLines(/** @type {Text} */ (n))) {
+      const m = g.measureText(text);
+      const base = box.top + (box.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+      g.fillText(text, box.left - ox, base - oy);
+    }
   }
 }
 

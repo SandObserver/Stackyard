@@ -8,7 +8,7 @@ import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
 import { t } from '/js/i18n.js?v=6224d6b3';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
 import { iconChain } from '/js/icons.js?v=3f5b5a25';
-import { slideBlock } from '/js/modal.js?v=f36ad622';
+import { slideBlock } from '/js/modal.js?v=930ec9dd';
 import { EASE_IOS } from '/js/motion-curve.js?v=d3ff7fc5';
 import { el, isolate, pageDir, plainInput, q, qa, userDir } from '/js/utils.js?v=0382af3e';
 

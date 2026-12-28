@@ -454,6 +454,17 @@ test('only a pointer open animates, out of the trigger', () => {
   assert.match(css, /\.row-dd-list:is\(\.dd-morph,\.dd-morph-plain\)\{transition:none\}/);
 });
 
+test('a choice made from the keyboard during the growth leaves nothing drawn', () => {
+  const box = picker();
+  placeBox(box, { button: { top: 100, left: 600, width: 120, height: 36 }, list: { width: 200, height: 120 } });
+  fire(box.button, 'click', { detail: 1 });
+  assert.match(box.list.className, /dd-morph/);
+  key(box.list, 'Escape');
+  assert.equal(box.list.hidden, true);
+  assert.doesNotMatch(box.list.className, /dd-morph/, 'the growth runs on after the list is gone');
+  assert.equal(box.list.style.clipPath, '');
+});
+
 test('drop-down width limit does not use a percentage of its own wrapper', () => {
   const rule = read('css/admin.css').match(/\.row-dd\{[^}]*\}/)[0];
   assert.doesNotMatch(rule, /max-width:[\d.]+%/);

@@ -1,4 +1,4 @@
-import { checkAuth, requireLogin } from '/js/admin-auth.js?v=64956414';
+import { checkAuth, requireLogin } from '/js/admin-auth.js?v=da27b784';
 import {
   dashboardAddress,
   dashboardRoute,
@@ -9,23 +9,23 @@ import {
   placeSectionTitles,
   restoreDashboardRoute,
   wireListButtons,
-} from '/js/admin-editor.js?v=2d38e06e';
+} from '/js/admin-editor.js?v=0834628a';
 import { signInResult } from '/js/admin-error.js?v=85192c78';
-import { initGeneralViews } from '/js/admin-general-views.js?v=6d2b2cc0';
-import { initList, render, wireFilter } from '/js/admin-list.js?v=a2f201fb';
-import { createListWrites } from '/js/admin-list-writes.js?v=db32606f';
-import { showConnectResult } from '/js/admin-login-service.js?v=107dc855';
-import { animateNavIcons, initNav, setSectionHash, setSectionRoute } from '/js/admin-nav.js?v=09f581c6';
-import { createPageLoad } from '/js/admin-page-load.js?v=410b4c28';
-import { settingsDirty } from '/js/admin-settings.js?v=e38638a1';
-import { initSettingsControls } from '/js/admin-settings-controls.js?v=d582bf05';
-import { setReauthHandler } from '/js/admin-shared.js?v=41eb2d99';
-import { wireTransfer } from '/js/admin-transfer.js?v=cdd44fbb';
+import { initGeneralViews } from '/js/admin-general-views.js?v=6831ad44';
+import { initList, render, wireFilter } from '/js/admin-list.js?v=7744c5e7';
+import { createListWrites } from '/js/admin-list-writes.js?v=afc9ae3c';
+import { showConnectResult } from '/js/admin-login-service.js?v=31ab6a60';
+import { animateNavIcons, initNav, setSectionHash, setSectionRoute } from '/js/admin-nav.js?v=94e08e2e';
+import { createPageLoad } from '/js/admin-page-load.js?v=964560e1';
+import { settingsDirty } from '/js/admin-settings.js?v=bc191c63';
+import { initSettingsControls } from '/js/admin-settings-controls.js?v=292e0b08';
+import { setReauthHandler } from '/js/admin-shared.js?v=45f35325';
+import { wireTransfer } from '/js/admin-transfer.js?v=c9d8d311';
 import { watchDefaultWallpaper } from '/js/background.js?v=398c817c';
 import { wireBarTitles } from '/js/bar-title.js?v=c54ec0ba';
 import { recoveryShown } from '/js/config-recovery.js?v=2f479e71';
 import { initFluidHover } from '/js/fluid-hover.js?v=69494d88';
-import { initGlassControls } from '/js/glass-controls.js?v=57861360';
+import { initGlassControls } from '/js/glass-controls.js?v=f2faaf75';
 import { syncGlideSelect } from '/js/glide-select.js?v=fcf546f8';
 import { ensureSprite } from '/js/icon-set.js?v=ce956ad9';
 import { isMobileLayout, onLayoutChange } from '/js/layout.js?v=165f6c8c';

@@ -81,8 +81,16 @@ export function presentSheet(box, opener) {
 
   if (seed) {
     box.classList.add('sheet-grow');
-    const R = box.getBoundingClientRect();
-    rest = R;
+    let size = '';
+    /* The caller adds the content after the sheet opens. Measure again when it does. */
+    const measure = () => {
+      const now = `${box.offsetWidth}x${box.offsetHeight}`;
+      if (rest && now === size) return rest;
+      size = now;
+      box.style.transform = '';
+      rest = box.getBoundingClientRect();
+      return rest;
+    };
     const corner = Number.parseFloat(getComputedStyle(box).borderTopLeftRadius) || 0;
     const p = new Spring(0, GROW[0], GROW[1]).to(1);
     p.vel = PUSH;
@@ -90,7 +98,7 @@ export function presentSheet(box, opener) {
     const draw = () => {
       k = p.v;
       shown = smooth(0.02, 0.14, t);
-      shape(box, R, seed, k, corner);
+      shape(box, measure(), seed, k, corner);
       const blur = 1 - smooth(SHARP[0], SHARP[1], t);
       for (const el of parts(box)) {
         el.style.opacity = String(shown);

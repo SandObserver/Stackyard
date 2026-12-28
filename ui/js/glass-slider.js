@@ -144,6 +144,7 @@ export class GlassSlider extends GlassControl {
     this.marks = input.dataset.marks ? input.dataset.marks.split(',').map(Number) : null;
     this.held = false;
     this.snapUntil = 0;
+    this.sending = false;
     /* The native range follows a touch even after pointerdown preventDefault, so
        both would write the value. */
     input.addEventListener(
@@ -153,6 +154,9 @@ export class GlassSlider extends GlassControl {
       },
       { passive: false },
     );
+    input.addEventListener('input', () => {
+      if (!this.sending) this.takeOver();
+    });
     input.addEventListener('pointermove', e => this.move(e));
     input.addEventListener('pointerup', e => this.release(e));
     input.addEventListener('pointercancel', e => this.release(e));
@@ -232,12 +236,28 @@ export class GlassSlider extends GlassControl {
     this.setValue(f);
     this.wake();
   }
+  /** The browser set the value: a press on the rail or a key. */
+  takeOver() {
+    if (this.pointer || !this.stopTrack) return;
+    this.v.snap(this.frac());
+    this.lastT = this.v.t;
+    this.render(false);
+  }
+  /** @param {'input'|'change'} type */
+  send(type) {
+    this.sending = true;
+    try {
+      this.input.dispatchEvent(new Event(type, { bubbles: true }));
+    } finally {
+      this.sending = false;
+    }
+  }
   /** @param {number} f */
   setValue(f) {
     const { lo, hi } = this.range();
     const before = this.input.value;
     this.input.value = String(lo + f * (hi - lo));
-    if (this.input.value !== before) this.input.dispatchEvent(new Event('input', { bubbles: true }));
+    if (this.input.value !== before) this.send('input');
   }
   /** @param {boolean} cancelled */
   end(cancelled) {
@@ -246,8 +266,8 @@ export class GlassSlider extends GlassControl {
     this.pointer = null;
     if (cancelled && this.input.value !== this.value0) {
       this.input.value = this.value0;
-      this.input.dispatchEvent(new Event('input', { bubbles: true }));
-    } else if (p.moved) this.input.dispatchEvent(new Event('change', { bubbles: true }));
+      this.send('input');
+    } else if (p.moved) this.send('change');
     this.ext.to(0, P.back);
     this.v.to(this.frac(), P.follow);
     const shrink = () => {

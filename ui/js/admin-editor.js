@@ -4,10 +4,10 @@ import {
   buildSettingsTileForm,
   captureActLabels,
   serializeKvRows,
-} from '/js/admin-app-form.js?v=8420c56c';
-import { dashboardHash, focusRow, isReordering, restoreFilter, setReordering } from '/js/admin-list.js?v=a2f201fb';
+} from '/js/admin-app-form.js?v=debad084';
+import { dashboardHash, focusRow, isReordering, restoreFilter, setReordering } from '/js/admin-list.js?v=7744c5e7';
 import { folderChildren, moveApp, moveTargets, parseAdminHash } from '/js/admin-logic.js?v=8287b2ed';
-import { scrollSettingsTop } from '/js/admin-nav.js?v=09f581c6';
+import { scrollSettingsTop } from '/js/admin-nav.js?v=94e08e2e';
 import {
   applyEdit,
   buildAppItem,
@@ -31,9 +31,9 @@ import {
   showFieldError,
   swapContent,
   toast,
-} from '/js/admin-shared.js?v=41eb2d99';
+} from '/js/admin-shared.js?v=45f35325';
 import { state } from '/js/admin-state.js?v=064b9b85';
-import { buildWidgetForm } from '/js/admin-widget-form.js?v=99614d1f';
+import { buildWidgetForm } from '/js/admin-widget-form.js?v=01d58f52';
 import { BADGE_DEFAULT } from '/js/badge-logic.js?v=89dda50d';
 import { formatNumber } from '/js/format-number.js?v=66b1a56b';
 import { html, raw, setHtml } from '/js/html.js?v=48f9dc21';
@@ -41,7 +41,7 @@ import { t } from '/js/i18n.js?v=6224d6b3';
 import { animateIcon } from '/js/icon-motion.js?v=11de06ea';
 import { iconSvg } from '/js/icon-set.js?v=ce956ad9';
 import { clampName } from '/js/limits.js?v=5f233b2c';
-import { actionSheet, openModal as openDialog } from '/js/modal.js?v=f36ad622';
+import { actionSheet, openModal as openDialog } from '/js/modal.js?v=930ec9dd';
 import { el, focusFirst, initial, inp, isolate, paintSolidTile, q, qa, setUserText } from '/js/utils.js?v=0382af3e';
 
 /** @typedef {{ saveOrRevert: (before: any[], done?: string|false) => Promise<boolean> }} EditorPage */
