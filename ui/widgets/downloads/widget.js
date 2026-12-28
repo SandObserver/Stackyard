@@ -106,17 +106,14 @@ function joinInto(target, text, part) {
 /** The detail line under a name, and its spoken form. */
 function detail(it) {
   const p = percent(it.progress);
-  if (it.state !== 'run') return { text: p, problem: reasonText(it.reason), cls: it.state };
-  if (it.eta == null) return { text: p, problem: '', cls: '' };
-  return { text: wt('ui.progressLeft', '{percent}, {left}', { percent: p, left: duration(it.eta, 'narrow') }), problem: '', cls: '' };
+  if (it.state !== 'run') return { text: p, rest: reasonText(it.reason), cls: it.state };
+  if (it.eta == null) return { text: p, rest: '', cls: '' };
+  return { text: p, rest: duration(it.eta, 'narrow'), cls: '' };
 }
 function drawDetail(dtEl, dt) {
-  if (!dt.problem) {
-    dtEl.textContent = dt.text;
-    return;
-  }
   dtEl.replaceChildren();
-  joinInto(dtEl, dt.text, el('span', { class: dt.cls }, dt.problem));
+  if (dt.rest) joinInto(dtEl, dt.text, el('span', dt.cls ? { class: dt.cls } : {}, dt.rest));
+  else dtEl.append(dt.text);
 }
 function spoken(it) {
   const p = percent(it.progress);
@@ -276,7 +273,10 @@ function makeBox(it, v, x) {
 
 function sizeBox(b, extra) {
   const { side, lab, shadow, dy, d, bw } = b._parts;
-  const need = Math.round(lab.offsetTop + lab.offsetHeight + 8);
+  const height = () => Math.round(lab.offsetTop + lab.offsetHeight + 8);
+  lab.classList.remove('one-line');
+  if (height() > geom.maxH) lab.classList.add('one-line');
+  const need = height();
   const h = Math.max(need, Math.min(need + extra, geom.maxH));
   b.style.height = h + 'px';
   b.style.top = geom.belt - 3 - h + 'px';
@@ -413,8 +413,9 @@ function render(data) {
       const p = track.children[i]._parts;
       p.fill.style.transform = tapeShift(it.progress);
       p.lid.style.clipPath = lidClip(p.bw * it.progress, p.off);
-      setFlap(p.flap, p.roomy && lidOpen(p.v, it));
       drawDetail(p.lab.querySelector('.dt'), detail(it));
+      sizeBox(track.children[i], p.v.extra);
+      setFlap(p.flap, p.roomy && lidOpen(p.v, it));
     });
   } else {
     const vs = variations(items);

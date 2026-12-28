@@ -59,7 +59,6 @@
   "ui.openClient": "{text}. Activez pour ouvrir le client de téléchargement.",
   "ui.sayHeading": "{title}, {detail}",
   "ui.joined": "{text}, {part}",
-  "ui.progressLeft": "{percent}, {left}",
   "ui.sayAll": "{heading}. {items}",
   "ui.waiting": "En attente",
   "ui.noEstimateShort": "pas encore d’estimation",
