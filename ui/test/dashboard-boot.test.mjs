@@ -110,7 +110,7 @@ test('an unreachable API shows a translated alert in the last good language', as
 test('a timed-out config reaches the same screen', async () => {
   const abort = Object.assign(new Error('timed out'), { name: 'TimeoutError' });
   const page = await run({ routes: { '/api/config': abort, '/api/auth/check': abort } });
-  assert.equal(page.body.querySelector('.api-error-title').textContent, "Stackyard Isn't Responding");
+  assert.equal(page.body.querySelector('.api-error-title').textContent, 'Stackyard Is Out of Reach');
 });
 
 test('a widget list that fails once is asked for again', async () => {
