@@ -62,4 +62,8 @@ test('a result shows its web address only when another result shares its name', 
     rows.map(r => r.querySelector('.srh')?.textContent),
     ['a5.example.org', 'a6.example.org'],
   );
+  assert.deepEqual(
+    rows.map(r => r.getAttribute('aria-label')),
+    ['Plex, a5.example.org', 'plex, a6.example.org'],
+  );
 });

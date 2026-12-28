@@ -125,6 +125,9 @@ export function initSpotlight({ getItems, isMob, typeToOpen, CB, openFolderDeskt
     /* Settings is this dashboard, so it opens here and carries no
        leaves-the-site arrow. Its tile does the same. */
     const isInternal = isFolder || app.system === 'settings';
+    const address = shared.has(labelOf(app).toLowerCase())
+      ? (app.href || '').replace(/^https?:\/\//, '').replace(/\/$/, '')
+      : '';
     const a = mk('a', {
       href: app.href || '#',
       target: isInternal ? '_self' : '_blank',
@@ -133,7 +136,7 @@ export function initSpotlight({ getItems, isMob, typeToOpen, CB, openFolderDeskt
     a.className = 'sr' + (tile ? ' sr-tile' : '') + (i === 0 ? ' sel' : '');
     a.id = 'sr-opt-' + i;
     a.setAttribute('role', 'option');
-    a.setAttribute('aria-label', app.label || app.id);
+    a.setAttribute('aria-label', address ? `${labelOf(app)}, ${address}` : labelOf(app));
     a.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
     optApp.set(a, app);
     a.style.cssText =
@@ -187,10 +190,10 @@ export function initSpotlight({ getItems, isMob, typeToOpen, CB, openFolderDeskt
     nm.className = 'srn';
     setUserText(nm, app.label || app.id);
     tx.append(nm);
-    if (shared.has(labelOf(app).toLowerCase())) {
+    if (address) {
       const ht = mk('div');
       ht.className = 'srh';
-      setUserText(ht, (app.href || '').replace(/^https?:\/\//, '').replace(/\/$/, ''));
+      setUserText(ht, address);
       tx.append(ht);
     }
     a.append(ic, tx);

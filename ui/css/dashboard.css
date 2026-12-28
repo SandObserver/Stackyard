@@ -883,7 +883,11 @@
       text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
       width:100%; padding-inline:var(--sp-2);
     }
-    body.is-mob #sres .sr-tile .srh { display:none }
+    body.is-mob #sres .sr-tile .srh {
+      display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3;
+      font-size:var(--fs-caption-2);line-height:var(--lh-caption-2);letter-spacing:var(--tr-caption-2);
+      text-align:center; white-space:normal; overflow-wrap:anywhere; padding-inline:var(--sp-2);
+    }
     /* !important: beats the equally-important #sres .sri img rule below. */
     body.is-mob #sres .sri img { width:45px !important; height:45px !important; }
 
