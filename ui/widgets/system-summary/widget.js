@@ -315,6 +315,7 @@ function startNetwork(net) {
     const row = document.getElementById('net-val');
     if (row) row.classList.toggle('wt-inert', on);
     if (!on) return;
+    if (row) row.classList.remove('net-failed');
     for (const name of ['net-dn', 'net-up', 'net-uptime']) {
       const n = document.getElementById(name);
       if (n) n.textContent = '—';
@@ -324,7 +325,14 @@ function startNetwork(net) {
   if (mode === 'speed')
     poll({ fetch: fetchSpeed, interval: SPEED_MS,
       render: d => { netFailed(false); applySpeed(d); },
-      onError: ({ stale }) => { if (stale) netFailed(true); } });
+      onError: ({ error, stale }) => {
+        if (error?.code === 'auth.token-needed') {
+          netFailed(false);
+          const text = wt('ui.tokenNeeded', 'API token needed');
+          return netNote(text, text);
+        }
+        if (stale) netFailed(true);
+      } });
   if (mode === 'throughput')
     poll({ fetch: fetchThroughput, interval: isRemote() ? Math.max(REMOTE_THROUGHPUT_MS, tickMs) : THROUGHPUT_MS,
       render: d => { netFailed(false); applyThroughput(d); },
@@ -531,15 +539,21 @@ async function fetchSpeed() {
   return d;
 }
 
-function applySpeed(d) {
-  const failed = d.failed === true;
-  const row = document.getElementById('net-val'); if (row) row.classList.toggle('net-failed', failed);
-  const dn = document.getElementById('net-dn');
-  if (dn) dn.textContent = failed ? wt('ui.testFailed', 'Last test failed') : fmtMbps(d.download);
-  const up = document.getElementById('net-up'); if (up) up.textContent = failed ? '' : fmtMbps(d.upload);
-  if (!failed) return speakRates(d.download == null ? '' : fmtMbps(d.download), d.upload == null ? '' : fmtMbps(d.upload));
-  spokenNet = [wt('sr.testFailed', 'Last speed test failed')];
+function netNote(text, spoken) {
+  document.getElementById('net-val')?.classList.add('net-failed');
+  const dn = document.getElementById('net-dn'); if (dn) dn.textContent = text;
+  const up = document.getElementById('net-up'); if (up) up.textContent = '';
+  spokenNet = [spoken];
   speak();
+}
+
+function applySpeed(d) {
+  if (d.failed === true) return netNote(wt('ui.testFailed', 'Last test failed'), wt('sr.testFailed', 'Last speed test failed'));
+  document.getElementById('net-val')?.classList.remove('net-failed');
+  const down = fmtMbps(d.download), up = fmtMbps(d.upload);
+  const dnEl = document.getElementById('net-dn'); if (dnEl) dnEl.textContent = down;
+  const upEl = document.getElementById('net-up'); if (upEl) upEl.textContent = up;
+  speakRates(d.download == null ? '' : down, d.upload == null ? '' : up);
 }
 
 boot();

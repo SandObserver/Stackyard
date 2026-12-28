@@ -8,7 +8,7 @@
   "absUrl.label": "Audiobookshelf 地址",
   "absUrl.placeholder": "http://host:13378",
   "absKey.label": "API 密钥",
-  "absKey.hint": "Settings → API Keys（v2.26 及以上），或你的账户令牌。",
+  "absKey.hint": "Settings → API Keys。v2.26 之前的版本请使用你的账户令牌。",
   "komgaUrl.label": "Komga 地址",
   "komgaUrl.placeholder": "http://host:25600",
   "komgaKey.label": "API 密钥",

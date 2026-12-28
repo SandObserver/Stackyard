@@ -20,6 +20,7 @@ function makeCtx(network, respond, calls = []) {
     fail: (message, opts) => {
       const e = new Error(message);
       e.kind = opts?.kind;
+      e.code = opts?.code;
       throw e;
     },
   };
@@ -98,6 +99,14 @@ test('a whitespace-only token still uses the compatibility route', async () => {
   const calls = [];
   await dataFn(makeCtx(slot({ stToken: '   ' }), () => COMPAT, calls));
   assert.match(calls[0].url, /\/api\/speedtest\/latest$/);
+});
+
+test('a refused compatibility route asks for a token', async () => {
+  const gone = { status: 410, data: { message: 'deprecated', error: 'Gone' } };
+  await assert.rejects(
+    () => dataFn(makeCtx(slot(), () => gone)),
+    e => e.kind === KIND.AUTH && e.code === 'auth.token-needed',
+  );
 });
 
 test('a failed v1 result is reported as failed', async () => {
