@@ -107,6 +107,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show "API token needed" in System Summary when Speedtest Tracker refuses a
   request without a token.
 
+- Adding an app to a folder after a failed save now adds it.
+
 ## [1.28.0] - 2026-12-21
 
 ### Added
