@@ -751,7 +751,8 @@ async function writeWallpaper(sent, form) {
       const keyEl = inp('bg-apikey-inp');
       const keyVal = sent.at(-1)?.trim() || '';
       if (keyEl && keyVal) {
-        await apiPost('/api/settings/unsplash-key', { apiKey: keyVal });
+        const d = await apiPost('/api/settings/unsplash-key', { apiKey: keyVal });
+        if (d.pick) state._settings = { ...state._settings, wallpaperPick: d.pick };
         if (keyEl.value.trim() === keyVal) keyEl.value = '';
         showUnsplashKeyState(true);
         written = true;

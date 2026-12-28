@@ -214,6 +214,15 @@ test.describe('Unsplash key', () => {
     await expect(page.locator('#ie-apikey-v')).toHaveText('Configured');
     await expect(page.locator('#bg-apikey-inp')).toHaveValue('');
   });
+
+  test('a new key shows a new photo at once', async ({ page }) => {
+    await expect(page.locator('html')).toHaveCSS('--bg-image', /photo-1/);
+    await page.route('**/api/wallpaper', route =>
+      route.fulfill({ json: { url: 'https://images.unsplash.com/photo-2?ixid=x&w=2880&h=1800' } }),
+    );
+    await setInlineRow(page, 'ie-apikey', 'bg-apikey-inp', 'another-key');
+    await expect(page.locator('html')).toHaveCSS('--bg-image', /photo-2/);
+  });
 });
 
 test('a pasted link that lands after a newer upload does not replace it', async ({ page, request }) => {

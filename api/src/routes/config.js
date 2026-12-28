@@ -119,7 +119,7 @@ on('POST', '/api/settings/unsplash-key', async (req, res) => {
     else delete cfg.settings.background.apiKey;
     newPickOnKeyChange(cfg.settings, was);
     saveConfig(cfg);
-    json(res, 200, { ok: true });
+    json(res, 200, { ok: true, pick: cfg.settings.wallpaperPick });
   } catch (e) {
     fail(res, e, { status: 400 });
   }
@@ -369,6 +369,8 @@ on('POST', '/api/config', async (req, res) => {
     const withheldIds = new Set(withheld.map(w => w.id));
     const missing = lost.filter(m => !withheldIds.has(m.id));
     ensureSystemItems(data);
+    /* Keep. An imported backup would bring back a photo picked with a removed key. */
+    if (existing.settings?.wallpaperPick) data.settings.wallpaperPick = existing.settings.wallpaperPick;
     newPickOnKeyChange(data.settings, existing.settings?.background?.apiKey);
     saveConfig(data, { hold: holds });
     /* Only now: until the config points at it, the file being replaced is still
