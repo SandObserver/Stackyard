@@ -242,7 +242,7 @@ jobs:
       - name: Update the Docker Hub description
         if: steps.registries.outputs.dockerhub == 'true' && steps.tag.outputs.prerelease == 'false'
         continue-on-error: true
-        uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
+        uses: peter-evans/dockerhub-description@19aa72802ae6730a0c3106ae5a7927a91d2177d4 # v5.0.1
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           # Needs a token permitted to edit repository metadata. A push token
@@ -332,7 +332,7 @@ jobs:
       # workflow run, and the Community Applications update listens for one.
       - name: Mint a token for the release app
         id: app
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
